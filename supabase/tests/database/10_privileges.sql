@@ -45,7 +45,8 @@ select is(
         'public.registry_imports', 'public.registry_people', 'public.resource_download_counts',
         'public.resource_download_log', 'public.resource_uploads', 'public.resources',
         'public.role_assignments', 'public.role_assignments_v', 'public.rsvps', 'public.special_assignments',
-        'public.special_assignments_v', 'public.translation_reviews', 'public.translation_reviews_v'],
+        'public.special_assignments_v', 'public.translation_reviews', 'public.translation_reviews_v',
+        'public.user_blocks'],
   'authenticated reads exactly the documented objects, foundation and domains together');
 
 -- 3. anon: only public_chapters and registered anon objects
