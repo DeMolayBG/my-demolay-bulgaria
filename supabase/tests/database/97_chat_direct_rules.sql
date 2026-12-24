@@ -55,10 +55,10 @@ select is(pg_temp.start('u-member', 'u-s05'), 'no error', 'R1: a member writes t
 select is(pg_temp.start('u-member', 'u-p03'), 'PT403|chatDb.errors.cannotStart', 'a member of ch-1 cannot start with a member of ch-2');
 select is(pg_temp.start('u-member', 'x-ch2-chairman'), 'no error', 'R2: a member writes to an advisor of another chapter');
 select is(pg_temp.start('x-ch2-chairman', 'u-s05'), 'no error', 'R3: an advisor writes to a member of another chapter, a minor included');
+select is(pg_temp.start('u-advisor', 'u-parent'), 'PT403|chatDb.errors.cannotStart', 'R5: nobody starts a conversation with a parent (before the parent opened one)');
 select is(pg_temp.start('u-parent', 'u-advisor'), 'no error', 'R4: a parent writes to an advisor of the child''s chapter');
 select is(pg_temp.start('u-parent', 'x-ch2-chairman'), 'PT403|chatDb.errors.cannotStart', 'a parent cannot write to an advisor of another chapter');
 select is(pg_temp.start('u-parent', 'u-s05'), 'PT403|chatDb.errors.cannotStart', 'a parent cannot write to a member');
-select is(pg_temp.start('u-advisor', 'u-parent'), 'PT403|chatDb.errors.cannotStart', 'R5: nobody starts a conversation with a parent');
 select is(pg_temp.start('u-member', 'u-member'), 'PT403|chatDb.errors.cannotStart', 'not with oneself');
 select is(pg_temp.start('u-member', 'u-s10'), 'PT403|chatDb.errors.cannotStart', 'not with a suspended member');
 select is(pg_temp.err('u-s10', format('select public.start_direct(%L)', tests.uid('u-member'))), 'PT403|dbCore.errors.forbidden', 'a suspended caller is refused');
