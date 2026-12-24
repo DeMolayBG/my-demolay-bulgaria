@@ -43,7 +43,7 @@ select is((select count(*)::int from public.chapters c where c.kind = 'chapter'
   'every chapter has its group');
 
 -- make u-p03 a plain member of ch-2 for the cross-chapter cases
-update public.role_assignments set started_at = '2000-01-01', ended_at = '2000-01-02' where user_id = tests.uid('u-p03');
+update public.role_assignments set ended_at = internal.now() where user_id = tests.uid('u-p03') and ended_at is null;
 
 -- the notice comes first
 select is(pg_temp.start('u-member', 'u-s05'), 'PT409|chatDb.errors.noticeNeeded', 'starting needs the notice');

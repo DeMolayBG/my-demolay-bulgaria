@@ -29,6 +29,8 @@ create table public.conversation_participants (
   joined_at            timestamptz not null default internal.now(),
   primary key (conversation_id, user_id)
 );
+create index conversations_chapter_idx on public.conversations (chapter_id);
+create index conversations_creator_idx on public.conversations (created_by);
 create index conversation_participants_user_idx on public.conversation_participants (user_id);
 comment on table public.conversation_participants is 'PII+MINORS: the two members of a direct conversation; read pointers of group readers.';
 
@@ -46,6 +48,7 @@ create table public.messages (
 );
 create index messages_conversation_idx on public.messages (conversation_id, id desc);
 create index messages_sender_idx on public.messages (sender_id, created_at);
+create index messages_hidden_by_idx on public.messages (hidden_by);
 create index messages_created_idx on public.messages (created_at);
 create unique index messages_request_idx on public.messages (sender_id, request_id) where request_id is not null;
 comment on table public.messages is 'PII+MINORS: message bodies (plain text). Kept MESSAGE_RETENTION_MONTHS, then purged.';
@@ -70,6 +73,7 @@ create table public.group_mutes (
   lifted_at       timestamptz,
   primary key (conversation_id, user_id)
 );
+create index group_mutes_muted_by_idx on public.group_mutes (muted_by);
 create index group_mutes_user_idx on public.group_mutes (user_id);
 comment on table public.group_mutes is 'PII: mutes in a group chat (1 hour to 30 days).';
 
@@ -90,6 +94,8 @@ create table public.message_reports (
 );
 create index message_reports_conversation_idx on public.message_reports (conversation_id, status);
 create index message_reports_reporter_idx on public.message_reports (reporter_id, status);
+create index message_reports_message_idx on public.message_reports (message_id);
+create index message_reports_closed_by_idx on public.message_reports (closed_by);
 create index message_reports_status_idx on public.message_reports (status, created_at desc);
 comment on table public.message_reports is 'PII+MINORS: reports of conversations; the only key to the audited read.';
 

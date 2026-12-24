@@ -29,8 +29,8 @@ select pg_temp.call(p, 'public.chat_ack_notice()') from unnest(array['u-member',
 create temp table ids (k text primary key, v text);
 insert into ids values
   ('direct', pg_temp.call('u-member', format('public.start_direct(%L)', tests.uid('u-advisor'))) ->> 'id'),
-  ('g1', (select id::text from public.conversations c join public.chapters ch on ch.id = c.chapter_id where c.kind = 'chapter_group' and ch.slug = 'sveta-sofia')),
-  ('g2', (select id::text from public.conversations c join public.chapters ch on ch.id = c.chapter_id where c.kind = 'chapter_group' and ch.slug = 'kapitan-petko-voyvoda')),
+  ('g1', (select c.id::text from public.conversations c join public.chapters ch on ch.id = c.chapter_id where c.kind = 'chapter_group' and ch.slug = 'sveta-sofia')),
+  ('g2', (select c.id::text from public.conversations c join public.chapters ch on ch.id = c.chapter_id where c.kind = 'chapter_group' and ch.slug = 'kapitan-petko-voyvoda')),
   ('nat', (select id::text from public.conversations where kind = 'national_group'));
 create function pg_temp.id(k text) returns text language sql as $$ select v from ids where ids.k = $1 $$;
 select pg_temp.call('u-member', format('public.send_message(%L, %L)', pg_temp.id('direct'), 'A private line'));
