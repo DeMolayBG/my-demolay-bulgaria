@@ -18,6 +18,7 @@ import type { ResourceRepository } from './resourceRepository';
 import type { RoleRepository } from './roleRepository';
 import type { SignupRepository } from './signupRepository';
 import type { SyncRepository } from './syncRepository';
+import type { ChatRepository } from './chatRepository';
 import type { TourRepository } from './tourRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
@@ -45,6 +46,7 @@ export type {
   SignupRepository,
   SyncRepository,
   TourRepository,
+  ChatRepository,
   TranslationRepository,
   VerificationRepository,
   WaveRepository,
@@ -80,4 +82,6 @@ export interface Repositories {
   dues: DuesRepository;
   /** Role tips after the first sign-in (M2g.10). */
   tours: TourRepository;
+  /** Private messages, group chats and the reports queue (M2h). */
+  chat: ChatRepository;
 }

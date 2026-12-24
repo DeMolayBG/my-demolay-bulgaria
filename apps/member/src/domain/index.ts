@@ -23,3 +23,4 @@ export * from './types/chapterQuestionnaire';
 export * from './types/tours';
 export * from './types/helpdesk';
 export * from './rules/obligatoryDays';
+export * from './types/chat';

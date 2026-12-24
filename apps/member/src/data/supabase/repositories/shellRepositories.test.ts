@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 24 repositories', () => {
+describe('all 25 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 24 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(187);
+    expect(count).toBe(207);
   });
 
   const implemented = new Set([
@@ -267,6 +267,27 @@ describe('all 24 repositories', () => {
     'tours.seen',
     'tours.markSeen',
     'tours.reset',
+    // M2h.6/.7: messages and the reports queue on band 97
+    'chat.state',
+    'chat.ackNotice',
+    'chat.list',
+    'chat.get',
+    'chat.markRead',
+    'chat.startDirect',
+    'chat.send',
+    'chat.searchPeople',
+    'chat.block',
+    'chat.unblock',
+    'chat.blocks',
+    'chat.report',
+    'chat.groupMembers',
+    'chat.hide',
+    'chat.unhide',
+    'chat.mute',
+    'chat.unmute',
+    'chat.reports',
+    'chat.readReported',
+    'chat.closeReport',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

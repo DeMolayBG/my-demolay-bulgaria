@@ -22,6 +22,7 @@ import { createSupabaseResourceRepository } from './repositories/resourceReposit
 import { createSupabaseRoleRepository } from './repositories/roleRepository';
 import { createSupabaseSignupRepository } from './repositories/signupRepository';
 import { createSupabaseSyncRepository } from './repositories/syncRepository';
+import { createSupabaseChatRepository } from './repositories/chatRepository';
 import { createSupabaseTourRepository } from './repositories/tourRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
 import { createSupabaseVerificationRepository } from './repositories/verificationRepository';
@@ -71,5 +72,6 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     legal: createSupabaseLegalRepository(deps),
     dues: createSupabaseDuesRepository(deps),
     tours: createSupabaseTourRepository(deps),
+    chat: createSupabaseChatRepository(deps),
   };
 }

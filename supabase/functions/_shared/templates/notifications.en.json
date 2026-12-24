@@ -258,5 +258,25 @@
   "dues.notifications.pendingConfirmation": {
     "title": "Dues settings need your confirmation",
     "body": "Confirm the data retention and receipt wording in the dues settings before real payments start."
+  },
+  "chatDb.notifications.newMessage": {
+    "title": "New message",
+    "body": "You have a new message. Open Messages to read it."
+  },
+  "chatDb.notifications.reportOpened": {
+    "title": "A conversation was reported",
+    "body": "A conversation was reported. Open the reports queue to look into it."
+  },
+  "chatDb.notifications.reportClosed": {
+    "title": "Your report was handled",
+    "body": "Thank you. The system administrators have looked into your report."
+  },
+  "chatDb.notifications.messageHidden": {
+    "title": "A moderator hid your message",
+    "body": "One of your messages in a group was hidden by a moderator."
+  },
+  "chatDb.notifications.muted": {
+    "title": "You are muted in a group",
+    "body": "A moderator muted you in a group until {{until}}."
   }
 }

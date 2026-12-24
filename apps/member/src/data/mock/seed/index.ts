@@ -8,6 +8,7 @@ import {
 } from '@/data/store/schema';
 
 import { seedChapters } from './chapters';
+import { seedChat } from './chat';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
@@ -159,6 +160,13 @@ export function buildSeedState(now: Date): DatabaseState {
   const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
   put('tickets', helpdesk.tickets);
   put('ticketMessages', helpdesk.messages);
+
+  const chat = seedChat(ctx, Object.keys(collections.chapters).sort());
+  put('conversations', chat.conversations);
+  put('conversationParticipants', chat.participants);
+  put('chatMessages', chat.messages);
+  put('messageReports', chat.reports);
+  put('chatUsers', chat.chatUsers);
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

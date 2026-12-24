@@ -1,5 +1,11 @@
 import type {
   Announcement,
+  ConversationKind,
+  HideReason,
+  MuteReason,
+  ReportOutcome,
+  ReportReason,
+  ReportStatus,
   AttendanceRecord,
   AuditLogEntry,
   Chapter,
@@ -69,6 +75,73 @@ export interface TourSeenRecord {
   userId: ID;
   keys: TourKey[];
   updatedAt: ISODateTime;
+}
+
+/** Chat (M2h): the rows of the emulated chat tables; group membership is derived, never stored. */
+export interface ConversationRow {
+  id: ID;
+  kind: ConversationKind;
+  chapterId: ID | null;
+  /** The two user ids sorted and joined with ':' (direct only). */
+  directKey: string | null;
+  createdBy: ID | null;
+  createdAt: ISODateTime;
+  lastMessageAt: ISODateTime | null;
+}
+/** `id` = `${conversationId}:${userId}`. */
+export interface ConversationParticipantRow {
+  id: ID;
+  conversationId: ID;
+  userId: ID;
+  lastReadMessageId: number | null;
+}
+/** `id` = String(seq). */
+export interface ChatMessageRow {
+  id: ID;
+  seq: number;
+  conversationId: ID;
+  senderId: ID | null;
+  body: string;
+  createdAt: ISODateTime;
+  hiddenAt: ISODateTime | null;
+  hiddenBy: ID | null;
+  hiddenReason: HideReason | null;
+}
+/** `id` = `${blockerId}:${blockedId}`. */
+export interface UserBlockRow {
+  id: ID;
+  blockerId: ID;
+  blockedId: ID;
+  createdAt: ISODateTime;
+}
+/** `id` = `${conversationId}:${userId}`. */
+export interface GroupMuteRow {
+  id: ID;
+  conversationId: ID;
+  userId: ID;
+  mutedBy: ID | null;
+  reason: MuteReason;
+  mutedUntil: ISODateTime;
+  liftedAt: ISODateTime | null;
+}
+export interface MessageReportRow {
+  id: ID;
+  conversationId: ID;
+  messageId: number | null;
+  reporterId: ID | null;
+  reason: ReportReason;
+  note: string | null;
+  status: ReportStatus;
+  createdAt: ISODateTime;
+  closedBy: ID | null;
+  closedAt: ISODateTime | null;
+  outcome: ReportOutcome | null;
+  outcomeNote: string | null;
+}
+/** `id` = userId. */
+export interface ChatUserRow {
+  id: ID;
+  noticeAckAt: ISODateTime | null;
 }
 
 /** Server-side member record (public profile + restricted fields). Never returned to the UI as-is. */
@@ -428,6 +501,13 @@ export interface DatabaseCollections {
   memberEnrichment: Record<ID, EnrichmentRecord>;
   mailOutbox: Record<ID, MailOutboxRecord>;
   duesLedger: Record<ID, DuesLedgerRow>;
+  conversations: Record<ID, ConversationRow>;
+  conversationParticipants: Record<ID, ConversationParticipantRow>;
+  chatMessages: Record<ID, ChatMessageRow>;
+  userBlocks: Record<ID, UserBlockRow>;
+  groupMutes: Record<ID, GroupMuteRow>;
+  messageReports: Record<ID, MessageReportRow>;
+  chatUsers: Record<ID, ChatUserRow>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -470,6 +550,13 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'memberEnrichment',
   'mailOutbox',
   'duesLedger',
+  'conversations',
+  'conversationParticipants',
+  'chatMessages',
+  'userBlocks',
+  'groupMutes',
+  'messageReports',
+  'chatUsers',
 ];
 
 export interface SessionRecord {
@@ -579,6 +666,13 @@ export function emptyCollections(): DatabaseCollections {
     memberEnrichment: {},
     mailOutbox: {},
     duesLedger: {},
+    conversations: {},
+    conversationParticipants: {},
+    chatMessages: {},
+    userBlocks: {},
+    groupMutes: {},
+    messageReports: {},
+    chatUsers: {},
   };
 }
 
