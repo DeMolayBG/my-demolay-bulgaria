@@ -1,0 +1,74 @@
+{
+  "governanceDb": {
+    "errors": {
+      "agenda": "The agenda is not valid. Check each item and try again.",
+      "closedBeforeStart": "A term cannot end before it starts.",
+      "duplicateMinutes": "Minutes for this meeting already exist.",
+      "event": "Pick a meeting of this chapter.",
+      "incomplete": "Fill in every required part before you submit the minutes.",
+      "ineligible": "This person cannot hold this office.",
+      "invalidTransition": "This change is not possible in the current state.",
+      "mcElsewhere": "This person already holds the Master Councilor office in another chapter.",
+      "minutesRequired": "Pick approved minutes that record this decision.",
+      "notEditable": "These minutes can no longer be changed.",
+      "startDate": "The start date must be within the last two years and no more than a year ahead."
+    },
+    "audit": {
+      "attendanceMirrored": "Attendance was copied from approved minutes.",
+      "ballotViewed": "Ballot details in minutes were read.",
+      "excuseApproved": "An absence was excused.",
+      "manualRoleReplaced": "A role given by hand was replaced by a recorded office.",
+      "minutesApproved": "Minutes were approved.",
+      "minutesDrafted": "Minutes were started.",
+      "minutesReopened": "Approved minutes were reopened.",
+      "minutesReturned": "Minutes were returned for changes.",
+      "minutesSubmitted": "Minutes were submitted for approval.",
+      "minutesUpdated": "Minutes were changed.",
+      "officeClaimed": "An office holder signed in, so their office now gives access.",
+      "officeCorrected": "An office term was corrected.",
+      "officeEnded": "An office term was ended.",
+      "officeRecorded": "An office holder was recorded.",
+      "officeSwept": "An office term ended because the holder no longer fits the office.",
+      "roleEndedWithOffice": "A role ended with its office.",
+      "roleFromOffice": "A role was given by a recorded office.",
+      "setupAnswered": "A question about the chapter was answered.",
+      "setupApplied": "An answer about the chapter was applied.",
+      "setupRejected": "An answer about the chapter was rejected.",
+      "vacancyFlagged": "An officer missed three meetings in a row without an excuse."
+    },
+    "notifications": {
+      "minutesApproved": {
+        "title": "Minutes approved",
+        "body": "The minutes you wrote were approved. Attendance is now on record."
+      },
+      "minutesReturned": {
+        "title": "Minutes returned",
+        "body": "The minutes you submitted were returned. Open them to see what to change."
+      },
+      "minutesSubmitted": {
+        "title": "Minutes to approve",
+        "body": "New minutes for your chapter wait for your approval."
+      },
+      "officeEnded": {
+        "title": "Your office has ended",
+        "body": "Your term in a chapter office has ended. Thank you for your service."
+      },
+      "officeRecorded": {
+        "title": "You hold a chapter office",
+        "body": "You were recorded as an officer of your chapter. Open the officers page to see your term."
+      },
+      "officerAbsences": {
+        "title": "An officer with repeated absences",
+        "body": "An officer in your chapter missed {{count}} meetings in a row without an approved excuse. Open the officers page to review."
+      },
+      "officesSwept": {
+        "title": "Office terms ended",
+        "body": "Office terms in your chapter ended because the holders no longer fit the office: {{count}}. Open the officers page to record new holders."
+      },
+      "setupPending": {
+        "title": "Answers about the chapter to review",
+        "body": "Someone answered questions about your chapter's officers. Open the officers page to apply or reject the answers."
+      }
+    }
+  }
+}
