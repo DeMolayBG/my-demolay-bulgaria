@@ -27,6 +27,7 @@ import { createMockParentRepository } from './repositories/parentRepository';
 import { createMockChatRepository } from './repositories/chatRepository';
 import { createMockCommentRepository } from './repositories/commentRepository';
 import { createMockEngagementRepository } from './repositories/engagementRepository';
+import { createMockPointsRepository } from './repositories/pointsRepository';
 import { createMockFaqRepository } from './repositories/faqRepository';
 import { createMockApplicationRepository } from './repositories/applicationRepository';
 import { createMockTourRepository } from './repositories/tourRepository';
@@ -72,5 +73,6 @@ export function createMockRepositories(): Repositories {
     comments: createMockCommentRepository(),
     engagement: createMockEngagementRepository(),
     applications: createMockApplicationRepository(),
+    points: createMockPointsRepository(),
   };
 }
