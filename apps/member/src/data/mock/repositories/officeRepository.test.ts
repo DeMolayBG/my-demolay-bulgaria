@@ -7,7 +7,7 @@ import type { RecordOfficeInput } from '@/domain/types/offices';
 import { toSofiaDateKey } from '@/i18n/format';
 import { clock } from '@/lib/clock';
 
-import { auditEntries, notificationsOf, signInAs } from '../testing';
+import { auditEntries, notificationsOf, signInAs, signInAsUser } from '../testing';
 
 import { createMockOfficeRepository } from './officeRepository';
 
@@ -85,13 +85,15 @@ describe('mock officeRepository: the recorder rule (rule 1, SQL order)', () => {
     );
   });
 
-  it('refuses the Chairman the MC and the Scribe an appointed office (office_not_recordable)', async () => {
+  it('refuses the Chairman office to the chapter recorders (office_not_recordable)', async () => {
     signInAs('chapter_chairman');
-    expect(await refusal(offices.recordOffice(input({ officeCode: 'mc', userId: 'u-s01' })))).toBe(
-      'office_not_recordable',
-    );
+    expect(
+      await refusal(offices.recordOffice(input({ officeCode: 'chairman', userId: 'u-advisor' }))),
+    ).toBe('office_not_recordable');
     signInAs('chapter_secretary');
-    expect(await refusal(offices.recordOffice(input()))).toBe('office_not_recordable');
+    expect(
+      await refusal(offices.recordOffice(input({ officeCode: 'chairman', userId: 'u-s04' }))),
+    ).toBe('office_not_recordable');
   });
 
   it('refuses recording oneself in an office with access (self_action)', async () => {
@@ -119,10 +121,29 @@ describe('mock officeRepository: the recorder rule (rule 1, SQL order)', () => {
   it('checkRecord gives the same reasons, for display', async () => {
     signInAs('chapter_chairman');
     expect(await offices.checkRecord(input())).toEqual({ allowed: true, reason: null });
-    expect(await offices.checkRecord(input({ officeCode: 'mc' }))).toEqual({
+    expect(await offices.checkRecord(input({ officeCode: 'chairman' }))).toEqual({
       allowed: false,
       reason: 'office_not_recordable',
     });
+  });
+
+  it('lets the five chapter recorders record every chapter office (owner, 2026-12-28)', async () => {
+    // the Chairman and the Scribe personas, u-s01 the seeded Master Councilor and u-s03 the seeded
+    // Junior Councilor of ch-1
+    for (const signIn of [
+      () => signInAs('chapter_chairman'),
+      () => signInAs('chapter_secretary'),
+      () => signInAsUser('u-s01'),
+      () => signInAsUser('u-s03'),
+    ]) {
+      signIn();
+      // the minutes min-ch1-3 appoint u-s04 Treasurer
+      expect(await offices.checkRecord(input())).toEqual({ allowed: true, reason: null });
+      // without an elected decision for the MC, the reason is the minutes, not the capacity
+      expect((await offices.checkRecord(input({ officeCode: 'mc' }))).reason).toBe(
+        'minutes_required',
+      );
+    }
   });
 });
 

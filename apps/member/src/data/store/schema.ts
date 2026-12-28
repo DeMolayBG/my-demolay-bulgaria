@@ -83,7 +83,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 19;
+export const SCHEMA_VERSION = 20;
 
 /** The role tours one person has seen (M2g.10); `id` = userId. */
 export interface TourSeenRecord {

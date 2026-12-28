@@ -24,7 +24,7 @@ insert into public.position_role_mappings (id, position_code, position_title_en,
   ('60000000-0000-4000-8000-000000000003', 'CH_JUNIOR_COUNCILOR', 'Junior Councillor', 'Младши съветник', 'ch_jc', 'chapter', 100, true, null, '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
   ('60000000-0000-4000-8000-000000000004', 'CH_SECRETARY', 'Chapter Secretary', 'Секретар на обителта', 'ch_sec', 'chapter', 100, true, 'Keeps minutes and records attendance.', '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
   ('60000000-0000-4000-8000-000000000005', 'CH_TREASURER', 'Chapter Treasurer', 'Ковчежник на обителта', 'ch_treas', 'chapter', 100, true, null, '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
-  ('60000000-0000-4000-8000-000000000006', 'CH_CHAIRMAN', 'Chapter Chairman', 'Председател на обителта', 'ch_chairman', 'chapter', 100, true, 'The single advisor point of contact; approves chapter content.', '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
+  ('60000000-0000-4000-8000-000000000006', 'CH_CHAIRMAN', 'Chapter Chairman', 'Представител на Обителта', 'ch_chairman', 'chapter', 100, true, 'The single advisor point of contact; approves chapter content.', '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
   ('60000000-0000-4000-8000-000000000007', 'CH_CHAPLAIN', 'Chaplain', 'Капелан', null, 'chapter', 50, true, null, '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
   ('60000000-0000-4000-8000-000000000008', 'CH_MARSHAL', 'Marshal', 'Маршал', null, 'chapter', 50, true, null, '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
   ('60000000-0000-4000-8000-000000000009', 'CH_STANDARD_BEARER', 'Standard Bearer', 'Знаменосец', null, 'chapter', 50, true, null, '2026-01-10T09:00:00Z', '2026-01-10T09:00:00Z'),
@@ -83,7 +83,7 @@ select m.dem_id, 'REG-10003', 'CH-01', m.chapter_id, 'active', 'CH_JUNIOR_COUNCI
 -- A DeM ID no member holds (parents never hold one), carrying a chairman position.
 insert into public.registry_people (dem_id, external_ref, chapter_code, chapter_id, member_type, position_code, position_title_en, position_title_bg,
                                     position_level, position_chapter_id, registry_status, identity_key, first_seen_import, last_seen_import, imported_at) values
-  ('DEM-BG-9100', 'REG-10004', 'CH-01', 'c0a00000-0000-4000-8000-000000000001', 'advisor', 'CH_CHAIRMAN', 'Chapter Chairman', 'Председател на обителта', 'chapter',
+  ('DEM-BG-9100', 'REG-10004', 'CH-01', 'c0a00000-0000-4000-8000-000000000001', 'advisor', 'CH_CHAIRMAN', 'Chapter Chairman', 'Представител на Обителта', 'chapter',
    'c0a00000-0000-4000-8000-000000000001', 'active', internal.registry_identity_key('DEM-BG-9100', date '1980-01-15', 'Fictional'),
    '60000000-0000-4000-8000-000000000301', '60000000-0000-4000-8000-000000000301', '2026-04-10T09:00:00Z');
 

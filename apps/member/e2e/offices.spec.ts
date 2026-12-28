@@ -9,7 +9,9 @@ test('the Chairman records a Treasurer from approved minutes', async ({ page }) 
   await signIn(page, 'advisor.demo', 'Demo!Advisor2026');
   await page.goto('/chapter/offices');
   await expect(page.getByRole('table', { name: 'Offices of the chapter' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Record Master Councillor' })).toHaveCount(0);
+  // owner, 2026-12-28: the Chairman records every chapter office, never the Chairman
+  await expect(page.getByRole('button', { name: 'Record Master Councillor' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record Chapter Chairman' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Record Treasurer' }).click();
   const dialog = page.getByRole('dialog', { name: 'Record Treasurer' });
   await dialog.getByRole('combobox', { name: /^Minutes/ }).click();

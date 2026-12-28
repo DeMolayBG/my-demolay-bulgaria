@@ -4,6 +4,7 @@ import {
   OFFICE_ACCESS,
   canRecordOffice,
   capacitiesFromRoles,
+  officeDecisionKind,
   officeDefinition,
   type OfficeRecordSubject,
 } from '@/domain/offices';
@@ -52,14 +53,16 @@ export function recordSubjectOf(
               (r.scope.chapterIds ?? []).includes(chapterId),
           )
           .map((r) => r.role);
+  const capacities = capacitiesFromRoles(roles);
   return {
     userId: subject.userId,
-    canRecordHere: can(subject, 'office.record', target(chapterId)),
+    // the SC and the JC record from their office, without the office.record grant (20260101940090)
+    canRecordHere: can(subject, 'office.record', target(chapterId)) || capacities.length > 0,
     canRecordAnywhere: can(subject, 'office.record'),
     isSysadmin: effectivePermissions(subject).some(
       (g) => g.permission === 'office.record' && g.scope.level === 'system',
     ),
-    capacities: capacitiesFromRoles(roles),
+    capacities,
   };
 }
 
@@ -83,20 +86,8 @@ export function decisionKindsFor(
   officeCode: OfficeCode,
 ): Array<'elected' | 'appointed'> {
   const office = officeDefinition(officeCode);
-  const kinds: Array<'elected' | 'appointed'> = [];
-  if (
-    who.capacities.includes('scribe_from_minutes') &&
-    office.recordedBy.includes('scribe_from_minutes')
-  ) {
-    kinds.push('elected');
-  }
-  if (
-    (who.capacities.includes('mc') && office.recordedBy.includes('mc')) ||
-    (who.capacities.includes('chairman') && office.recordedBy.includes('chairman'))
-  ) {
-    kinds.push('appointed');
-  }
-  return kinds;
+  if (!who.capacities.some((c) => office.recordedBy.includes(c))) return [];
+  return [officeDecisionKind(officeCode)];
 }
 
 /**

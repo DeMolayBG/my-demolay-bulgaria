@@ -30,7 +30,7 @@ const p = (code: string, en: string, bg: string, level: PositionLevel): Position
 });
 
 export const POSITIONS = {
-  CH_CHAIRMAN: p('CH_CHAIRMAN', 'Chapter Chairman', 'Председател на обителта', 'chapter'),
+  CH_CHAIRMAN: p('CH_CHAIRMAN', 'Chapter Chairman', 'Представител на Обителта', 'chapter'),
   CH_MASTER_COUNCILOR: p('CH_MASTER_COUNCILOR', 'Master Councillor', 'Главен Съветник', 'chapter'),
   CH_SENIOR_COUNCILOR: p('CH_SENIOR_COUNCILOR', 'Senior Councillor', 'Старши съветник', 'chapter'),
   CH_JUNIOR_COUNCILOR: p('CH_JUNIOR_COUNCILOR', 'Junior Councillor', 'Младши съветник', 'chapter'),

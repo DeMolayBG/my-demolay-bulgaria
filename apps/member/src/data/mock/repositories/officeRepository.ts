@@ -88,7 +88,10 @@ export function checkRecordRule(subject: Subject, input: RuleInput, viaGap = fal
   return canRecordOffice(
     {
       userId: subject.userId,
-      canRecordHere: can(subject, 'office.record', officeTarget(input.chapterId)),
+      // a holder of a recording office at the chapter has the right there (20260101940090)
+      canRecordHere:
+        can(subject, 'office.record', officeTarget(input.chapterId)) ||
+        capacitiesOf(subject, input.chapterId).length > 0,
       canRecordAnywhere: can(subject, 'office.record'),
       isSysadmin: holdsAtSystem(subject, 'office.record'),
       capacities: capacitiesOf(subject, input.chapterId),
@@ -399,7 +402,10 @@ export function createMockOfficeRepository(): OfficeRepository {
             throw new NotFoundError('office_term', termId);
           }
           const office = officeDefinition(term.officeCode);
-          if (!can(subject, 'office.record', officeTarget(term.chapterId))) {
+          if (
+            !can(subject, 'office.record', officeTarget(term.chapterId)) &&
+            capacitiesOf(subject, term.chapterId).length === 0
+          ) {
             throw new ForbiddenError(
               can(subject, 'office.record') ? 'scope_not_covered' : 'missing_permission',
               'office.record',
@@ -414,7 +420,10 @@ export function createMockOfficeRepository(): OfficeRepository {
             if (
               (caps.includes('chairman') &&
                 (office.recordedBy.includes('chairman') || input.reason === 'vacated_absence')) ||
-              (caps.includes('mc') && office.recordedBy.includes('mc'))
+              caps.some(
+                (c) =>
+                  c !== 'chairman' && c !== 'scribe_from_minutes' && office.recordedBy.includes(c),
+              )
             ) {
               ok = true;
             } else if (
