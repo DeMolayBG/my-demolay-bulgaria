@@ -1,6 +1,6 @@
 -- Owner follow-ups 2026-12-28, item 3: the kind of an event (public ceremony, closed work, rehearsal).
 begin;
-select plan(19);
+select plan(23);
 select tests.set_now('2026-06-01T09:00:00Z');
 
 create function pg_temp.inp(over jsonb default '{}') returns jsonb language sql as $$
@@ -60,15 +60,28 @@ create temp table rev as select revision as r from public.events where id = (sel
 create temp table upd_reh as select pg_temp.upd('u-s12', (select reh from ev), '{"kind":"closed_work"}') as e;
 select is((select revision from public.events where id = (select reh::uuid from ev)), (select r + 1 from rev), 'a change of kind moves the revision');
 
--- ---- visibility: closed works follow the ritual rule because the two permissions are granted alike ------
+-- ---- visibility: event visibility and ritual material are separate rules (owner 2026-12-28) ----------
+-- Parents see every event of their chapter, closed works and rehearsals included, but no longer read ritual material
+-- (the library). Every other holder of event.read still holds ritual.read at the same scope.
 select is((select count(*)::int from (
             select role, scope_level, national_only, linked from app.role_grants where permission = 'event.read'
             except select role, scope_level, national_only, linked from app.role_grants where permission = 'ritual.read') x), 0,
-  'every role that reads events reads rituals at the same scope (closed works need no extra visibility rule)');
+  'every role that reads events reads rituals at the same scope');
 select is((select count(*)::int from (
-            select member_type, scope_level, linked from app.member_type_grants where permission = 'event.read'
+            select member_type, scope_level, linked from app.member_type_grants where permission = 'event.read' and member_type <> 'parent'
             except select member_type, scope_level, linked from app.member_type_grants where permission = 'ritual.read') x), 0,
-  'every member type that reads events reads rituals at the same scope');
+  'every member type but parents that reads events reads rituals at the same scope');
+select ok(exists (select 1 from app.member_type_grants where member_type = 'parent' and permission = 'event.read')
+          and not exists (select 1 from app.member_type_grants where member_type = 'parent' and permission = 'ritual.read'),
+  'parents read events but not ritual material');
+create temp table ev2 as select (pg_temp.create('u-s12', '{"kind":"rehearsal"}') ->> 'id') as reh;
+select is(tests.rows_as('u-par1', format('select public.get_event(%L) as e', (select nokind from ev))) -> 0 -> 'e' ->> 'kind', 'closed_work',
+  'a parent opens a closed work');
+select is(tests.rows_as('u-par1', format('select public.get_event(%L) as e', (select reh from ev2))) -> 0 -> 'e' ->> 'kind', 'rehearsal',
+  'and a rehearsal');
+select is((select count(*)::int from jsonb_array_elements(tests.rows_as('u-par1', $q$ select public.list_events('{"month":"2026-07"}') as l $q$) -> 0 -> 'l' -> 'items') i
+            where i ->> 'id' in ((select pub from ev), (select nokind from ev), (select reh from ev2))), 3,
+  'the parent''s list has the public ceremony, the closed work and the rehearsal');
 
 select * from finish();
 rollback;

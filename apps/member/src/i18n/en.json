@@ -1382,7 +1382,7 @@
     },
     "parent": {
       "name": "Parent",
-      "description": "Linked to their children. Sees the feed, calendar, documents, rituals and their children’s payments — never the directory."
+      "description": "Linked to their children. Sees the feed, calendar, documents, library and their children’s payments — never the rituals or the directory."
     }
   },
   "claimState": {
