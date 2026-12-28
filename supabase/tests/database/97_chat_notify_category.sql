@@ -11,7 +11,7 @@ create function pg_temp.cats(p_without text default null) returns jsonb language
 $$;
 
 -- defaults and the check
-select is(internal.default_notification_prefs() -> 'categories' -> 'chat', '{"inApp": true, "email": false}'::jsonb, 'chat is in-app on and e-mail off by default');
+select is(internal.default_notification_prefs() -> 'categories' -> 'chat', '{"inApp": true, "email": false, "push": false}'::jsonb, 'chat is in-app on and e-mail off by default (M2j: push off)');
 select is(internal.valid_notification_categories(pg_temp.cats()), true, 'the eight categories are valid');
 select is(internal.valid_notification_categories(pg_temp.cats('chat')), false, 'seven categories without chat are not valid any more');
 select is(internal.valid_notification_categories(pg_temp.cats() || '{"other": {"inApp": true, "email": true}}'), false, 'a ninth category is refused');
@@ -28,7 +28,7 @@ update public.notification_prefs
  where not pg_catalog.jsonb_exists(categories, 'chat');
 alter table public.notification_prefs add constraint notification_prefs_categories_check
   check (internal.valid_notification_categories(categories));
-select is((select categories -> 'chat' from public.notification_prefs where user_id = tests.uid('u-p03')), '{"inApp": true, "email": false}'::jsonb, 'an old row gets chat with its default');
+select is((select categories -> 'chat' from public.notification_prefs where user_id = tests.uid('u-p03')), '{"inApp": true, "email": false, "push": false}'::jsonb, 'an old row gets chat with its default');
 select is((select categories -> 'events' from public.notification_prefs where user_id = tests.uid('u-p03')), '{"inApp": false, "email": true}'::jsonb, 'the repair keeps what the person chose');
 select is((select digest from public.notification_prefs where user_id = tests.uid('u-p03')), 'weekly', 'the repair keeps the digest');
 
@@ -46,7 +46,7 @@ select is(jsonb_array_length(pg_temp.call('u-p01', $$ select public.notification
 select ok(tests.throws_code('u-p01', $$ select public.notification_list('all', 'nope') $$, 'PT422', 'comms.errors.invalidQuery'), 'the list still refuses an unknown category');
 select is(
   pg_temp.call('u-p01', format('select public.notification_preferences_update(%L::jsonb) as v', jsonb_build_object('categories', pg_temp.cats() || '{"chat": {"inApp": false, "email": false}}', 'digest', 'off'))) -> 'categories' -> 'chat',
-  '{"inApp": false, "email": false}'::jsonb, 'a person switches chat off');
+  '{"inApp": false, "email": false, "push": false}'::jsonb, 'a person switches chat off');
 select is(pg_temp.call('u-p01', 'select public.notification_preferences_get() as v') -> 'categories' -> 'chat' ->> 'inApp', 'false', 'the choice is stored');
 select ok(tests.throws_code('u-p01', format('select public.notification_preferences_update(%L::jsonb)', jsonb_build_object('categories', pg_temp.cats('chat'), 'digest', 'off')), 'PT422', 'comms.errors.invalidPreferences'), 'preferences without chat are refused with the field error');
 
