@@ -41,11 +41,14 @@ describe('ChapterOfficesPage', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('lets the Chairman record a Treasurer from approved minutes, not the MC', async () => {
+  it('lets the Chairman record a Treasurer from approved minutes, and every chapter office', async () => {
     const { user } = renderOffices('chapter_chairman');
     await table();
+    // owner, 2026-12-28: the Chairman and the MC record every chapter office, not their own
+    expect(await screen.findByRole('button', { name: 'Record Master Councillor' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Record Sentinel' })).toBeVisible();
     expect(
-      screen.queryByRole('button', { name: 'Record Master Councillor' }),
+      screen.queryByRole('button', { name: 'Record Chapter Chairman' }),
     ).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Record Treasurer' }));
     const dialog = await screen.findByRole('dialog', { name: 'Record Treasurer' });

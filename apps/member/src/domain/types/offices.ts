@@ -9,7 +9,7 @@ import type { ID, ISODate, ISODateTime, LocalizedText } from './common';
 
 /**
  * Office codes in the order of the Протокол: the 22 stations, the Organist (317.1(q), not on the
- * template), the Chairman (Advisory Council) and the National Master Councillor.
+ * template), the Chapter Chairman and the National Master Councillor.
  */
 export const OFFICE_CODES = [
   'mc',

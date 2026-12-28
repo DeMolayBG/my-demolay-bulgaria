@@ -85,9 +85,9 @@ select is(pg_temp.why('u-national-officer', pg_temp.rec('ch1', 'sentinel', null,
 select is(pg_temp.why('u-treasurer', pg_temp.rec('ch1', 'sentinel', null, tests.uid('g-act1'), 'minutes', tests.uid('m-ok'))), 'missing_permission', 'the Treasurer: missing_permission');
 select is(pg_temp.why('u-s02', pg_temp.rec('ch1', 'sentinel', null, tests.uid('g-act1'), 'minutes', tests.uid('m-ok'))), 'missing_permission', 'the Senior Councilor: missing_permission');
 select is(pg_temp.why('x-ch2-chairman', pg_temp.rec('ch1', 'scribe', tests.uid('p-adult'), null, 'minutes', tests.uid('m-ok'))), 'scope_not_covered', 'another chapter''s Chairman: scope_not_covered');
-select is(pg_temp.why('u-s01', pg_temp.rec('ch1', 'mc', null, tests.uid('g-act2'), 'minutes', tests.uid('m-ok'))), 'office_not_recordable', 'the MC cannot record the MC');
-select is(pg_temp.why('u-s01', pg_temp.rec('ch1', 'scribe', tests.uid('p-adult'), null, 'minutes', tests.uid('m-ok'))), 'office_not_recordable', 'the MC cannot record the Scribe');
-select is(pg_temp.why('u-advisor', pg_temp.rec('ch1', 'mc', null, tests.uid('g-act2'), 'minutes', tests.uid('m-ok'))), 'office_not_recordable', 'the Chairman cannot record the MC');
+select is(pg_temp.why('u-s01', pg_temp.rec('ch1', 'mc', null, tests.uid('g-act2'), 'minutes', tests.uid('m-draft'))), 'minutes_required', 'the MC records the MC, but only from approved minutes (owner, 2026-12-28)');
+select is(pg_temp.why('u-s01', pg_temp.rec('ch1', 'scribe', tests.uid('p-adult'), null, 'minutes', tests.uid('m-draft'))), 'minutes_required', 'the MC records the Scribe, but only from approved minutes (owner, 2026-12-28)');
+select is(pg_temp.why('u-advisor', pg_temp.rec('ch1', 'mc', null, tests.uid('g-act1'), 'minutes', tests.uid('m-ok'))), 'minutes_required', 'the Chairman records the MC only from minutes electing that person');
 select is(pg_temp.why('u-officer', pg_temp.rec('ch1', 'sentinel', null, tests.uid('g-act1'), 'minutes', tests.uid('m-ok'))), 'office_not_recordable', 'the Scribe cannot record an appointed office');
 select is(pg_temp.why('u-advisor', pg_temp.rec('ch1', 'chairman', null, tests.uid('g-adv'), 'minutes', tests.uid('m-ok'))), 'office_not_recordable', 'only the sysadmin records the Chairman');
 select is(pg_temp.why('u-advisor', pg_temp.rec('ch1', 'treasurer', null, tests.uid('u-advisor'), 'minutes', tests.uid('m-ok'))), 'self_action', 'nobody records himself into an office with a role');
@@ -153,7 +153,7 @@ select is(pg_temp.why('u-admin', format('select public.end_role(%L::uuid, ''Tryi
   (select id from public.role_assignments where user_id = tests.uid('g-act2') and role = 'ch_mc' and ended_at is null))), 'invalid_transition',
   'end_role refuses a role that comes from an office');
 create temp table treas as select id from public.office_terms where office_code = 'treasurer' and closed_on is null;
-select is(pg_temp.why('u-s01', format('select public.end_office(%L::uuid, ''resigned'')', (select id from treas))), 'office_not_recordable', 'the MC cannot end the Treasurer');
+select is(pg_temp.why('u-officer', format('select public.end_office(%L::uuid, ''resigned'')', (select id from treas))), 'office_not_recordable', 'the Scribe cannot end the Treasurer');
 select is(pg_temp.why('u-officer', format('select public.end_office(%L::uuid, ''resigned'')',
   (select id from public.office_terms where office_code = 'mc' and closed_on is null and chapter_id is not null))), 'minutes_required', 'the Scribe ends an elected office only from minutes');
 select is(pg_temp.why('u-advisor', format('select public.end_office(%L::uuid, ''other'', ''no'')', (select id from treas))), 'PT422', '"other" needs a note');

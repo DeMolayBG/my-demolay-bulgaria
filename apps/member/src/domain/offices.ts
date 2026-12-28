@@ -15,13 +15,14 @@ import {
 /**
  * The office catalogue and the pure office rules (M2e.2). The literal list below is the same as the
  * SQL catalogue `app.offices` (band 94, between the `offices:begin` and `offices:end` markers of
- * `20260101940010_governance_tables.sql`); `offices.catalogue.test.ts` compares the two.
+ * `20260101940010_governance_tables.sql`, with the recorders of `20260101940090_governance_recorders_widen.sql`);
+ * `offices.catalogue.test.ts` compares the two.
  * No React, no store: shared with the server later.
  */
 
-const ELECTED: readonly OfficeRecorder[] = ['scribe_from_minutes', 'sysadmin'];
-const BY_MC: readonly OfficeRecorder[] = ['mc', 'sysadmin'];
-const BY_CHAIRMAN: readonly OfficeRecorder[] = ['chairman', 'sysadmin'];
+// Owner, 2026-12-28 (20260101940090): the MC and the Chairman record every chapter office.
+const ELECTED: readonly OfficeRecorder[] = ['scribe_from_minutes', 'mc', 'chairman', 'sysadmin'];
+const BY_LEADERS: readonly OfficeRecorder[] = ['mc', 'chairman', 'sysadmin'];
 const BY_SYSADMIN: readonly OfficeRecorder[] = ['sysadmin'];
 
 function chapterOffice(
@@ -35,7 +36,7 @@ function chapterOffice(
     stationNo,
     level: 'chapter',
     grantsRole: null,
-    recordedBy: BY_MC,
+    recordedBy: BY_LEADERS,
     elected: false,
     ageRule: 'active_member',
     sortOrder,
@@ -52,13 +53,11 @@ export const OFFICES: readonly OfficeDefinition[] = [
   chapterOffice('almoner', 6, 6),
   chapterOffice('treasurer', 7, 7, {
     grantsRole: 'ch_treas',
-    recordedBy: BY_CHAIRMAN,
     ageRule: 'any_member',
   }),
   chapterOffice('orator', 8, 8),
   chapterOffice('scribe', 9, 9, {
     grantsRole: 'ch_sec',
-    recordedBy: BY_CHAIRMAN,
     ageRule: 'adult_or_advisor',
   }),
   chapterOffice('preceptor_1', 10, 10),
@@ -127,6 +126,11 @@ export const STATION_OFFICES: readonly OfficeCode[] = OFFICES.filter(
 /** The capacities that may record the office. */
 export function recordersOf(code: OfficeCode): readonly OfficeRecorder[] {
   return officeDefinition(code).recordedBy;
+}
+
+/** The minutes decision that records the office: elected for the MC, SC and JC, appointed otherwise. */
+export function officeDecisionKind(code: OfficeCode): 'elected' | 'appointed' {
+  return officeDefinition(code).elected ? 'elected' : 'appointed';
 }
 
 /** Exactly one year: the start plus one year minus one day (the SQL check). */
@@ -211,16 +215,8 @@ export function canRecordOffice(
   if (office.grantsRole && input.isSelf) return deny('self_action');
   if (input.viaGap && input.basis === 'gap_answer') return { allowed: true, reason: null };
   if (input.basis !== 'minutes') return deny('minutes_required');
-  const kinds: Array<'elected' | 'appointed'> = [];
-  if (caps.includes('scribe_from_minutes') && office.recordedBy.includes('scribe_from_minutes')) {
-    kinds.push('elected');
-  }
-  if (
-    (caps.includes('mc') && office.recordedBy.includes('mc')) ||
-    (caps.includes('chairman') && office.recordedBy.includes('chairman'))
-  ) {
-    kinds.push('appointed');
-  }
+  // the decision kind follows the office (20260101940090), whichever capacity records it
+  const kinds = [officeDecisionKind(input.officeCode)];
   if (!input.minutesDecide(kinds)) return deny('minutes_required');
   return { allowed: true, reason: null };
 }

@@ -49,9 +49,10 @@ describe('office catalogue', () => {
   });
 
   it('names the recorders per office', () => {
-    expect(recordersOf('mc')).toEqual(['scribe_from_minutes', 'sysadmin']);
-    expect(recordersOf('scribe')).toEqual(['chairman', 'sysadmin']);
-    expect(recordersOf('sentinel')).toEqual(['mc', 'sysadmin']);
+    expect(recordersOf('mc')).toEqual(['scribe_from_minutes', 'mc', 'chairman', 'sysadmin']);
+    expect(recordersOf('scribe')).toEqual(['mc', 'chairman', 'sysadmin']);
+    expect(recordersOf('sentinel')).toEqual(['mc', 'chairman', 'sysadmin']);
+    expect(recordersOf('nat_mc')).toEqual(['sysadmin']);
     expect(recordersOf('chairman')).toEqual(['sysadmin']);
   });
 
@@ -98,9 +99,6 @@ describe('recorder rule (rule 1) in the SQL order', () => {
 
   it('office_not_recordable for the wrong capacity or a sysadmin-only office', () => {
     const chairman = subject({ capacities: ['chairman'] });
-    expect(canRecordOffice(chairman, request({ officeCode: 'mc' })).reason).toBe(
-      'office_not_recordable',
-    );
     expect(canRecordOffice(chairman, request({ officeCode: 'chairman' })).reason).toBe(
       'office_not_recordable',
     );
@@ -108,11 +106,34 @@ describe('recorder rule (rule 1) in the SQL order', () => {
     expect(canRecordOffice(scribe, request({ officeCode: 'sentinel' })).reason).toBe(
       'office_not_recordable',
     );
-    const mc = subject({ capacities: ['mc'] });
-    expect(canRecordOffice(mc, request({ officeCode: 'scribe' })).reason).toBe(
+    expect(canRecordOffice(scribe, request({ officeCode: 'treasurer' })).reason).toBe(
       'office_not_recordable',
     );
-    expect(canRecordOffice(mc, request({ officeCode: 'mc' })).reason).toBe('office_not_recordable');
+  });
+
+  it('lets the MC and the Chairman record every chapter office (owner, 2026-12-28)', () => {
+    for (const capacity of ['mc', 'chairman'] as const) {
+      const leader = subject({ capacities: [capacity] });
+      for (const officeCode of STATION_OFFICES) {
+        expect(canRecordOffice(leader, request({ officeCode })).allowed).toBe(true);
+      }
+    }
+  });
+
+  it('asks the minutes for the decision kind of the office, whoever records it', () => {
+    const seen: string[][] = [];
+    const minutesDecide = (kinds: readonly string[]) => {
+      seen.push([...kinds]);
+      return true;
+    };
+    const mc = subject({ capacities: ['mc'] });
+    canRecordOffice(mc, request({ officeCode: 'sc', minutesDecide }));
+    canRecordOffice(mc, request({ officeCode: 'scribe', minutesDecide }));
+    canRecordOffice(
+      subject({ capacities: ['chairman'] }),
+      request({ officeCode: 'mc', minutesDecide }),
+    );
+    expect(seen).toEqual([['elected'], ['appointed'], ['elected']]);
   });
 
   it('self_action only for offices with access', () => {
