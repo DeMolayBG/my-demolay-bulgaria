@@ -7422,6 +7422,7 @@ export type Database = {
         Returns: Json;
       };
       points_lead_lag: { Args: { p_chapter: string }; Returns: Json };
+      points_my_role: { Args: { p_chapter: string }; Returns: Json };
       points_national_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       points_person: { Args: { p_subject?: string; p_term?: string }; Returns: Json };
       points_plan_set: {
