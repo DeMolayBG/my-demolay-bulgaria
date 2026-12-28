@@ -735,6 +735,7 @@ The design decisions of `docs/milestones/M2f.md`; the owner's answers and the re
 8. **Payments journal (owner, 2026-12-24).** Treasurers get a journal of the payments of their scope: `dues_payments_list` (`payment.read.all`, or `payment.read.chapter` for the own chapter), newest first, filtered by date received, chapter, method, state and ledger, paged under `DUES_PAGE_MAX`. It is the Payments tab of `/treasury`; each row opens the person's ledger and links to the receipt, and the valid totals are shown per ledger. It shows no note or void reason. Like the other dues reads it writes no audit row; the CSV export is the audited copy.
 9. **Old debts are filtered on the server**: `dues_members` takes the state `legacy`, so the Old debts tab pages count only the people with old debts.
 10. **The dues seed runs at a fixed date in the past** (1 December 2026). Its audit rows must not be dated after the rows that the full-stack tests write on the wall clock. The charge run names its own date (5 January 2027).
+
 ## 2026-12-24: M2g.10 role tips, built early (Claude, open to correction by the product owner)
 
 Brought forward before the beta at the owner's request ("why did I not receive a tour as an admin; especially national positions and users with more features and responsibilities should receive tips and a tour on first log in"). It is built ahead of the rest of M2g, so what M2g.10 assumed from M2g.0 is taken here, and each difference from the spec is listed.
