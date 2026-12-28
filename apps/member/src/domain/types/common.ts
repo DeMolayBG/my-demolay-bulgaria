@@ -101,6 +101,11 @@ export const ENTITY_TYPES = [
   'office_term',
   'minutes',
   'chapter_setup',
+  'conversation',
+  'message_report',
+  'comment',
+  'faq_item',
+  'application',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 

@@ -77,6 +77,12 @@ export const PERMISSIONS = [
   'minutes.approve',
   'minutes.ballot.read',
   'chapter.setup.answer',
+  'chat.use',
+  'chat.moderate',
+  'chat.report.review',
+  'comment.create',
+  'help.manage',
+  'application.review',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

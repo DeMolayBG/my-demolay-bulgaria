@@ -20,6 +20,7 @@ export const PERMISSION_GROUPS = [
   'integration',
   'people',
   'governance',
+  'communication',
   'system',
 ] as const;
 export type PermissionGroup = (typeof PERMISSION_GROUPS)[number];
@@ -125,6 +126,12 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'minutes.approve': meta('minutes.approve', 'governance', CONTENT_SCOPES),
   'minutes.ballot.read': meta('minutes.ballot.read', 'governance', CONTENT_SCOPES),
   'chapter.setup.answer': meta('chapter.setup.answer', 'governance', CONTENT_SCOPES),
+  'chat.use': meta('chat.use', 'communication', SELF_ONLY),
+  'chat.moderate': meta('chat.moderate', 'communication', CONTENT_SCOPES),
+  'chat.report.review': meta('chat.report.review', 'communication', SYSTEM_ONLY),
+  'comment.create': meta('comment.create', 'communication', SELF_ONLY),
+  'help.manage': meta('help.manage', 'helpdesk', SYSTEM_ONLY),
+  'application.review': meta('application.review', 'people', CONTENT_SCOPES),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

@@ -371,13 +371,16 @@
       "sync": "Registry import",
       "people": "People",
       "waves": "Waves",
-      "chapterQuestionnaire": "Chapter questionnaire"
+      "chapterQuestionnaire": "Chapter questionnaire",
+      "reports": "Reports"
     },
     "verification": "Account verification",
     "invitations": "Invitations",
     "dues": "Dues",
     "treasury": "Treasury",
-    "minutes": "Minutes"
+    "minutes": "Minutes",
+    "messages": "Messages",
+    "applications": "Applications"
   },
   "chapterTerm": {
     "singular": "Chapter",
@@ -487,7 +490,8 @@
       "payments": "Payments",
       "helpdesk": "Helpdesk",
       "people": "People",
-      "governance": "Chapter governance"
+      "governance": "Chapter governance",
+      "communication": "Messages and comments"
     },
     "items": {
       "feed": {
@@ -809,6 +813,40 @@
             "description": "See the candidate names and results of a ballot in the minutes."
           }
         }
+      },
+      "chat": {
+        "use": {
+          "label": "Use messages",
+          "description": "Send private messages and take part in the chapter and national groups."
+        },
+        "moderate": {
+          "label": "Moderate group chats",
+          "description": "Hide messages and mute members in a group chat. Every action is audited."
+        },
+        "report": {
+          "review": {
+            "label": "Review message reports",
+            "description": "See reports and read a reported conversation. Every reading is audited."
+          }
+        }
+      },
+      "comment": {
+        "create": {
+          "label": "Comment on posts",
+          "description": "Comment on the posts you can read."
+        }
+      },
+      "help": {
+        "manage": {
+          "label": "Manage the help center",
+          "description": "Edit the questions and answers of the help center and the support address."
+        }
+      },
+      "application": {
+        "review": {
+          "label": "Review membership applications",
+          "description": "Work an application through the readings, the interview, the ballot and initiation."
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -897,7 +935,8 @@
     "chapter": "Chapter",
     "approvals": "Approvals",
     "account": "Account",
-    "system": "System"
+    "system": "System",
+    "chat": "Messages and comments"
   },
   "digest": {
     "off": "Off",
@@ -979,7 +1018,12 @@
     "setting": "Setting",
     "office_term": "Office term",
     "minutes": "Minutes",
-    "chapter_setup": "Chapter answer"
+    "chapter_setup": "Chapter answer",
+    "conversation": "Conversation",
+    "message_report": "Message report",
+    "comment": "Comment",
+    "faq_item": "Help center question",
+    "application": "Membership application"
   },
   "auditActions": {
     "auth": {
@@ -1164,6 +1208,42 @@
       "answered": "Answered a chapter question",
       "applied": "Applied a chapter answer",
       "rejected": "Rejected a chapter answer"
+    },
+    "chat": {
+      "conversation_reported": "Reported a conversation",
+      "report_read": "Read a reported conversation",
+      "report_closed": "Closed a report",
+      "message_hidden": "Hid a group message",
+      "message_unhidden": "Showed a group message again",
+      "member_muted": "Muted a member in a group",
+      "member_unmuted": "Unmuted a member in a group"
+    },
+    "comment": {
+      "hidden": "Hid a comment",
+      "unhidden": "Showed a comment again"
+    },
+    "faq": {
+      "created": "Added a help center question",
+      "updated": "Edited a help center question",
+      "deleted": "Deleted a help center question",
+      "reordered": "Reordered the help center"
+    },
+    "setting": {
+      "changed": "Changed a setting"
+    },
+    "application": {
+      "submitted": "Received a membership application",
+      "updated": "Corrected an application",
+      "review_started": "Started reviewing an application",
+      "step_recorded": "Recorded an application step",
+      "marked_ready": "Marked an application ready for the ballot",
+      "ballot_recorded": "Recorded the ballot of an application",
+      "initiated": "Initiated a candidate",
+      "withdrawn": "Withdrew an application",
+      "restricted_viewed": "Viewed the confidential part of an application"
+    },
+    "calendar": {
+      "imported": "Imported the chapter calendar"
     }
   },
   "languages": {
