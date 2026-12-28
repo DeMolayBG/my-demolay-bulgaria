@@ -80,6 +80,12 @@ const shortId = (value: unknown): string | null =>
 const cents = (value: unknown): number | null =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 
+const uuidOf = (value: unknown): string | null =>
+  typeof value === 'string' &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)
+    ? value
+    : null;
+
 const currencyOf = (value: unknown): string | null =>
   typeof value === 'string' && /^[a-z]{3}$/i.test(value) ? value.toUpperCase() : null;
 
@@ -117,7 +123,35 @@ export function parseStripeEvent(raw: string): ProviderEvent | null {
         amountCents: cents(object.amount_total),
         currency: currencyOf(object.currency),
         providerRef: shortId(object.payment_intent),
+        subscriptionId: object.mode === 'subscription' ? shortId(object.subscription) : null,
       };
+    }
+    case 'invoice.paid':
+    case 'invoice.payment_succeeded': {
+      const invoiceId = shortId(object.id);
+      if (!invoiceId) return null;
+      // API versions from 2025-03-31 carry the subscription under `parent.subscription_details`;
+      // older ones carry `subscription` and `subscription_details` on the invoice itself.
+      const details =
+        record(record(object.parent)?.subscription_details) ?? record(object.subscription_details);
+      const subscriptionId = shortId(details?.subscription) ?? shortId(object.subscription);
+      // an invoice of no subscription is not a monthly donation
+      if (!subscriptionId) return { kind: 'ignored', eventId, type, reason: 'unhandled_type' };
+      return {
+        kind: 'invoice_paid',
+        eventId,
+        type,
+        invoiceId,
+        subscriptionId,
+        sessionHint: uuidOf(record(details?.metadata)?.sessionId),
+        amountCents: cents(object.amount_paid),
+        currency: currencyOf(object.currency),
+      };
+    }
+    case 'customer.subscription.deleted': {
+      const subscriptionId = shortId(object.id);
+      if (!subscriptionId) return null;
+      return { kind: 'subscription_ended', eventId, type, subscriptionId };
     }
     case 'checkout.session.expired': {
       const providerSessionId = shortId(object.id);
@@ -138,19 +172,26 @@ export function parseStripeEvent(raw: string): ProviderEvent | null {
   }
 }
 
-/** The form Stripe's API takes: one line item whose amount is the SQL amount, nothing from the client. */
+/**
+ * The form Stripe's API takes: one line item whose amount is the SQL amount, nothing from the client.
+ * In subscription mode (a monthly donation) the price recurs every month and the session id goes on the
+ * subscription's metadata (Stripe refuses `payment_intent_data` there), so every invoice names it.
+ */
 export function stripeCheckoutForm(input: CheckoutInput): URLSearchParams {
+  const subscription = input.mode === 'subscription';
   const form = new URLSearchParams();
-  form.set('mode', 'payment');
+  form.set('mode', subscription ? 'subscription' : 'payment');
   form.set('success_url', input.successUrl);
   form.set('cancel_url', input.cancelUrl);
   form.set('client_reference_id', input.sessionId);
   form.set('metadata[sessionId]', input.sessionId);
-  form.set('payment_intent_data[metadata][sessionId]', input.sessionId);
+  if (subscription) form.set('subscription_data[metadata][sessionId]', input.sessionId);
+  else form.set('payment_intent_data[metadata][sessionId]', input.sessionId);
   form.set('line_items[0][quantity]', '1');
   form.set('line_items[0][price_data][currency]', input.currency.toLowerCase());
   form.set('line_items[0][price_data][unit_amount]', String(input.amountCents));
   form.set('line_items[0][price_data][product_data][name]', input.description);
+  if (subscription) form.set('line_items[0][price_data][recurring][interval]', 'month');
   if (input.expiresAt !== undefined) form.set('expires_at', String(input.expiresAt));
   if (input.locale) form.set('locale', input.locale);
   return form;
@@ -193,6 +234,30 @@ export function stripePaymentProvider(config: StripeConfig, deps: HttpDeps): Pay
       const providerSessionId = shortId(body?.id);
       if (!response.ok || !providerSessionId || !/^https:\/\//.test(url)) throw unavailable();
       return { url, providerSessionId };
+    },
+    async cancelSubscription(providerSubscriptionId): Promise<void> {
+      if (!shortId(providerSubscriptionId)) throw unavailable();
+      let response: Response;
+      try {
+        response = await deps.fetch(
+          `${STRIPE_API}/subscriptions/${encodeURIComponent(providerSubscriptionId)}`,
+          {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${config.secretKey}` },
+            signal: AbortSignal.timeout(deps.timeoutMs ?? 8000),
+          },
+        );
+      } catch {
+        throw unavailable();
+      }
+      let body: Record<string, unknown> | undefined;
+      try {
+        body = record(await response.json());
+      } catch {
+        body = undefined;
+      }
+      // a subscription Stripe no longer knows (404) counts as stopped: no month can be charged
+      if (response.ok ? body?.status !== 'canceled' : response.status !== 404) throw unavailable();
     },
     async verifyWebhook(rawBody, headers: HeaderBag, nowMs): Promise<WebhookVerdict> {
       const signature = await verifyStripeSignature({

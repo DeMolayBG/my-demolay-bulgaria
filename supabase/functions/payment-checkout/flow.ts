@@ -4,13 +4,16 @@
  * The function reads the session back with the caller's own token (`dues_checkout_session`: only
  * the account that prepared it, only while it is pending), asks the provider for the hosted page
  * and attaches the provider's session id with the service key. It never takes an amount from the
- * client and never sees card data.
+ * client and never sees card data. A donation (`purpose: 'donation'`, owner 2026-12-29) takes the same
+ * path with `donation_checkout_session` and `service_donation_session_attach`; a monthly donation opens
+ * the hosted page in subscription mode.
  */
 import {
   paymentCheckoutRequestSchema,
   type PaymentCheckoutResponse,
 } from '../../contracts/functions.ts';
 import { duesCheckoutSessionSchema } from '../../contracts/dues.ts';
+import { donationCheckoutSessionSchema } from '../../contracts/donations.ts';
 import type { Config } from '../_shared/core/config.ts';
 import { EdgeError } from '../_shared/core/errors.ts';
 import { providerDisabled, type PaymentProvider } from '../_shared/core/providers/payments.ts';
@@ -34,6 +37,32 @@ export interface CheckoutDeps {
   provider: (config: Config) => PaymentProvider;
   now?: () => number;
   write?: (line: string) => void;
+}
+
+/** Where the hosted page sends a donor back: the donation page, built from APP_ORIGINS only. */
+export function donationReturnUrls(
+  config: Pick<Config, 'appBaseUrl'>,
+  session: { sessionId: string },
+): { successUrl: string; cancelUrl: string } {
+  const page = (outcome: 'success' | 'cancelled') => {
+    const url = new URL('/donate', config.appBaseUrl);
+    url.searchParams.set('checkout', outcome);
+    url.searchParams.set('session', session.sessionId);
+    return url.toString();
+  };
+  return { successUrl: page('success'), cancelUrl: page('cancelled') };
+}
+
+/** What the provider needs of a prepared session, dues or donation, as SQL fixed it. */
+interface PreparedCheckout {
+  sessionId: string;
+  amountCents: number;
+  currency: 'EUR';
+  reference: string;
+  description: string;
+  mode: 'payment' | 'subscription';
+  expiresAt: string;
+  urls: { successUrl: string; cancelUrl: string };
 }
 
 /** Where the hosted page sends the payer back: the payer page of the person, built from APP_ORIGINS only. */
@@ -84,38 +113,82 @@ export function paymentCheckoutHandler(env: Env, deps: CheckoutDeps) {
         now,
       );
 
-      const parsed = duesCheckoutSessionSchema.safeParse(
-        await callRpc(deps.user(req), 'dues_checkout_session', { p_session: body.sessionId }),
-      );
-      if (!parsed.success) {
-        log.error('session_unexpected');
-        throw new EdgeError('edgeErrors.errors.serverError', 500);
+      let prepared: PreparedCheckout;
+      if (body.purpose === 'donation') {
+        const parsed = donationCheckoutSessionSchema.safeParse(
+          await callRpc(deps.user(req), 'donation_checkout_session', { p_session: body.sessionId }),
+        );
+        if (!parsed.success) {
+          log.error('session_unexpected');
+          throw new EdgeError('edgeErrors.errors.serverError', 500);
+        }
+        const session = parsed.data;
+        prepared = {
+          sessionId: session.sessionId,
+          amountCents: session.amountCents,
+          currency: session.currency,
+          reference: 'DM-DON',
+          description:
+            session.kind === 'monthly'
+              ? 'Месечно дарение / Monthly donation'
+              : 'Дарение / Donation',
+          mode: session.kind === 'monthly' ? 'subscription' : 'payment',
+          expiresAt: session.expiresAt,
+          urls: donationReturnUrls(config, session),
+        };
+      } else {
+        const parsed = duesCheckoutSessionSchema.safeParse(
+          await callRpc(deps.user(req), 'dues_checkout_session', { p_session: body.sessionId }),
+        );
+        if (!parsed.success) {
+          log.error('session_unexpected');
+          throw new EdgeError('edgeErrors.errors.serverError', 500);
+        }
+        const session = parsed.data;
+        prepared = {
+          sessionId: session.sessionId,
+          amountCents: session.amountCents,
+          currency: session.currency,
+          reference: session.reference,
+          description:
+            session.ledger === 'legacy'
+              ? `Стари задължения / Old debts ${session.reference}`
+              : `Членски внос / Membership dues ${session.reference}`,
+          mode: 'payment',
+          expiresAt: session.expiresAt,
+          urls: returnUrls(config, session),
+        };
       }
-      const session = parsed.data;
       const nowS = Math.floor(now() / 1000);
-      const expiresS = Math.floor(Date.parse(session.expiresAt) / 1000);
+      const expiresS = Math.floor(Date.parse(prepared.expiresAt) / 1000);
       if (!(expiresS - nowS >= MIN_LIFETIME_S)) {
         // Too little time left for a hosted page: the app prepares a new session.
         throw new EdgeError('dues.errors.sessionState', 409);
       }
 
       const checkout = await provider.createCheckout({
-        sessionId: session.sessionId,
-        amountCents: session.amountCents,
-        currency: session.currency,
-        reference: session.reference,
-        description:
-          session.ledger === 'legacy'
-            ? `Стари задължения / Old debts ${session.reference}`
-            : `Членски внос / Membership dues ${session.reference}`,
-        ...returnUrls(config, session),
+        sessionId: prepared.sessionId,
+        amountCents: prepared.amountCents,
+        currency: prepared.currency,
+        reference: prepared.reference,
+        description: prepared.description,
+        mode: prepared.mode,
+        ...prepared.urls,
         expiresAt: Math.min(expiresS, nowS + MAX_LIFETIME_S),
       });
-      await callRpc(service, 'service_dues_session_attach', {
-        p_session: session.sessionId,
+      const attach =
+        body.purpose === 'donation'
+          ? 'service_donation_session_attach'
+          : 'service_dues_session_attach';
+      await callRpc(service, attach, {
+        p_session: prepared.sessionId,
         p_provider_session_id: checkout.providerSessionId,
       });
-      log.info('checkout_started', { sessionId: session.sessionId, provider: provider.name });
+      log.info('checkout_started', {
+        sessionId: prepared.sessionId,
+        provider: provider.name,
+        purpose: body.purpose ?? 'dues',
+      });
       return { url: checkout.url };
     },
   );
