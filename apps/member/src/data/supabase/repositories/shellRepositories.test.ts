@@ -62,7 +62,7 @@ describe('all 27 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(193);
+    expect(count).toBe(206);
   });
 
   const implemented = new Set([
@@ -274,6 +274,19 @@ describe('all 27 repositories', () => {
     'offices.recordOffice',
     'offices.endOffice',
     'offices.correctTerm',
+    'minutes.list',
+    'minutes.get',
+    'minutes.save',
+    'minutes.submit',
+    'minutes.returnToDraft',
+    'minutes.approve',
+    'minutes.reopen',
+    'minutes.approveExcuse',
+    'minutes.absenceFlags',
+    'chapterSetup.gaps',
+    'chapterSetup.answer',
+    'chapterSetup.review',
+    'chapterSetup.defer',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

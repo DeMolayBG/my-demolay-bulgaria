@@ -1,0 +1,40 @@
+{
+  "chapterSetup": {
+    "title": "About your chapter",
+    "description": "Tell us who holds the offices the app does not know yet. Answer what you know and skip the rest.",
+    "question": "Who is your {{office}}?",
+    "options": {
+      "skip": "Skip for now",
+      "vacant": "Nobody at the moment",
+      "unknown": "I do not know"
+    },
+    "noAccount": "{{name}} (no account yet)",
+    "count": "{{count}} questions",
+    "nothing": "The app knows every office of your chapter. Thank you.",
+    "submit": "Save answers",
+    "later": "Ask me later",
+    "laterLeft": "You can put this off {{count}} more times.",
+    "laterUsed": "You have put this off three times. The card stays on My Chapter until you answer.",
+    "saved": "Answers saved.",
+    "savedPending": "Answers saved. Some wait for the Chairman's review.",
+    "noneChosen": "Choose an answer for at least one question, or ask later.",
+    "card": {
+      "title": "About your chapter",
+      "description": "Some offices of your chapter are not on record yet. It takes a minute.",
+      "open": "Answer the questions"
+    },
+    "review": {
+      "title": "Answers to review",
+      "description": "Answers about the chapter's officers that wait for you. Applying one records the office.",
+      "empty": "Nothing to review.",
+      "answer": "{{office}}: {{name}}",
+      "answeredBy": "Answered by {{name}}",
+      "apply": "Apply",
+      "reject": "Reject",
+      "applyLabel": "Apply the answer for {{office}}",
+      "rejectLabel": "Reject the answer for {{office}}",
+      "applied": "Answer applied. The office is recorded.",
+      "rejected": "Answer rejected. Nothing changed."
+    }
+  }
+}

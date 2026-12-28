@@ -18,7 +18,14 @@ export interface WelcomeContext {
   extras?: ReadonlyArray<{ id: ExtraStepId; after: 'enrichment' }>;
 }
 
-export type ExtraStepId = 'chapter';
+export type ExtraStepId = 'chapter' | 'chapter_setup';
+
+/**
+ * Extra steps that are not stored by `claim_set_step` (M2e.5 keeps its own progress in
+ * `chapter_setup_progress`, DECISIONS M2e item 5): they follow in the URL (`?step=`) and a resume
+ * skips them; the My Chapter card stays.
+ */
+export const LOCAL_STEPS: readonly WelcomeStepId[] = ['chapter_setup'];
 /** `missing` is shown inside the stored `confirm` step. */
 export type WelcomeStepId =
   'confirm' | 'missing' | 'birthcheck' | 'photo' | 'enrichment' | ExtraStepId | 'questionnaire';
