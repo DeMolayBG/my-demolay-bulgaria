@@ -83,7 +83,9 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
   expect(problems).toEqual([]);
 });
 
-test('a member gets the short member tour; Escape marks nothing, Open moves on', async ({ page }) => {
+test('a member gets the short member tour; Escape marks nothing, Open moves on', async ({
+  page,
+}) => {
   const problems = collectConsoleProblems(page);
   await signIn(page, 'member.demo', 'Demo!Member2026');
 
