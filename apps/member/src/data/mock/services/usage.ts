@@ -35,7 +35,10 @@ export interface UsageCell {
 export function rangeBounds(from: string, to: string): { lo: number; hi: number } {
   const [y, m, d] = to.split('-').map(Number);
   const next = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + 1)).toISOString().slice(0, 10);
-  return { lo: Date.parse(sofiaWallTimeToIso(from, '00:00')), hi: Date.parse(sofiaWallTimeToIso(next, '00:00')) };
+  return {
+    lo: Date.parse(sofiaWallTimeToIso(from, '00:00')),
+    hi: Date.parse(sofiaWallTimeToIso(next, '00:00')),
+  };
 }
 
 /** Every day from `from` to `to`, inclusive. */
@@ -71,7 +74,16 @@ export function usageCells(
     chapterId: ID | null,
   ) => {
     if (!includeMinors && isMinor) return;
-    const key = [day, kind, featureKey, chapterId, session.countryCode, session.city, session.deviceClass, isMinor].join('|');
+    const key = [
+      day,
+      kind,
+      featureKey,
+      chapterId,
+      session.countryCode,
+      session.city,
+      session.deviceClass,
+      isMinor,
+    ].join('|');
     let cell = cells.get(key);
     if (!cell) {
       cell = {
@@ -104,7 +116,16 @@ export function usageCells(
     const t = Date.parse(e.occurredAt);
     const s = byId.get(e.sessionId);
     if (!s || t < lo || t >= hi) continue;
-    add(toSofiaDateKey(e.occurredAt), e.kind, e.featureKey, s, e.isMinor, e.userId, e.sessionId, e.chapterId);
+    add(
+      toSofiaDateKey(e.occurredAt),
+      e.kind,
+      e.featureKey,
+      s,
+      e.isMinor,
+      e.userId,
+      e.sessionId,
+      e.chapterId,
+    );
   }
   return [...cells.values()].map(({ userSet, sessionSet, ...cell }) => ({
     ...cell,

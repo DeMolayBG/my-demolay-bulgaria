@@ -27,7 +27,11 @@ export interface UsageRepository {
    * POST /rpc/usage_breakdown — one dimension over the range (the events of `feature`, when given).
    * @throws ForbiddenError without analytics.read; ValidationError for a bad range or dimension.
    */
-  breakdown(dimension: UsageDimension, range: UsageRange, feature?: string): Promise<UsageBreakdown>;
+  breakdown(
+    dimension: UsageDimension,
+    range: UsageRange,
+    feature?: string,
+  ): Promise<UsageBreakdown>;
 
   /**
    * POST /rpc/usage_user_detail — one person's sign-ins (full IP), features and last visit. Audited.

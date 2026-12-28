@@ -1,0 +1,113 @@
+{
+  "adminUsage": {
+    "description": "Who uses the app, when, from where and which features. Every figure is shown, even for one person.",
+    "retention": "Sign-ins and feature use are kept 12 months, then only totals remain. Nothing is stored on the device and no outside service is used.",
+    "auditedNotice": "Opening this view is recorded in the audit log.",
+    "empty": "No usage in this period.",
+    "unknown": "Not known",
+    "noChapter": "No chapter (national)",
+    "allFeatures": "All features",
+    "featureSplit": "{{feature}} by chapter",
+    "countDays_one": "{{count}} day, {{users}} active people",
+    "countDays_other": "{{count}} days, {{users}} active people",
+    "countRows_one": "{{count}} row",
+    "countRows_other": "{{count}} rows",
+    "views": {
+      "label": "View",
+      "overview": "Overview",
+      "features": "Features",
+      "chapters": "Chapters",
+      "cities": "Cities",
+      "where": "Where from",
+      "users": "Per person"
+    },
+    "presets": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days",
+      "12m": "12 months",
+      "custom": "Custom"
+    },
+    "filters": {
+      "period": "Period",
+      "from": "From",
+      "to": "To",
+      "apply": "Show",
+      "includeMinors": "Include members under 18",
+      "rangeHint": "At most {{days}} days."
+    },
+    "tiles": {
+      "logins": "Sign-ins",
+      "users": "Active people",
+      "events": "Feature uses"
+    },
+    "series": {
+      "title": "Daily active people",
+      "summary": "{{days}} days; the busiest day was {{peakDay}} with {{peak}} people.",
+      "showTable": "Show as a table",
+      "hideTable": "Hide the table"
+    },
+    "top": {
+      "features": "Top features",
+      "chapters": "Top chapters",
+      "cities": "Top cities",
+      "eventsUsers": "{{events}} uses by {{users}} people",
+      "loginsUsers": "{{logins}} sign-ins by {{users}} people"
+    },
+    "columns": {
+      "day": "Day",
+      "users": "People",
+      "events": "Uses",
+      "sessions": "Sign-ins",
+      "logins": "Sign-ins",
+      "activity": "Activity",
+      "time": "Time",
+      "member": "Member",
+      "place": "Place",
+      "device": "Device",
+      "ip": "IP address"
+    },
+    "dimensions": {
+      "feature": "Feature",
+      "chapter": "Chapter",
+      "city": "City",
+      "country": "Country"
+    },
+    "devices": {
+      "phone": "Phone",
+      "tablet": "Tablet",
+      "desktop": "Computer",
+      "other": "Other"
+    },
+    "actions": {
+      "calendar": "Calendar subscription",
+      "resourceDownload": "Library download",
+      "resourceSubmit": "Library upload",
+      "parentPost": "Parents' post"
+    },
+    "where": {
+      "mapTitle": "Sign-ins by country",
+      "mapList": "Sign-ins by country, as a list",
+      "mapItem": "{{country}}: {{sessions}}",
+      "recentTitle": "Recent sign-ins",
+      "attribution": "Location by {{source}} ({{version}}), licensed CC BY 4.0.",
+      "attributionDefault": "Location is approximate, from a self-hosted IP database (DB-IP, CC BY 4.0)."
+    },
+    "users": {
+      "title": "Per person",
+      "search": "Search by name",
+      "found_one": "{{count}} person found",
+      "found_other": "{{count}} people found"
+    },
+    "drawer": {
+      "title": "Usage of one person",
+      "chapter": "Chapter",
+      "lastSeen": "Last seen",
+      "never": "Never",
+      "sessions": "Sign-ins",
+      "signIns": "Sign-ins in this period",
+      "features": "Features used",
+      "ip": "IP {{ip}}"
+    }
+  }
+}

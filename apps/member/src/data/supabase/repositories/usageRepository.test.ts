@@ -36,7 +36,13 @@ describe('usage', () => {
   it('breakdown, userDetail, recentSessions and track name their parameters', async () => {
     const fake = createFakeSupabase({
       rpc: {
-        usage_breakdown: { dimension: 'city', from: '2026-06-01', to: '2026-06-02', feature: null, rows: [] },
+        usage_breakdown: {
+          dimension: 'city',
+          from: '2026-06-01',
+          to: '2026-06-02',
+          feature: null,
+          rows: [],
+        },
         usage_recent_sessions: { items: [], nextBefore: null },
         record_usage_events: 1,
       },
@@ -51,7 +57,10 @@ describe('usage', () => {
       p_include_minors: true,
     });
     await repo.recentSessions(10);
-    expect(fake.rpcCalls('usage_recent_sessions')[0]?.args).toEqual({ p_limit: 10, p_before: null });
+    expect(fake.rpcCalls('usage_recent_sessions')[0]?.args).toEqual({
+      p_limit: 10,
+      p_before: null,
+    });
     expect(await repo.track('s-1', [{ kind: 'page', key: 'news' }])).toBe(1);
     expect(fake.rpcCalls('record_usage_events')[0]?.args).toEqual({
       p_session_id: 's-1',
@@ -63,7 +72,12 @@ describe('usage', () => {
     const fake = createFakeSupabase({
       rpc: {
         usage_overview: () =>
-          fail({ code: 'PT403', message: 'usageDb.errors.forbidden', details: null, hint: 'permission_denied' }),
+          fail({
+            code: 'PT403',
+            message: 'usageDb.errors.forbidden',
+            details: null,
+            hint: 'permission_denied',
+          }),
         usage_breakdown: () =>
           fail({
             code: 'PT422',
@@ -74,9 +88,11 @@ describe('usage', () => {
       },
     });
     const repo = createSupabaseUsageRepository(fake.deps);
-    await expect(repo.overview({ from: '2026-06-01', to: '2026-06-02' })).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(repo.breakdown('city', { from: '2026-06-01', to: '2026-06-02' })).rejects.toBeInstanceOf(
-      ValidationError,
+    await expect(repo.overview({ from: '2026-06-01', to: '2026-06-02' })).rejects.toBeInstanceOf(
+      ForbiddenError,
     );
+    await expect(
+      repo.breakdown('city', { from: '2026-06-01', to: '2026-06-02' }),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 });

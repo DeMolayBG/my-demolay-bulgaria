@@ -15,13 +15,36 @@ export const USAGE_SEED_DAYS = 90;
 
 export const USAGE_CITIES = [
   { countryCode: 'BG', region: 'Sofia City', city: 'Sofia', lat: 42.7, lon: 23.32, net: '192.0.2' },
-  { countryCode: 'BG', region: 'Plovdiv', city: 'Plovdiv', lat: 42.14, lon: 24.75, net: '198.51.100' },
-  { countryCode: 'RO', region: 'Bucharest', city: 'Bucharest', lat: 44.43, lon: 26.1, net: '203.0.113' },
+  {
+    countryCode: 'BG',
+    region: 'Plovdiv',
+    city: 'Plovdiv',
+    lat: 42.14,
+    lon: 24.75,
+    net: '198.51.100',
+  },
+  {
+    countryCode: 'RO',
+    region: 'Bucharest',
+    city: 'Bucharest',
+    lat: 44.43,
+    lon: 26.1,
+    net: '203.0.113',
+  },
   { countryCode: 'GR', region: 'Attica', city: 'Athens', lat: 37.98, lon: 23.73, net: '203.0.113' },
   { countryCode: 'DE', region: 'Berlin', city: 'Berlin', lat: 52.52, lon: 13.4, net: '198.51.100' },
 ] as const;
 
-const FEATURES = ['home', 'news', 'events', 'eventDetail', 'resources', 'chapter', 'profile', 'notifications'];
+const FEATURES = [
+  'home',
+  'news',
+  'events',
+  'eventDetail',
+  'resources',
+  'chapter',
+  'profile',
+  'notifications',
+];
 const ACTIONS = ['resourceDownload', 'resourceSubmit', 'search'];
 const DEVICES = [
   { deviceClass: 'phone', uaFamily: 'Safari' },

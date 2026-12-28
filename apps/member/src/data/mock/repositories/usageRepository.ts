@@ -33,8 +33,10 @@ function checkRange(range: Pick<UsageRange, 'from' | 'to'>): void {
   if (!range || !ok.test(range.from) || !ok.test(range.to) || range.from > range.to) {
     throw new ValidationError({ range: 'usageDb.errors.invalidRange' });
   }
-  const days = (Date.parse(`${range.to}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / 86_400_000;
-  if (days > USAGE_MAX_RANGE_DAYS) throw new ValidationError({ range: 'usageDb.errors.invalidRange' });
+  const days =
+    (Date.parse(`${range.to}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / 86_400_000;
+  if (days > USAGE_MAX_RANGE_DAYS)
+    throw new ValidationError({ range: 'usageDb.errors.invalidRange' });
 }
 
 const rows = () => ({ sessions: db.list('usageSessions'), events: db.list('usageEvents') });
@@ -48,7 +50,14 @@ export function createMockUsageRepository(): UsageRepository {
         checkRange(range);
         const { sessions, events } = rows();
         return {
-          ...buildOverview(sessions, events, range.from, range.to, range.includeMinors ?? true, chapterName),
+          ...buildOverview(
+            sessions,
+            events,
+            range.from,
+            range.to,
+            range.includeMinors ?? true,
+            chapterName,
+          ),
           geo: { ...DEMO_GEO, loadedAt: clock.nowIso() },
         };
       }),
@@ -90,7 +99,11 @@ export function createMockUsageRepository(): UsageRepository {
             features.set(e.featureKey, (features.get(e.featureKey) ?? 0) + 1);
           }
         }
-        const lastSeen = own.map((s) => s.lastSeenAt).sort().at(-1) ?? null;
+        const lastSeen =
+          own
+            .map((s) => s.lastSeenAt)
+            .sort()
+            .at(-1) ?? null;
         const result = {
           member: personRef(userId),
           chapterId: member.chapterId,
@@ -154,7 +167,11 @@ export function createMockUsageRepository(): UsageRepository {
         if (recent.length >= 10) throw new ConflictError('usageDb.errors.rateLimited');
         const birth = member?.private.birthDate ?? null;
         const adultFrom = birth
-          ? Date.UTC(Number(birth.slice(0, 4)) + 18, Number(birth.slice(5, 7)) - 1, Number(birth.slice(8, 10)))
+          ? Date.UTC(
+              Number(birth.slice(0, 4)) + 18,
+              Number(birth.slice(5, 7)) - 1,
+              Number(birth.slice(8, 10)),
+            )
           : Infinity;
         // The demo has no server: no address, no city (the edge function reads both in production).
         const row = db.upsert('usageSessions', {
@@ -192,7 +209,10 @@ export function createMockUsageRepository(): UsageRepository {
         if (events.length > 20) throw new ConflictError('usageDb.errors.rateLimited');
         let stored = 0;
         for (const event of events) {
-          if (!['page', 'feature'].includes(event.kind) || !/^[a-zA-Z][a-zA-Z0-9]{1,39}$/.test(event.key)) {
+          if (
+            !['page', 'feature'].includes(event.kind) ||
+            !/^[a-zA-Z][a-zA-Z0-9]{1,39}$/.test(event.key)
+          ) {
             continue;
           }
           db.upsert('usageEvents', {
