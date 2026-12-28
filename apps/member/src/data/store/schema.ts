@@ -73,6 +73,14 @@ import type {
 } from '@/domain/types/dues';
 import type { OfficeTerm } from '@/domain/types/offices';
 import type {
+  PointsCapacity,
+  PointsCategory,
+  PointsCategoryCode,
+  PointsSource,
+  PointsTactic,
+  PointsVoteCapacity,
+} from '@/domain/types/points';
+import type {
   MinutesAgenda,
   MinutesAttendanceStatus,
   MinutesBallotInput,
@@ -92,7 +100,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 25;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -573,6 +581,99 @@ export interface DuesLedgerRow {
   state: DuesState;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Brothers' points (M2k). One record holds the ledger, the proposals, the closes, the plans and the contacts: the engine
+// in `data/mock/services/points.ts` is a set of functions over it, the way the SQL band 99 is a set over its tables.
+// ---------------------------------------------------------------------------------------------
+
+export interface PointsEntryRow {
+  id: ID;
+  /** The brother: his registry record, else his account. */
+  subjectId: ID;
+  chapterId: ID;
+  termId: ID;
+  categoryCode: PointsCategoryCode;
+  activityDate: ISODate;
+  bookedMonth: ISODate;
+  cycle: number;
+  basePoints: number;
+  multiplier: 1 | 2;
+  points: number;
+  kind: 'award' | 'reversal';
+  reversesId: ID | null;
+  source: PointsSource;
+  sourceRef: ID | null;
+  reason: string | null;
+  giverCapacity: PointsVoteCapacity | null;
+  /** Null for the automatic rows. */
+  createdBy: ID | null;
+  createdAt: ISODateTime;
+}
+
+export interface PointsProposalRow {
+  id: ID;
+  chapterId: ID;
+  termId: ID;
+  subjectId: ID;
+  kind: 'exceptional' | 'after_close_award' | 'after_close_reversal';
+  categoryCode: PointsCategoryCode;
+  points: number;
+  reason: string;
+  activityDate: ISODate;
+  reversesId: ID | null;
+  proposedBy: ID;
+  proposerCapacity: PointsVoteCapacity;
+  state: 'open' | 'approved' | 'rejected' | 'withdrawn' | 'expired';
+  entryId: ID | null;
+  createdAt: ISODateTime;
+  decidedAt: ISODateTime | null;
+}
+
+export interface PointsVoteRow {
+  proposalId: ID;
+  seat: PointsCapacity;
+  capacity: PointsVoteCapacity;
+  userId: ID;
+  vote: 'approve' | 'reject';
+  reason: string | null;
+  votedAt: ISODateTime;
+}
+
+export interface PointsLedgerState {
+  catalogue: PointsCategory[];
+  catalogueVersions: Array<{
+    version: number;
+    effectiveFrom: ISODate;
+    changedBy: ID | null;
+    reason: string;
+  }>;
+  entries: PointsEntryRow[];
+  /** Automatic sources waiting for an MC term that covers their date. */
+  pending: Array<{ source: 'minutes' | 'attendance'; ref: ID }>;
+  proposals: PointsProposalRow[];
+  votes: PointsVoteRow[];
+  closes: Array<{ chapterId: ID; month: ISODate; closedAt: ISODateTime; closedBy: ID | null }>;
+  plans: Array<{
+    chapterId: ID;
+    termId: ID;
+    weekStart: ISODate;
+    tactics: PointsTactic[];
+    updatedBy: ID;
+    updatedAt: ISODateTime;
+  }>;
+  contacts: Array<{ chapterId: ID; subjectId: ID; contactedOn: ISODate; contactedBy: ID }>;
+  /** An event's own "points for attendance" (`events.points_activity`); absent: the default from the category. */
+  eventActivity: Record<ID, string>;
+  /** `<user>:<source>` of the "you received points" notifications sent (the SQL dedupe key). */
+  notified: string[];
+}
+
+/** The one record of the `pointsLedger` collection (`id` = 'ledger'). */
+export interface PointsLedgerRow {
+  id: ID;
+  state: PointsLedgerState;
+}
+
 /** The restricted record, 1:1 with a person (`id` = the person id). Read only through audited calls. */
 export interface PersonRestrictedRow extends PersonRestricted {
   id: ID;
@@ -656,6 +757,8 @@ export interface DatabaseCollections {
   memberEnrichment: Record<ID, EnrichmentRecord>;
   mailOutbox: Record<ID, MailOutboxRecord>;
   duesLedger: Record<ID, DuesLedgerRow>;
+  /** Brothers' points (M2k): one record, `id` = 'ledger'. */
+  pointsLedger: Record<ID, PointsLedgerRow>;
   /** Chapter office terms (M2e, `public.office_terms`). */
   officeTerms: Record<ID, OfficeTermRecord>;
   /** Chapter meeting minutes with their child rows (M2e, `public.chapter_minutes` and children). */
@@ -726,6 +829,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'memberEnrichment',
   'mailOutbox',
   'duesLedger',
+  'pointsLedger',
   'officeTerms',
   'minutes',
   'setupAnswers',
@@ -981,6 +1085,7 @@ export function emptyCollections(): DatabaseCollections {
     memberEnrichment: {},
     mailOutbox: {},
     duesLedger: {},
+    pointsLedger: {},
     officeTerms: {},
     minutes: {},
     setupAnswers: {},
