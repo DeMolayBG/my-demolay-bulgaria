@@ -45,6 +45,10 @@ export default function WelcomePage() {
   // A date of birth that made the member a minor: the account now waits for an administrator.
   const [waiting, setWaiting] = useState(false);
   const shownBefore = useRef<string | null>(null);
+  // A local step (`LOCAL_STEPS`) being entered: `go` stores the step after it first, and the person
+  // query can refetch and render before `?step=` lands in the URL. Without this the stored step wins
+  // that race and the wizard skips the local step on a slower device.
+  const [enteringLocal, setEnteringLocal] = useState<WelcomeStepId | null>(null);
 
   const record = person.data ?? null;
   const currentMember = member.data;
@@ -68,7 +72,7 @@ export default function WelcomePage() {
     [record, currentMember?.memberType, extras],
   );
 
-  const asked = params.get('step');
+  const asked = params.get('step') ?? enteringLocal;
   const parentConsent = asked === 'parent-consent';
   const current: WelcomeStepId = record
     ? (record.step === 'confirm' &&
@@ -120,6 +124,7 @@ export default function WelcomePage() {
 
   const go = async (from: WelcomeStepId) => {
     const next = nextStep(steps, from);
+    setEnteringLocal(record && LOCAL_STEPS.includes(next) ? next : null);
     if (record) {
       if (CONFIRM_SUBSTEPS.includes(next)) {
         setParams({ step: next }, { replace: true });

@@ -36,7 +36,11 @@ const onboardingRow = () => ({
 });
 
 function renderPage(
-  options: { persona?: 'chapter_secretary' | 'parent'; route?: string; lang?: 'en' | 'bg' } = {},
+  options: {
+    persona?: 'chapter_secretary' | 'chapter_chairman' | 'parent';
+    route?: string;
+    lang?: 'en' | 'bg';
+  } = {},
 ) {
   const { persona = 'chapter_secretary', route = '/welcome', lang = 'en' } = options;
   return renderWithProviders(<WelcomePage />, {
@@ -156,6 +160,24 @@ describe('WelcomePage', () => {
     await user.click(await screen.findByRole('button', { name: 'Пропусни засега' }));
     expect(await stepHeading('Твоята обител')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Пропусни засега' })).not.toBeInTheDocument();
+  });
+
+  it('shows "About your chapter" after the enrichment answers to a member who answers it', async () => {
+    const chairman = DEMO_USER_IDS.chapter_chairman;
+    bindPerson(chairman, { step: 'enrichment' });
+    db.remove('onboarding', chairman);
+    const { user } = renderPage({ persona: 'chapter_chairman' });
+    await stepHeading('Tell us about yourself');
+
+    await user.click(await screen.findByRole('button', { name: 'Skip for now' }));
+    expect(await stepHeading('About your chapter')).toBeInTheDocument();
+    // The stored step already moved past it, so a resume goes on to the questionnaire.
+    expect(db.list('personRecords').find((p) => p.claimedUserId === chairman)!.claimStep).toBe(
+      'questionnaire',
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Ask me later' }));
+    expect(await screen.findByText('Questionnaire page')).toBeInTheDocument();
   });
 
   it('resumes at the saved step after a reload', async () => {
