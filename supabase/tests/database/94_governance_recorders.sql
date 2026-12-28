@@ -58,6 +58,8 @@ insert into public.minutes_office_decisions (minutes_id, office_code, person_id,
   (tests.uid('rm-ok'), 'orator', null, tests.uid('r-act2'), 'appointed'),
   (tests.uid('rm-ok'), 'scribe', null, tests.uid('r-adult'), 'appointed');
 
+select is(pg_temp.why('u-officer', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'office_not_recordable',
+  'the Scribe still records elected offices only');
 select is(pg_temp.why('u-advisor', pg_temp.rec('sc', tests.uid('r-act1'), tests.uid('rm-ok'))), 'ok',
   'the Chairman records an elected Senior Councilor from approved minutes');
 select is(pg_temp.why('u-s01', pg_temp.rec('jc', tests.uid('r-act2'), tests.uid('rm-ok'))), 'minutes_required',
@@ -68,8 +70,6 @@ select is(pg_temp.why('u-s01', pg_temp.rec('scribe', tests.uid('r-adult'), tests
   'the MC records the Scribe from approved minutes');
 select is((select source from public.role_assignments where user_id = tests.uid('r-adult') and role = 'ch_sec' and ended_at is null),
   'office', 'the Scribe term projects ch_sec');
-select is(pg_temp.why('u-officer', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'office_not_recordable',
-  'the Scribe still records elected offices only');
 
 select is(pg_temp.why('u-s01', format('select public.end_office(%L::uuid, ''resigned'')',
   (select id from public.office_terms where office_code = 'scribe' and user_id = tests.uid('r-adult') and closed_on is null))), 'ok',
