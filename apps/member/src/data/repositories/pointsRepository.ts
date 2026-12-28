@@ -40,7 +40,11 @@ export interface PointsRepository {
   catalogue(): Promise<PointsCategory[]>;
 
   /** POST rpc/points_catalogue_set — points.admin; takes effect for new entries; audited. */
-  setCatalogue(code: PointsCategoryCode, input: PointsCatalogueInput, reason: string): Promise<PointsCategory>;
+  setCatalogue(
+    code: PointsCategoryCode,
+    input: PointsCatalogueInput,
+    reason: string,
+  ): Promise<PointsCategory>;
 
   /** POST rpc/points_chapter_table — every brother's totals, by name; `points.read` at the chapter. */
   chapterTable(chapterId: ID, termId?: ID | null): Promise<PointsChapterTable>;
@@ -107,7 +111,7 @@ export interface PointsRepository {
   /** POST rpc/points_inactive — no attendance in 42 days; the four, the Chairman, the sysadmin. */
   inactive(chapterId: ID): Promise<PointsInactiveRow[]>;
 
-  /** POST rpc/points_inactive_contacted — hides the brother for 14 days; audited as a read. */
+  /** POST rpc/points_inactive_reached — hides the brother for 14 days; audited as a read. */
   markContacted(subjectId: ID): Promise<void>;
 
   /** POST rpc/points_week_plan — the week's tactics; the four and the Chairman. */

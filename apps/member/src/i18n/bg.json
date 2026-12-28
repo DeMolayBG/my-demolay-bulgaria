@@ -1335,10 +1335,12 @@
       "proposal_approved": "Одобри изключителни точки",
       "proposal_rejected": "Отхвърли изключителни точки",
       "proposal_withdrawn": "Оттегли предложение за изключителни точки",
+      "proposal_expired": "Изтече предложение за изключителни точки",
       "month_closed": "Приключи месец с точки",
       "after_close_applied": "Приложи промяна в приключен месец",
       "plan_updated": "Обнови седмичния план",
-      "catalogue_changed": "Промени каталога с точки"
+      "catalogue_changed": "Промени каталога с точки",
+      "inactive_contacted": "Отбеляза неактивен брат като потърсен"
     }
   },
   "languages": {

@@ -1335,10 +1335,12 @@
       "proposal_approved": "Approved an exceptional credit",
       "proposal_rejected": "Rejected an exceptional credit",
       "proposal_withdrawn": "Withdrew an exceptional credit",
+      "proposal_expired": "Expired an exceptional credit",
       "month_closed": "Closed a points month",
       "after_close_applied": "Applied a change to a closed points month",
       "plan_updated": "Updated the weekly plan",
-      "catalogue_changed": "Changed the points catalogue"
+      "catalogue_changed": "Changed the points catalogue",
+      "inactive_contacted": "Marked an inactive brother as contacted"
     }
   },
   "languages": {

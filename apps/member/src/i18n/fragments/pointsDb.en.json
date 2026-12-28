@@ -1,0 +1,67 @@
+{
+  "pointsDb": {
+    "errors": {
+      "disabled": "Brothers’ points are not switched on yet.",
+      "notOfficer": "Only the Master Councilor, the Senior and Junior Councilors and the Scribe can do this.",
+      "notMc": "Only the Master Councilor can do this.",
+      "selfAction": "You can’t give points to yourself or decide on your own points.",
+      "futureDate": "The activity date can’t be in the future.",
+      "notScorable": "Only active members are scored. Senior DeMolays and advisors are not.",
+      "termMissing": "No Master Councilor term covers this date, so it can’t be scored yet.",
+      "monthClosed": "This month is closed. Ask for an after-close change instead.",
+      "alreadyRecorded": "This activity is already recorded for this brother on this date.",
+      "categoryNotRecorded": "This activity can’t be recorded by hand.",
+      "outOfRange": "The points are outside the allowed range.",
+      "invalidReversal": "This entry can’t be reversed.",
+      "alreadyReversed": "This entry has already been reversed.",
+      "monthOpen": "This month is still open. Reverse or record the entry directly.",
+      "proposalClosed": "This proposal is no longer open.",
+      "alreadyVoted": "You have already voted on this proposal.",
+      "vacantOffice": "This seat already has an officer who can vote.",
+      "notClosable": "Close the months in order, and only after a month has ended.",
+      "notMonday": "A week starts on a Monday.",
+      "invalidTactics": "Add up to 15 tactics, each with a text of up to 140 characters.",
+      "planLocked": "This week’s plan can no longer be changed.",
+      "appendOnly": "Points entries are never changed or deleted. Reverse an entry instead.",
+      "activityLocked": "The attendance sheet has rows, so the points for attendance can’t change."
+    },
+    "notifications": {
+      "awarded": {
+        "title": "You got points",
+        "body": "Open your points to see what for."
+      },
+      "proposalOpened": {
+        "title": "Exceptional points to approve",
+        "body": "A proposal for exceptional points needs your vote."
+      },
+      "proposalApproved": {
+        "title": "Exceptional points approved",
+        "body": "All four approved your proposal. The points are written."
+      },
+      "proposalRejected": {
+        "title": "Exceptional points rejected",
+        "body": "Your proposal for exceptional points was rejected."
+      },
+      "monthClosed": {
+        "title": "The points month {{month}} is closed",
+        "body": "The Master Councilor closed the month. Changes now need all four."
+      }
+    },
+    "audit": {
+      "recorded": "Points were recorded.",
+      "discretionAwarded": "The Master Councilor awarded points.",
+      "reversed": "A points entry was reversed.",
+      "proposalOpened": "Exceptional points were proposed.",
+      "proposalVoted": "A vote was given on exceptional points.",
+      "proposalApproved": "Exceptional points were approved.",
+      "proposalRejected": "Exceptional points were rejected.",
+      "proposalWithdrawn": "A proposal for exceptional points was withdrawn.",
+      "proposalExpired": "A proposal for exceptional points expired.",
+      "afterCloseApplied": "A change to a closed month was applied.",
+      "monthClosed": "A points month was closed.",
+      "inactiveContacted": "An inactive brother was marked as contacted.",
+      "planUpdated": "The weekly plan was updated.",
+      "catalogueChanged": "The points catalogue was changed."
+    }
+  }
+}

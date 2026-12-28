@@ -33,8 +33,8 @@ export const POINTS_ACTIVITY_CODES = [
   'positive_image',
 ] as const;
 export type PointsActivityCode = (typeof POINTS_ACTIVITY_CODES)[number];
-/** `exceptional` is a catalogue row that never shows in the activity list. */
-export type PointsCategoryCode = PointsActivityCode | 'exceptional';
+/** `discretion` (the MC's own awards) and `exceptional` (the four-way credits) are catalogue rows that never show in the activity list. */
+export type PointsCategoryCode = PointsActivityCode | 'discretion' | 'exceptional';
 
 /** The values of an event's "points for attendance" field (`events.points_activity`). */
 export const POINTS_EVENT_ACTIVITIES = [
@@ -257,7 +257,11 @@ export interface PointsProposal {
   createdAt: ISODateTime;
   decidedAt: ISODateTime | null;
   /** One per seat: the vote, or null while it waits. */
-  seats: Array<{ seat: PointsCapacity; vote: PointsVote | null; standIn: 'chairman' | 'sysadmin' | null }>;
+  seats: Array<{
+    seat: PointsCapacity;
+    vote: PointsVote | null;
+    standIn: 'chairman' | 'sysadmin' | null;
+  }>;
   /** The seat the caller would fill now, or null. */
   mySeat: PointsCapacity | null;
   mine: boolean;

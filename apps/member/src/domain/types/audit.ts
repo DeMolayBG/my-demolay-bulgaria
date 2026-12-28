@@ -178,10 +178,12 @@ export const AUDIT_ACTIONS = [
   'points.proposal_approved',
   'points.proposal_rejected',
   'points.proposal_withdrawn',
+  'points.proposal_expired',
   'points.month_closed',
   'points.after_close_applied',
   'points.plan_updated',
   'points.catalogue_changed',
+  'points.inactive_contacted',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
