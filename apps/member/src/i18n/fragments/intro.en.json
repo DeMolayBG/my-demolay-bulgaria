@@ -34,7 +34,7 @@
       "lead": "Put the app on your home screen or desktop: it opens in one tap, like any other app, and can show phone notifications.",
       "leadFormal": "Put the app on your home screen or desktop: it opens in one tap, like any other app, and can show phone notifications.",
       "installed": "My DeMolay is already installed on this device.",
-      "now": "Install now",
+      "now": "Install the app",
       "done": "Done",
       "later": "Later",
       "accepted": "My DeMolay is installed.",
@@ -45,22 +45,66 @@
         "desktop": "Computer"
       },
       "steps": {
-        "ios": {
-          "1": "Open My DeMolay in Safari.",
-          "2": "Tap Share (the square with an arrow pointing up).",
-          "3": "Scroll down and tap \"Add to Home Screen\", then \"Add\"."
+        "iosSafari": {
+          "1": "Tap the Share button – the square with an arrow pointing up. On iPhone it is at the bottom of the screen, on iPad at the top right.",
+          "2": "Scroll the menu down and tap “Add to Home Screen”.",
+          "3": "Tap “Add” at the top right.",
+          "4": "Open My DeMolay from the new icon on your home screen."
+        },
+        "iosChrome": {
+          "1": "Tap the Share button – the square with an arrow pointing up, at the right of Chrome's address bar.",
+          "2": "Scroll the menu down and tap “Add to Home Screen”.",
+          "3": "Tap “Add” at the top right.",
+          "4": "Open My DeMolay from the new icon on your home screen."
         },
         "android": {
-          "1": "Open My DeMolay in Chrome.",
+          "1": "Open My DeMolay in Chrome, Edge or Samsung Internet.",
           "2": "Tap the menu (three dots) at the top right.",
-          "3": "Tap \"Install app\" or \"Add to Home screen\", then confirm."
+          "3": "Tap “Install app” or “Add to Home screen”.",
+          "4": "Confirm with “Install”. The icon appears on your home screen."
         },
         "desktop": {
           "1": "Open My DeMolay in Chrome or Edge.",
-          "2": "Click the install icon at the right end of the address bar.",
-          "3": "Click \"Install\". The app then opens from your desktop or Start menu."
+          "2": "Click the install icon at the right end of the address bar (a small monitor with a down arrow).",
+          "3": "Click “Install”. The app then opens from your desktop or Start menu."
         }
-      }
+      },
+      "stepsFormal": {
+        "iosSafari": {
+          "1": "Tap the Share button – the square with an arrow pointing up. On iPhone it is at the bottom of the screen, on iPad at the top right.",
+          "2": "Scroll the menu down and tap “Add to Home Screen”.",
+          "3": "Tap “Add” at the top right.",
+          "4": "Open My DeMolay from the new icon on your home screen."
+        },
+        "iosChrome": {
+          "1": "Tap the Share button – the square with an arrow pointing up, at the right of Chrome's address bar.",
+          "2": "Scroll the menu down and tap “Add to Home Screen”.",
+          "3": "Tap “Add” at the top right.",
+          "4": "Open My DeMolay from the new icon on your home screen."
+        },
+        "android": {
+          "1": "Open My DeMolay in Chrome, Edge or Samsung Internet.",
+          "2": "Tap the menu (three dots) at the top right.",
+          "3": "Tap “Install app” or “Add to Home screen”.",
+          "4": "Confirm with “Install”. The icon appears on your home screen."
+        },
+        "desktop": {
+          "1": "Open My DeMolay in Chrome or Edge.",
+          "2": "Click the install icon at the right end of the address bar (a small monitor with a down arrow).",
+          "3": "Click “Install”. The app then opens from your desktop or Start menu."
+        }
+      },
+      "nowFormal": "Install the app",
+      "nowHint": "One tap: your phone asks whether to add My DeMolay.",
+      "nowHintFormal": "One tap: your phone asks whether to add My DeMolay.",
+      "manual": "If the button does not work, do it by hand:",
+      "manualFormal": "If the button does not work, do it by hand:",
+      "openInSafari": "On iPhone and iPad the app can only be added from Safari. Copy the link, open Safari and paste it into the address bar, then follow the steps.",
+      "openInSafariFormal": "On iPhone and iPad the app can only be added from Safari. Copy the link, open Safari and paste it into the address bar, then follow the steps.",
+      "copyLink": "Copy the link",
+      "copyLinkFormal": "Copy the link",
+      "copied": "The link is copied.",
+      "iosNoButton": "Apple does not allow a one-tap install, but it takes only four taps."
     },
     "links": {
       "welcome": "Welcome page",

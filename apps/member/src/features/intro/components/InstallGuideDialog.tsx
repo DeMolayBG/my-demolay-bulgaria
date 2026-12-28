@@ -12,25 +12,15 @@ import { ResponsiveDialog } from '@/components/common/ResponsiveDialog';
 import { Button } from '@/components/ui/button';
 import { usePwaInstall, type PwaPlatform } from '@/features/shell/pwa/usePwaInstall';
 
+import { stepListOf } from '../installSteps';
+import { InstallSteps, StepsList } from './InstallSteps';
+
 const PLATFORMS: readonly PwaPlatform[] = ['ios', 'android', 'desktop'];
 const ICONS: Record<PwaPlatform, LucideIcon> = {
   ios: TabletSmartphoneIcon,
   android: SmartphoneIcon,
   desktop: MonitorIcon,
 };
-const STEPS = ['1', '2', '3'] as const;
-
-function Steps({ platform }: { platform: PwaPlatform }) {
-  const { t } = useTranslation();
-  return (
-    <ol className="list-decimal space-y-1 ps-5 text-sm">
-      {STEPS.map((step) => (
-        <li key={step}>{t(`intro.install.steps.${platform}.${step}`)}</li>
-      ))}
-    </ol>
-  );
-}
-
 export interface InstallGuideDialogProps {
   /** Parents are addressed formally in Bulgarian. */
   formal?: boolean;
@@ -41,10 +31,9 @@ export interface InstallGuideDialogProps {
 }
 
 /**
- * "Add My DeMolay to your phone": the steps for the device in use (iPhone and iPad: Share, then Add to
- * Home Screen; Android: the browser menu or a one-tap button when the browser offers
- * `beforeinstallprompt`; a computer: the install icon in the address bar), and the other devices
- * folded below. When the app already runs installed, it says so.
+ * "Add My DeMolay to your phone": only the steps of the device in use (InstallSteps: one big install button where
+ * the browser offers it, the exact Share-sheet steps on iPhone and iPad), and the other devices folded below. When
+ * the app already runs installed, it says so (the automatic guide is not shown at all then).
  */
 export function InstallGuideDialog({ formal = false, onDone, onDismiss }: InstallGuideDialogProps) {
   const { t } = useTranslation();
@@ -84,21 +73,7 @@ export function InstallGuideDialog({ formal = false, onDone, onDismiss }: Instal
               <h3 id="install-this-device" className="font-semibold">
                 {t(`intro.install.platforms.${pwa.platform}`)}
               </h3>
-              {pwa.canPrompt ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="self-start"
-                  onClick={() =>
-                    void pwa.promptInstall().then((outcome) => {
-                      if (outcome === 'accepted') setAccepted(true);
-                    })
-                  }
-                >
-                  {t('intro.install.now')}
-                </Button>
-              ) : null}
-              <Steps platform={pwa.platform} />
+              <InstallSteps pwa={pwa} formal={formal} onAccepted={() => setAccepted(true)} />
             </div>
           </section>
           <details className="rounded-md border p-3">
@@ -122,7 +97,7 @@ export function InstallGuideDialog({ formal = false, onDone, onDismiss }: Instal
                       <p className="text-sm font-medium">
                         {t(`intro.install.platforms.${platform}`)}
                       </p>
-                      <Steps platform={platform} />
+                      <StepsList list={stepListOf(platform, 'safari')} formal={formal} />
                     </div>
                   </section>
                 );
