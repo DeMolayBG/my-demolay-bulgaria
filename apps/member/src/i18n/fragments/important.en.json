@@ -13,8 +13,7 @@
       "reminderLabel": "Reminder to those who haven’t confirmed",
       "reminderNone": "No reminder",
       "reminderDays_one": "After {{count}} day",
-      "reminderDays_other": "After {{count}} days",
-      "saveFailed": "The post was saved, but its important and confirmation settings were not."
+      "reminderDays_other": "After {{count}} days"
     }
   }
 }

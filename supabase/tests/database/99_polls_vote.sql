@@ -3,7 +3,7 @@
 -- poll never returns a user id or a name to anyone, the system administrator included.
 -- Fictional subjects only; every call is rolled back with the transaction.
 begin;
-select plan(40);
+select plan(41);
 select tests.set_now('2026-06-01T09:00:00Z');
 
 create function pg_temp.inp(p_title text) returns text language sql as $$
@@ -48,6 +48,7 @@ create temp table n as select (pg_temp.save('u-s12', 'post', (select named_post 
 select ok((select id from n) is not null, 'and a named multiple-choice poll (at most 2)');
 select is((select count(*)::int from public.audit_log where action = 'poll.created'), 2, 'each creation is audited');
 select is(tests.rows_as('u-member', format('select public.get_post(%L::uuid) as r', (select anon_post from t))) -> 0 -> 'r' ->> 'pollId', (select id from a), 'the post points to its poll');
+select is((tests.rows_as('u-member', format('select public.get_post(%L::uuid) as r', (select anon_post from t))) -> 0 -> 'r' ->> 'pollClosesAt')::timestamptz, (select closes_at from public.polls where id::text = (select id from a)::text), 'the post carries its poll''s closing time for the card');
 
 -- ---- voting -------------------------------------------------------------------------------------------------
 select is(pg_temp.res('u-member', (select id from a)) -> 'options' -> 0 -> 'count', 'null'::jsonb, 'a reader who has not voted sees no counts');

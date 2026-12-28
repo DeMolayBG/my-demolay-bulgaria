@@ -7,7 +7,6 @@
     "status": {
       "title": "Потвърждения за прочитане",
       "progress": "{{acked}} от {{audience}} потвърдили",
-      "progressLabel": "Потвърждения",
       "tabsLabel": "Читатели",
       "acked": "Потвърдили ({{count}})",
       "pending": "Още не ({{count}})",

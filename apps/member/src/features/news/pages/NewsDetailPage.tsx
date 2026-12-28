@@ -17,6 +17,7 @@ import type { AnnouncementView } from '@/domain';
 import { useFormatters, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 import { CommentSection } from '@/features/comments/components/CommentSection';
+import { PollView } from '@/features/polls/components/PollView';
 
 import { AckButton } from '../components/AckButton';
 import { AckStatusPanel } from '../components/AckStatusPanel';
@@ -162,6 +163,9 @@ export default function NewsDetailPage() {
             <AckButton post={post} />
           ) : null}
         </article>
+        {post.pollId && post.status === 'published' ? (
+          <PollView target="post" targetId={post.id} />
+        ) : null}
         {post.status === 'published' ? <AckStatusPanel post={post} /> : null}
         <Attachments post={post} />
         <RelatedPosts postId={post.id} />

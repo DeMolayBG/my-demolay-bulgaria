@@ -7,7 +7,6 @@
     "status": {
       "title": "Read confirmations",
       "progress": "{{acked}} of {{audience}} confirmed",
-      "progressLabel": "Confirmations",
       "tabsLabel": "Readers",
       "acked": "Confirmed ({{count}})",
       "pending": "Not yet ({{count}})",

@@ -79,6 +79,7 @@ export function toAnnouncementView(
   subject: Subject,
   now: Date = clock.now(),
 ): AnnouncementView {
+  const poll = db.find('polls', (p) => p.postId === post.id)[0];
   return {
     ...post,
     author: personRef(post.authorId),
@@ -92,7 +93,8 @@ export function toAnnouncementView(
     ackRequired: post.ackRequired ?? false,
     ackReminderDays: post.ackRequired ? (post.ackReminderDays ?? null) : null,
     ackedAt: db.get('postAcks', `${post.id}:${subject.userId}`)?.ackedAt ?? null,
-    pollId: db.find('polls', (p) => p.postId === post.id)[0]?.id ?? null,
+    pollId: poll?.id ?? null,
+    pollClosesAt: poll ? (poll.closedEarlyAt ?? poll.closesAt) : null,
   };
 }
 

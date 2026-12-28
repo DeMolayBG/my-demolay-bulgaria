@@ -71,6 +71,7 @@ export function PostPreviewDialog({
     ackReminderDays: values.ackRequired ? values.ackReminderDays : null,
     ackedAt: null,
     pollId: null,
+    pollClosesAt: null,
   };
   const content = pick(preview.translations);
 

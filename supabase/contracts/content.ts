@@ -42,6 +42,7 @@ export const POST_VIEW_KEYS = [
   'ackReminderDays',
   'ackedAt',
   'pollId',
+  'pollClosesAt',
 ] as const;
 
 export const PUBLIC_POSTS_COLUMNS = [
@@ -126,6 +127,7 @@ export const announcementViewDbSchema = z.strictObject({
   ackReminderDays: z.union([z.literal(1), z.literal(3), z.literal(7)]).nullable(),
   ackedAt: isoDateTime.nullable(),
   pollId: id.nullable(),
+  pollClosesAt: isoDateTime.nullable(),
 });
 /** The name the spec uses for the override. */
 export const AnnouncementViewDb = announcementViewDbSchema;

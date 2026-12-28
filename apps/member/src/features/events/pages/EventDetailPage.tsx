@@ -40,6 +40,8 @@ import { downloadTextFile } from '@/lib/download';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
+import { PollView } from '@/features/polls/components/PollView';
+
 import { AddNoteForm } from '../components/AddNoteForm';
 import { AddedByMemberBadge } from '../components/AddedByMemberBadge';
 import { DetailsToConfirmBadge } from '../components/DetailsToConfirmBadge';
@@ -509,6 +511,7 @@ export default function EventDetailPage() {
               ) : null}
               <PlainTextBody text={content.value?.description} lang={content.lang} />
             </article>
+            {event.pollId ? <PollView target="event" targetId={event.id} /> : null}
           </div>
           <SectionCard title={t('common.labels.details')} headingLevel={2}>
             <KeyValueList items={facts} layout="stacked" />

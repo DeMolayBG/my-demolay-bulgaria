@@ -16,6 +16,8 @@ import { paths } from '@/lib/routes';
 
 import { useChapterName } from '@/components/common/useChapterName';
 import { AddEventForm } from '../components/AddEventForm';
+import { PollEditor } from '@/features/polls/components/PollEditor';
+
 import { EventEditor } from '../components/EventEditor';
 import { EventStatusBar } from '../components/EventStatusBar';
 import { prefillFromDay } from '../obligatoryPrefill';
@@ -125,6 +127,9 @@ export default function EventEditorPage() {
             prefill={prefill}
           />
         )}
+        {event && event.status !== 'cancelled' && policy.canManageEvent(event) ? (
+          <PollEditor target="event" targetId={event.id} eventStartsAt={event.startsAt} />
+        ) : null}
       </PageStack>
     </>
   );

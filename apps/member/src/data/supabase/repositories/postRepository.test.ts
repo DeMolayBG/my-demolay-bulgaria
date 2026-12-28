@@ -51,6 +51,7 @@ function postFixture(overrides: Record<string, unknown> = {}) {
     ackReminderDays: null,
     ackedAt: null,
     pollId: null,
+    pollClosesAt: null,
     ...overrides,
   });
 }

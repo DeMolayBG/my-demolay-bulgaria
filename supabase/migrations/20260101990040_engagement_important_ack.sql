@@ -291,7 +291,9 @@ begin
     'ackRequired', p.ack_required,
     'ackReminderDays', p.ack_reminder_days,
     'ackedAt', (select internal.iso(k.acked_at) from public.post_acks k where k.post_id = p_id and k.user_id = p_viewer),
-    'pollId', (select pl.id from public.polls pl where pl.post_id = p_id));
+    'pollId', (select pl.id from public.polls pl where pl.post_id = p_id),
+    -- the card's "Poll, closes <date>": the closing time, or the early close when there was one
+    'pollClosesAt', (select internal.iso(coalesce(pl.closed_early_at, pl.closes_at)) from public.polls pl where pl.post_id = p_id));
 end $$;
 
 -- ---- read confirmations ---------------------------------------------------------------------------------------------

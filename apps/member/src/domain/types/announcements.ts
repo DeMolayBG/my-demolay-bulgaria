@@ -125,6 +125,8 @@ export interface AnnouncementView extends Announcement {
   ackedAt: ISODateTime | null;
   /** The post's poll, if it has one. */
   pollId: ID | null;
+  /** When the post's poll closes (or closed early); null without a poll. */
+  pollClosesAt: ISODateTime | null;
 }
 
 export const ANNOUNCEMENT_FEEDS = ['all', 'national', 'europe', 'chapter'] as const;

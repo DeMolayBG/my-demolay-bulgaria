@@ -13,8 +13,7 @@
       "reminderLabel": "Напомняне за тези, които не са потвърдили",
       "reminderNone": "Без напомняне",
       "reminderDays_one": "След {{count}} ден",
-      "reminderDays_other": "След {{count}} дни",
-      "saveFailed": "Публикацията е запазена, но настройките за важност и потвърждение не са."
+      "reminderDays_other": "След {{count}} дни"
     }
   }
 }

@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { CommentCount } from '@/features/comments/components/CommentCount';
 
 import { ImportantMarker } from './ImportantMarker';
+import { PollMarker } from './PollMarker';
 import { usePhotoAlt } from './photoAlt';
 
 /**
@@ -112,6 +113,7 @@ export function PostCard({
           </span>
         ) : null}
         {!compact ? <CommentCount count={commentCount} /> : null}
+        {post.pollClosesAt ? <PollMarker closesAt={post.pollClosesAt} /> : null}
       </div>
     </article>
   );
