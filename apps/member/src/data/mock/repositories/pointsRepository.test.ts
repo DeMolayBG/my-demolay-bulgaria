@@ -57,7 +57,7 @@ async function reason(promise: Promise<unknown>) {
     return e.messageKey;
   }
   if (e instanceof NotFoundError) return 'notFound';
-  return e === null ? 'ok' : String(e);
+  return e === null ? 'ok' : e instanceof Error ? e.message : 'unknown';
 }
 
 describe('mock pointsRepository', () => {
