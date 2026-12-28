@@ -27,7 +27,10 @@ export interface ApplicationRepository {
    * @throws ValidationError `applyDb.errors.*` per field; RateLimitedError or ConflictError
    *   `applyDb.errors.rateLimited` / `chapterFull`.
    */
-  submit(input: ApplicationSubmitInput, guard: ApplicationFormGuard): Promise<{ reference: string }>;
+  submit(
+    input: ApplicationSubmitInput,
+    guard: ApplicationFormGuard,
+  ): Promise<{ reference: string }>;
   /** POST rpc/applications_list — newest first, at most 100. */
   list(filter?: ApplicationFilter): Promise<ApplicationSummary[]>;
   /** POST rpc/application_get — audited when it includes the sponsors. */
