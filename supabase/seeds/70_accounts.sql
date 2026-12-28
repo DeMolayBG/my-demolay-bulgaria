@@ -88,6 +88,8 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.push_complete', 'engagement', 'Called by the push-send edge function (M2j, service role): records the outcome of one push.'),
   ('service_function', 'public.push_purge', 'engagement', 'Called by the scheduler (M2j, service role): removes old sent and failed push rows.'),
   ('service_function', 'public.service_calendar_import', 'events', 'Called by the sysadmin calendar import script (M2h.5, service role); the actor must hold system.manage.'),
+  ('service_function', 'public.service_purge_communication', 'apply', 'Called by the dm-purge job (scheduled function, service role): the M2h chat, comment and application purges; counts only.'),
+  ('service_function', 'public.service_application_submit', 'apply', 'Called by the public application-submit edge function (M2h.11, service role) with a salted client hash; returns the reference only.'),
   ('service_function', 'public.service_resource_import', 'resources', 'Called by the sysadmin library import script (service role); the actor must hold system.manage.'),
   ('service_function', 'public.service_wave_claim_batch', 'people', 'Called by the claim-send function (service role) to open a wave and send claim links; returns each token once.'),
   ('service_function', 'public.service_senior_transition_run', 'people', 'Called by the scheduled senior job (service role): moves active members of 21 or more to senior.'),

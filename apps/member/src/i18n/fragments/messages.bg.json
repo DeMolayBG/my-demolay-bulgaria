@@ -309,7 +309,16 @@
       "postAckRemindersSent": "Изпрати напомнянето за потвърждение на „{{title}}“",
       "pollCreated": "Добави анкетата „{{question}}“",
       "pollClosed": "Затвори предсрочно анкетата „{{question}}“",
-      "eventGuestsChanged": "Промени гостите на член за „{{title}}“ на {{guests}}"
+      "eventGuestsChanged": "Промени гостите на член за „{{title}}“ на {{guests}}",
+      "applicationSubmitted": "Получи кандидатура за членство",
+      "applicationUpdated": "Поправи кандидатура за членство",
+      "applicationReviewStarted": "Започна прегледа на кандидатура",
+      "applicationStepRecorded": "Записа стъпка от кандидатура",
+      "applicationMarkedReady": "Отбеляза кандидатура като готова за гласуване",
+      "applicationBallotRecorded": "Свърза кандидатура с гласуването в протокола",
+      "applicationInitiated": "Посвети кандидат и го вписа в регистъра",
+      "applicationWithdrawn": "Оттегли кандидатура за членство",
+      "applicationRestrictedViewed": "Отвори поверителната част на кандидатура"
     }
   }
 }

@@ -1,7 +1,7 @@
 -- Chapter governance (M2e.1): the office catalogue, the audit vocabulary, the tables' privileges and the
 -- functions' hygiene. Synthetic data only; everything rolls back.
 begin;
-select plan(16);
+select plan(18);
 
 select is((select count(*)::int from app.offices), 25, 'the catalogue has 25 offices');
 select is((select array_agg(code order by sort_order) from app.offices),
@@ -15,9 +15,12 @@ select is((select jsonb_object_agg(code, grants_role) from app.offices where gra
 select is((select array_agg(code order by sort_order) from app.offices where elected), array['mc', 'sc', 'jc'],
   'the three elected offices');
 select is((select recorded_by from app.offices where code = 'chairman'), array['sysadmin'], 'only the sysadmin records the Chairman');
-select is((select recorded_by from app.offices where code = 'mc'), array['scribe_from_minutes', 'sysadmin'], 'the Scribe records the MC from minutes');
-select is((select recorded_by from app.offices where code = 'scribe'), array['chairman', 'sysadmin'], 'the Chairman records the Scribe');
-select is((select recorded_by from app.offices where code = 'sentinel'), array['mc', 'sysadmin'], 'the MC appoints the Sentinel');
+select is((select recorded_by from app.offices where code = 'mc'), array['scribe_from_minutes', 'mc', 'chairman', 'scribe', 'sc', 'jc', 'sysadmin'], 'the five chapter recorders record the MC, the Scribe also from minutes');
+select is((select recorded_by from app.offices where code = 'scribe'), array['mc', 'chairman', 'scribe', 'sc', 'jc', 'sysadmin'], 'the five chapter recorders record the Scribe');
+select is((select recorded_by from app.offices where code = 'sentinel'), array['mc', 'chairman', 'scribe', 'sc', 'jc', 'sysadmin'], 'the five chapter recorders appoint the Sentinel');
+select is_empty($$ select code from app.offices where level = 'chapter' and not (recorded_by @> array['mc', 'chairman', 'scribe', 'sc', 'jc']) $$,
+  'the five chapter recorders record every chapter office (owner, 2026-12-28)');
+select is((select recorded_by from app.offices where code = 'nat_mc'), array['sysadmin'], 'only the sysadmin records the National Master Councillor');
 select is((select count(*)::int from app.audit_actions where code in ('office.recorded', 'office.ended', 'office.corrected',
   'office.vacancy_flagged', 'minutes.drafted', 'minutes.updated', 'minutes.submitted', 'minutes.returned', 'minutes.approved',
   'minutes.reopened', 'minutes.ballot_viewed', 'chapter_setup.answered', 'chapter_setup.applied', 'chapter_setup.rejected')), 14,

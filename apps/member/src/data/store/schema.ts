@@ -44,6 +44,12 @@ import type {
   User,
 } from '@/domain';
 import type {
+  ApplicationBallotResult,
+  ApplicationRestricted,
+  ApplicationStatus,
+  ApplicationSubmittedBy,
+} from '@/domain/types/applications';
+import type {
   ClaimStep,
   EnrichmentAnswers,
   PersonMemberType,
@@ -86,7 +92,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 20;
+export const SCHEMA_VERSION = 22;
 
 /** The role tours one person has seen (M2g.10); `id` = userId. */
 export interface TourSeenRecord {
@@ -607,6 +613,8 @@ export interface DatabaseCollections {
   polls: Record<ID, PollRow>;
   pollVotes: Record<string, PollVoteRow>;
   pushDevices: Record<string, PushDeviceRow>;
+  /** Membership applications with their restricted part (M2h, `public.membership_applications`). */
+  applications: Record<ID, ApplicationRecord>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -667,7 +675,57 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'polls',
   'pollVotes',
   'pushDevices',
+  'applications',
 ];
+
+/**
+ * A membership application (`public.membership_applications`) with its restricted part
+ * (`public.application_restricted`, null once scrubbed). Names and contacts are null once scrubbed.
+ */
+export interface ApplicationRecord {
+  id: ID;
+  reference: string;
+  chapterId: ID;
+  status: ApplicationStatus;
+  submittedBy: ApplicationSubmittedBy;
+  firstNameEn: string | null;
+  middleNameEn: string | null;
+  lastNameEn: string | null;
+  firstNameBg: string | null;
+  lastNameBg: string | null;
+  birthDate: ISODate | null;
+  email: string | null;
+  phone: string | null;
+  addressLine: string | null;
+  city: string | null;
+  postalCode: string | null;
+  schoolName: string | null;
+  schoolGrade: string | null;
+  interests: string | null;
+  howHeard: string | null;
+  parent1Name: string | null;
+  parent1Relation: string | null;
+  parent1Email: string | null;
+  parent1Phone: string | null;
+  parent2Name: string | null;
+  parent2Relation: string | null;
+  parent2Email: string | null;
+  parent2Phone: string | null;
+  parentConsent: boolean;
+  firstReadingOn: ISODate | null;
+  secondReadingOn: ISODate | null;
+  interviewOn: ISODate | null;
+  ballotMinutesId: ID | null;
+  ballotResult: ApplicationBallotResult | null;
+  decidedBy: ID | null;
+  decidedAt: ISODateTime | null;
+  initiatedOn: ISODate | null;
+  personId: ID | null;
+  purgeAfter: ISODate | null;
+  restricted: ApplicationRestricted | null;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
 
 export interface SessionRecord {
   userId: ID;
@@ -868,6 +926,7 @@ export function emptyCollections(): DatabaseCollections {
     polls: {},
     pollVotes: {},
     pushDevices: {},
+    applications: {},
   };
 }
 

@@ -25,12 +25,14 @@ import type { ChatRepository } from './chatRepository';
 import type { CommentRepository } from './commentRepository';
 import type { EngagementRepository } from './engagementRepository';
 import type { FaqRepository } from './faqRepository';
+import type { ApplicationRepository } from './applicationRepository';
 import type { TourRepository } from './tourRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
 import type { WaveRepository } from './waveRepository';
 
 export type {
+  ApplicationRepository,
   AuditRepository,
   AuthRepository,
   ChapterQuestionnaireRepository,
@@ -108,4 +110,6 @@ export interface Repositories {
   comments: CommentRepository;
   /** Important posts, read confirmations, polls and phone notifications (M2j). */
   engagement: EngagementRepository;
+  /** Membership applications and the Chairman's review (M2h.10). */
+  applications: ApplicationRepository;
 }

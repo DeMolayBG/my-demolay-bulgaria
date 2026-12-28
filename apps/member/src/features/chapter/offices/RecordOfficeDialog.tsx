@@ -4,7 +4,6 @@ import { useForm, useFormState, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { useSubject } from '@/auth';
 import {
   FormErrorAlert,
   SelectField,
@@ -44,10 +43,10 @@ import {
   decisionKindsFor,
   parsePersonKey,
   personKey,
-  recordSubjectOf,
   recordableDecisions,
   sameHolder,
 } from './officesView';
+import { useRecordSubject } from './useRecordSubject';
 
 const FORM_ID = 'record-office-form';
 const resolver = zodResolver(recordOfficeFormSchema);
@@ -75,8 +74,7 @@ export function RecordOfficeDialog({
   const { t } = useTranslation();
   const { text } = useLocalized();
   const format = useFormatters();
-  const subject = useSubject();
-  const who = recordSubjectOf(subject, chapterId);
+  const who = useRecordSubject(chapterId);
   const kinds = decisionKindsFor(who, officeCode);
   const office = t(`offices.names.${officeCode}`);
   const record = useRecordOffice();

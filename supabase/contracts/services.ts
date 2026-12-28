@@ -126,3 +126,10 @@ export const purgeServiceDataSchema = z.strictObject({
   sinkMessages: count,
 });
 export type PurgeServiceData = z.infer<typeof purgeServiceDataSchema>;
+
+/** `service_purge_communication` (M2h): rows deleted by each purge. */
+export const servicePurgeCommunicationSchema = z.strictObject({
+  messages: count,
+  comments: count,
+  applications: count,
+});

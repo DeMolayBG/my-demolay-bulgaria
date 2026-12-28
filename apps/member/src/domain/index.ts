@@ -27,3 +27,4 @@ export * from './types/chat';
 export * from './types/comments';
 export * from './types/engagement';
 export * from './types/faq';
+export * from './types/applications';

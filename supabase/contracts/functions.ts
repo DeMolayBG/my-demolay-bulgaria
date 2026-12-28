@@ -32,6 +32,7 @@ export const FUNCTION_NAMES = [
   'dev-sink',
   'payment-checkout',
   'payment-webhook',
+  'application-submit',
 ] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
@@ -410,9 +411,99 @@ export type PaymentCheckoutResponse = z.infer<typeof paymentCheckoutResponseSche
 export const paymentWebhookResponseSchema = z.strictObject({ received: z.boolean() });
 export type PaymentWebhookResponse = z.infer<typeof paymentWebhookResponseSchema>;
 
+// ---- application-submit (anonymous: the public membership application, M2h.11) -----------------
+
+const shortText = (max: number) => z.string().max(max).optional();
+const parentStatus = z.enum(['mason', 'senior_demolay', 'both', 'neither', 'unknown']);
+
+/**
+ * The form's fields exactly: unknown keys are refused. SQL (`service_application_submit`) checks
+ * every rule; this schema only bounds the shape and the sizes.
+ */
+export const applicationFunctionInputSchema = z.strictObject({
+  chapterId: uuid,
+  submittedBy: z.enum(['applicant', 'parent']),
+  firstNameEn: z.string().max(80),
+  middleNameEn: shortText(80),
+  lastNameEn: z.string().max(80),
+  firstNameBg: shortText(80),
+  lastNameBg: shortText(80),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  email: shortText(254),
+  phone: shortText(40),
+  addressLine: shortText(300),
+  city: shortText(120),
+  postalCode: shortText(20),
+  schoolName: shortText(200),
+  schoolGrade: shortText(40),
+  interests: shortText(500),
+  howHeard: shortText(200),
+  parents: z
+    .array(
+      z.strictObject({
+        name: z.string().max(200),
+        relation: shortText(60),
+        email: shortText(254),
+        phone: shortText(40),
+      }),
+    )
+    .max(2),
+  parentConsent: z.boolean(),
+  privacyAccepted: z.boolean(),
+  beliefAnswer: z.string().max(500),
+  sponsorNames: z.array(z.string().max(200)).max(3),
+  sponsorLodge: shortText(200),
+  sponsorLodgeTown: shortText(120),
+  parent1Status: parentStatus.optional(),
+  parent2Status: parentStatus.optional(),
+  masonicRelatives: z
+    .array(
+      z.strictObject({
+        name: z.string().max(200),
+        relationship: shortText(60),
+        lodge: shortText(200),
+      }),
+    )
+    .max(20),
+});
+export type ApplicationFunctionInput = z.infer<typeof applicationFunctionInputSchema>;
+
+/**
+ * `token` answers a signed start time for the fill-time check; `submit` sends the form with that
+ * token, the honeypot (`website`, empty for a person) and, when the project uses one, a Turnstile
+ * token. Every refusal of the guard is the same `invalid` answer.
+ */
+export const applicationSubmitRequestSchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('token') }),
+  z.strictObject({
+    action: z.literal('submit'),
+    token: z.string().min(1).max(200),
+    website: z.string().max(200),
+    language: z.enum(MESSAGE_LANGUAGES).optional(),
+    turnstileToken: z.string().max(2048).optional(),
+    input: applicationFunctionInputSchema,
+  }),
+]);
+export type ApplicationSubmitRequest = z.infer<typeof applicationSubmitRequestSchema>;
+
+export const applicationTokenResponseSchema = z.strictObject({ token: z.string().min(1).max(200) });
+export const applicationSubmitResponseSchema = z.strictObject({
+  reference: z.string().regex(/^[A-HJ-NP-Z2-9]{8}$/),
+});
+export const applicationFunctionResponseSchema = z.union([
+  applicationTokenResponseSchema,
+  applicationSubmitResponseSchema,
+]);
+export type ApplicationTokenResponse = z.infer<typeof applicationTokenResponseSchema>;
+export type ApplicationSubmitResponse = z.infer<typeof applicationSubmitResponseSchema>;
+
 /** Request and success-response schemas per function (`dev-sink`: its query; `health` takes none). */
 export const FUNCTION_CONTRACTS = {
   signup: { request: signupRequestSchema },
+  'application-submit': {
+    request: applicationSubmitRequestSchema,
+    response: applicationFunctionResponseSchema,
+  },
   'resource-download': {
     request: resourceDownloadRequestSchema,
     response: resourceDownloadResponseSchema,

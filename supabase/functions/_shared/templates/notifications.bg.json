@@ -326,5 +326,13 @@
   "commentsDb.notifications.commentHidden": {
     "title": "Коментар беше скрит от модератор",
     "body": "Модератор скри коментар, публикуван от този профил."
+  },
+  "applyDb.notifications.applicationReceived": {
+    "title": "Нова кандидатура за членство",
+    "body": "Нова кандидатура за твоята обител чака преглед."
+  },
+  "applyDb.notifications.initiated": {
+    "title": "Посветен е нов член",
+    "body": "Обител посвети нов член. Записът му чака в „Хора“ за DeM ID и линк за вход."
   }
 }

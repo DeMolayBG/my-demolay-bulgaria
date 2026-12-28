@@ -108,6 +108,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
           formal={subject?.memberType === 'parent'}
           onFinish={finish}
           onDismiss={close}
+          onOpen={(card) => {
+            if (card.to) void navigate(card.to());
+          }}
         />
       ) : null}
     </TourContext.Provider>

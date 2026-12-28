@@ -146,7 +146,30 @@ function subjectRolesAt(subject: Subject, chapterId: ID): Role[] {
 /** `internal.office_capacities`: mc, chairman, scribe_from_minutes. */
 export function capacitiesOf(subject: Subject, chapterId: ID | null): OfficeRecorder[] {
   if (chapterId === null || subject.accountStatus !== 'active') return [];
-  return capacitiesFromRoles(subjectRolesAt(subject, chapterId));
+  const today = officeToday();
+  const held = db
+    .find(
+      'officeTerms',
+      (t) =>
+        t.userId === subject.userId &&
+        t.chapterId === chapterId &&
+        t.closedOn === null &&
+        t.startsOn <= today,
+    )
+    .map((t) => t.officeCode);
+  return capacitiesFromRoles(subjectRolesAt(subject, chapterId), held);
+}
+
+/**
+ * `internal.office_may_see_full` (20260101940100): the basis, the history and the absence flags of a
+ * chapter's offices, to whoever may record there (the grant or a recording capacity) and the admins.
+ */
+export function maySeeOfficeRecord(subject: Subject, chapterId: ID | null): boolean {
+  return (
+    can(subject, 'office.record', officeTarget(chapterId)) ||
+    capacitiesOf(subject, chapterId).length > 0 ||
+    isGovernanceAdmin(subject)
+  );
 }
 
 /** Holds a subject the permission at system scope (`internal.holds_at_scope(..., 'system')`)? */
