@@ -26,6 +26,7 @@ import { ChapterSummaryPanel } from '../components/ChapterSummaryPanel';
 import { ChapterSwitcher } from '../components/ChapterSwitcher';
 import { UnclaimedPeoplePanel } from '../components/UnclaimedPeoplePanel';
 import { ChapterSetupCard } from '@/features/chapterSetup/ChapterSetupCard';
+import { PointsChapterCard } from '@/features/points/components/PointsChapterCard';
 
 import { useChapterCounts } from '../lib/useChapterCounts';
 
@@ -140,6 +141,7 @@ export default function MyChapterPage() {
         <ChapterLeaders leaders={chapter.data.leaders} />
         <ChapterDirectory key={selected} entries={directory.data} />
         {selected ? <ChapterSetupCard key={`setup-${selected}`} chapterId={selected} /> : null}
+        {selected ? <PointsChapterCard key={`points-${selected}`} chapterId={selected} /> : null}
       </div>
     ) : null;
 

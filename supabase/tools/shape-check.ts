@@ -27,6 +27,8 @@ interface RpcEntry {
   name: string;
   persona: string;
   sql: string;
+  /** Optional SQL run as the owner inside the same rolled-back transaction before the persona call (e.g. switching on a feature). */
+  setup?: string;
   contract: string;
   schema: string;
 }
@@ -71,6 +73,7 @@ async function runRpc(client: pg.Client, entry: RpcEntry): Promise<string[]> {
   });
   await client.query('begin');
   try {
+    if (entry.setup) await client.query(entry.setup);
     await client.query(
       "select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
       [claims, uid(entry.persona)],

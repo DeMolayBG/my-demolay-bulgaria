@@ -15,7 +15,10 @@
       "minutesNew": "New minutes",
       "minutesDetail": "Minutes",
       "apply": "Apply for membership",
-      "applicationDetail": "Application"
+      "applicationDetail": "Application",
+      "chapterPoints": "Brothers' points",
+      "chapterPointsManage": "Points: officers",
+      "points": "Points"
     },
     "nav": {
       "profileAndSettings": "Profile & settings",

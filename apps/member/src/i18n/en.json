@@ -495,7 +495,8 @@
       "analytics": "Usage analytics",
       "parents": "Parents",
       "governance": "Chapter governance",
-      "communication": "Messages and comments"
+      "communication": "Messages and comments",
+      "points": "Brothers' points"
     },
     "items": {
       "feed": {
@@ -885,6 +886,20 @@
           "label": "Review membership applications",
           "description": "Work an application through the readings, the interview, the ballot and initiation."
         }
+      },
+      "points": {
+        "read": {
+          "label": "Read chapter points",
+          "description": "See the points of every brother of the chapter and how they were earned."
+        },
+        "manage": {
+          "label": "Manage points",
+          "description": "Record activities, propose and vote on exceptional credits, reverse mistakes and close months (the Master, Senior and Junior Councilor and the Scribe)."
+        },
+        "admin": {
+          "label": "Administer points",
+          "description": "Change the activity catalogue, vote for a vacant office and apply a change to a closed month."
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -1064,7 +1079,10 @@
     "message_report": "Message report",
     "comment": "Comment",
     "faq_item": "Help center question",
-    "application": "Membership application"
+    "application": "Membership application",
+    "points_entry": "Points entry",
+    "points_proposal": "Exceptional credit proposal",
+    "points_plan": "Weekly plan"
   },
   "auditActions": {
     "auth": {
@@ -1307,6 +1325,22 @@
     "poll": {
       "created": "Added a poll",
       "closed": "Closed a poll early"
+    },
+    "points": {
+      "recorded": "Recorded an activity for points",
+      "discretion_awarded": "Awarded points at the Master Councilor's discretion",
+      "reversed": "Reversed a points entry",
+      "proposal_opened": "Proposed an exceptional credit",
+      "proposal_voted": "Voted on an exceptional credit",
+      "proposal_approved": "Approved an exceptional credit",
+      "proposal_rejected": "Rejected an exceptional credit",
+      "proposal_withdrawn": "Withdrew an exceptional credit",
+      "proposal_expired": "Expired an exceptional credit",
+      "month_closed": "Closed a points month",
+      "after_close_applied": "Applied a change to a closed points month",
+      "plan_updated": "Updated the weekly plan",
+      "catalogue_changed": "Changed the points catalogue",
+      "inactive_contacted": "Marked an inactive brother as contacted"
     }
   },
   "languages": {

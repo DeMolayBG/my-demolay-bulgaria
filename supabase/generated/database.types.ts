@@ -2036,6 +2036,7 @@ export type Database = {
           open_added: boolean;
           organizer_id: string;
           participant_visibility: string;
+          points_activity: string | null;
           published_at: string | null;
           registration_deadline: string | null;
           revision: number;
@@ -2081,6 +2082,7 @@ export type Database = {
           open_added?: boolean;
           organizer_id: string;
           participant_visibility?: string;
+          points_activity?: string | null;
           published_at?: string | null;
           registration_deadline?: string | null;
           revision?: number;
@@ -2125,6 +2127,7 @@ export type Database = {
           open_added?: boolean;
           organizer_id?: string;
           participant_visibility?: string;
+          points_activity?: string | null;
           published_at?: string | null;
           registration_deadline?: string | null;
           revision?: number;
@@ -4007,6 +4010,497 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: 'person_records';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      points_entries: {
+        Row: {
+          activity_date: string;
+          base_points: number;
+          booked_month: string;
+          category_code: string;
+          chapter_id: string;
+          created_at: string;
+          created_by: string | null;
+          cycle: number;
+          giver_capacity: string | null;
+          id: string;
+          kind: string;
+          multiplier: number;
+          person_id: string | null;
+          points: number;
+          reason: string | null;
+          reverses_id: string | null;
+          source: string;
+          source_ref: string | null;
+          subject_key: string | null;
+          term_id: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_date: string;
+          base_points: number;
+          booked_month: string;
+          category_code: string;
+          chapter_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          cycle: number;
+          giver_capacity?: string | null;
+          id?: string;
+          kind: string;
+          multiplier: number;
+          person_id?: string | null;
+          points: number;
+          reason?: string | null;
+          reverses_id?: string | null;
+          source: string;
+          source_ref?: string | null;
+          subject_key?: never;
+          term_id: string;
+          user_id?: string | null;
+        };
+        Update: {
+          activity_date?: string;
+          base_points?: number;
+          booked_month?: string;
+          category_code?: string;
+          chapter_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          cycle?: number;
+          giver_capacity?: string | null;
+          id?: string;
+          kind?: string;
+          multiplier?: number;
+          person_id?: string | null;
+          points?: number;
+          reason?: string | null;
+          reverses_id?: string | null;
+          source?: string;
+          source_ref?: string | null;
+          subject_key?: never;
+          term_id?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_entries_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_entries_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_entries_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'points_entries_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_entries_reverses_id_fkey';
+            columns: ['reverses_id'];
+            isOneToOne: true;
+            referencedRelation: 'points_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_entries_term_id_fkey';
+            columns: ['term_id'];
+            isOneToOne: false;
+            referencedRelation: 'office_terms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_entries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      points_inactive_contacts: {
+        Row: {
+          chapter_id: string;
+          contacted_by: string;
+          contacted_on: string;
+          created_at: string;
+          id: string;
+          subject_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          contacted_by: string;
+          contacted_on: string;
+          created_at?: string;
+          id?: string;
+          subject_key: string;
+        };
+        Update: {
+          chapter_id?: string;
+          contacted_by?: string;
+          contacted_on?: string;
+          created_at?: string;
+          id?: string;
+          subject_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_inactive_contacts_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_inactive_contacts_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_inactive_contacts_contacted_by_fkey';
+            columns: ['contacted_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      points_month_closes: {
+        Row: {
+          chapter_id: string;
+          closed_at: string;
+          closed_by: string | null;
+          month: string;
+          term_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          closed_at?: string;
+          closed_by?: string | null;
+          month: string;
+          term_id: string;
+        };
+        Update: {
+          chapter_id?: string;
+          closed_at?: string;
+          closed_by?: string | null;
+          month?: string;
+          term_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_month_closes_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_month_closes_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_month_closes_closed_by_fkey';
+            columns: ['closed_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'points_month_closes_term_id_fkey';
+            columns: ['term_id'];
+            isOneToOne: false;
+            referencedRelation: 'office_terms';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      points_pending_sources: {
+        Row: {
+          chapter_id: string | null;
+          queued_at: string;
+          source: string;
+          source_ref: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          queued_at?: string;
+          source: string;
+          source_ref: string;
+        };
+        Update: {
+          chapter_id?: string | null;
+          queued_at?: string;
+          source?: string;
+          source_ref?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_pending_sources_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_pending_sources_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      points_proposal_votes: {
+        Row: {
+          capacity: string;
+          proposal_id: string;
+          reason: string | null;
+          seat: string;
+          user_id: string;
+          vote: string;
+          voted_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          capacity: string;
+          proposal_id: string;
+          reason?: string | null;
+          seat: string;
+          user_id: string;
+          vote: string;
+          voted_at?: string;
+        };
+        Update: {
+          capacity?: string;
+          proposal_id?: string;
+          reason?: string | null;
+          seat?: string;
+          user_id?: string;
+          vote?: string;
+          voted_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_proposal_votes_proposal_id_fkey';
+            columns: ['proposal_id'];
+            isOneToOne: false;
+            referencedRelation: 'points_proposals';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposal_votes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      points_proposals: {
+        Row: {
+          activity_date: string;
+          after_close: boolean;
+          category_code: string;
+          chapter_id: string;
+          created_at: string;
+          decided_at: string | null;
+          entry_id: string | null;
+          id: string;
+          kind: string;
+          person_id: string | null;
+          points: number;
+          proposed_by: string;
+          proposer_capacity: string;
+          reason: string;
+          reverses_id: string | null;
+          state: string;
+          subject_key: string | null;
+          term_id: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_date: string;
+          after_close: boolean;
+          category_code: string;
+          chapter_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          entry_id?: string | null;
+          id?: string;
+          kind: string;
+          person_id?: string | null;
+          points: number;
+          proposed_by: string;
+          proposer_capacity: string;
+          reason: string;
+          reverses_id?: string | null;
+          state?: string;
+          subject_key?: never;
+          term_id: string;
+          user_id?: string | null;
+        };
+        Update: {
+          activity_date?: string;
+          after_close?: boolean;
+          category_code?: string;
+          chapter_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          entry_id?: string | null;
+          id?: string;
+          kind?: string;
+          person_id?: string | null;
+          points?: number;
+          proposed_by?: string;
+          proposer_capacity?: string;
+          reason?: string;
+          reverses_id?: string | null;
+          state?: string;
+          subject_key?: never;
+          term_id?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_proposals_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_entry_id_fkey';
+            columns: ['entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'points_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_proposed_by_fkey';
+            columns: ['proposed_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_reverses_id_fkey';
+            columns: ['reverses_id'];
+            isOneToOne: false;
+            referencedRelation: 'points_entries';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_term_id_fkey';
+            columns: ['term_id'];
+            isOneToOne: false;
+            referencedRelation: 'office_terms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_proposals_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      points_week_plans: {
+        Row: {
+          chapter_id: string;
+          tactics: NonNullable<Json>;
+          term_id: string;
+          updated_at: string;
+          updated_by: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          tactics?: NonNullable<Json>;
+          term_id: string;
+          updated_at?: string;
+          updated_by: string;
+          week_start: string;
+        };
+        Update: {
+          chapter_id?: string;
+          tactics?: NonNullable<Json>;
+          term_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          week_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'points_week_plans_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_week_plans_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_week_plans_term_id_fkey';
+            columns: ['term_id'];
+            isOneToOne: false;
+            referencedRelation: 'office_terms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'points_week_plans_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
           },
         ];
       };
@@ -6893,6 +7387,11 @@ export type Database = {
       europe_coordinator_email: { Args: Record<PropertyKey, never>; Returns: string };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
+      event_points_activity: { Args: { p_event: string }; Returns: Json };
+      event_points_activity_set: {
+        Args: { p_activity: string; p_event: string; p_request_id?: string };
+        Returns: Json;
+      };
       faq_delete: { Args: { p_id: string; p_request_id?: string }; Returns: undefined };
       faq_list_all: { Args: Record<PropertyKey, never>; Returns: Json };
       faq_reorder: { Args: { p_ids: string[]; p_request_id?: string }; Returns: Json };
@@ -7112,6 +7611,74 @@ export type Database = {
         Returns: Json;
       };
       person_update: { Args: { p: Json; p_id: string; p_request_id?: string }; Returns: Json };
+      points_admin_apply: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
+      points_award_discretion: {
+        Args: {
+          p_activity_date: string;
+          p_points: number;
+          p_reason: string;
+          p_request_id?: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
+      points_catalogue: { Args: Record<PropertyKey, never>; Returns: Json };
+      points_catalogue_set: {
+        Args: { p_code: string; p_input: Json; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
+      points_chapter_table: { Args: { p_chapter: string; p_term?: string }; Returns: Json };
+      points_chapter_terms: { Args: { p_chapter: string }; Returns: Json };
+      points_close_month: {
+        Args: { p_chapter: string; p_month: string; p_request_id?: string };
+        Returns: Json;
+      };
+      points_console: { Args: { p_chapter: string }; Returns: Json };
+      points_cycles: { Args: { p_chapter: string }; Returns: Json };
+      points_inactive: { Args: { p_chapter: string }; Returns: Json };
+      points_inactive_reached: {
+        Args: { p_request_id?: string; p_subject: string };
+        Returns: Json;
+      };
+      points_lead_lag: { Args: { p_chapter: string }; Returns: Json };
+      points_my_role: { Args: { p_chapter: string }; Returns: Json };
+      points_national_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      points_person: { Args: { p_subject?: string; p_term?: string }; Returns: Json };
+      points_plan_set: {
+        Args: { p_chapter: string; p_request_id?: string; p_tactics: Json; p_week_start: string };
+        Returns: Json;
+      };
+      points_proposals: { Args: { p_chapter: string }; Returns: Json };
+      points_propose: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
+      points_record: {
+        Args: {
+          p_activity_date: string;
+          p_category: string;
+          p_reason: string;
+          p_request_id?: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
+      points_reverse: {
+        Args: { p_entry: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
+      points_set_enabled: { Args: { p_enabled: boolean; p_request_id?: string }; Returns: Json };
+      points_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      points_suggestions: { Args: { p_chapter: string }; Returns: Json };
+      points_vote: {
+        Args: {
+          p_proposal: string;
+          p_reason?: string;
+          p_request_id?: string;
+          p_seat?: string;
+          p_vote: string;
+        };
+        Returns: Json;
+      };
+      points_week_plan: { Args: { p_chapter: string; p_week_start: string }; Returns: Json };
+      points_withdraw: { Args: { p_proposal: string; p_request_id?: string }; Returns: Json };
       poll_close: { Args: { p_poll_id: string; p_request_id?: string }; Returns: Json };
       poll_get: { Args: { p_target_id: string; p_target_type: string }; Returns: Json };
       poll_results: { Args: { p_poll_id: string }; Returns: Json };
@@ -7379,6 +7946,7 @@ export type Database = {
         Returns: Json;
       };
       service_phone_verification: { Args: Record<PropertyKey, never>; Returns: boolean };
+      service_points_nightly: { Args: Record<PropertyKey, never>; Returns: Json };
       service_purge_communication: { Args: Record<PropertyKey, never>; Returns: Json };
       service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
       service_resource_import: {
