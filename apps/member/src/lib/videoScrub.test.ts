@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   FICTIONAL_CAMERA_MAKE,
+  FICTIONAL_CAMERA_MODEL,
   FICTIONAL_ISO6709,
   ascii,
   blobBytes,
@@ -28,36 +29,76 @@ describe('scrubVideoLocation', () => {
   it.each([
     ['mdat before moov', false],
     ['moov before mdat', true],
-  ])('removes ©xyz, loci and the Apple location items in place (%s)', async (_label, moovFirst) => {
-    const fixture = mp4WithLocation({ moovFirst });
-    const before = await blobBytes(fixture.blob);
-    // The fixture does carry the location on the way in.
-    expect(includesText(before, FICTIONAL_ISO6709)).toBe(true);
-    expect(hasBoxType(before, XYZ)).toBe(true);
-    expect(hasBoxType(before, 'loci')).toBe(true);
+  ])(
+    'removes ©xyz, loci, the camera tags and every Apple item in place (%s)',
+    async (_label, moovFirst) => {
+      const fixture = mp4WithLocation({ moovFirst });
+      const before = await blobBytes(fixture.blob);
+      // The fixture does carry the location on the way in.
+      expect(includesText(before, FICTIONAL_ISO6709)).toBe(true);
+      expect(hasBoxType(before, XYZ)).toBe(true);
+      expect(hasBoxType(before, 'loci')).toBe(true);
 
+      const result = await scrubVideoLocation(fixture.blob);
+      if (!result.ok) throw new Error(`refused: ${result.reason}`);
+      expect(result.removed).toBe(fixture.locations);
+      const after = await blobBytes(result.blob);
+      expect(after.length).toBe(before.length);
+      expect(result.blob.type).toBe('video/mp4');
+      expect(includesText(after, FICTIONAL_ISO6709)).toBe(false);
+      expect(hasBoxType(after, XYZ)).toBe(false);
+      expect(hasBoxType(after, 'loci')).toBe(false);
+      expect(includesText(after, 'Null Island')).toBe(false);
+      // The media data is byte for byte the same, and so is everything outside moov.
+      const { start, size } = fixture.mdat;
+      expect(after.subarray(start, start + size)).toEqual(before.subarray(start, start + size));
+      const moovEnd = fixture.moov.start + fixture.moov.size;
+      expect(after.subarray(0, fixture.moov.start)).toEqual(before.subarray(0, fixture.moov.start));
+      expect(after.subarray(moovEnd)).toEqual(before.subarray(moovEnd));
+      // The camera is gone too (owner answer 2026-12-28): make, model and software.
+      expect(includesText(before, FICTIONAL_CAMERA_MAKE)).toBe(true);
+      expect(includesText(after, FICTIONAL_CAMERA_MAKE)).toBe(false);
+      expect(includesText(after, FICTIONAL_CAMERA_MODEL)).toBe(false);
+      expect(includesText(after, 'Fictional OS')).toBe(false);
+      expect(includesText(after, 'com.apple.quicktime')).toBe(false);
+      expect(hasBoxType(after, 'udta')).toBe(false);
+    },
+  );
+
+  it('removes the camera tags of a video with no location', async () => {
+    const fixture = mp4WithLocation({ location: false });
     const result = await scrubVideoLocation(fixture.blob);
     if (!result.ok) throw new Error(`refused: ${result.reason}`);
-    expect(result.removed).toBe(fixture.locations);
+    expect(result.removed).toBe(2);
     const after = await blobBytes(result.blob);
-    expect(after.length).toBe(before.length);
-    expect(result.blob.type).toBe('video/mp4');
-    expect(includesText(after, FICTIONAL_ISO6709)).toBe(false);
-    expect(hasBoxType(after, XYZ)).toBe(false);
-    expect(hasBoxType(after, 'loci')).toBe(false);
-    expect(includesText(after, 'Null Island')).toBe(false);
-    // The media data is byte for byte the same, and so is everything outside moov.
-    const { start, size } = fixture.mdat;
-    expect(after.subarray(start, start + size)).toEqual(before.subarray(start, start + size));
-    const moovEnd = fixture.moov.start + fixture.moov.size;
-    expect(after.subarray(0, fixture.moov.start)).toEqual(before.subarray(0, fixture.moov.start));
-    expect(after.subarray(moovEnd)).toEqual(before.subarray(moovEnd));
-    // A key that is not a location stays (the camera make is out of scope here).
-    expect(includesText(after, FICTIONAL_CAMERA_MAKE)).toBe(true);
+    expect(includesText(after, FICTIONAL_CAMERA_MAKE)).toBe(false);
+    expect(includesText(after, FICTIONAL_CAMERA_MODEL)).toBe(false);
   });
 
-  it('passes a video with no location unchanged in content', async () => {
-    const fixture = mp4WithLocation({ location: false });
+  it('removes an XMP uuid box', async () => {
+    const fixture = mp4WithLocation({ metadata: false });
+    const xmp = ascii(
+      `<x:xmpmeta xmlns:x="adobe:ns:meta/"><tiff:Make>${FICTIONAL_CAMERA_MAKE}</tiff:Make></x:xmpmeta>`,
+    );
+    const userType = new Uint8Array([
+      0xbe, 0x7a, 0xcf, 0xcb, 0x97, 0xa9, 0x42, 0xe8, 0x9c, 0x71, 0x99, 0x94, 0x91, 0xe3, 0xaf,
+      0xac,
+    ]);
+    const uuid = new Uint8Array(8 + 16 + xmp.length);
+    new DataView(uuid.buffer).setUint32(0, uuid.length);
+    uuid.set(ascii('uuid'), 4);
+    uuid.set(userType, 8);
+    uuid.set(xmp, 24);
+    const blob = new Blob([fixture.blob, uuid], { type: 'video/mp4' });
+    const result = await scrubVideoLocation(blob);
+    if (!result.ok) throw new Error(`refused: ${result.reason}`);
+    expect(result.removed).toBe(1);
+    expect(result.blob.size).toBe(blob.size);
+    expect(includesText(await blobBytes(result.blob), FICTIONAL_CAMERA_MAKE)).toBe(false);
+  });
+
+  it('passes a video with no metadata unchanged in content', async () => {
+    const fixture = mp4WithLocation({ metadata: false });
     const result = await scrubVideoLocation(fixture.blob);
     if (!result.ok) throw new Error(`refused: ${result.reason}`);
     expect(result.removed).toBe(0);
@@ -73,7 +114,7 @@ describe('scrubVideoLocation', () => {
   );
 
   it('refuses a position it cannot remove (an ISO 6709 string in an unknown box)', async () => {
-    const fixture = mp4WithLocation({ location: false });
+    const fixture = mp4WithLocation({ metadata: false });
     const stray = ascii(`....${FICTIONAL_ISO6709}`);
     const uuid = new Uint8Array(8 + stray.length);
     new DataView(uuid.buffer).setUint32(0, uuid.length);
@@ -94,9 +135,13 @@ describe('scrubVideoLocation', () => {
     expect(await scrubVideoLocation(noMoov)).toEqual({ ok: false, reason: 'unsupported' });
   });
 
-  it('refuses a QuickTime .mov with HEVC as unsupported', async () => {
-    const result = await scrubVideoLocation(mp4WithLocation({ brand: 'qt  ', codec: 'hvc1' }).blob);
-    expect(result).toEqual({ ok: false, reason: 'unsupported' });
+  it('leaves a QuickTime .mov with HEVC to the server (owner answer 2026-12-28)', async () => {
+    const fixture = mp4WithLocation({ brand: 'qt  ', codec: 'hvc1' });
+    expect(await scrubVideoLocation(fixture.blob)).toEqual({ ok: false, reason: 'serverOnly' });
+    const result = await scrubVideoLocation(fixture.blob, { hevc: true });
+    if (!result.ok) throw new Error(`refused: ${result.reason}`);
+    expect(result.removed).toBe(fixture.locations);
+    expect(includesText(await blobBytes(result.blob), FICTIONAL_ISO6709)).toBe(false);
   });
 
   it('accepts a QuickTime .mov with H.264 and removes its location', async () => {

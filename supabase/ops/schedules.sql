@@ -23,7 +23,8 @@ select vault.create_secret(:'scheduler_key', 'scheduler_key', 'x-dm-cron-key of 
 select cron.unschedule(j.jobid) from cron.job j
  where j.jobname in (
    'dm-outbox', 'dm-digest-daily', 'dm-digest-weekly', 'dm-digest-daily-retry', 'dm-digest-weekly-retry',
-   'dm-purge', 'dm-sweep-storage', 'dm-auth-orphans', 'dm-audit-checkpoint', 'dm-senior-transition', 'dm-dues-daily');
+   'dm-purge', 'dm-sweep-storage', 'dm-auth-orphans', 'dm-audit-checkpoint', 'dm-senior-transition', 'dm-dues-daily',
+   'dm-image-scrub', 'dm-usage-rollup', 'dm-usage-purge');
 -- A migration schedules this one where pg_cron already exists; dm-purge does the same work and records it.
 select cron.unschedule(j.jobid) from cron.job j where j.jobname = 'accounts-purge';
 
@@ -131,5 +132,21 @@ select cron.schedule('dm-dues-daily', '0 5 * * *', $job$
     body := '{"job":"dues-daily"}'::jsonb,
     timeout_milliseconds := 60000)
 $job$);
+
+-- M2g.7: the image-scrub sweep. Every picture (and library video) older than 15 minutes without a scrub mark is
+-- cleaned and marked; one that fails stays unmarked and is tried again by the next run.
+select cron.schedule('dm-image-scrub', '*/15 * * * *', $job$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/image-scrub',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key')),
+    body := '{"sweep":true}'::jsonb,
+    timeout_milliseconds := 120000)
+$job$);
+
+-- M2g.7: the usage roll-up (the last two Sofia days, every 30 minutes) and the purge of raw sessions and events
+-- after 12 months (03:20 UTC). Pure SQL: no function, no key.
+select cron.schedule('dm-usage-rollup', '*/30 * * * *', $job$ select internal.usage_rollup(2) $job$);
+select cron.schedule('dm-usage-purge', '20 3 * * *', $job$ select internal.usage_purge() $job$);
 
 commit;

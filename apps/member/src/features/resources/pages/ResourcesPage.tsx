@@ -12,6 +12,7 @@ import { ListSkeleton } from '@/components/common/LoadingSkeletons';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PageStack, Section } from '@/components/common/Section';
 import { InfoNotice } from '@/components/common/InfoNotice';
+import { SegmentedFilter } from '@/components/common/SegmentedFilter';
 import { Button } from '@/components/ui/button';
 import {
   useArchiveResource,
@@ -38,7 +39,10 @@ import {
   type ResourceFilterValues,
   type ScopeFilter,
 } from '../components/ResourceFilters';
+import { MySubmissions } from '../components/MySubmissions';
 import { ResourceFormDialog } from '../components/ResourceFormDialog';
+import { ReviewQueue } from '../components/ReviewQueue';
+import { SubmitResourceDialog } from '../components/SubmitResourceDialog';
 
 function oneOf<T extends string>(values: readonly T[], value: string | null, fallback: T): T {
   return (values as readonly string[]).includes(value ?? '') ? (value as T) : fallback;
@@ -79,6 +83,15 @@ export default function ResourcesPage() {
   const [params, setParams] = useSearchParams();
 
   const canArchiveAny = policy.can('resource.archive');
+  // Member submissions (M2g.5): a parent submits from /parents only (M2g.9), so holders of
+  // parents.post get no button here; the server confines them to the parents' section anyway.
+  const canSubmit = policy.canSubmitResource() && !policy.can('parents.post');
+  const canReview = policy.can('resource.approve');
+  const views = (['library', 'mine', 'review'] as const).filter(
+    (v) => v === 'library' || (v === 'mine' ? canSubmit : canReview),
+  );
+  const view = oneOf(views, params.get('view'), 'library');
+  const [submitting, setSubmitting] = useState(params.get('new') === '1' && canSubmit);
   const filters: ResourceFilterValues = {
     search: params.get('q') ?? '',
     category: oneOf(['all', ...RESOURCE_CATEGORIES], params.get('category'), 'all'),
@@ -88,7 +101,7 @@ export default function ResourcesPage() {
   };
 
   const setFilter = useCallback(
-    (key: keyof ResourceFilterValues, value: string | boolean) => {
+    (key: keyof ResourceFilterValues | 'view', value: string | boolean) => {
       const name = key === 'search' ? 'q' : key;
       setParams(
         (previous) => {
@@ -179,88 +192,113 @@ export default function ResourcesPage() {
               <PlusIcon aria-hidden="true" />
               {t('resources.add')}
             </Button>
+          ) : canSubmit ? (
+            <Button onClick={() => setSubmitting(true)}>
+              <PlusIcon aria-hidden="true" />
+              {t('library.add')}
+            </Button>
           ) : null
         }
       />
       <PageStack>
-        <ResourceFilters values={filters} onChange={setFilter} />
-
-        <p role="status" aria-live="polite" className="sr-only">
-          {list.isSuccess ? t('resources.resultCount', { count: resources.length }) : ''}
-        </p>
-
-        {list.isPending ? (
-          <ListSkeleton rows={4} />
-        ) : list.isError ? (
-          <ErrorState
-            error={list.error}
-            onRetry={() => void list.refetch()}
-            isRetrying={list.isRefetching}
+        {views.length > 1 ? (
+          <SegmentedFilter
+            label={t('library.views.label')}
+            value={view}
+            onValueChange={(next) => setFilter('view', next === 'library' ? 'all' : next)}
+            options={views.map((value) => ({ value, label: t(`library.views.${value}`) }))}
           />
-        ) : resources.length === 0 ? (
-          filtered ? (
-            <EmptyState
-              variant="card"
-              icon={SearchXIcon}
-              title={t('common.states.noResultsTitle')}
-              description={
-                filters.search
-                  ? t('common.states.noResultsFor', { query: filters.search })
-                  : undefined
-              }
-              action={
-                <Button variant="outline" onClick={clearFilters}>
-                  {t('common.actions.clearFilters')}
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState
-              variant="card"
-              icon={FileTextIcon}
-              title={t('resources.empty.title')}
-              description={t('resources.empty.description')}
-            />
-          )
-        ) : (
-          groups.map((group) => (
-            <Section
-              key={group.category}
-              title={t(labelKeys.resourceCategory(group.category))}
-              headingLevel={2}
-            >
-              {group.category === 'rituals' ? (
-                <InfoNotice tone="info">
-                  {t(env.functionsEnabled ? 'resources.ritualsNoteLive' : 'resources.ritualsNote')}
-                </InfoNotice>
-              ) : null}
-              <ul className="flex flex-col gap-3">
-                {group.items.map((resource) => (
-                  <li key={resource.id}>
-                    <ResourceCard
-                      resource={resource}
-                      downloading={download.isPending && download.variables === resource.id}
-                      onDownload={(r) => void onDownload(r)}
-                      onRead={(r) =>
-                        setReading({
-                          resource: r,
-                          opener:
-                            document.activeElement instanceof HTMLElement
-                              ? document.activeElement
-                              : null,
-                        })
-                      }
-                      onEdit={(r) => setEditor({ resource: r })}
-                      onArchive={setArchiving}
-                      onRestore={setRestoring}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ))
-        )}
+        ) : null}
+        {view === 'mine' ? <MySubmissions /> : null}
+        {view === 'review' ? <ReviewQueue onOpen={(r) => void onDownload(r)} /> : null}
+        {view === 'library' ? (
+          <>
+            <ResourceFilters values={filters} onChange={setFilter} />
+
+            <p role="status" aria-live="polite" className="sr-only">
+              {list.isSuccess ? t('resources.resultCount', { count: resources.length }) : ''}
+            </p>
+
+            {list.isPending ? (
+              <ListSkeleton rows={4} />
+            ) : list.isError ? (
+              <ErrorState
+                error={list.error}
+                onRetry={() => void list.refetch()}
+                isRetrying={list.isRefetching}
+              />
+            ) : resources.length === 0 ? (
+              filtered ? (
+                <EmptyState
+                  variant="card"
+                  icon={SearchXIcon}
+                  title={t('common.states.noResultsTitle')}
+                  description={
+                    filters.search
+                      ? t('common.states.noResultsFor', { query: filters.search })
+                      : undefined
+                  }
+                  action={
+                    <Button variant="outline" onClick={clearFilters}>
+                      {t('common.actions.clearFilters')}
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  variant="card"
+                  icon={FileTextIcon}
+                  title={t('resources.empty.title')}
+                  description={t('resources.empty.description')}
+                />
+              )
+            ) : (
+              groups.map((group) => (
+                <Section
+                  key={group.category}
+                  title={t(labelKeys.resourceCategory(group.category))}
+                  headingLevel={2}
+                >
+                  {group.category === 'rituals' ? (
+                    <InfoNotice tone="info">
+                      {t(
+                        env.functionsEnabled
+                          ? 'resources.ritualsNoteLive'
+                          : 'resources.ritualsNote',
+                      )}
+                    </InfoNotice>
+                  ) : null}
+                  <ul className="flex flex-col gap-3">
+                    {group.items.map((resource) => (
+                      <li key={resource.id}>
+                        <ResourceCard
+                          resource={resource}
+                          downloading={download.isPending && download.variables === resource.id}
+                          onDownload={(r) => void onDownload(r)}
+                          onRead={(r) =>
+                            setReading({
+                              resource: r,
+                              opener:
+                                document.activeElement instanceof HTMLElement
+                                  ? document.activeElement
+                                  : null,
+                            })
+                          }
+                          onEdit={(r) => setEditor({ resource: r })}
+                          onArchive={setArchiving}
+                          onRestore={setRestoring}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              ))
+            )}
+          </>
+        ) : null}
       </PageStack>
+
+      {canSubmit && submitting ? <SubmitResourceDialog open onOpenChange={setSubmitting} /> : null}
 
       {reading ? (
         <Suspense fallback={null}>

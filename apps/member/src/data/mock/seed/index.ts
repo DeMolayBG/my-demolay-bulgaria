@@ -21,7 +21,9 @@ import { seedChapterQuestionnaire } from './chapterQuestionnaire';
 import { seedMinutes } from './minutes';
 import { seedOfficeTerms } from './offices';
 import { seedOnboarding } from './onboarding';
+import { seedParentPosts } from './parents';
 import { seedPersonRegistry } from './personRegistry';
+import { seedUsage } from './usage';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
 
 /**
@@ -166,6 +168,13 @@ export function buildSeedState(now: Date): DatabaseState {
   put('tickets', helpdesk.tickets);
   put('ticketMessages', helpdesk.messages);
 
+  // Usage analytics (M2g.4): fictional sign-ins and feature use of the seeded members.
+  const usage = seedUsage(ctx, collections.members, collections.users);
+  put('usageSessions', usage.sessions);
+  put('usageEvents', usage.events);
+
+  // The parents' feed (M2g.9): fictional posts of the fictional parent personas.
+  put('parentPosts', seedParentPosts(ctx));
   // Chapter governance (M2e): office holders and the minutes of Sveta Sofia (fictional).
   put('officeTerms', seedOfficeTerms(ctx, collections));
   put('minutes', seedMinutes(ctx, collections));
