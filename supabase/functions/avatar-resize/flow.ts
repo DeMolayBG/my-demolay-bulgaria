@@ -85,6 +85,22 @@ async function resize(bytes: Uint8Array, codecs: Codecs, mode: 'square' | 'fit' 
 type Log = { error(message: string): void; warn(message: string): void };
 
 /**
+ * The copy is written from pixels only, so it is marked as scrubbed (M2g.7) and the image-scrub sweep
+ * leaves it alone. A failure here is not the caller's: the sweep finds the copy and marks it later.
+ */
+async function markScrubbed(service: RpcClient, bucket: string, path: string, log: Log) {
+  try {
+    const { error } = await service.rpc('service_image_scrub_mark', {
+      p_bucket: bucket,
+      p_name: path,
+    });
+    if (error) log.warn('mark_not_written');
+  } catch {
+    log.warn('mark_not_written');
+  }
+}
+
+/**
  * An event or post photo: a copy without EXIF or GPS data, the whole picture at most 1600 pixels on the
  * longest side. Read, written next to the original and removed with the caller's own rights, so Storage's
  * policies (event.update, post edit) decide who may do it; the service key touches nothing.
@@ -112,6 +128,7 @@ async function cleanPhoto(
     log.error('copy_not_stored');
     throw new EdgeError('edgeErrors.errors.serverError', 500);
   }
+  await markScrubbed(deps.service(), bucketName, next, log);
   const removed = await bucket.remove([path]);
   if (removed.error) log.warn('original_not_removed');
   return { path: next, width: copy.width, height: copy.height, bytes: copy.bytes.byteLength };
@@ -169,6 +186,7 @@ export function avatarResizeHandler(env: Env, deps: AvatarDeps) {
         log.error('copy_not_stored');
         throw new EdgeError('edgeErrors.errors.serverError', 500);
       }
+      await markScrubbed(service, BUCKET, path, log);
       // Only now: a failure above leaves the original. One left behind goes with the orphan sweep.
       const removed = await bucket.remove([body.path]);
       if (removed.error) log.warn('original_not_removed');

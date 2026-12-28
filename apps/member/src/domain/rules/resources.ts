@@ -36,3 +36,20 @@ export function canDownloadResource(
 ): boolean {
   return resource.status === 'active' && canViewResource(subject, resource, now);
 }
+
+/** The size class of a member file: documents, images or video (Decision 4). */
+export function libraryKindOf(fileType: string): 'document' | 'image' | 'video' {
+  if (fileType === 'png' || fileType === 'jpg' || fileType === 'webp') return 'image';
+  if (fileType === 'mp4' || fileType === 'mov') return 'video';
+  return 'document';
+}
+
+/** Whether the file of a submission needs the consent tick (images and video, Decision 8). */
+export function needsSubmitConsent(fileType: string): boolean {
+  return libraryKindOf(fileType) !== 'document';
+}
+
+/** A submission's state from its status: `pending`, else the last review decision. */
+export function isUnderReview(resource: Pick<Resource, 'status'>): boolean {
+  return resource.status === 'pending' || resource.status === 'rejected';
+}

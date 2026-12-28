@@ -1,5 +1,6 @@
 import {
   FICTIONAL_CAMERA_MAKE,
+  FICTIONAL_CAMERA_MODEL,
   FICTIONAL_ISO6709,
   ascii,
   concat,
@@ -10,9 +11,9 @@ import {
 
 /**
  * A synthetic MP4 (or QuickTime) box tree built at run time, with a fictional filming place
- * (0.00, 0.00): a `©xyz` and a `loci` box under `moov/udta`, and an Apple `moov/meta` with
- * `com.apple.quicktime.location.ISO6709` and `.location.accuracy.horizontal` items (and a
- * `com.apple.quicktime.make` item naming the fictional camera, which is not a location and stays).
+ * (0.00, 0.00): a `©xyz` and a `loci` box under `moov/udta` (next to `©mak`, `©mod` and `©swr` naming
+ * the fictional camera), and an Apple `moov/meta` with `com.apple.quicktime.location.ISO6709` and
+ * `.location.accuracy.horizontal` items (and `com.apple.quicktime.make` and `.model` items).
  * No real video is committed. The sample tables point into `mdat`, whose bytes are a counting
  * pattern so a test can prove they are untouched.
  */
@@ -23,6 +24,8 @@ export interface Mp4FixtureOptions {
   codec?: 'avc1' | 'hvc1';
   /** Add the location boxes and items (default true). */
   location?: boolean;
+  /** Add the `udta` and `meta` boxes at all (default true). */
+  metadata?: boolean;
   /** Add a second track whose samples are timed metadata of this kind. */
   timedMetadata?: 'gpmd' | 'mebx' | 'text';
   /** Payload size of `mdat` (default 64 bytes). */
@@ -36,7 +39,7 @@ export interface Mp4Fixture {
   /** Offsets of the boxes, including their headers. */
   moov: { start: number; size: number };
   mdat: { start: number; size: number };
-  /** How many location boxes and items the fixture carries. */
+  /** How many metadata boxes (`udta`, `meta`) the fixture carries. */
   locations: number;
 }
 
@@ -100,8 +103,13 @@ function appleMeta(location: boolean): Bytes {
       ? ['com.apple.quicktime.location.ISO6709', 'com.apple.quicktime.location.accuracy.horizontal']
       : []),
     'com.apple.quicktime.make',
+    'com.apple.quicktime.model',
   ];
-  const values = [...(location ? [FICTIONAL_ISO6709, '5.000000'] : []), FICTIONAL_CAMERA_MAKE];
+  const values = [
+    ...(location ? [FICTIONAL_ISO6709, '5.000000'] : []),
+    FICTIONAL_CAMERA_MAKE,
+    FICTIONAL_CAMERA_MODEL,
+  ];
   const keyEntries = keys.map((key) => concat(u32be(8 + key.length), ascii('mdta'), ascii(key)));
   // QuickTime `meta` is a plain container (no version and flags), unlike the ISO one.
   return box(
@@ -112,8 +120,23 @@ function appleMeta(location: boolean): Bytes {
   );
 }
 
+/** A QuickTime text item (`©mak`, `©mod`...): its type begins with the byte 0xA9. */
+function textItem(code: string, value: string): Bytes {
+  return boxRaw(
+    concat(new Uint8Array([0xa9]), ascii(code)),
+    u16be(value.length),
+    u16be(0x15c7),
+    ascii(value),
+  );
+}
+
 function udta(location: boolean): Bytes {
-  if (!location) return box('udta', box('name', ascii('clip')));
+  const camera = [
+    textItem('mak', FICTIONAL_CAMERA_MAKE),
+    textItem('mod', FICTIONAL_CAMERA_MODEL),
+    textItem('swr', 'Fictional OS 1.0'),
+  ];
+  if (!location) return box('udta', box('name', ascii('clip')), ...camera);
   const xyz = boxRaw(
     new Uint8Array([0xa9, 0x78, 0x79, 0x7a]),
     u16be(FICTIONAL_ISO6709.length),
@@ -131,13 +154,14 @@ function udta(location: boolean): Bytes {
     ascii('earth\0'),
     ascii('\0'),
   );
-  return box('udta', xyz, loci);
+  return box('udta', xyz, loci, ...camera);
 }
 
 export function mp4WithLocation({
   brand = 'isom',
   codec = 'avc1',
   location = true,
+  metadata = true,
   timedMetadata,
   mdatSize = 64,
   moovFirst = false,
@@ -155,8 +179,7 @@ export function mp4WithLocation({
       ...(timedMetadata
         ? [track(timedMetadata === 'text' ? 'text' : 'meta', timedMetadata, mdatStart + 8)]
         : []),
-      udta(location),
-      appleMeta(location),
+      ...(metadata ? [udta(location), appleMeta(location)] : []),
     );
 
   let moov: Bytes;
@@ -179,6 +202,6 @@ export function mp4WithLocation({
     blob: new Blob(parts, { type: brand === 'qt  ' ? 'video/quicktime' : 'video/mp4' }),
     moov: { start: moovStart, size: moov.length },
     mdat: { start: mdatStart, size: 8 + mdatSize },
-    locations: location ? 4 : 0,
+    locations: metadata ? 2 : 0,
   };
 }

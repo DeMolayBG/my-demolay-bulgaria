@@ -33,7 +33,7 @@ select is((select count(*)::int from information_schema.role_table_grants
             where table_schema = 'public' and table_name = 'post_transitions' and grantee in ('authenticated', 'anon')), 0, 'post_transitions has no grant for authenticated or anon');
 select is((select count(*)::int from pg_policies where schemaname = 'public' and tablename = 'post_transitions'), 0, 'post_transitions has no policy: only definer code reads it');
 select is((select count(*)::int from pg_policies where schemaname = 'public' and tablename in ('posts', 'post_translations', 'post_photos', 'post_attachments', 'post_related', 'post_reads') and cmd <> 'SELECT'), 0, 'the content tables have SELECT policies only');
-select is((select count(*)::int from internal.require_audit_registry where table_name::text like '%post%'), 5, 'five post tables are registered with the audit guard (post_reads is not)') ;
+select is((select count(*)::int from internal.require_audit_registry where table_name::text like '%post%' and table_name::text not like '%parent_post%'), 5, 'five post tables are registered with the audit guard (post_reads is not)') ;
 
 -- every permission literal used by the content functions is a catalogue permission
 select is((select count(*)::int from (

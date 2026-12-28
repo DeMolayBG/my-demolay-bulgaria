@@ -2,7 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
 import { idempotent } from '@/data/requestId';
-import type { ID, ResourceInput, ResourceListQuery, ResourceView } from '@/domain';
+import type {
+  ID,
+  LibrarySubmission,
+  ResourceInput,
+  ResourceListQuery,
+  ResourceSubmitInput,
+  ResourceView,
+} from '@/domain';
 
 import { queryKeys } from './queryKeys';
 import { invalidateDomains, type QueryOptions } from './utils';
@@ -83,3 +90,41 @@ export function useReadResourceFile() {
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.resources.all }),
   });
 }
+
+/** The caller's own library submissions (M2g.5). Key: resources.mine() */
+export function useMySubmissions(options?: QueryOptions<LibrarySubmission[]>) {
+  return useQuery({
+    queryKey: queryKeys.resources.mine(),
+    queryFn: () => repositories.resources.listMine(),
+    ...options,
+  });
+}
+
+/** The approver's queue (M2g.5). Key: resources.pending(chapterId) */
+export function usePendingResources(
+  chapterId: ID | null = null,
+  options?: QueryOptions<{ items: LibrarySubmission[]; total: number }>,
+) {
+  return useQuery({
+    queryKey: queryKeys.resources.pending(chapterId),
+    queryFn: () => repositories.resources.listPending(chapterId),
+    ...options,
+  });
+}
+
+export const useSubmitResource = () =>
+  useResourceCommand(({ input, file }: { input: ResourceSubmitInput; file: File }) =>
+    idempotent(() => repositories.resources.submit(input, file)),
+  );
+export const useWithdrawResource = () =>
+  useResourceCommand((resourceId: ID) =>
+    idempotent(() => repositories.resources.withdraw(resourceId)),
+  );
+export const useApproveResource = () =>
+  useResourceCommand((resourceId: ID) =>
+    idempotent(() => repositories.resources.approve(resourceId)),
+  );
+export const useRejectResource = () =>
+  useResourceCommand(({ resourceId, reason }: { resourceId: ID; reason: string }) =>
+    idempotent(() => repositories.resources.reject(resourceId, reason)),
+  );

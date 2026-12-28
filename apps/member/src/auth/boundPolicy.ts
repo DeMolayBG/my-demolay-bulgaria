@@ -77,6 +77,9 @@ export function bindPolicy(subject: Subject | null) {
     // resources
     canViewResource: (resource: ResourceLike) => policy.canViewResource(subject, resource),
     canUploadResource: (chapterId?: ID | null) => policy.canUploadResource(subject, chapterId),
+    canSubmitResource: () => policy.canSubmitResource(subject),
+    canReviewResource: (resource: Pick<Resource, 'chapterId' | 'uploadedBy'>) =>
+      policy.canReviewResource(subject, resource),
     canManageResource: (resource: Pick<Resource, 'chapterId'>, action: 'update' | 'archive') =>
       policy.canManageResource(subject, resource, action),
     // members & chapters

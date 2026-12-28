@@ -79,6 +79,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
    * `chapter.read` covers a role holder who reads a chapter. `resource.read` would let parents in.
    */
   abroad: { anyOf: ['event.rsvp', 'chapter.read'] },
+  /** Every signed-in member type reads the parents' section (M2g.9, owner 2026-12-22). */
+  parents: { allOf: ['parents.read'] },
   search: AUTHENTICATED,
   // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION):
   // every member type holds post.create since M2i.6, but the workspace is for officers.
@@ -108,6 +110,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminPeople',
       'adminWaves',
       'adminChapterQuestionnaire',
+      'adminUsage',
       'adminReports',
     ],
   },
@@ -130,6 +133,11 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   /** The repository decides which receipts the person may open. */
   duesReceipt: { anyOf: ['payment.pay', 'payment.read.all', 'payment.read.chapter'] },
   adminChapterQuestionnaire: { allOf: ['system.manage'] },
+  /**
+   * Usage analytics (M2g.4): `analytics.read` alone, not `system.manage`, so the Executive Officer
+   * (EO), the National Representative and the National Secretary reach it too (Decision 11).
+   */
+  adminUsage: { allOf: ['analytics.read'] },
   /** Messages (M2h): members, seniors, advisors and parents (`chat.use`, self scope). */
   messages: { allOf: ['chat.use'] },
   /** The reports queue: only the reviewers of reports (the system administrators). */
@@ -319,6 +327,13 @@ export const NAV_ITEMS: NavItem[] = [
     placements: ['sidebar', 'mobileMore'],
   },
   {
+    id: 'parents',
+    path: ROUTE_PATTERNS.parents,
+    labelKey: 'nav.parents',
+    group: 'account',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
     id: 'helpdesk',
     path: ROUTE_PATTERNS.helpdesk,
     labelKey: 'nav.helpdesk',
@@ -380,6 +395,7 @@ export const ADMIN_TABS: AdminTab[] = [
     routeId: 'adminChapterQuestionnaire',
     labelKey: 'nav.admin.chapterQuestionnaire',
   },
+  { section: 'usage', routeId: 'adminUsage', labelKey: 'nav.admin.usage' },
   { section: 'reports', routeId: 'adminReports', labelKey: 'nav.admin.reports' },
 ];
 

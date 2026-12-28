@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "list_parent_posts",
+      "persona": "u-member",
+      "sql": "select public.list_parent_posts()",
+      "contract": "parents",
+      "schema": "parentFeedSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_my_parent_posts",
+      "persona": "u-parent",
+      "sql": "select public.list_my_parent_posts()",
+      "contract": "parents",
+      "schema": "myParentPostsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_pending_parent_posts",
+      "persona": "u-admin",
+      "sql": "select public.list_pending_parent_posts()",
+      "contract": "parents",
+      "schema": "pendingParentPostsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "submit_parent_post",
+      "persona": "u-parent",
+      "sql": "select public.submit_parent_post('{\"kind\":\"idea\",\"title\":\"Fictional idea\",\"body\":\"A fictional idea for the shape check.\"}'::jsonb)",
+      "contract": "parents",
+      "schema": "parentPostSchema"
+    }
+  ]
+}

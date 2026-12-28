@@ -46,4 +46,21 @@ describe('logger', () => {
     expect(await addressTag('pepper-1', 'someone@example.org')).toBe(tag);
     expect(await addressTag('pepper-2', 'someone@example.org')).not.toBe(tag);
   });
+
+  it('leaves no IP address, city or user agent behind (M2g.7)', () => {
+    const lines: string[] = [];
+    const log = createLogger({ fn: 'usage-session' }, (line) => lines.push(line));
+    log.warn('geo failed for 192.0.2.44 and 2001:db8::5:6:7', {
+      ip: '198.51.100.9',
+      city: 'Testgrad',
+      userAgent: 'Mozilla/5.0 (Fictional)',
+      at: '2026-12-28T10:37:14.995Z',
+    });
+    const line = lines.join('\n');
+    for (const leak of ['192.0.2.44', '2001:db8', '198.51.100.9', 'Testgrad', 'Fictional']) {
+      expect(line).not.toContain(leak);
+    }
+    // A time of day is not mistaken for an address.
+    expect(line).toContain('10:37:14');
+  });
 });

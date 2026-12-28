@@ -3,6 +3,9 @@ import type { ZodType } from 'zod';
 import {
   avatarResizeRequestSchema,
   avatarResizeResponseSchema,
+  imageScrubRequestSchema,
+  imageScrubResultSchema,
+  type ImageScrubResult,
   functionErrorBodySchema,
   type AvatarResizeResponse,
   type FunctionErrorBody,
@@ -188,5 +191,19 @@ export function cleanPhoto(
     'avatar-resize',
     avatarResizeRequestSchema.parse({ path, bucket }),
     avatarResizeResponseSchema,
+  );
+}
+
+/**
+ * `image-scrub` (M2g.7): the server removes every metadata block from a library image, and the filming
+ * location from a library MP4, that the caller just uploaded to their own reservation, and writes the scrub
+ * mark approval needs. The object keeps its name.
+ */
+export function scrubLibraryUpload(deps: SupabaseDeps, path: string): Promise<ImageScrubResult> {
+  return invokeFunction(
+    deps,
+    'image-scrub',
+    imageScrubRequestSchema.parse({ bucket: 'resources', path }),
+    imageScrubResultSchema,
   );
 }
