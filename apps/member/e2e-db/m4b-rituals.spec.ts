@@ -84,6 +84,8 @@ test('@mobile an uploaded ritual downloads with a watermark for a member, and a 
   await parent.goto(`/resources?q=${encodeURIComponent(title)}`);
   await expect(parent.getByRole('heading', { level: 1 }).first()).toBeVisible();
   await expect(parent.getByText('No results')).toBeVisible();
-  await expect(parent.getByText(title)).toHaveCount(0);
+  // The empty state repeats the search term, so look for the resource itself: its heading and its download.
+  await expect(parent.getByRole('heading', { name: title })).toHaveCount(0);
+  await expect(parent.getByRole('button', { name: /^Download / })).toHaveCount(0);
   await context.close();
 });
