@@ -37,6 +37,11 @@ export const POST_VIEW_KEYS = [
   'publicState',
   'publicApprover',
   'canApprovePublic',
+  'important',
+  'ackRequired',
+  'ackReminderDays',
+  'ackedAt',
+  'pollId',
 ] as const;
 
 export const PUBLIC_POSTS_COLUMNS = [
@@ -115,6 +120,12 @@ export const announcementViewDbSchema = z.strictObject({
   publicState: z.enum(['off', 'awaiting_adult', 'approved']),
   publicApprover: personRefSchema.nullable(),
   canApprovePublic: z.boolean(),
+  // M2j
+  important: z.boolean(),
+  ackRequired: z.boolean(),
+  ackReminderDays: z.union([z.literal(1), z.literal(3), z.literal(7)]).nullable(),
+  ackedAt: isoDateTime.nullable(),
+  pollId: id.nullable(),
 });
 /** The name the spec uses for the override. */
 export const AnnouncementViewDb = announcementViewDbSchema;
