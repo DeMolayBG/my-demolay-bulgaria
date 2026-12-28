@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
 import { db } from '@/data/store';
-import { renderWithProviders, screen, waitFor } from '@/test';
+import {
+  axeViolations,
+  renderWithProviders,
+  screen,
+  summarizeViolations,
+  waitFor,
+  within,
+} from '@/test';
 
 import { ShowTourAgain } from './components/ShowTourAgain';
 import { TourProvider } from './TourProvider';
@@ -31,44 +38,89 @@ function renderTour(persona: 'active_member' | 'sysadmin' | 'parent', route = '/
 }
 
 const seenKeys = (userId: string) => db.get('toursSeen', userId)?.keys ?? [];
+const panel = () => screen.getByRole('dialog');
+const title = () => within(panel()).getByRole('heading', { level: 2 }).textContent;
 
 describe('TourProvider', () => {
-  it('opens the member tour once for a person who answered the questionnaire', async () => {
+  it('opens the member tour as a side panel over the first card screen', async () => {
     renderTour('active_member');
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toHaveAttribute('aria-modal', 'false');
     expect(screen.getByTestId('tour-progress')).toHaveTextContent(/^1 \/ \d+$/);
-    expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument();
-  });
-
-  it('Skip marks the shown sets seen, the home-screen card included', async () => {
-    const user = userEvent.setup();
-    renderTour('active_member');
-    await screen.findByRole('dialog');
-    await user.click(screen.getByRole('button', { name: 'Skip' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await waitFor(() =>
-      expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual(['install', 'member']),
+    expect(title()).toBe('News');
+    expect(await screen.findByText('at /news')).toBeInTheDocument();
+    // Only Back and Next (and the close button): no Skip, no separate Open.
+    expect(within(panel()).queryByRole('button', { name: 'Skip' })).not.toBeInTheDocument();
+    expect(within(panel()).queryByRole('button', { name: 'Open' })).not.toBeInTheDocument();
+    expect(within(panel()).getByRole('button', { name: 'Back' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
   });
 
-  it('Open shows the card screen and goes on to the next card, marking nothing yet', async () => {
+  it('Next opens the next card screen and Back the previous one, marking nothing', async () => {
     const user = userEvent.setup();
     renderTour('active_member');
-    await screen.findByRole('dialog');
-    await user.click(screen.getByRole('button', { name: 'Open' }));
-    expect(await screen.findByText('at /news')).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await screen.findByText('at /news');
+    await user.click(within(panel()).getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('at /events')).toBeInTheDocument();
     expect(screen.getByTestId('tour-progress')).toHaveTextContent(/^2 \/ \d+$/);
+    expect(title()).toBe('Calendar and your own events');
+    await user.click(within(panel()).getByRole('button', { name: 'Back' }));
+    expect(await screen.findByText('at /news')).toBeInTheDocument();
+    expect(screen.getByTestId('tour-progress')).toHaveTextContent(/^1 \/ \d+$/);
     expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual([]);
   });
 
-  it('Escape closes the tour and marks nothing', async () => {
+  it('the arrow keys go forward and back while focus is in the panel', async () => {
+    const user = userEvent.setup();
+    renderTour('active_member');
+    await screen.findByText('at /news');
+    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(await screen.findByText('at /events')).toBeInTheDocument();
+    await user.keyboard('{ArrowLeft}');
+    expect(await screen.findByText('at /news')).toBeInTheDocument();
+  });
+
+  it('Done on the last card marks the shown sets seen and leaves its screen open', async () => {
     const user = userEvent.setup();
     renderTour('active_member');
     await screen.findByRole('dialog');
+    for (let i = 0; i < 30; i += 1) {
+      const next = within(panel()).queryByRole('button', { name: 'Next' });
+      if (!next) break;
+      await user.click(next);
+    }
+    expect(title()).toBe('Your profile');
+    await user.click(within(panel()).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText('at /profile')).toBeInTheDocument();
+    // the home-screen steps are the install guide now, not a card
+    await waitFor(() => expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual(['member']));
+  });
+
+  it('the close button and Escape close the tour and mark nothing', async () => {
+    const user = userEvent.setup();
+    renderTour('active_member');
+    await screen.findByRole('dialog');
+    await user.click(within(panel()).getByRole('button', { name: 'Close the tour' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: 'Show the tour again' }));
+    await screen.findByRole('dialog');
+    within(panel()).getByRole('heading', { level: 2 }).focus();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual([]);
+  });
+
+  it('leaves the page usable and passes the axe checks while open', async () => {
+    const { container } = renderTour('active_member');
+    await screen.findByText('at /news');
+    // non-modal: the page behind is not hidden from assistive technology
+    expect(screen.getByRole('button', { name: 'Show the tour again' })).toBeVisible();
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });
 
   it('never opens over the first sign-in wizard or the questionnaire', async () => {
@@ -90,11 +142,17 @@ describe('TourProvider', () => {
     const user = userEvent.setup();
     renderTour('parent');
     await screen.findByRole('dialog');
-    await user.click(screen.getByRole('button', { name: 'Skip' }));
+    for (let i = 0; i < 30; i += 1) {
+      const next = within(panel()).queryByRole('button', { name: 'Next' });
+      if (!next) break;
+      await user.click(next);
+    }
+    await user.click(within(panel()).getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Show the tour again' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument();
+    expect(title()).toBe('News');
+    expect(await screen.findByText('at /news')).toBeInTheDocument();
   });
 
   it('shows an administrator the admin cards', async () => {
@@ -103,8 +161,8 @@ describe('TourProvider', () => {
     await screen.findByRole('dialog');
     const titles: string[] = [];
     for (let i = 0; i < 30; i += 1) {
-      titles.push(screen.getByRole('dialog').querySelector('h2')?.textContent ?? '');
-      const next = screen.queryByRole('button', { name: 'Next' });
+      titles.push(title() ?? '');
+      const next = within(panel()).queryByRole('button', { name: 'Next' });
       if (!next) break;
       await user.click(next);
     }

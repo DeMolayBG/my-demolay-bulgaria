@@ -5,8 +5,8 @@
       "back": "Back",
       "next": "Next",
       "done": "Done",
-      "skip": "Skip",
-      "open": "Open"
+      "close": "Close the tour",
+      "announce": "Tip {{current}} of {{total}}: {{title}}"
     },
     "replay": "Show the tour again",
     "cards": {

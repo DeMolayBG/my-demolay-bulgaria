@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from 'react-router';
 import { useAuth, usePolicy } from '@/auth';
 import { useMarkToursSeen, useMyOnboarding, useResetTours, useSeenTours } from '@/data/hooks';
 import type { TourKey } from '@/domain';
-import { usePwaInstall } from '@/features/shell/pwa/usePwaInstall';
 import { ROUTE_PATTERNS } from '@/lib/routes';
 
 import { TourDialog } from './components/TourDialog';
@@ -28,13 +27,12 @@ const QUIET_PATHS: readonly string[] = [
   ROUTE_PATTERNS.forgotPassword,
 ];
 
-const INSTALL_CARD: TourCard = { id: 'install' };
-
 /**
  * Opens the role tour once per sign-in, after the first sign-in wizard and the questionnaire, and
  * offers the replay. It waits for the questionnaire to be answered or skipped, and for the seen keys.
- * Only the database remembers what was seen: nothing is written to the device, and closing the dialog
- * with Escape marks nothing (the tour is back at the next sign-in).
+ * Only the database remembers what was seen: nothing is written to the device, and closing the panel
+ * with Escape or its close button marks nothing (the tour is back at the next sign-in). The panel does
+ * not cover the app: each card opens its own screen behind it (TourDialog).
  */
 export function TourProvider({ children }: { children: ReactNode }) {
   const { subject } = useAuth();
@@ -45,28 +43,23 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const seenQuery = useSeenTours({ enabled: !!subject });
   const markSeen = useMarkToursSeen();
   const reset = useResetTours();
-  const pwa = usePwaInstall();
   /** The person who has already had the automatic tour in this sign-in (one per session). */
   const [handledFor, setHandledFor] = useState<string | null>(null);
   const [replayOpen, setReplayOpen] = useState(false);
 
   const userId = subject?.userId ?? null;
   const seen = useMemo(() => new Set<TourKey>(seenQuery.data ?? []), [seenQuery.data]);
+  // The home-screen steps are no longer a tour card: the install guide after the welcome page shows them
+  // (features/intro, owner follow-ups 2026-12-28).
   const plan = useMemo(() => {
     if (!subject) return null;
-    const base = planTour(
+    return planTour(
       subject.memberType,
       subject.roles.map((r) => r.role),
       seen,
       policy,
     );
-    // The home-screen card closes the tour, once, and is not counted in the cap.
-    if (pwa.isInstalled || seen.has('install')) return base;
-    return {
-      sets: [...base.sets, { key: 'install' as const, cards: [INSTALL_CARD] }],
-      cards: [...base.cards, { set: 'install' as const, card: INSTALL_CARD }],
-    };
-  }, [subject, seen, policy, pwa.isInstalled]);
+  }, [subject, seen, policy]);
 
   const questionnaireDone =
     onboarding.data?.state === 'completed' || onboarding.data?.state === 'skipped';
@@ -91,11 +84,18 @@ export function TourProvider({ children }: { children: ReactNode }) {
     setHandledFor(userId);
   };
 
-  const finish = (action: 'skip' | 'done' | 'open', card: TourCard) => {
+  /** Готово: the shown sets are marked seen; the last card's screen stays open. */
+  const finish = () => {
     const keys = plan?.sets.map((s) => s.key) ?? [];
     if (keys.length > 0) markSeen.mutate(keys);
     close();
-    if (action === 'open' && card.to) void navigate(card.to());
+  };
+
+  /** Each card opens its screen behind the panel (owner, 2026-12-28); a card with no screen stays put. */
+  const pathname = location.pathname;
+  const show = (card: TourCard) => {
+    const to = card.to?.();
+    if (to && to !== pathname) void navigate(to);
   };
 
   const value = useMemo(() => ({ replay }), [replay]);
@@ -108,9 +108,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
           formal={subject?.memberType === 'parent'}
           onFinish={finish}
           onDismiss={close}
-          onOpen={(card) => {
-            if (card.to) void navigate(card.to());
-          }}
+          onShow={show}
         />
       ) : null}
     </TourContext.Provider>

@@ -21,7 +21,9 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [when]);
 
-  return dataRouter ? <NavigationBlocker when={when} /> : null;
+  // The router holds one blocker at a time: a screen with several forms (the profile) registers only the
+  // ones with unsaved changes, so leaving it with clean forms raises no router warning.
+  return dataRouter && when ? <NavigationBlocker when={when} /> : null;
 }
 
 function NavigationBlocker({ when }: { when: boolean }) {

@@ -68,8 +68,11 @@ describe('card text', () => {
         'tours.cards.install.androidFormal',
         'tours.cards.install.desktopFormal',
         'tours.dialog.progress',
-        'tours.dialog.skip',
-        'tours.dialog.open',
+        'tours.dialog.back',
+        'tours.dialog.next',
+        'tours.dialog.done',
+        'tours.dialog.close',
+        'tours.dialog.announce',
         'tours.replay',
       ]) {
         expect(have.has(key), `${locale} ${key}`).toBe(true);

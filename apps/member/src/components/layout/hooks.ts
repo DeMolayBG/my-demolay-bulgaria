@@ -8,6 +8,7 @@ import { personaLabelKey, useAuth } from '@/auth';
 import { errorMessageKey } from '@/data/errors';
 import { useResetDemoData, useUnreadNotificationCount } from '@/data/hooks';
 import type { DemoPersonaId } from '@/domain';
+import { focusIsKeptOnNavigation } from '@/lib/focus';
 import { paths } from '@/lib/routes';
 
 import { setSigningOut, useIsSigningOut } from './signOutState';
@@ -108,6 +109,8 @@ export function useRouteFocus(mainRef: RefObject<HTMLElement | null>): void {
     if (!main) return;
 
     const focusHeading = (): boolean => {
+      // The role tour opens screens while focus stays in its panel: leave it there.
+      if (focusIsKeptOnNavigation()) return true;
       const heading = main.querySelector<HTMLElement>('[data-page-heading]');
       if (!heading) return false;
       if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
@@ -126,6 +129,7 @@ export function useRouteFocus(mainRef: RefObject<HTMLElement | null>): void {
     observer.observe(main, { childList: true, subtree: true });
     fallback = window.setTimeout(() => {
       observer.disconnect();
+      if (focusIsKeptOnNavigation()) return;
       main.focus({ preventScroll: true });
     }, 3000);
     return () => {
