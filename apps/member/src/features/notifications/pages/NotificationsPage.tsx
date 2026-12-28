@@ -23,6 +23,7 @@ import { EventPromptsNotice } from '../components/EventPromptsNotice';
 import { NotificationFilters } from '../components/NotificationFilters';
 import { NotificationList } from '../components/NotificationList';
 import { PreferencesPanel } from '../components/PreferencesPanel';
+import { PushDeviceSection } from '../components/PushDeviceSection';
 import { parseCategory } from '../notificationsView';
 
 const PAGE_SIZE = 20;
@@ -206,7 +207,12 @@ export default function NotificationsPage() {
           {
             value: 'preferences',
             label: t('notifications.tabs.preferences'),
-            content: <PreferencesPanel />,
+            content: (
+              <div className="flex flex-col gap-6">
+                <PushDeviceSection />
+                <PreferencesPanel />
+              </div>
+            ),
           },
         ]}
       />

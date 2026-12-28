@@ -99,6 +99,8 @@ export default defineConfig({
         // SHELL: file-like paths (/offline.html, /docs/x.pdf …) and /api/ are not SPA routes.
         navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[a-z0-9]+$/i],
         cleanupOutdatedCaches: true,
+        // M2j.5: the push, notificationclick and pushsubscriptionchange handlers (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [

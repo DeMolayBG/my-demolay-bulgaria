@@ -38,5 +38,6 @@ export * from './minutes';
 export * from './chapterSetup';
 export * from './chat';
 export * from './comments';
+export * from './engagement';
 export * from './faq';
 export * from './applications';

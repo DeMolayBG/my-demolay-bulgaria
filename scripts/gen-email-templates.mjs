@@ -3,7 +3,7 @@
 // send-outbox function, so an email and the in-app notification never word the same thing twice.
 // The labels of the codes that SQL puts into params (role, scope, permission) come from the app's
 // i18n files too, keyed as `labelKeys` in apps/member/src/i18n/labels.ts does.
-//   node scripts/gen-email-templates.mjs           writes supabase/functions/_shared/templates/{notifications,labels}.{en,bg}.json
+//   node scripts/gen-email-templates.mjs           writes supabase/functions/_shared/templates/{notifications,labels,push}.{en,bg}.json
 //   node scripts/gen-email-templates.mjs --check   fails with a diff when they are out of date
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -78,6 +78,15 @@ export function scopeLevels(authz) {
   ].sort();
 }
 
+/** `{ 'push.titles.<name>': title }` for one language: the only text a push message carries (M2j.5). */
+export function collectPush(language, fragmentsDir = FRAGMENTS_DIR) {
+  const file = path.join(fragmentsDir, `push.${language}.json`);
+  const titles = JSON.parse(readFileSync(file, 'utf8')).push?.titles ?? {};
+  return Object.fromEntries(
+    Object.entries(titles).map(([name, title]) => [`push.titles.${name}`, title]),
+  );
+}
+
 /** `{ role, scope, permission }`, each `{ code: label }`, for one language. */
 export function collectLabels(language, { i18nDir = I18N_DIR, fragmentsDir = FRAGMENTS_DIR } = {}) {
   const tree = appTree(language, i18nDir, fragmentsDir);
@@ -134,6 +143,7 @@ export async function generate({
     const outputs = {
       notifications: collect(language, fragmentsDir),
       labels: collectLabels(language, { i18nDir, fragmentsDir }),
+      push: collectPush(language, fragmentsDir),
     };
     for (const [name, content] of Object.entries(outputs)) {
       const file = path.join(outDir, `${name}.${language}.json`);

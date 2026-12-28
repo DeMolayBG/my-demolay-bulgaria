@@ -1,0 +1,132 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "important_cap_left",
+      "persona": "u-s12",
+      "sql": "select public.important_cap_left('chapter', array['c0a00000-0000-4000-8000-000000000001'::uuid])",
+      "contract": "engagement",
+      "schema": "importantCapSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "important_cap_left (no right)",
+      "persona": "u-member",
+      "sql": "select public.important_cap_left('chapter', array['c0a00000-0000-4000-8000-000000000001'::uuid])",
+      "contract": "engagement",
+      "schema": "importantCapSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "post_set_engagement",
+      "persona": "u-s12",
+      "sql": "select public.post_set_engagement('a0060000-0000-4000-8000-000000000006'::uuid, false, true, 3)",
+      "contract": "content",
+      "schema": "announcementViewDbSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "post_ack_status (counts only, flag set in the same statement)",
+      "persona": "u-s12",
+      "sql": "select public.post_ack_status(((public.post_set_engagement('a0060000-0000-4000-8000-000000000006'::uuid, false, true, 3)) ->> 'id')::uuid)",
+      "contract": "engagement",
+      "schema": "postAckStatusSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "post_ack_export",
+      "persona": "u-s12",
+      "sql": "select public.post_ack_export(((public.post_set_engagement('a0060000-0000-4000-8000-000000000006'::uuid, false, true, 3)) ->> 'id')::uuid)",
+      "contract": "engagement",
+      "schema": "postAckExportSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "post_ack_status (no flag)",
+      "persona": "u-member",
+      "sql": "select public.post_ack_status('a0060000-0000-4000-8000-000000000006'::uuid)",
+      "contract": "engagement",
+      "schema": "postAckStatusSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "my_pending_acks",
+      "persona": "u-member",
+      "sql": "select public.my_pending_acks()",
+      "contract": "engagement",
+      "schema": "pendingAcksSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "poll_get (none)",
+      "persona": "u-member",
+      "sql": "select public.poll_get('post', 'a0060000-0000-4000-8000-000000000006'::uuid)",
+      "contract": "engagement",
+      "schema": "pollOrNullSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "poll_save",
+      "persona": "u-s12",
+      "sql": "select public.poll_save('post', 'a0060000-0000-4000-8000-000000000006'::uuid, '{\"question\": {\"bg\": \"\\u041a\\u043e\\u0433\\u0430?\", \"en\": \"When?\"}, \"kind\": \"single\", \"maxChoices\": null, \"results\": \"named\", \"closesAt\": \"2099-01-01T00:00:00Z\", \"options\": [{\"label\": {\"bg\": \"\\u0410\", \"en\": \"A\"}}, {\"label\": {\"bg\": \"\\u0411\", \"en\": \"B\"}}]}'::jsonb)",
+      "contract": "engagement",
+      "schema": "pollSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "poll_vote (named, creator)",
+      "persona": "u-s12",
+      "sql": "select public.poll_vote((public.poll_save('post', 'a0060000-0000-4000-8000-000000000006'::uuid, '{\"question\": {\"bg\": \"\\u041a\\u043e\\u0433\\u0430?\", \"en\": \"When?\"}, \"kind\": \"single\", \"maxChoices\": null, \"results\": \"named\", \"closesAt\": \"2099-01-01T00:00:00Z\", \"options\": [{\"label\": {\"bg\": \"\\u0410\", \"en\": \"A\"}}, {\"label\": {\"bg\": \"\\u0411\", \"en\": \"B\"}}]}'::jsonb) ->> 'id')::uuid, array[]::uuid[])",
+      "contract": "engagement",
+      "schema": "pollSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "poll_get (event without a poll)",
+      "persona": "u-member",
+      "sql": "select public.poll_get('event', 'e2000000-0000-4000-8000-000000000001')",
+      "contract": "engagement",
+      "schema": "pollOrNullSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "poll_close",
+      "persona": "u-s12",
+      "sql": "select public.poll_close((public.poll_save('post', 'a0060000-0000-4000-8000-000000000006'::uuid, '{\"question\": {\"bg\": \"\\u041a\\u043e\\u0433\\u0430?\", \"en\": \"When?\"}, \"kind\": \"single\", \"maxChoices\": null, \"results\": \"named\", \"closesAt\": \"2099-01-01T00:00:00Z\", \"options\": [{\"label\": {\"bg\": \"\\u0410\", \"en\": \"A\"}}, {\"label\": {\"bg\": \"\\u0411\", \"en\": \"B\"}}]}'::jsonb) ->> 'id')::uuid)",
+      "contract": "engagement",
+      "schema": "pollSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "push_subscribe",
+      "persona": "u-member",
+      "sql": "select public.push_subscribe('https://push.example.org/shape', 'p256dh', 'auth', 'Shape check')",
+      "contract": "engagement",
+      "schema": "pushSubscribeSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "push_status",
+      "persona": "u-member",
+      "sql": "select public.push_status('https://push.example.org/shape')",
+      "contract": "engagement",
+      "schema": "pushStatusSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "push_unsubscribe",
+      "persona": "u-member",
+      "sql": "select public.push_unsubscribe('https://push.example.org/shape')",
+      "contract": "engagement",
+      "schema": "pushUnsubscribeSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "push_test",
+      "persona": "u-member",
+      "sql": "select public.push_test()",
+      "contract": "engagement",
+      "schema": "pushTestSchema"
+    }
+  ]
+}

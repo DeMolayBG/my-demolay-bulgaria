@@ -58,7 +58,20 @@ function viewOf(values: EventFormValues): EventView {
     organizer: { id: 'u', displayName: { en: 'U', bg: 'У' }, avatarUrl: null },
     chapterName: null,
     myRsvp: null,
-    totals: { going: 0, maybe: 0, notGoing: 0, capacity: null, spotsLeft: null, isFull: false },
+    totals: {
+      going: 0,
+      maybe: 0,
+      notGoing: 0,
+      capacity: null,
+      spotsLeft: null,
+      isFull: false,
+      guests: 0,
+    },
+    guestsAllowed: 0,
+    myGuests: 0,
+    goingCount: 0,
+    guestCount: 0,
+    pollId: null,
   };
 }
 

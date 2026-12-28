@@ -1,0 +1,44 @@
+{
+  "push": {
+    "titles": {
+      "announcements": "New post in My DeMolay",
+      "important": "Important post in My DeMolay",
+      "events": "Event update in My DeMolay",
+      "resources": "New resource in My DeMolay",
+      "chapter": "News from your chapter",
+      "approvals": "Something waits for your approval",
+      "account": "Account notice from My DeMolay",
+      "system": "Notice from My DeMolay",
+      "chat": "New message in My DeMolay",
+      "test": "Test notification from My DeMolay"
+    },
+    "profile": {
+      "title": "Phone and desktop notifications",
+      "description": "A short title on this device when something new arrives. The full text stays in the app, after you sign in.",
+      "on": "Notifications are on for this device.",
+      "off": "Notifications are off for this device.",
+      "devices_one": "You have {{count}} device with notifications on.",
+      "devices_other": "You have {{count}} devices with notifications on.",
+      "turnOn": "Turn on for this device",
+      "turnOff": "Turn off for this device",
+      "test": "Send a test notification",
+      "testSent": "A test notification is on its way.",
+      "turnedOn": "Notifications are on for this device.",
+      "turnedOff": "Notifications are off for this device.",
+      "denied": "Notifications are blocked for this site. Allow them in the browser settings, then try again.",
+      "unsupported": "This browser can’t show notifications from the app.",
+      "notConfigured": "Phone notifications are not set up yet.",
+      "importantNote": "Important posts always reach you, even with the switches off.",
+      "categoryLabel": "Phone",
+      "ios": {
+        "title": "On iPhone and iPad, add the app to the Home Screen first",
+        "intro": "Apple shows notifications from web apps only when they are opened from the Home Screen (iOS 16.4 or later).",
+        "step1": "Open this page in Safari.",
+        "step2": "Tap the Share button.",
+        "step3": "Choose “Add to Home Screen”, then “Add”.",
+        "step4": "Open My DeMolay from the new icon and turn notifications on here."
+      },
+      "categoryFor": "Phone notifications for {{category}}"
+    }
+  }
+}

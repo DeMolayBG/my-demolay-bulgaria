@@ -147,7 +147,8 @@ Function settings `secrets` sends when they have a value: `DM_ENV`, `EMAIL_PROVI
 sign-in), `AUDIT_CHECKPOINT_EMAIL_TO`, `ALERT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST`, `RESEND_API_KEY`,
 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `CLIENT_IP_HEADER`, `EMAIL_DAILY_MAX`,
 `EMAIL_SYSTEM_RESERVE`, `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`,
-`SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH`.
+`SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH`,
+and for phone notifications (M2j.5) `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_BATCH`.
 
 Optional settings of the scripts: `STAGING_DB_URL` (the session pooler address, from Dashboard, Connect,
 when `link` did not leave one), `STAGING_DB_CA_FILE` (the certificate from Dashboard, Database, to verify

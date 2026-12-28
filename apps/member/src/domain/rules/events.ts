@@ -68,12 +68,17 @@ export function isStartingSoon(
   return untilStart > 0 && untilStart <= withinHours * HOUR_MS;
 }
 
-/** Number of "going" replies, optionally ignoring one user (their own reply when they change it). */
+/**
+ * Places the "going" replies take, each with its guests (M2j), optionally ignoring one user (their own
+ * reply when they change it).
+ */
 export function countGoing(
-  rsvps: ReadonlyArray<Pick<RSVP, 'userId' | 'status'>>,
+  rsvps: ReadonlyArray<Pick<RSVP, 'userId' | 'status' | 'guests'>>,
   excludeUserId?: ID,
 ): number {
-  return rsvps.filter((r) => r.status === 'going' && r.userId !== excludeUserId).length;
+  return rsvps
+    .filter((r) => r.status === 'going' && r.userId !== excludeUserId)
+    .reduce((sum, r) => sum + 1 + (r.guests ?? 0), 0);
 }
 
 /** Places left (null = unlimited). Never negative. */
@@ -83,11 +88,13 @@ export function remainingSeats(capacity: number | null, going: number): number |
 
 export function computeParticipantTotals(
   capacity: number | null,
-  rsvps: ReadonlyArray<Pick<RSVP, 'status'>>,
+  rsvps: ReadonlyArray<Pick<RSVP, 'status' | 'guests'>>,
 ): ParticipantTotals {
   const going = rsvps.filter((r) => r.status === 'going').length;
-  const spotsLeft = remainingSeats(capacity, going);
+  const guests = rsvps.reduce((sum, r) => sum + (r.status === 'going' ? (r.guests ?? 0) : 0), 0);
+  const spotsLeft = remainingSeats(capacity, going + guests);
   return {
+    guests,
     going,
     maybe: rsvps.filter((r) => r.status === 'maybe').length,
     notGoing: rsvps.filter((r) => r.status === 'not_going').length,
@@ -131,7 +138,7 @@ export interface RsvpContext {
   /** Whose reply is being set. */
   targetUserId: ID;
   /** Every current reply for the event (including the target's own). */
-  rsvps: ReadonlyArray<Pick<RSVP, 'userId' | 'status'>>;
+  rsvps: ReadonlyArray<Pick<RSVP, 'userId' | 'status' | 'guests'>>;
   now: Date;
 }
 
@@ -146,17 +153,24 @@ const reject = (reason: RsvpRejectionReason): RsvpDecision => ({ allowed: false,
  *    them, so switching going → maybe frees a place and re-confirming "going" is always fine;
  *  - "maybe" / "not going" are allowed even when the event is full.
  */
-export function evaluateRsvp(context: RsvpContext, requested: RsvpStatus): RsvpDecision {
+export function evaluateRsvp(
+  context: RsvpContext,
+  requested: RsvpStatus,
+  guests = 0,
+): RsvpDecision {
   const { event, actorUserId, targetUserId, rsvps, now } = context;
   if (actorUserId !== targetUserId) return reject('rsvp.not_self');
+  const own = rsvps.find((r) => r.userId === targetUserId);
   return decideOwnRsvp(
     {
       event,
-      current: rsvps.find((r) => r.userId === targetUserId)?.status ?? null,
+      current: own?.status ?? null,
+      currentGuests: own?.guests ?? 0,
       othersGoing: countGoing(rsvps, targetUserId),
       now,
     },
     requested,
+    guests,
   );
 }
 
@@ -165,27 +179,34 @@ export interface OwnRsvpContext {
   event: RsvpContext['event'];
   /** The member's current reply. */
   current: RsvpStatus | null;
-  /** "Going" replies from everyone else. */
+  /** The guests of the member's current reply (M2j). */
+  currentGuests?: number;
+  /** Places the "going" replies of everyone else take, with their guests. */
   othersGoing: number;
   now: Date;
 }
 
-function decideOwnRsvp(context: OwnRsvpContext, requested: RsvpStatus): RsvpDecision {
-  const { event, current, othersGoing, now } = context;
+function decideOwnRsvp(context: OwnRsvpContext, requested: RsvpStatus, guests = 0): RsvpDecision {
+  const { event, current, currentGuests = 0, othersGoing, now } = context;
   if (event.status === 'draft') return reject('event.not_published');
   if (event.status === 'cancelled') return reject('event.cancelled');
   if (hasEventStarted(event, now)) return reject('event.past');
   if (!isRegistrationOpen(event, now)) return reject('event.deadline_passed');
-  if (requested === 'going' && current !== 'going') {
-    if (event.capacity !== null && othersGoing >= event.capacity) return reject('event.full');
+  // M2j: a going reply that brings more guests is checked again; guests take places too
+  if (requested === 'going' && (current !== 'going' || guests > currentGuests)) {
+    if (event.capacity !== null && othersGoing + 1 + guests > event.capacity)
+      return reject('event.full');
   }
   return ALLOWED;
 }
 
 /** Decision for every reply option of the signed-in member (event detail page). */
-export function ownRsvpOptions(context: OwnRsvpContext): Record<RsvpStatus, RsvpDecision> {
+export function ownRsvpOptions(
+  context: OwnRsvpContext,
+  guests = 0,
+): Record<RsvpStatus, RsvpDecision> {
   return {
-    going: decideOwnRsvp(context, 'going'),
+    going: decideOwnRsvp(context, 'going', guests),
     maybe: decideOwnRsvp(context, 'maybe'),
     not_going: decideOwnRsvp(context, 'not_going'),
   };

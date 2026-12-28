@@ -1,0 +1,31 @@
+{
+  "guests": {
+    "editor": {
+      "label": "Guests per member",
+      "description": "The most guests one member may bring. Guests take places within the limit.",
+      "none": "No guests",
+      "count_one": "{{count}} guest",
+      "count_other": "Up to {{count}} guests",
+      "saveFailed": "The event was saved, but the number of guests was not."
+    },
+    "reply": {
+      "stepper": "Guests coming with me",
+      "fewer": "One guest fewer",
+      "more": "One guest more",
+      "limit": "Up to {{count}} per member.",
+      "summary_one": "Going, plus {{count}} guest",
+      "summary_other": "Going, plus {{count}} guests",
+      "saved_one": "You are bringing {{count}} guest.",
+      "saved_other": "You are bringing {{count}} guests."
+    },
+    "totals": {
+      "line_one": "{{going}} going, {{count}} guest: {{total}} places",
+      "line_other": "{{going}} going, {{count}} guests: {{total}} places",
+      "ofCapacity": "{{total}} of {{capacity}} places taken"
+    },
+    "attendance": {
+      "count_one": "+{{count}} guest",
+      "count_other": "+{{count}} guests"
+    }
+  }
+}

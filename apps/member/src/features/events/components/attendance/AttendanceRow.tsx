@@ -28,6 +28,9 @@ export function AttendanceRow({
         <p className="truncate font-bold">{name}</p>
         <p className="text-sm text-muted-foreground">
           {entry.rsvp ? t(labelKeys.rsvp(entry.rsvp)) : t('attendance.sheet.noReply')}
+          {entry.rsvp === 'going' && entry.guests > 0 ? (
+            <> · {t('guests.attendance.count', { count: entry.guests })}</>
+          ) : null}
         </p>
       </div>
       <RadioGroup

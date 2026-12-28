@@ -25,7 +25,7 @@ select is((select count(*)::int from information_schema.role_table_grants
   'post_transitions has no grant for authenticated (definer code only)');
 select is((select array_agg(c.relname::text order by c.relname) from pg_class c
             where c.relnamespace = 'public'::regnamespace and c.relname ~ '^post' and c.relkind = 'r' and c.relrowsecurity and c.relforcerowsecurity),
-  array['post_attachments', 'post_photos', 'post_reads', 'post_related', 'post_transitions', 'post_translations', 'posts'],
+  array['post_acks', 'post_attachments', 'post_photos', 'post_reads', 'post_related', 'post_transitions', 'post_translations', 'posts'],
   'every content table has RLS enabled and forced');
 
 -- direct writes fail for every kind of persona, a system administrator included ---------------------
