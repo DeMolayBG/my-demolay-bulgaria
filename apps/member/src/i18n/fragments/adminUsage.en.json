@@ -96,6 +96,7 @@
     "users": {
       "title": "Per person",
       "search": "Search by name",
+      "results": "Matching people",
       "found_one": "{{count}} person found",
       "found_other": "{{count}} people found"
     },

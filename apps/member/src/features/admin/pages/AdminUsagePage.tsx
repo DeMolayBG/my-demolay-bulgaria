@@ -192,7 +192,7 @@ function UserSearch({ onOpenUser }: { onOpenUser: (userId: string) => void }) {
             variant="inline"
           />
         ) : null}
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1" aria-label={t('adminUsage.users.results')}>
           {items.map((member) => (
             <li key={member.userId}>
               <Button

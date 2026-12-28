@@ -96,6 +96,7 @@
     "users": {
       "title": "По човек",
       "search": "Търси по име",
+      "results": "Намерени хора",
       "found_one": "Намерен е {{count}} човек",
       "found_other": "Намерени са {{count}} души"
     },

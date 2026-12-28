@@ -54,8 +54,9 @@ test('the administrator changes the period, switches views and opens a person by
   await noHorizontalScroll(page);
 
   await page.getByRole('radio', { name: 'Per person' }).click();
-  await page.getByLabel('Search by name').fill('Demo');
-  const first = page.getByRole('listitem').getByRole('button').first();
+  await page.getByLabel('Search by name').fill('Martin');
+  const first = page.getByRole('list', { name: 'Matching people' }).getByRole('button').first();
+  await expect(first).toBeVisible();
   await first.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/user=/);
