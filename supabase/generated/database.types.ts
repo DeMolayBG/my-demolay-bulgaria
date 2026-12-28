@@ -6382,6 +6382,7 @@ export type Database = {
         Returns: Json;
       };
       service_phone_verification: { Args: Record<PropertyKey, never>; Returns: boolean };
+      service_purge_communication: { Args: Record<PropertyKey, never>; Returns: Json };
       service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
       service_resource_import: {
         Args: { p: Json; p_actor: string; p_request_id?: string };

@@ -12,10 +12,7 @@ import { z } from 'zod';
 
 import { NotFoundError } from '@/data/errors';
 import type { ApplicationRepository } from '@/data/repositories';
-import type {
-  ApplicationDetail,
-  ApplyChapterOption,
-} from '@/domain';
+import type { ApplicationDetail, ApplyChapterOption } from '@/domain';
 
 import { isUuid, localized } from '../dto';
 import { toSupabaseError } from '../errors';
@@ -79,7 +76,13 @@ export function createSupabaseApplicationRepository(deps: SupabaseDeps): Applica
       return invokeFunction(
         deps,
         'application-submit',
-        { action: 'submit', token: guard.token, website: guard.website, input },
+        {
+          action: 'submit',
+          token: guard.token,
+          website: guard.website,
+          ...(guard.turnstileToken && { turnstileToken: guard.turnstileToken }),
+          input,
+        },
         applicationSubmitResponseSchema,
       );
     },

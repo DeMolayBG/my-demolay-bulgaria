@@ -73,7 +73,6 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.resource_uploads_forget', 'services', 'Removes reservations after their objects were deleted.'),
   ('service_function', 'public.service_purge_registry_rows', 'services', 'Scheduled purge of staged registry import rows.'),
   ('service_function', 'public.purge_service_data', 'services', 'Scheduled purge of old outbox, counter, job and sink rows.'),
-  ('service_function', 'public.service_purge_communication', 'services', 'Scheduled purge of M2h chat messages, comments and applications.'),
   ('service_function', 'public.job_run_record', 'services', 'Job log of the scheduled functions.');
 
 -- Message languages of the personas (members.language comes from M4a.2 and defaults to bg): the parent

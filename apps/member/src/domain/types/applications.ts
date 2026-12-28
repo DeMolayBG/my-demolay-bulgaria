@@ -164,6 +164,8 @@ export interface ApplicationFormGuard {
   token: string;
   /** The honeypot field: always empty for a person. */
   website: string;
+  /** Cloudflare Turnstile's token, when the project has a site key. */
+  turnstileToken?: string;
 }
 
 /** The fields the Chairman may correct (`application_update`). */
