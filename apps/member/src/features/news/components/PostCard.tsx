@@ -9,6 +9,7 @@ import type { AnnouncementView } from '@/domain';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { CommentCount } from '@/features/comments/components/CommentCount';
 
 import { usePhotoAlt } from './photoAlt';
 
@@ -21,11 +22,14 @@ export function PostCard({
   post,
   headingLevel = 2,
   compact = false,
+  commentCount,
 }: {
   post: AnnouncementView;
   headingLevel?: 2 | 3;
   /** Home widget: no summary, no audience badges. */
   compact?: boolean;
+  /** Visible comments (M2h.8, comment_counts); shown when above zero. */
+  commentCount?: number;
 }) {
   const { t } = useTranslation();
   const { pick, text } = useLocalized();
@@ -105,6 +109,7 @@ export function PostCard({
             {t('news.attachmentCount', { count: post.attachments.length })}
           </span>
         ) : null}
+        {!compact ? <CommentCount count={commentCount} /> : null}
       </div>
     </article>
   );

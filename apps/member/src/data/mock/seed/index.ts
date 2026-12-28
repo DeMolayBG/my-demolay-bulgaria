@@ -8,9 +8,12 @@ import {
 } from '@/data/store/schema';
 
 import { seedChapters } from './chapters';
+import { seedChat } from './chat';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
+import { seedComments } from './comments';
+import { seedFaq } from './faq';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
@@ -169,6 +172,17 @@ export function buildSeedState(now: Date): DatabaseState {
 
   // The parents' feed (M2g.9): fictional posts of the fictional parent personas.
   put('parentPosts', seedParentPosts(ctx));
+  const chat = seedChat(ctx, Object.keys(collections.chapters).sort());
+  put('conversations', chat.conversations);
+  put('conversationParticipants', chat.participants);
+  put('chatMessages', chat.messages);
+  put('messageReports', chat.reports);
+  put('chatUsers', chat.chatUsers);
+
+  const faq = seedFaq(ctx);
+  put('faqItems', faq.items);
+  put('appSettings', faq.settings);
+  put('comments', seedComments(ctx));
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

@@ -177,6 +177,88 @@ describe('HelpdeskPage', () => {
     expect(screen.getByText('Моят профил или влизане')).toBeInTheDocument();
   });
 
+  it('shows the help center above the tickets, searches and opens an answer by keyboard', async () => {
+    const { user } = renderPage();
+    const faq = await screen.findByRole('list', { name: 'Questions and answers' });
+    expect(within(faq).getAllByRole('listitem')).toHaveLength(10);
+    const first = within(faq).getByRole('button', { name: 'How do I sign in the first time?' });
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    first.focus();
+    await user.keyboard('{Enter}');
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'support@example.org' })).toHaveAttribute(
+      'href',
+      'mailto:support@example.org',
+    );
+    await user.type(screen.getByRole('searchbox', { name: 'Search the questions' }), 'password');
+    await waitFor(() => expect(within(faq).getAllByRole('listitem')).toHaveLength(1));
+    expect(screen.getByText('1 question')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Manage the help center' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Raise a ticket' }));
+    expect(await screen.findByRole('dialog', { name: 'New ticket' })).toBeInTheDocument();
+  });
+
+  it('lets the system administrator edit, unpublish, reorder and delete questions', async () => {
+    const { user } = renderPage({ persona: 'sysadmin', route: '/helpdesk?view=faq-admin' });
+    const list = await screen.findByRole('list', { name: 'All questions' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(10);
+    await user.click(
+      within(list).getByRole('button', { name: 'Move down: How do I sign in the first time?' }),
+    );
+    await waitFor(() => expect(auditEntries('faq.reordered')).toHaveLength(1));
+    await user.click(
+      within(list).getByRole('switch', { name: 'Show "I forgot my password." to members' }),
+    );
+    await waitFor(() => expect(auditEntries('faq.updated')).toHaveLength(1));
+    await user.click(within(list).getByRole('button', { name: 'Edit: My details are wrong.' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit the question' });
+    const answer = within(dialog).getByRole('textbox', { name: /Answer in English/ });
+    await user.clear(answer);
+    await user.type(answer, 'Fix them in Profile.');
+    await user.click(within(dialog).getByRole('button', { name: 'Save the question' }));
+    await waitFor(() => expect(auditEntries('faq.updated')).toHaveLength(2));
+    await user.click(
+      within(list).getByRole('button', { name: "Delete: I paid but it doesn't show." }),
+    );
+    const confirm = await screen.findByRole('alertdialog');
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(auditEntries('faq.deleted')).toHaveLength(1));
+    const email = screen.getByRole('textbox', { name: /Support e-mail/ });
+    await user.clear(email);
+    await user.click(screen.getByRole('button', { name: 'Save the address' }));
+    await waitFor(() => expect(auditEntries('setting.changed')).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Back to the help center' }));
+    const faq = await screen.findByRole('list', { name: 'Questions and answers' });
+    expect(within(faq).getAllByRole('listitem')).toHaveLength(8);
+  });
+
+  for (const [lang, theme] of [
+    ['en', 'light'],
+    ['bg', 'dark'],
+  ] as const) {
+    it(`has no axe violations in the FAQ editor (${lang}, ${theme})`, async () => {
+      const view = renderPage({
+        lang,
+        theme,
+        persona: 'sysadmin',
+        route: '/helpdesk?view=faq-admin',
+      });
+      await screen.findAllByRole('switch');
+      expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
+    });
+  }
+
+  it('shows the FAQ in Bulgarian only, without the English text', async () => {
+    renderPage({ lang: 'bg' });
+    expect(await screen.findByRole('heading', { name: 'Помощен център' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Забравих паролата си.' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('I forgot my password.')).not.toBeInTheDocument();
+  });
+
   for (const [lang, theme] of [
     ['en', 'light'],
     ['bg', 'light'],

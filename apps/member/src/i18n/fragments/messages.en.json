@@ -314,7 +314,22 @@
       "parentPostSubmitted": "Submitted a parents' post",
       "parentPostApproved": "Approved a parents' post",
       "parentPostRejected": "Rejected a parents' post",
-      "parentPostWithdrawn": "Withdrew a parents' post"
+      "parentPostWithdrawn": "Withdrew a parents' post",
+      "chatConversationReported": "Reported a conversation",
+      "chatReportRead": "Read a reported conversation",
+      "chatReportClosed": "Closed a conversation report",
+      "chatMessageHidden": "Hid a group message",
+      "chatMessageUnhidden": "Showed a group message again",
+      "chatMemberMuted": "Muted a member in a group",
+      "chatMemberUnmuted": "Lifted a mute in a group",
+      "calendarImported": "Imported the event calendar",
+      "commentHidden": "Hid a comment",
+      "commentUnhidden": "Showed a comment again",
+      "faqCreated": "Added a help center question",
+      "faqUpdated": "Edited a help center question",
+      "faqDeleted": "Deleted a help center question",
+      "faqReordered": "Reordered the help center questions",
+      "settingChanged": "Changed an application setting"
     }
   }
 }

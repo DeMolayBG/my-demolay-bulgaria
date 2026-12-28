@@ -25,3 +25,6 @@ export * from './types/tours';
 export * from './types/parents';
 export * from './types/helpdesk';
 export * from './rules/obligatoryDays';
+export * from './types/chat';
+export * from './types/comments';
+export * from './types/faq';

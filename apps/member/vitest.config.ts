@@ -23,6 +23,7 @@ export default defineConfig({
       'src/**/*.{test,spec}.{ts,tsx}',
       '../../scripts/people-import/**/*.test.ts',
       '../../scripts/events-import/**/*.test.ts',
+      '../../scripts/calendar-import/**/*.test.ts',
       '../../scripts/library-import/**/*.test.ts',
       '../../scripts/production-bootstrap/**/*.test.ts',
     ],

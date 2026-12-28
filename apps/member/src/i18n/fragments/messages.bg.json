@@ -314,7 +314,22 @@
       "parentPostSubmitted": "Изпратена публикация на родител",
       "parentPostApproved": "Одобрена публикация на родител",
       "parentPostRejected": "Отхвърлена публикация на родител",
-      "parentPostWithdrawn": "Оттеглена публикация на родител"
+      "parentPostWithdrawn": "Оттеглена публикация на родител",
+      "chatConversationReported": "Подаде сигнал за разговор",
+      "chatReportRead": "Прочете разговор със сигнал",
+      "chatReportClosed": "Затвори сигнал за разговор",
+      "chatMessageHidden": "Скри съобщение в група",
+      "chatMessageUnhidden": "Показа отново съобщение в група",
+      "chatMemberMuted": "Заглуши член в група",
+      "chatMemberUnmuted": "Премахна заглушаване в група",
+      "calendarImported": "Внесе календара на събитията",
+      "commentHidden": "Скри коментар",
+      "commentUnhidden": "Показа отново коментар",
+      "faqCreated": "Добави въпрос в помощния център",
+      "faqUpdated": "Редактира въпрос в помощния център",
+      "faqDeleted": "Изтри въпрос от помощния център",
+      "faqReordered": "Пренареди въпросите в помощния център",
+      "settingChanged": "Промени настройка на приложението"
     }
   }
 }

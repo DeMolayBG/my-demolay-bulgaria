@@ -32,3 +32,6 @@ export * from './legal';
 export * from './tours';
 export * from './parents';
 export * from './usage';
+export * from './chat';
+export * from './comments';
+export * from './faq';

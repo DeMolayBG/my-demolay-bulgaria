@@ -1,0 +1,57 @@
+{
+  "chatReports": {
+    "description": "Reported conversations. The queue never shows a message; reading a reported conversation is recorded in the audit log.",
+    "filter": "Show reports",
+    "statuses": {
+      "open": "Open",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "list": {
+      "label": "Reports",
+      "direct": "Private conversation",
+      "chapterGroup": "Chapter group: {{name}}",
+      "nationalGroup": "National group",
+      "message": "One message",
+      "emptyTitle": "No reports",
+      "emptyDescription": "Nothing has been reported here.",
+      "reportedAt": "Reported {{when}}"
+    },
+    "drawer": {
+      "title": "Report",
+      "kind": "Conversation",
+      "reason": "Reason",
+      "status": "Status",
+      "reported": "Reported",
+      "note": "Reporter's note",
+      "noNote": "No note",
+      "outcome": "Outcome",
+      "outcomeNote": "Outcome note",
+      "closedAt": "Closed",
+      "read": "Read the conversation",
+      "readNotice": "This reading is recorded in the audit log.",
+      "readAgain": "Read again",
+      "loadOlder": "Show older messages",
+      "participants": "Participants",
+      "close": "Close the report",
+      "notFound": "This report does not exist."
+    },
+    "close": {
+      "title": "Close the report",
+      "description": "The reporter is told that the report was handled, without the outcome. The action is recorded in the audit log.",
+      "outcome": "Outcome",
+      "outcomePlaceholder": "Choose an outcome",
+      "outcomes": {
+        "no_action": "No action needed",
+        "warned": "Member warned",
+        "member_suspended": "Member suspended (in Members)",
+        "referred": "Referred elsewhere"
+      },
+      "suspendHint": "Suspending a member is done on the member's page; this only records that it was done.",
+      "note": "Note (optional)",
+      "noteHint": "No message text or names. {{count}} of {{max}} characters.",
+      "confirm": "Close the report",
+      "done": "Report closed."
+    }
+  }
+}

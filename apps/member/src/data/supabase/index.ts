@@ -23,6 +23,9 @@ import { createSupabaseRoleRepository } from './repositories/roleRepository';
 import { createSupabaseSignupRepository } from './repositories/signupRepository';
 import { createSupabaseSyncRepository } from './repositories/syncRepository';
 import { createSupabaseParentRepository } from './repositories/parentRepository';
+import { createSupabaseChatRepository } from './repositories/chatRepository';
+import { createSupabaseCommentRepository } from './repositories/commentRepository';
+import { createSupabaseFaqRepository } from './repositories/faqRepository';
 import { createSupabaseTourRepository } from './repositories/tourRepository';
 import { createSupabaseUsageRepository } from './repositories/usageRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
@@ -75,5 +78,8 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     tours: createSupabaseTourRepository(deps),
     parents: createSupabaseParentRepository(deps),
     usage: createSupabaseUsageRepository(deps),
+    chat: createSupabaseChatRepository(deps),
+    faq: createSupabaseFaqRepository(deps),
+    comments: createSupabaseCommentRepository(deps),
   };
 }
