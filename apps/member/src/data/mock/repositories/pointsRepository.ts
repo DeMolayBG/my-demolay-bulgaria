@@ -711,7 +711,7 @@ export function createMockPointsRepository(): PointsRepository {
       mockCall(() => {
         const subject = requireSubject();
         if (subject.accountStatus !== 'active') throw new ForbiddenError('account_inactive');
-        if (!isPointsAdmin(subject)) throw forbidden('dbCore.errors.forbidden');
+        if (!isPointsAdmin(subject)) throw forbidden();
         setPointsEnabled(enabled);
         appendAudit(subject, {
           action: 'setting.changed',
@@ -734,7 +734,7 @@ export function createMockPointsRepository(): PointsRepository {
       mockCall(() => {
         const subject = requireSubject();
         pointsCaller(subject);
-        if (!isPointsAdmin(subject)) throw forbidden('dbCore.errors.forbidden');
+        if (!isPointsAdmin(subject)) throw forbidden();
         return withPoints((state) => {
           const c = category(state, code);
           if (!c || code === 'exceptional' || code === 'discretion')
@@ -784,7 +784,7 @@ export function createMockPointsRepository(): PointsRepository {
         const subject = requireSubject();
         pointsCaller(subject);
         chapterOr404(chapterId);
-        if (!isChapterReader(subject, chapterId)) throw forbidden('dbCore.errors.forbidden');
+        if (!isChapterReader(subject, chapterId)) throw forbidden();
         return withPoints((state): PointsChapterTable => {
           const t = readTerm(chapterId, termId);
           const inTerm = t ? state.entries.filter((e) => e.termId === t.id) : [];
@@ -823,7 +823,7 @@ export function createMockPointsRepository(): PointsRepository {
         const subjectId = subjectIdIn ?? subjectOfUser(subject.userId);
         const chapterId = subjectChapter(subjectId);
         if (!chapterId) throw notFound('person', subjectId);
-        if (!mayReadSubject(subject, subjectId)) throw forbidden('dbCore.errors.forbidden');
+        if (!mayReadSubject(subject, subjectId)) throw forbidden();
         return withPoints((state): PointsPerson => {
           const t = readTerm(chapterId, termId);
           const mine = t
@@ -859,7 +859,7 @@ export function createMockPointsRepository(): PointsRepository {
         const subject = requireSubject();
         pointsCaller(subject);
         chapterOr404(chapterId);
-        if (!isChapterReader(subject, chapterId)) throw forbidden('dbCore.errors.forbidden');
+        if (!isChapterReader(subject, chapterId)) throw forbidden();
         return withPoints((state) => mcTerms(chapterId).map((t) => termSummary(state, t)));
       }),
 
@@ -868,7 +868,7 @@ export function createMockPointsRepository(): PointsRepository {
         const subject = requireSubject();
         pointsCaller(subject);
         if (!(isNationalReader(subject) || isPointsAdmin(subject))) {
-          throw forbidden('dbCore.errors.forbidden');
+          throw forbidden();
         }
         return withPoints((state): PointsNationalRow[] =>
           db
@@ -1231,7 +1231,7 @@ export function createMockPointsRepository(): PointsRepository {
           let capacity: PointsVoteCapacity;
           let reason: string | null = null;
           if (options?.seat) {
-            if (!isPointsAdmin(subject)) throw forbidden('dbCore.errors.forbidden');
+            if (!isPointsAdmin(subject)) throw forbidden();
             if (
               votesOf(state, p.id).some((v) => v.seat === options.seat) ||
               seatNeeds(state, p, options.seat) === 'holder'
@@ -1291,7 +1291,7 @@ export function createMockPointsRepository(): PointsRepository {
           const p = state.proposals.find((x) => x.id === proposalId);
           if (!p || !isOfficerReader(subject, p.chapterId))
             throw notFound('points_proposal', proposalId);
-          if (p.proposedBy !== subject.userId) throw forbidden('dbCore.errors.forbidden');
+          if (p.proposedBy !== subject.userId) throw forbidden();
           if (proposalLive(p) !== 'open') throw conflict('pointsDb.errors.proposalClosed');
           p.state = 'withdrawn';
           p.decidedAt = clock.nowIso();
@@ -1360,7 +1360,7 @@ export function createMockPointsRepository(): PointsRepository {
       mockCall(() => {
         const subject = requireSubject();
         pointsCaller(subject);
-        if (!isPointsAdmin(subject)) throw forbidden('dbCore.errors.forbidden');
+        if (!isPointsAdmin(subject)) throw forbidden();
         return withPoints((state) => {
           const p = proposalFrom(state, input, subject, 'mc', true);
           if (p.kind === 'exceptional') throw conflict('pointsDb.errors.monthOpen');
@@ -1512,7 +1512,7 @@ export function createMockPointsRepository(): PointsRepository {
         const subject = requireSubject();
         pointsCaller(subject);
         chapterOr404(chapterId);
-        if (!isChapterReader(subject, chapterId)) throw forbidden('dbCore.errors.forbidden');
+        if (!isChapterReader(subject, chapterId)) throw forbidden();
         return withPoints((state): PointsCycles => {
           const t = readTerm(chapterId, null);
           if (!t) return { chapterId, term: null, weeks: [], cycles: [] };

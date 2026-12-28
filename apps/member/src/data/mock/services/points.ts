@@ -91,7 +91,16 @@ export function pointsEnabled(): boolean {
   return db.get('appSettings', POINTS_SETTING)?.value === 'true';
 }
 
+/**
+ * Turns the feature on or off. Turning it on stamps `enabledAt`: only minutes approved and sheets recorded from then
+ * on are scored, the way the SQL triggers fire only on later changes (no backfill, DECISIONS M2k).
+ */
 export function setPointsEnabled(enabled: boolean): void {
+  if (enabled && !pointsEnabled()) {
+    const state = loadPoints();
+    state.enabledAt = clock.nowIso();
+    storePoints(state);
+  }
   db.upsert('appSettings', { id: POINTS_SETTING, value: enabled ? 'true' : 'false' });
 }
 
@@ -109,11 +118,12 @@ function addDays(d: ISODate, n: number): ISODate {
 
 // ---------------------------------------------------------------------------------------------- errors
 
+/** A refusal; the generic one carries no key, the same as the adapter's mapping of a plain PT403. */
 export function forbidden(
-  key: string,
+  key?: string,
   reason: 'permission_denied' | 'self_action' = 'permission_denied',
 ) {
-  return new ForbiddenError(reason, undefined, key);
+  return key ? new ForbiddenError(reason, undefined, key) : new ForbiddenError(reason);
 }
 
 export function conflict(key: string) {
@@ -751,33 +761,39 @@ function syncMinutes(state: PointsLedgerState, minutesId: ID): void {
 }
 
 /**
- * The mock's stand-in for the SQL triggers: every approved minutes, every attended event, and every source that holds
- * awards or waits for a term, synced to its wanted awards. Nothing happens while the feature is off.
+ * The mock's stand-in for the SQL triggers: minutes approved and sheets recorded since the feature was turned on, and
+ * every source that already holds awards or waits for a term, synced to its wanted awards. Nothing happens while the
+ * feature is off, and nothing from before it was turned on is scored.
  */
 export function syncAutomatic(state: PointsLedgerState): void {
   if (!pointsEnabled()) return;
-  const minutes = new Set<ID>([
-    ...db.find('minutes', (m) => m.status === 'approved').map((m) => m.id),
+  const since = state.enabledAt ?? null;
+  const after = (at: string | null | undefined) => since !== null && !!at && at >= since;
+  const held = (source: 'minutes' | 'attendance') => [
     ...state.entries
-      .filter((x) => x.source === 'minutes' && x.sourceRef)
+      .filter((x) => x.source === source && x.sourceRef)
       .map((x) => x.sourceRef as ID),
+    ...state.pending.filter((p) => p.source === source).map((p) => p.ref),
+  ];
+  const minutes = new Set<ID>([
+    ...db.find('minutes', (m) => m.status === 'approved' && after(m.approvedAt)).map((m) => m.id),
+    ...held('minutes'),
   ]);
   for (const id of [...minutes].sort()) syncMinutes(state, id);
   const events = new Set<ID>([
-    ...db.list('attendance').map((a) => a.eventId),
-    ...state.entries
-      .filter((x) => x.source === 'attendance' && x.sourceRef)
-      .map((x) => x.sourceRef as ID),
+    ...db.find('attendance', (a) => after(a.recordedAt)).map((a) => a.eventId),
+    ...held('attendance'),
   ]);
   for (const id of [...events].sort()) syncEvent(state, id);
 }
 
-/** Loads the state, keeps the automatic awards in step, runs `fn` and stores what it changed. */
+/** Loads the state, keeps the automatic awards in step, runs `fn` and stores the state when it changed. */
 export function withPoints<T>(fn: (state: PointsLedgerState) => T): T {
   const state = loadPoints();
+  const before = JSON.stringify(state);
   syncAutomatic(state);
   const result = fn(state);
-  storePoints(state);
+  if (JSON.stringify(state) !== before) storePoints(state);
   return result;
 }
 

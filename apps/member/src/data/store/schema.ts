@@ -666,6 +666,8 @@ export interface PointsLedgerState {
   eventActivity: Record<ID, string>;
   /** `<user>:<source>` of the "you received points" notifications sent (the SQL dedupe key). */
   notified: string[];
+  /** When the feature was last turned on; automatic awards start from here (no backfill). */
+  enabledAt?: ISODateTime | null;
 }
 
 /** The one record of the `pointsLedger` collection (`id` = 'ledger'). */

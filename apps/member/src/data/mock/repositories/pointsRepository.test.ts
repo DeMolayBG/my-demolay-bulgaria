@@ -75,10 +75,35 @@ describe('mock pointsRepository', () => {
   it('lets only a sysadmin switch it on, audited', async () => {
     setPointsEnabled(false);
     signInAs('chapter_secretary');
-    expect(await reason(points.setEnabled(true))).toBe('dbCore.errors.forbidden');
+    expect(await reason(points.setEnabled(true))).toBe('common.errors.forbidden');
     signInAs('sysadmin');
     expect(await points.setEnabled(true)).toEqual({ enabled: true });
     expect(auditEntries('setting.changed', 'points_enabled')).toHaveLength(1);
+  });
+
+  it('scores nothing from before it was turned on, only sheets recorded since', async () => {
+    signInAs('active_member');
+    expect((await points.chapterTable(CH)).chapterTotal).toBe(0);
+    const b = brother();
+    const seed = db.find(
+      'events',
+      (x) => x.chapterId === CH && x.status === 'published' && x.category === 'social',
+    )[0];
+    if (!seed) throw new Error('no social event of ch-1 in the seed');
+    // A social evening yesterday, inside the MC's term.
+    const yesterday = new Date(clock.now().getTime() - 86_400_000).toISOString();
+    const e = { ...seed, id: 'ev-points-social', startsAt: yesterday, endsAt: yesterday };
+    db.upsert('events', e);
+    db.upsert('attendance', {
+      id: `att-points-${e.id}`,
+      eventId: e.id,
+      userId: b,
+      status: 'present',
+      recordedBy: holder('scribe'),
+      recordedAt: clock.nowIso(),
+    });
+    const row = (await points.chapterTable(CH)).rows.find((r) => r.subjectId === subjectOfUser(b));
+    expect(row?.total ?? 0).toBeGreaterThan(0);
   });
 
   it('records for one of the four, never for himself, once per brother, activity and date', async () => {
