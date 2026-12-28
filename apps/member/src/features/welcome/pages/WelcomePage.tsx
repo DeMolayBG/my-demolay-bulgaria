@@ -18,6 +18,7 @@ import { StepProgress } from '../components/StepProgress';
 import { EXTRA_WELCOME_STEPS } from '../extraSteps';
 import {
   CONFIRM_SUBSTEPS,
+  LOCAL_STEPS,
   nextStep,
   resumeStep,
   storedStepOf,
@@ -70,9 +71,10 @@ export default function WelcomePage() {
   const asked = params.get('step');
   const parentConsent = asked === 'parent-consent';
   const current: WelcomeStepId = record
-    ? record.step === 'confirm' &&
-      CONFIRM_SUBSTEPS.includes(asked as WelcomeStepId) &&
-      steps.includes(asked as WelcomeStepId)
+    ? (record.step === 'confirm' &&
+        CONFIRM_SUBSTEPS.includes(asked as WelcomeStepId) &&
+        steps.includes(asked as WelcomeStepId)) ||
+      (LOCAL_STEPS.includes(asked as WelcomeStepId) && steps.includes(asked as WelcomeStepId))
       ? (asked as WelcomeStepId)
       : resumeStep(record.step, steps)
     : (steps.find((step) => step === asked) ?? steps[0] ?? 'questionnaire');
@@ -120,6 +122,12 @@ export default function WelcomePage() {
     const next = nextStep(steps, from);
     if (record) {
       if (CONFIRM_SUBSTEPS.includes(next)) {
+        setParams({ step: next }, { replace: true });
+        return;
+      }
+      if (LOCAL_STEPS.includes(next)) {
+        // Store the step after it, so a resume moves on; the local step shows from the URL.
+        await setStep.mutateAsync(storedStepOf(nextStep(steps, next)));
         setParams({ step: next }, { replace: true });
         return;
       }

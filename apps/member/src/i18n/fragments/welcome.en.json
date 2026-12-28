@@ -46,6 +46,10 @@
       "birthcheck": {
         "title": "Check your date of birth",
         "short": "Birth date"
+      },
+      "chapter_setup": {
+        "title": "About your chapter",
+        "short": "Officers"
       }
     },
     "confirm": {

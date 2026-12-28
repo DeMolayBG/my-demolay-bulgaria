@@ -175,7 +175,7 @@ test.describe('desktop flows', () => {
       .getByRole('textbox', { name: 'Position title in Bulgarian' })
       .fill('Позиция за проверка');
     await dialog.getByRole('combobox', { name: 'Role' }).click();
-    await page.getByRole('option', { name: 'Chapter Secretary' }).click();
+    await page.getByRole('option', { name: 'Chapter Scribe' }).click();
     await dialog.getByRole('combobox', { name: 'Scope level' }).click();
     await page.getByRole('option', { name: 'Chapter', exact: true }).click();
     await dialog.getByRole('button', { name: 'Create' }).click();

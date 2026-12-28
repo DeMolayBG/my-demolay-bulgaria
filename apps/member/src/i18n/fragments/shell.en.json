@@ -11,6 +11,9 @@
       "eventAttendance": "Attendance",
       "contentCreate": "New post",
       "contentEdit": "Edit post",
+      "chapterOffices": "Chapter officers",
+      "minutesNew": "New minutes",
+      "minutesDetail": "Minutes",
       "apply": "Apply for membership",
       "applicationDetail": "Application"
     },

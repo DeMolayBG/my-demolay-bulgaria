@@ -23,6 +23,8 @@ import type {
   DuesOverviewQuery,
   PaymentsJournalQuery,
 } from '@/domain/types/dues';
+import type { MinutesQuery } from '@/domain/types/minutes';
+import type { OfficeTermQuery } from '@/domain/types/offices';
 import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
 
 /**
@@ -204,6 +206,22 @@ export const queryKeys = {
     user: (userId: ID, from: string, to: string) =>
       [...root, 'usage', 'user', userId, from, to] as const,
     recent: (limit: number) => [...root, 'usage', 'recent', limit] as const,
+  },
+  /** Chapter governance (M2e). Keys carry ids and codes only, never names. */
+  offices: {
+    all: [...root, 'offices'] as const,
+    officers: (chapterId: ID) => [...root, 'offices', 'officers', chapterId] as const,
+    terms: (query: OfficeTermQuery) => [...root, 'offices', 'terms', query] as const,
+  },
+  minutes: {
+    all: [...root, 'minutes'] as const,
+    list: (query: MinutesQuery) => [...root, 'minutes', 'list', query] as const,
+    detail: (id: ID) => [...root, 'minutes', 'detail', id] as const,
+    flags: (chapterId: ID) => [...root, 'minutes', 'flags', chapterId] as const,
+  },
+  chapterSetup: {
+    all: [...root, 'chapterSetup'] as const,
+    gaps: (chapterId: ID) => [...root, 'chapterSetup', 'gaps', chapterId] as const,
   },
   comments: {
     all: [...root, 'comments'] as const,

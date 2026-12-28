@@ -21,6 +21,7 @@ export const FRAGMENTS = [
   'helpdeskDb',
   'peopleDb',
   'dues',
+  'governanceDb',
   'chatDb',
   'commentsDb',
 ];

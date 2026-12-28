@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 29 repositories', () => {
+describe('all 32 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 29 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(240);
+    expect(count).toBe(259);
   });
 
   const implemented = new Set([
@@ -289,6 +289,26 @@ describe('all 29 repositories', () => {
     'usage.recentSessions',
     'usage.startSession',
     'usage.track',
+    // M2e.2: chapter offices
+    'offices.listOfficers',
+    'offices.listTerms',
+    'offices.checkRecord',
+    'offices.recordOffice',
+    'offices.endOffice',
+    'offices.correctTerm',
+    'minutes.list',
+    'minutes.get',
+    'minutes.save',
+    'minutes.submit',
+    'minutes.returnToDraft',
+    'minutes.approve',
+    'minutes.reopen',
+    'minutes.approveExcuse',
+    'minutes.absenceFlags',
+    'chapterSetup.gaps',
+    'chapterSetup.answer',
+    'chapterSetup.review',
+    'chapterSetup.defer',
     // M2h.6/.7: messages and the reports queue on band 97
     // M2h.9: the help center on band 97
     'faq.list',

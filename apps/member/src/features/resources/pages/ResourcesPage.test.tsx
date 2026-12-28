@@ -61,7 +61,7 @@ async function titles(): Promise<string[]> {
 }
 
 const LEADERSHIP_ONLY = [
-  'Meeting minutes template for Secretaries',
+  'Meeting minutes template for Scribes',
   'Youth protection policy for advisors',
   'Advisor training — module 1 (video)',
 ];

@@ -17,6 +17,8 @@ import { seedFaq } from './faq';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
+import { seedMinutes } from './minutes';
+import { seedOfficeTerms } from './offices';
 import { seedOnboarding } from './onboarding';
 import { seedParentPosts } from './parents';
 import { seedPersonRegistry } from './personRegistry';
@@ -38,7 +40,7 @@ const DEMO_EXTRAS: Record<string, { lastLoginHoursAgo: number; bio: string | nul
   },
   'u-officer': {
     lastLoginHoursAgo: 26,
-    bio: 'Secretary of Sveta Sofia — minutes, attendance and the chapter calendar.',
+    bio: 'Scribe of Sveta Sofia — minutes, attendance and the chapter calendar.',
   },
   'u-advisor': {
     lastLoginHoursAgo: 22,
@@ -107,7 +109,7 @@ export function buildSeedState(now: Date): DatabaseState {
     };
   }
 
-  // One open invitation from the Sveta Sofia Secretary, so the Invitations page has something to
+  // One open invitation from the Sveta Sofia Scribe, so the Invitations page has something to
   // show. Demo link: /invite/<DEMO_INVITATION_TOKEN>.
   collections.invitations['inv-demo-1'] = {
     id: 'inv-demo-1',
@@ -172,6 +174,10 @@ export function buildSeedState(now: Date): DatabaseState {
 
   // The parents' feed (M2g.9): fictional posts of the fictional parent personas.
   put('parentPosts', seedParentPosts(ctx));
+  // Chapter governance (M2e): office holders and the minutes of Sveta Sofia (fictional).
+  put('officeTerms', seedOfficeTerms(ctx, collections));
+  put('minutes', seedMinutes(ctx, collections));
+
   const chat = seedChat(ctx, Object.keys(collections.chapters).sort());
   put('conversations', chat.conversations);
   put('conversationParticipants', chat.participants);

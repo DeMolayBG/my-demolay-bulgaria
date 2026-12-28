@@ -52,7 +52,7 @@ describe('notification list', () => {
     });
     const [item] = await createSupabaseNotificationRepository(fake.deps).list();
     expect(item?.body).toMatchObject({
-      params: { role: { en: 'Chapter Secretary' }, scope: { en: 'Chapter', bg: 'Обител' } },
+      params: { role: { en: 'Chapter Scribe' }, scope: { en: 'Chapter', bg: 'Обител' } },
     });
   });
 
