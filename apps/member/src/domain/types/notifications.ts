@@ -48,15 +48,18 @@ export interface ChannelPreference {
   push?: boolean;
 }
 
-/** The push switch of each category when the reader never set it (SQL default_notification_prefs). */
+/**
+ * The push switch of each category when the reader never set it (SQL default_notification_prefs):
+ * on in every category with a phone switch (owner 2026-12-28). Chat has no phone switch, so it stays off.
+ */
 export const PUSH_DEFAULTS = {
   announcements: true,
   events: true,
-  resources: false,
+  resources: true,
   chapter: true,
   approvals: true,
   account: true,
-  system: false,
+  system: true,
   chat: false,
 } as const satisfies Record<string, boolean>;
 

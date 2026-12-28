@@ -1,4 +1,12 @@
-import type { FaqInput, FaqItem, ID } from '@/domain';
+import type {
+  FaqInput,
+  FaqItem,
+  ID,
+  WelcomeAudience,
+  WelcomeLanguage,
+  WelcomeSectionTexts,
+  WelcomeTexts,
+} from '@/domain';
 
 /**
  * The help center (M2h.9). SQL is the source of truth (20260101970205 and 970230); the mock repeats
@@ -22,4 +30,15 @@ export interface FaqRepository {
   supportEmail(): Promise<string>;
   /** POST rpc/set_setting('support_email') — '' clears it. @throws ValidationError `faqDb.errors.invalidEmail`. */
   setSupportEmail(value: string): Promise<string>;
+  /** POST rpc/welcome_texts — the stored welcome page texts ('' = the default text). */
+  welcomeTexts(): Promise<WelcomeTexts>;
+  /**
+   * POST rpc/set_welcome_texts — the four sections of one audience and language (help.manage);
+   * '' restores the default. @throws ValidationError `faqDb.errors.invalidInput`.
+   */
+  setWelcomeTexts(
+    audience: WelcomeAudience,
+    language: WelcomeLanguage,
+    texts: WelcomeSectionTexts,
+  ): Promise<WelcomeTexts>;
 }

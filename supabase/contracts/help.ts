@@ -24,3 +24,19 @@ export const settingResultSchema = z.strictObject({
   key: z.string(),
   value: z.string(),
 });
+
+/**
+ * The welcome page texts a system administrator stored (`20260101980500_welcome_texts.sql`); '' means
+ * "use the default text of the app".
+ */
+const welcomeSections = z.strictObject({
+  whatsNew: z.string().max(2000),
+  rules: z.string().max(2000),
+  advice: z.string().max(2000),
+  requests: z.string().max(2000),
+});
+const welcomeLanguages = z.strictObject({ en: welcomeSections, bg: welcomeSections });
+export const welcomeTextsSchema = z.strictObject({
+  member: welcomeLanguages,
+  parent: welcomeLanguages,
+});

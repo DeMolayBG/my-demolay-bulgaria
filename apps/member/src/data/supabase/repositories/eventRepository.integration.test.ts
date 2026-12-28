@@ -74,6 +74,7 @@ function newEvent(overrides: Partial<EventCreateInput> = {}): EventCreateInput {
     scope: 'chapter',
     chapterId: CH1,
     category: 'meeting',
+    kind: 'public_ceremony',
     startsAt: inDays(10),
     endsAt: inDays(10, 17),
     location: {
@@ -126,6 +127,7 @@ describe('events lifecycle', () => {
         scope: event.scope,
         chapterId: event.chapterId,
         category: 'social',
+        kind: 'public_ceremony',
         startsAt: event.startsAt,
         endsAt: event.endsAt,
         location: event.location,

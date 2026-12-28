@@ -40,15 +40,13 @@ describe('TourProvider', () => {
     expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument();
   });
 
-  it('Skip marks the shown sets seen, the home-screen card included', async () => {
+  it('Skip marks the shown sets seen (the home-screen steps are the install guide now, not a card)', async () => {
     const user = userEvent.setup();
     renderTour('active_member');
     await screen.findByRole('dialog');
     await user.click(screen.getByRole('button', { name: 'Skip' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await waitFor(() =>
-      expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual(['install', 'member']),
-    );
+    await waitFor(() => expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual(['member']));
   });
 
   it('Open shows the card screen and goes on to the next card, marking nothing yet', async () => {

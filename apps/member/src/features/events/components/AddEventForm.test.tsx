@@ -85,6 +85,7 @@ describe('AddEventForm', () => {
     await user.paste('Football in the park');
     setValue('Start date', futureDate(5));
     setValue('Start time', '10:00');
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
     await user.click(screen.getByRole('button', { name: 'Add event' }));
     expect(await screen.findByText('DETAIL PAGE')).toBeInTheDocument();
     expect(
@@ -117,6 +118,7 @@ describe('AddEventForm', () => {
     await user.paste('One too many');
     setValue('Start date', futureDate(5));
     setValue('Start time', '10:00');
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
     await user.click(screen.getByRole('button', { name: 'Add event' }));
     expect(await screen.findByText(/You have added 5 events in the last hour/)).toBeInTheDocument();
   });

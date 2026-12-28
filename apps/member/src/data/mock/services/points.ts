@@ -610,8 +610,7 @@ export function eventEffective(state: PointsLedgerState, e: OrgEvent): string {
   if (e.chapterId === null) return 'national_event';
   const stored = state.eventActivity[e.id];
   if (stored) return stored;
-  const kind = (e as { kind?: string }).kind;
-  if (kind === 'rehearsal') return 'rehearsal';
+  if (e.kind === 'rehearsal') return 'rehearsal';
   switch (e.category) {
     case 'ceremony':
       return 'ritual';

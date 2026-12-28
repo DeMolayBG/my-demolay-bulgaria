@@ -100,6 +100,7 @@ test('an advisor plans Educational Day and saves the prefilled draft', async ({ 
   await page.getByRole('tab', { name: /^English/ }).click();
   await page.getByLabel('Start date').fill('2027-03-10');
   await page.getByLabel('Start time').fill('18:00');
+  await page.getByRole('radio', { name: /^Closed work/ }).click();
   await page
     .getByRole('group', { name: 'Actions' })
     .getByRole('button', { name: 'Save draft' })

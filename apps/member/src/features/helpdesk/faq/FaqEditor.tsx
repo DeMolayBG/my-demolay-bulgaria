@@ -17,10 +17,12 @@ import { Switch } from '@/components/ui/switch';
 import { errorMessageKey } from '@/data/errors';
 import { useDeleteFaq, useFaqAll, useReorderFaq, useUpsertFaq } from '@/data/hooks';
 import { FAQ_MAX_ITEMS, type FaqItem } from '@/domain';
+import { WelcomeTextsEditor } from '@/features/intro/components/WelcomeTextsEditor';
 import { useLocale } from '@/i18n/public';
 
 import { FaqEditDialog } from './FaqEditDialog';
 import { moveId } from './faqView';
+
 import { SupportEmailField } from './SupportEmailField';
 
 /**
@@ -94,6 +96,7 @@ export function FaqEditor({ onBack }: { onBack: () => void }) {
       }
     >
       <SupportEmailField />
+      <WelcomeTextsEditor />
       <p className="text-sm text-muted-foreground">
         {full
           ? t('faq.editor.full', { max: FAQ_MAX_ITEMS })

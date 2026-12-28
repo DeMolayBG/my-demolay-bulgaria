@@ -55,6 +55,7 @@ async function fillEditor(page: Page, title: string, days: number) {
   await page.getByRole('textbox', { name: /^Place name/ }).fill('Парк Витоша');
   await page.getByLabel('Start date').fill(sofiaDate(days));
   await page.getByLabel('Start time').fill('10:00');
+  await page.getByRole('radio', { name: /^Closed work/ }).click();
 }
 
 test.describe('create, publish, image and cancel', () => {

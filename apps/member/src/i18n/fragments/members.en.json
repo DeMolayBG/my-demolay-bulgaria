@@ -102,7 +102,7 @@
       },
       "reactivate": {
         "title": "Reactivate {{name}}?",
-        "description": "The member can sign in again. Earlier roles are not restored.",
+        "description": "The member can sign in again. Roles are not restored; grant them again.",
         "done": "{{name}} was reactivated."
       },
       "activate": {

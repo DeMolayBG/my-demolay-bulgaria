@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   ATTENDANCE_STATUSES,
   EVENT_CATEGORIES,
+  EVENT_KINDS,
   EVENT_SCOPES,
   OBLIGATORY_DAY_IDS,
   PARTICIPANT_VISIBILITIES,
@@ -68,6 +69,7 @@ const eventFields = {
   scope: z.enum(EVENT_SCOPES, { error: 'validation.selectOption' }),
   chapterId: idSchema.nullable(),
   category: z.enum(EVENT_CATEGORIES, { error: 'validation.selectOption' }),
+  kind: z.enum(EVENT_KINDS, { error: 'validation.selectOption' }),
   startsAt: isoDateTimeSchema,
   endsAt: isoDateTimeSchema,
   location: eventLocationSchema,

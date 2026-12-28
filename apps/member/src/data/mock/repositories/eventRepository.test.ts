@@ -35,6 +35,7 @@ const newEvent = (overrides: Partial<EventCreateInput> = {}): EventCreateInput =
   scope: 'chapter',
   chapterId: 'ch-1',
   category: 'social',
+  kind: 'public_ceremony',
   startsAt: inDays(9),
   endsAt: inDays(9, 18),
   location: {
@@ -56,6 +57,7 @@ function inputOf(view: EventView): EventInput {
     scope: view.scope,
     chapterId: view.chapterId,
     category: view.category,
+    kind: view.kind,
     startsAt: view.startsAt,
     endsAt: view.endsAt,
     location: view.location,
@@ -548,5 +550,38 @@ describe('event repository: obligatory days (M2b.1)', () => {
       fieldErrors: { year: 'validation.invalid' },
     });
     await expect(events.obligatoryDayEvents(2101)).rejects.toBeInstanceOf(ValidationError);
+  });
+});
+
+describe('event repository — no guests at a closed work or a rehearsal (owner 2026-12-28)', () => {
+  it('refuses a guest limit on a closed work, and still accepts none', async () => {
+    signInAs('chapter_chairman');
+    expect((await events.get(E.memberGoing)).kind).toBe('closed_work');
+    const error = await events
+      .setGuestsAllowed(E.memberGoing, 2)
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as ValidationError).fieldErrors.guestsAllowed).toContain(
+      'engagementDb.errors.guestsClosedKind',
+    );
+    expect((await events.setGuestsAllowed(E.memberGoing, 0)).guestsAllowed).toBe(0);
+  });
+
+  it('relabelling a public ceremony closed clears its limit and the guests of its replies', async () => {
+    signInAs('chapter_chairman');
+    expect((await events.get(E.memberCanRsvp)).kind).toBe('public_ceremony');
+    await events.setGuestsAllowed(E.memberCanRsvp, 2);
+    signInAs('active_member');
+    expect((await events.rsvp(E.memberCanRsvp, 'going', 2)).myGuests).toBe(2);
+    signInAs('chapter_chairman');
+    const current = await events.get(E.memberCanRsvp);
+    const view = await events.update(E.memberCanRsvp, { ...inputOf(current), kind: 'rehearsal' });
+    expect(view).toMatchObject({ kind: 'rehearsal', guestsAllowed: 0 });
+    expect(db.find('rsvps', (r) => r.eventId === E.memberCanRsvp && (r.guests ?? 0) > 0)).toEqual(
+      [],
+    );
+    signInAs('active_member');
+    expect((await events.get(E.memberCanRsvp)).myRsvp).toBe('going');
+    await expect(events.rsvp(E.memberCanRsvp, 'going', 1)).rejects.toBeInstanceOf(ValidationError);
   });
 });

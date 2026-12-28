@@ -560,6 +560,7 @@ function event(overrides: Partial<Event> = {}): Event {
     scope: 'chapter',
     chapterId: 'ch-1',
     category: 'meeting',
+    kind: 'public_ceremony',
     translations: { en: { title: 'T', summary: 'S', description: 'D' } },
     translationStatus: { en: 'reviewed', bg: 'missing' },
     startsAt: '2026-10-20T15:00:00.000Z',

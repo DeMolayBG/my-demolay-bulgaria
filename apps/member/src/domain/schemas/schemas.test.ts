@@ -86,6 +86,7 @@ describe('shared command schemas', () => {
       scope: 'chapter',
       chapterId: null,
       category: 'meeting',
+      kind: 'closed_work',
       startsAt: '2026-10-20T15:30:00.000Z',
       endsAt: '2026-10-20T15:00:00.000Z',
       location: { name: { en: '', bg: '' }, address: { en: '', bg: '' }, online: true, url: null },
