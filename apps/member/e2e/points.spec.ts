@@ -30,11 +30,11 @@ test('switched on, recorded by an officer, seen by the brother with the reason',
   const form = page.locator('section', {
     has: page.getByRole('heading', { name: 'Record an activity' }),
   });
-  await form.getByLabel('Brother').selectOption({ label: 'Martin Georgiev' });
+  await form.getByLabel('Brother', { exact: true }).selectOption({ label: 'Martin Georgiev' });
   await form
-    .getByLabel('Activity')
+    .getByLabel('Activity', { exact: true })
     .selectOption({ label: 'Logistics help (preparing the hall, materials) (10)' });
-  await form.getByLabel('Reason').fill('Prepared the hall for the ceremony');
+  await form.getByLabel('Reason', { exact: true }).fill('Prepared the hall for the ceremony');
   await form.getByRole('button', { name: 'Record' }).click();
   await expect(page.getByText('Points recorded.')).toBeVisible();
   await signOut(page);
