@@ -97,6 +97,8 @@ const BG = {
 function fillSchedule() {
   setValue('Start date', '2027-04-10');
   setValue('Start time', '09:00');
+  // the kind of event is required (owner follow-ups 2026-12-28)
+  fireEvent.click(screen.getByRole('radio', { name: /^Closed work/ }));
 }
 
 async function openActions() {
@@ -120,6 +122,24 @@ describe('EventEditorPage: create', () => {
     );
     const stored = db.list('events').find((e) => e.translations.en?.title === EN.title);
     expect(stored).toMatchObject({ status: 'draft', chapterId: 'ch-1', obligatoryDay: null });
+  });
+
+  it('asks for the kind of event before it saves, and stores the one chosen', async () => {
+    const create = vi.spyOn(repositories.events, 'create');
+    const { user } = renderCreate();
+    await openActions();
+    await fill(user, screen.getByRole('textbox', { name: /^Title/ }), EN.title);
+    setValue('Start date', '2027-04-10');
+    setValue('Start time', '09:00');
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save draft' }));
+    const kind = await screen.findByRole('radiogroup', { name: 'Kind of event' });
+    expect(kind).toHaveAttribute('aria-invalid', 'true');
+    expect(await screen.findByText('Select an option.')).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('radio', { name: /^Rehearsal/ }));
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save draft' }));
+    expect(await screen.findByText('EDIT PAGE')).toBeInTheDocument();
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ kind: 'rehearsal' }));
   });
 
   it('publishes a new event after the confirmation, in both languages', async () => {

@@ -2,6 +2,7 @@ import type { ScopeOptions } from '@/auth/policy';
 import type {
   EventCategory,
   EventInput,
+  EventKind,
   EventTranslation,
   EventView,
   ID,
@@ -26,6 +27,8 @@ export interface EventFormValues {
   /** `national` or a chapter id. */
   target: string;
   category: EventCategory;
+  /** Public ceremony, closed work or rehearsal; '' until the person chooses (required, owner follow-ups 2026-12-28). */
+  kind: EventKind | '';
   startDate: string;
   startTime: string;
   endDate: string;
@@ -62,6 +65,7 @@ export function emptyEventForm(target: string): EventFormValues {
     translations: { en: emptyTranslation(), bg: emptyTranslation() },
     target,
     category: 'meeting',
+    kind: '',
     startDate: '',
     startTime: '',
     endDate: '',
@@ -95,6 +99,8 @@ export function eventToForm(event: EventView): EventFormValues {
     translations: { en: translation('en'), bg: translation('bg') },
     target: event.scope === 'national' || !event.chapterId ? NATIONAL_TARGET : event.chapterId,
     category: event.category,
+    // A placeholder's stored kind is only the import's default: the officer chooses it when filling in the details.
+    kind: event.needsDetails ? '' : event.kind,
     startDate: start.date,
     startTime: start.time,
     endDate: end.date,
@@ -154,6 +160,8 @@ export function toEventInput(values: EventFormValues): EventInput {
     scope: national ? 'national' : 'chapter',
     chapterId: national ? null : values.target,
     category: values.category,
+    // '' is refused by the schema ("choose an option") on the field kind
+    kind: values.kind as EventKind,
     startsAt: instant(values.startDate, values.startTime),
     endsAt: instant(values.endDate, values.endTime),
     location: {
@@ -231,7 +239,9 @@ export function validateEventForm(values: EventFormValues, ready: boolean): Reco
   if (!values.endDate) add('endDate', 'validation.required');
   if (!values.endTime) add('endTime', 'validation.required');
   if (values.deadlineDate && !values.deadlineTime) add('deadlineTime', 'validation.required');
-  const input = toEventInput(values);
+  // The kind is checked here, so the schema below still reports every other field while no kind is chosen.
+  if (!values.kind) add('kind', 'validation.selectOption');
+  const input = toEventInput(values.kind ? values : { ...values, kind: 'closed_work' });
   const parsed = eventInputSchema.safeParse(input);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -255,6 +265,7 @@ export function firstErrorPath(errors: Record<string, string>): string | undefin
     'locationAddress.',
     'target',
     'category',
+    'kind',
     'startDate',
     'startTime',
     'endDate',

@@ -60,6 +60,20 @@
       "tooFewHint": "Numbers appear once at least {{count}} people in a group have answered, so nobody can be recognised.",
       "hiddenCell": "hidden, fewer than {{count}} people",
       "respondentsHidden": "Too few members answered the onboarding questions to show numbers"
+    },
+    "kinds": {
+      "public_ceremony": "Public ceremony",
+      "closed_work": "Closed work",
+      "rehearsal": "Rehearsal"
+    },
+    "kindHints": {
+      "public_ceremony": "Open: guests and families are welcome.",
+      "closed_work": "A degree or ritual work: members only, no guests.",
+      "rehearsal": "A rehearsal: members only, no guests."
+    },
+    "kindField": {
+      "legend": "Kind of event",
+      "hint": "This decides who may come. Closed works and rehearsals are for members only; only a public ceremony may welcome guests."
     }
   }
 }

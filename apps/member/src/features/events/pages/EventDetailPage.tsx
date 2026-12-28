@@ -43,6 +43,7 @@ import { cn } from '@/lib/utils';
 import { AddNoteForm } from '../components/AddNoteForm';
 import { AddedByMemberBadge } from '../components/AddedByMemberBadge';
 import { DetailsToConfirmBadge } from '../components/DetailsToConfirmBadge';
+import { EventKindBadge } from '../components/EventKindBadge';
 import { EventActionsBar } from '../components/EventActionsBar';
 import { EventPhotoGallery } from '../components/EventPhotoGallery';
 import { eventCover } from '../eventPhotos';
@@ -370,6 +371,7 @@ export default function EventDetailPage() {
             <span className="text-sm font-bold tracking-[0.08em] text-muted-foreground uppercase">
               {t(labelKeys.eventCategory(event.category))}
             </span>
+            <EventKindBadge kind={event.kind} withHint />
             {event.status !== 'published' ? (
               <StatusBadge kind="event" status={event.status} />
             ) : null}

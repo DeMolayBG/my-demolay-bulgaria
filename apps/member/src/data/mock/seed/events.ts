@@ -3,6 +3,7 @@ import type {
   AttendanceStatus,
   Event,
   EventCategory,
+  EventKind,
   EventLocation,
   EventNote,
   EventStatus,
@@ -17,7 +18,7 @@ import type {
 } from '@/domain';
 
 import { at, lt, type SeedContext } from './context';
-import { seedPastEvents } from './pastEvents';
+import { seedKind, seedPastEvents } from './pastEvents';
 
 /**
  * Events (fictional): upcoming and past, national and chapter, every category, varied capacity
@@ -32,6 +33,8 @@ interface EventSeed {
   status: EventStatus;
   chapterId: ID | null;
   category: EventCategory;
+  /** Public ceremony, closed work or rehearsal (default: a meeting is a closed work, the rest are public). */
+  kind?: EventKind;
   starts: When;
   ends: When;
   location: EventLocation;
@@ -1029,6 +1032,7 @@ export function seedEvents(ctx: SeedContext): EventsSeed {
       scope: s.chapterId ? 'chapter' : 'national',
       chapterId: s.chapterId,
       category: s.category,
+      kind: s.kind ?? seedKind(s.category),
       translations,
       translationStatus: {
         en: s.translationStatus?.en ?? (s.en ? 'reviewed' : 'missing'),

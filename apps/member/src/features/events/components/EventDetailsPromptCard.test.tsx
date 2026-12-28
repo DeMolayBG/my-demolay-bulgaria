@@ -71,6 +71,7 @@ describe('EventDetailsPromptCard', () => {
           scope: 'chapter',
           chapterId: 'ch-1',
           category: view.category,
+          kind: view.kind,
           startsAt: view.startsAt,
           endsAt: view.endsAt,
           location: view.location,

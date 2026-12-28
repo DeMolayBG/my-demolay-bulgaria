@@ -36,6 +36,11 @@ describe('EventsPage', () => {
     expect(within(hike as HTMLElement).getByText('Cancelled')).toBeInTheDocument();
     const bowling = screen.getByRole('link', { name: 'Bowling night' }).closest('article');
     expect(within(bowling as HTMLElement).getByText('Full')).toBeInTheDocument();
+    // the kind of event on the cards
+    expect(within(bowling as HTMLElement).getByText('Public ceremony')).toBeInTheDocument();
+    expect(
+      within(meeting.closest('article') as HTMLElement).getByText('Closed work'),
+    ).toBeInTheDocument();
   });
 
   it('shows past events on the Past tab', async () => {
@@ -124,6 +129,14 @@ describe('EventDetailPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Working meeting: public speaking' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Will you attend?' })).not.toBeInTheDocument();
+  });
+
+  it('says the kind of event and who may come (owner follow-ups 2026-12-28)', async () => {
+    renderDetail('ev-ch1-meeting-next');
+    expect(await screen.findByText('Closed work')).toBeInTheDocument();
+    expect(
+      screen.getByText('A degree or ritual work: members only, no guests.'),
+    ).toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {

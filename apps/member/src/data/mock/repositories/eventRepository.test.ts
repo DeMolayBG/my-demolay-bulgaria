@@ -35,6 +35,7 @@ const newEvent = (overrides: Partial<EventCreateInput> = {}): EventCreateInput =
   scope: 'chapter',
   chapterId: 'ch-1',
   category: 'social',
+  kind: 'public_ceremony',
   startsAt: inDays(9),
   endsAt: inDays(9, 18),
   location: {
@@ -56,6 +57,7 @@ function inputOf(view: EventView): EventInput {
     scope: view.scope,
     chapterId: view.chapterId,
     category: view.category,
+    kind: view.kind,
     startsAt: view.startsAt,
     endsAt: view.endsAt,
     location: view.location,

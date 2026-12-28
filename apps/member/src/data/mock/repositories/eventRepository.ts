@@ -118,6 +118,7 @@ function changedFields(before: Event, after: Event): { fields: string[]; materia
     ...(!same(t(before, 'summary'), t(after, 'summary')) ? ['summary'] : []),
     ...(!same(t(before, 'description'), t(after, 'description')) ? ['description'] : []),
     ...(before.category !== after.category ? ['category'] : []),
+    ...(before.kind !== after.kind ? ['kind'] : []),
     ...(timing ? ['schedule'] : []),
     ...(deadline ? ['registrationDeadline'] : []),
     ...(location ? ['location'] : []),
@@ -128,7 +129,9 @@ function changedFields(before: Event, after: Event): { fields: string[]; materia
       : []),
     ...(before.obligatoryDay !== after.obligatoryDay ? ['obligatoryDay'] : []),
   ];
-  return { fields, material: timing || deadline || location || scope };
+  // A change of kind changes who may come (guests), so the repliers are told (owner follow-ups 2026-12-28).
+  const kind = before.kind !== after.kind;
+  return { fields, material: timing || deadline || location || scope || kind };
 }
 
 function assertChapterExists(chapterId: ID | null): void {
@@ -261,6 +264,7 @@ const REVISION_FIELDS = new Set([
   'summary',
   'description',
   'category',
+  'kind',
   'schedule',
   'location',
   'scope',
@@ -414,6 +418,7 @@ export function createMockEventRepository(): EventRepository {
           scope: data.scope,
           chapterId: data.chapterId,
           category: data.category,
+          kind: data.kind,
           translations,
           translationStatus: computeTranslationStatus(
             'event',
@@ -503,6 +508,7 @@ export function createMockEventRepository(): EventRepository {
           scope: data.scope,
           chapterId: data.chapterId,
           category: data.category,
+          kind: data.kind,
           translations,
           translationStatus: computeTranslationStatus(
             'event',
@@ -618,6 +624,7 @@ export function createMockEventRepository(): EventRepository {
           scope: 'chapter',
           chapterId,
           category: data.category,
+          kind: data.kind,
           translations,
           translationStatus: computeTranslationStatus(
             'event',
@@ -681,6 +688,7 @@ export function createMockEventRepository(): EventRepository {
         const updated: Event = {
           ...event,
           category: data.category,
+          kind: data.kind,
           translations,
           translationStatus: computeTranslationStatus(
             'event',

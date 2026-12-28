@@ -18,6 +18,7 @@ export const EVENT_VIEW_FIELDS = [
   'scope',
   'chapterId',
   'category',
+  'kind',
   'translations',
   'translationStatus',
   'startsAt',
@@ -137,6 +138,8 @@ export const eventViewSchema = z.strictObject({
     'conference',
     'sports',
   ]),
+  // owner follow-ups 2026-12-28: public ceremony (guests welcome), closed work or rehearsal (members only)
+  kind: z.enum(['public_ceremony', 'closed_work', 'rehearsal']),
   translations: z.strictObject({
     en: translationText.optional(),
     bg: translationText.optional(),

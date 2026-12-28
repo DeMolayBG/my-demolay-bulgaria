@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { eventCover } from '../eventPhotos';
 import { AddedByMemberBadge } from './AddedByMemberBadge';
 import { DetailsToConfirmBadge } from './DetailsToConfirmBadge';
+import { EventKindBadge } from './EventKindBadge';
 import { eventUrgency, type EventUrgency } from '../eventUrgency';
 
 const BORDER: Record<EventUrgency, string> = {
@@ -77,6 +78,7 @@ export function EventCard({
           <span className="font-bold tracking-[0.08em] text-muted-foreground uppercase">
             {t(labelKeys.eventCategory(event.category))}
           </span>
+          <EventKindBadge kind={event.kind} />
           {event.status !== 'published' ? <StatusBadge kind="event" status={event.status} /> : null}
           {event.needsDetails && event.status !== 'cancelled' ? <DetailsToConfirmBadge /> : null}
           {event.addedByMember ? <AddedByMemberBadge /> : null}

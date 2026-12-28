@@ -19,6 +19,18 @@ export const EVENT_CATEGORIES = [
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
+/**
+ * What kind of event it is (owner follow-ups 2026-12-28): a public ceremony is open and may welcome guests; a closed
+ * work (a secret degree or ritual work) and a rehearsal are for members only, with no guests. Required in every form;
+ * an event that never had one (older rows, imports) is a closed work.
+ */
+export const EVENT_KINDS = ['public_ceremony', 'closed_work', 'rehearsal'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+/** Closed works and rehearsals: members only, never guests. */
+export function isClosedEventKind(kind: EventKind): boolean {
+  return kind !== 'public_ceremony';
+}
+
 /** Who may see the participant list (totals are always visible to anyone who can see the event). */
 export const PARTICIPANT_VISIBILITIES = ['members', 'organizers'] as const;
 export type ParticipantVisibility = (typeof PARTICIPANT_VISIBILITIES)[number];
@@ -86,6 +98,7 @@ export interface Event {
   /** Organizing chapter, or null for national events. */
   chapterId: ID | null;
   category: EventCategory;
+  kind: EventKind;
   translations: Translations<EventTranslation>;
   translationStatus: Record<Locale, TranslationState>;
   startsAt: ISODateTime;
@@ -208,6 +221,7 @@ export interface EventInput {
   scope: EventScope;
   chapterId: ID | null;
   category: EventCategory;
+  kind: EventKind;
   startsAt: ISODateTime;
   endsAt: ISODateTime;
   location: EventLocation;

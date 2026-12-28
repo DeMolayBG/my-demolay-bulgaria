@@ -27,6 +27,7 @@ function filled(overrides: Partial<EventFormValues> = {}): EventFormValues {
     endDate: '2027-04-10',
     endTime: '12:00',
     locationName: { en: 'Vitosha', bg: 'Витоша' },
+    kind: 'public_ceremony',
     ...overrides,
   };
 }
@@ -201,6 +202,20 @@ describe('validateEventForm', () => {
       startDate: 'validation.required',
       endTime: 'validation.required',
     });
+  });
+
+  it('asks for the kind of event and still reports the other fields while none is chosen', () => {
+    expect(emptyEventForm('ch-1').kind).toBe('');
+    expect(validateEventForm(filled({ kind: '' }), false)).toEqual({
+      kind: 'validation.selectOption',
+    });
+    expect(validateEventForm(filled({ kind: '', endDate: '2027-04-09' }), false)).toMatchObject({
+      kind: 'validation.selectOption',
+      endDate: 'validation.endBeforeStart',
+    });
+    for (const kind of ['public_ceremony', 'closed_work', 'rehearsal'] as const) {
+      expect(toEventInput(filled({ kind })).kind).toBe(kind);
+    }
   });
 
   it('puts schema errors on the form fields', () => {

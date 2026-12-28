@@ -65,6 +65,7 @@ import { EventImagePicker } from './EventImagePicker';
 import { EventLocationFields, EventPlaceFields } from './EventLocationFields';
 import { EventRadioField } from './EventRadioField';
 import { EventScheduleFields } from './EventScheduleFields';
+import { EventKindField } from './EventKindField';
 
 const LOCALES: Locale[] = ['en', 'bg'];
 
@@ -484,6 +485,7 @@ export function EventEditor({
                 label: t(labelKeys.eventCategory(value)),
               }))}
             />
+            <EventKindField control={form.control} />
             <SelectField
               control={form.control}
               name="obligatoryDay"
