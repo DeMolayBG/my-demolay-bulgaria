@@ -278,5 +278,13 @@
   "chatDb.notifications.muted": {
     "title": "Заглушен си в група",
     "body": "Модератор те заглуши в група до {{until}}."
+  },
+  "commentsDb.notifications.newComment": {
+    "title": "Нов коментар към твоята публикация",
+    "body": "Някой коментира твоята публикация. Отвори я, за да прочетеш коментара."
+  },
+  "commentsDb.notifications.commentHidden": {
+    "title": "Модератор скри твой коментар",
+    "body": "Един от твоите коментари беше скрит от модератор."
   }
 }

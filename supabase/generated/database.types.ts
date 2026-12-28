@@ -421,6 +421,78 @@ export type Database = {
           },
         ];
       };
+      comments: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          created_at: string;
+          deleted_at: string | null;
+          hidden_at: string | null;
+          hidden_by: string | null;
+          hidden_reason: string | null;
+          id: string;
+          parent_post_id: string | null;
+          post_id: string | null;
+          request_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: string;
+          parent_post_id?: string | null;
+          post_id?: string | null;
+          request_id?: string | null;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: string;
+          parent_post_id?: string | null;
+          post_id?: string | null;
+          request_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comments_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'comments_hidden_by_fkey';
+            columns: ['hidden_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'comments_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       consent_documents: {
         Row: {
           created_at: string;
@@ -4816,6 +4888,15 @@ export type Database = {
       };
     };
     Functions: {
+      add_comment: {
+        Args: {
+          p_body: string;
+          p_request_id?: string;
+          p_subject_id: string;
+          p_subject_type: string;
+        };
+        Returns: Json;
+      };
       add_event: {
         Args: { p_event_id?: string; p_input: Json; p_request_id?: string };
         Returns: Json;
@@ -4891,6 +4972,7 @@ export type Database = {
       claim_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_set_step: { Args: { p_step: string }; Returns: Json };
       close_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
+      comment_counts: { Args: { p_ids: string[]; p_subject_type: string }; Returns: Json };
       consent_accept_current: {
         Args: { p_kinds: string[]; p_photo?: boolean; p_request_id?: string };
         Returns: Json;
@@ -4926,6 +5008,7 @@ export type Database = {
       };
       create_ticket: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      delete_comment: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       delete_position_mapping: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       directory: { Args: { p_chapter_id: string }; Returns: Json };
       dismiss_event_placeholder: {
@@ -5045,6 +5128,10 @@ export type Database = {
       get_support_email: { Args: Record<PropertyKey, never>; Returns: string };
       get_ticket: { Args: { p_ticket_id: string }; Returns: Json };
       group_members: { Args: { p_conversation: string }; Returns: Json };
+      hide_comment: {
+        Args: { p_id: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
       hide_message: {
         Args: { p_message: number; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -5063,6 +5150,10 @@ export type Database = {
         Returns: undefined;
       };
       list_blocks: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_comments: {
+        Args: { p_before?: string; p_limit?: number; p_subject_id: string; p_subject_type: string };
+        Returns: Json;
+      };
       list_conversations: { Args: Record<PropertyKey, never>; Returns: Json };
       list_events: { Args: { p_query?: Json }; Returns: Json };
       list_faq: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -5431,6 +5522,7 @@ export type Database = {
       tours_reset_mine: { Args: Record<PropertyKey, never>; Returns: undefined };
       tours_seen_mine: { Args: Record<PropertyKey, never>; Returns: string[] };
       unblock_user: { Args: { p_user: string }; Returns: undefined };
+      unhide_comment: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       unhide_message: { Args: { p_message: number; p_request_id?: string }; Returns: Json };
       unmute_member: {
         Args: { p_conversation: string; p_request_id?: string; p_user: string };

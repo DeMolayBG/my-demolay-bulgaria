@@ -288,6 +288,8 @@
       "chatMessageUnhidden": "Показа отново съобщение в група",
       "chatMemberMuted": "Заглуши член в група",
       "chatMemberUnmuted": "Премахна заглушаване в група",
+      "commentHidden": "Скри коментар",
+      "commentUnhidden": "Показа отново коментар",
       "faqCreated": "Добави въпрос в помощния център",
       "faqUpdated": "Редактира въпрос в помощния център",
       "faqDeleted": "Изтри въпрос от помощния център",

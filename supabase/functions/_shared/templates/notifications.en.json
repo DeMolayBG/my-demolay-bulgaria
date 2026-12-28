@@ -278,5 +278,13 @@
   "chatDb.notifications.muted": {
     "title": "You are muted in a group",
     "body": "A moderator muted you in a group until {{until}}."
+  },
+  "commentsDb.notifications.newComment": {
+    "title": "New comment on your post",
+    "body": "Someone commented on your post. Open it to read the comment."
+  },
+  "commentsDb.notifications.commentHidden": {
+    "title": "A moderator hid your comment",
+    "body": "One of your comments was hidden by a moderator."
   }
 }

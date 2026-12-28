@@ -288,6 +288,8 @@
       "chatMessageUnhidden": "Showed a group message again",
       "chatMemberMuted": "Muted a member in a group",
       "chatMemberUnmuted": "Lifted a mute in a group",
+      "commentHidden": "Hid a comment",
+      "commentUnhidden": "Showed a comment again",
       "faqCreated": "Added a help center question",
       "faqUpdated": "Edited a help center question",
       "faqDeleted": "Deleted a help center question",
