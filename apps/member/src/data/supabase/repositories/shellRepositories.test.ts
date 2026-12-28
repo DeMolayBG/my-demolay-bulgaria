@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 25 repositories', () => {
+describe('all 26 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 25 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(207);
+    expect(count).toBe(214);
   });
 
   const implemented = new Set([
@@ -268,6 +268,14 @@ describe('all 25 repositories', () => {
     'tours.markSeen',
     'tours.reset',
     // M2h.6/.7: messages and the reports queue on band 97
+    // M2h.9: the help center on band 97
+    'faq.list',
+    'faq.listAll',
+    'faq.upsert',
+    'faq.remove',
+    'faq.reorder',
+    'faq.supportEmail',
+    'faq.setSupportEmail',
     'chat.state',
     'chat.ackNotice',
     'chat.list',

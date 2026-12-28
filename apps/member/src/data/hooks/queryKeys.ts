@@ -186,6 +186,12 @@ export const queryKeys = {
     all: [...root, 'tours'] as const,
     seen: () => [...root, 'tours', 'seen'] as const,
   },
+  faq: {
+    all: [...root, 'faq'] as const,
+    list: () => [...root, 'faq', 'list'] as const,
+    listAll: () => [...root, 'faq', 'all'] as const,
+    supportEmail: () => [...root, 'faq', 'supportEmail'] as const,
+  },
   chat: {
     all: [...root, 'chat'] as const,
     state: () => [...root, 'chat', 'state'] as const,

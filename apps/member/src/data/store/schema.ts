@@ -138,6 +138,23 @@ export interface MessageReportRow {
   outcome: ReportOutcome | null;
   outcomeNote: string | null;
 }
+/** The help center (M2h.9). */
+export interface FaqItemRow {
+  id: ID;
+  position: number;
+  questionBg: string;
+  questionEn: string;
+  answerBg: string;
+  answerEn: string;
+  published: boolean;
+  updatedAt: ISODateTime;
+  updatedBy: ID | null;
+}
+/** `id` = the setting key (app.settings). */
+export interface SettingRow {
+  id: string;
+  value: string;
+}
 /** `id` = userId. */
 export interface ChatUserRow {
   id: ID;
@@ -508,6 +525,8 @@ export interface DatabaseCollections {
   groupMutes: Record<ID, GroupMuteRow>;
   messageReports: Record<ID, MessageReportRow>;
   chatUsers: Record<ID, ChatUserRow>;
+  faqItems: Record<ID, FaqItemRow>;
+  appSettings: Record<string, SettingRow>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -557,6 +576,8 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'groupMutes',
   'messageReports',
   'chatUsers',
+  'faqItems',
+  'appSettings',
 ];
 
 export interface SessionRecord {
@@ -673,6 +694,8 @@ export function emptyCollections(): DatabaseCollections {
     groupMutes: {},
     messageReports: {},
     chatUsers: {},
+    faqItems: {},
+    appSettings: {},
   };
 }
 

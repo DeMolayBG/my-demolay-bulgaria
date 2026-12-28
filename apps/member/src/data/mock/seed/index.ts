@@ -12,6 +12,7 @@ import { seedChat } from './chat';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
+import { seedFaq } from './faq';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
@@ -167,6 +168,10 @@ export function buildSeedState(now: Date): DatabaseState {
   put('chatMessages', chat.messages);
   put('messageReports', chat.reports);
   put('chatUsers', chat.chatUsers);
+
+  const faq = seedFaq(ctx);
+  put('faqItems', faq.items);
+  put('appSettings', faq.settings);
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

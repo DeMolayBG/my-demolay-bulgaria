@@ -1555,6 +1555,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      faq_items: {
+        Row: {
+          answer_bg: string;
+          answer_en: string;
+          created_at: string;
+          id: string;
+          position: number;
+          published: boolean;
+          question_bg: string;
+          question_en: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_bg: string;
+          answer_en: string;
+          created_at?: string;
+          id?: string;
+          position: number;
+          published?: boolean;
+          question_bg: string;
+          question_en: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          answer_bg?: string;
+          answer_en?: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          published?: boolean;
+          question_bg?: string;
+          question_en?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'faq_items_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       group_mutes: {
         Row: {
           conversation_id: string;
@@ -4970,6 +5018,10 @@ export type Database = {
       enrichment_submit: { Args: { p: Json }; Returns: Json };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
+      faq_delete: { Args: { p_id: string; p_request_id?: string }; Returns: undefined };
+      faq_list_all: { Args: Record<PropertyKey, never>; Returns: Json };
+      faq_reorder: { Args: { p_ids: string[]; p_request_id?: string }; Returns: Json };
+      faq_upsert: { Args: { p_id: string; p_input: Json; p_request_id?: string }; Returns: Json };
       fill_event_details: {
         Args: {
           p_event_id: string;
@@ -4990,6 +5042,7 @@ export type Database = {
       get_registry_import: { Args: { p_id: string }; Returns: Json };
       get_related_posts: { Args: { p_id: string }; Returns: Json };
       get_resource: { Args: { p_id: string }; Returns: Json };
+      get_support_email: { Args: Record<PropertyKey, never>; Returns: string };
       get_ticket: { Args: { p_ticket_id: string }; Returns: Json };
       group_members: { Args: { p_conversation: string }; Returns: Json };
       hide_message: {
@@ -5012,6 +5065,7 @@ export type Database = {
       list_blocks: { Args: Record<PropertyKey, never>; Returns: Json };
       list_conversations: { Args: Record<PropertyKey, never>; Returns: Json };
       list_events: { Args: { p_query?: Json }; Returns: Json };
+      list_faq: { Args: Record<PropertyKey, never>; Returns: Json };
       list_imported_positions: { Args: Record<PropertyKey, never>; Returns: Json[] };
       list_members: {
         Args: {
@@ -5347,6 +5401,10 @@ export type Database = {
           p_summary: string;
           p_title: string;
         };
+        Returns: Json;
+      };
+      set_setting: {
+        Args: { p_key: string; p_request_id?: string; p_value: string };
         Returns: Json;
       };
       signup_finalize: { Args: { p_auth_user_id: string; p_signup_id: string }; Returns: Json };
