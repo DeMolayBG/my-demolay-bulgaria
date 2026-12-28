@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 /**
  * M2c.1: the audit log at /admin/audit. Filters, the entry drawer (keyboard), the CSV export, the

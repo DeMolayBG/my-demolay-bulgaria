@@ -16,8 +16,11 @@ installPolyfills();
 // A test that passes is not slower; only a failing wait takes longer to report.
 configure({ asyncUtilTimeout: 4000 });
 
-beforeEach(() => {
+// Bulgarian is the app's default language (owner, 2026-12-28). The suites are written in English:
+// every test starts in English unless it renders with `lang: 'bg'` or switches itself.
+beforeEach(async () => {
   setMockLatency({ min: 0, max: 0 });
+  if (i18n.language !== 'en') await i18n.changeLanguage('en');
 });
 
 afterEach(async () => {

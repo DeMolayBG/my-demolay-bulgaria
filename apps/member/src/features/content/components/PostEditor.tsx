@@ -51,7 +51,7 @@ import type { AnnouncementView, Locale } from '@/domain';
 import { normalizeAudience, owningChapterId } from '@/domain/rules/announcements';
 import { announcementInputSchema, announcementReadySchema } from '@/domain/schemas';
 import { LIMITS } from '@/domain/schemas/common';
-import { useLocalized } from '@/i18n/public';
+import { useLocale, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
@@ -95,6 +95,7 @@ function localeOfError(path: string): Locale | null {
 export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
+  const { lang: uiLanguage } = useLocale();
   const navigate = useNavigate();
   const policy = usePolicy();
   const subject = useSubject();
@@ -135,7 +136,8 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const translations = useWatch({ control: form.control, name: 'translations' });
   const publicMirror = useWatch({ control: form.control, name: 'publicMirror' });
 
-  const [language, setLanguage] = useState<Locale>('en');
+  // the language tab opens on the interface language (Bulgarian by default, owner 2026-12-28)
+  const [language, setLanguage] = useState<Locale>(uiLanguage);
   const [busy, setBusy] = useState<Busy>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   // Someone else saved the post first: offer to load their version (the edits here are dropped).

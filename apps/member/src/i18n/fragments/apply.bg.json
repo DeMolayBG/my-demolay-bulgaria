@@ -37,7 +37,7 @@
       "parentStatus": "Родителят или настойникът масон или Senior DeMolay ли е?",
       "parentStatuses": {
         "mason": "Масон",
-        "senior_demolay": "Senior DeMolay",
+        "senior_demolay": "Сеньор Дьо Моле",
         "both": "И двете",
         "neither": "Нито едното",
         "unknown": "Не знам"

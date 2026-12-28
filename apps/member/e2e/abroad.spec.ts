@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * DeMolay around the world (M2g.6): the map and list of jurisdictions, the Europe coordinator

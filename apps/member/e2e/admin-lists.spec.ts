@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /** M2c.5: the admin index redirect and the cross-chapter members, content and events lists. */
 

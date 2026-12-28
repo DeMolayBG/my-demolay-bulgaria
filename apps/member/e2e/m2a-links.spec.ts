@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2a cross-screen links (orchestrator spec): for every demo persona, open one seeded notification

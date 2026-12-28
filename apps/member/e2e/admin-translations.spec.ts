@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Translation queue (M2c.3): the sysadmin works the queue, edits and reviews a language; the National

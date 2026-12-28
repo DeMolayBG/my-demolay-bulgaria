@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * The in-app PDF reader. A member opens a PDF from the library, the reader draws page 1 on a canvas

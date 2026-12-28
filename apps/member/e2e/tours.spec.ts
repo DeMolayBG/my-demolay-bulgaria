@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Role tips after the first sign-in (M2g.10): the administrator gets the admin tour, replays it from

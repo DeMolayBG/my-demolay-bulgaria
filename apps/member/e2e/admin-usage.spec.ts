@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2g.4: usage dashboards at /admin/usage as the system administrator (`admin.demo`): the period,

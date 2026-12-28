@@ -69,7 +69,7 @@ export default defineConfig({
         short_name: 'My DeMolay',
         description:
           'Member Portal for DeMolay Bulgaria — interactive prototype with fictional demo data.',
-        lang: 'en',
+        lang: 'bg',
         dir: 'ltr',
         start_url: '/',
         scope: '/',

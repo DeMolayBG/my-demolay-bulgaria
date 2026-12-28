@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2d.7: rollout waves at /admin/waves as the system administrator (`admin.demo`): the cards, the

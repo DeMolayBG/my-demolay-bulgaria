@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 /**
  * Event editor (M2b.1): the Chairman creates, saves, publishes, edits and cancels an event, and

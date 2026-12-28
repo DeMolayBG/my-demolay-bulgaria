@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { ENGLISH_INIT_SCRIPT, expect, test, type Page } from './fixtures';
 
 /**
  * Comments on news posts (M2h.8): a member comments by keyboard, the Chairman hides a comment with a
@@ -76,6 +76,7 @@ test('the Chairman hides a comment with a reason; a treasurer has no hide contro
   ).toBeVisible();
 
   const other = await browser.newPage();
+  await other.addInitScript(ENGLISH_INIT_SCRIPT);
   await signIn(other, ...TREASURER);
   await other.goto(HIKE);
   const otherSection = other.getByRole('region', { name: 'Comments' });

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2g.9: the parents' section. A parent writes a post (keyboard only) and sees it waiting; the system

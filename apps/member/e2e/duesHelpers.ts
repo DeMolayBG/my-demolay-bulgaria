@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page } from './fixtures';
 
 /** Shared steps of the dues specs (M2f). Every account is a fictional demo account. */
 
