@@ -13,6 +13,7 @@ import type { ChapterQuestionnaireRepository } from './chapterQuestionnaireRepos
 import type { OnboardingRepository } from './onboardingRepository';
 import type { ClaimRepository } from './claimRepository';
 import type { MinorRepository } from './minorRepository';
+import type { ParentRepository } from './parentRepository';
 import type { MinutesRepository } from './minutesRepository';
 import type { OfficeRepository } from './officeRepository';
 import type { PersonRepository } from './personRepository';
@@ -26,6 +27,7 @@ import type { CommentRepository } from './commentRepository';
 import type { FaqRepository } from './faqRepository';
 import type { ApplicationRepository } from './applicationRepository';
 import type { TourRepository } from './tourRepository';
+import type { UsageRepository } from './usageRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
 import type { WaveRepository } from './waveRepository';
@@ -47,6 +49,7 @@ export type {
   MinorRepository,
   MinutesRepository,
   NotificationRepository,
+  ParentRepository,
   OfficeRepository,
   OnboardingRepository,
   PersonRepository,
@@ -56,6 +59,7 @@ export type {
   SignupRepository,
   SyncRepository,
   TourRepository,
+  UsageRepository,
   ChatRepository,
   FaqRepository,
   CommentRepository,
@@ -94,6 +98,9 @@ export interface Repositories {
   dues: DuesRepository;
   /** Role tips after the first sign-in (M2g.10). */
   tours: TourRepository;
+  parents: ParentRepository;
+  /** Usage analytics (M2g.1, M2g.4). */
+  usage: UsageRepository;
   /** Chapter offices and their terms (M2e.2). */
   offices: OfficeRepository;
   /** Meeting minutes and their attendance list (M2e.3, M2e.4). */

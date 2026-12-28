@@ -531,3 +531,31 @@ describe('ResourcesPage in a build with the functions', () => {
     },
   );
 });
+
+describe('ResourcesPage — member submissions (M2g.5)', () => {
+  it('lets a member send a file for review and see it waiting in My submissions', async () => {
+    const { user } = renderResources('active_member');
+    await user.click(await screen.findByRole('button', { name: 'Add to the library' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Send a file to the library' });
+    const file = new File(['fictional'], 'minutes.txt', { type: 'text/plain' });
+    await user.upload(within(dialog).getByLabelText('File'), file);
+    await user.type(within(dialog).getByLabelText('Title'), 'Fictional minutes');
+    await user.click(within(dialog).getByRole('button', { name: 'Send for review' }));
+    expect(await screen.findByText('Sent. Your file is waiting for review.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('radio', { name: 'My submissions' }));
+    expect(await screen.findByText('Fictional minutes')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for review')).toBeInTheDocument();
+  });
+
+  it('shows the Chairman the review queue and no queue to a parent', async () => {
+    const view = renderResources('chapter_chairman', '/resources?view=review');
+    expect(await screen.findByRole('heading', { name: 'Waiting for review' })).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
+    view.unmount();
+    renderResources('parent');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('button', { name: 'Add to the library' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'To review' })).toBeNull();
+  });
+});

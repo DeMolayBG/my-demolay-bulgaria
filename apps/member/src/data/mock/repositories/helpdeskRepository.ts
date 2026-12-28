@@ -26,7 +26,7 @@ import { paths } from '@/lib/routes';
 
 import { matchesSearch, msg, personRef, validateInput } from '../helpers';
 import { notifyUsers } from '../services/notify';
-import { mockEuropeCoordinatorEmail } from '../services/settings';
+import { mockEuropeCoordinatorEmail, setMockEuropeCoordinatorEmail } from '../services/settings';
 import { activeUsersWhere } from '../services/subjects';
 
 /**
@@ -305,6 +305,29 @@ export function createMockHelpdeskRepository(): HelpdeskRepository {
     europeCoordinatorEmail: () =>
       mockCall(() => {
         requireSubject();
+        return mockEuropeCoordinatorEmail();
+      }),
+
+    setEuropeCoordinatorEmail: (email) =>
+      mockCall(() => {
+        const subject = requireSubject();
+        if (!can(subject, 'system.manage')) throw new ForbiddenError('permission_denied');
+        const next = email.trim().toLowerCase();
+        if (next !== '' && (next.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(next))) {
+          throw new ValidationError(
+            { email: 'validation.invalidEmail' },
+            'validation.invalidEmail',
+          );
+        }
+        setMockEuropeCoordinatorEmail(next);
+        appendAudit(subject, {
+          action: 'setting.europe_coordinator_set',
+          entityType: 'setting',
+          entityId: 'europe_coordinator_email',
+          chapterId: null,
+          summary: msg('abroad.audit.coordinatorSet'),
+          metadata: { set: next !== '' },
+        });
         return mockEuropeCoordinatorEmail();
       }),
   };

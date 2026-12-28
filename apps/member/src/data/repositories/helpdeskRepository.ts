@@ -41,4 +41,12 @@ export interface HelpdeskRepository {
    * the page then hides the contact button. Any signed-in member may read it.
    */
   europeCoordinatorEmail(): Promise<string | null>;
+
+  /**
+   * POST /rpc/set_europe_coordinator_email — sets the coordinator's address, or clears it with `''`
+   * (the contact button is then hidden). Returns the stored value. Audited
+   * (`setting.europe_coordinator_set`, without the address).
+   * @throws ForbiddenError without system.manage; ValidationError for a malformed address.
+   */
+  setEuropeCoordinatorEmail(email: string): Promise<string | null>;
 }

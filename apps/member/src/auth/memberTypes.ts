@@ -55,10 +55,17 @@ const FEED_POST_GRANTS: PermissionGrant[] = (
 ).map((permission): PermissionGrant => ({ permission, scope: 'chapter' }));
 
 /**
+ * Library submissions and the parents section (M2g, Decisions 7, 11 and 18): every member type may
+ * submit to the library (always pending; a parent only into the parents section, which SQL enforces)
+ * and read the parents' feed and library. Only parents post to the parents' feed.
+ *
  * Chapter governance (M2e, owner 2026-12-22): every member of the chapter reads its approved minutes
  * and the ballot details; parents do not. Advisors linked to a chapter answer the "About your
  * chapter" questions (their answers wait for the Chairman's review).
  */
+const SUBMIT_GRANT: PermissionGrant = { permission: 'resource.submit', scope: 'chapter' };
+const PARENTS_READ_GRANT: PermissionGrant = { permission: 'parents.read', scope: 'chapter' };
+const PARENTS_POST_GRANT: PermissionGrant = { permission: 'parents.post', scope: 'chapter' };
 const MINUTES_GRANTS: PermissionGrant[] = (['minutes.read', 'minutes.ballot.read'] as const).map(
   (permission): PermissionGrant => ({ permission, scope: 'chapter' }),
 );
@@ -68,16 +75,37 @@ const SETUP_ANSWER_GRANT: PermissionGrant = {
 };
 
 export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
-  active: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS, ...MINUTES_GRANTS],
-  senior: [...MEMBER_BASE, ...FEED_POST_GRANTS, ...MINUTES_GRANTS],
+  active: [
+    ...MEMBER_BASE,
+    ADD_EVENT_GRANT,
+    ...FEED_POST_GRANTS,
+    ...MINUTES_GRANTS,
+    SUBMIT_GRANT,
+    PARENTS_READ_GRANT,
+  ],
+  senior: [
+    ...MEMBER_BASE,
+    ...FEED_POST_GRANTS,
+    ...MINUTES_GRANTS,
+    SUBMIT_GRANT,
+    PARENTS_READ_GRANT,
+  ],
   advisor: [
     ...MEMBER_BASE,
     ADD_EVENT_GRANT,
     ...FEED_POST_GRANTS,
     ...MINUTES_GRANTS,
     SETUP_ANSWER_GRANT,
+    SUBMIT_GRANT,
+    PARENTS_READ_GRANT,
   ],
-  parent: [...PARENT_BASE, ...FEED_POST_GRANTS],
+  parent: [
+    ...PARENT_BASE,
+    ...FEED_POST_GRANTS,
+    SUBMIT_GRANT,
+    PARENTS_READ_GRANT,
+    PARENTS_POST_GRANT,
+  ],
 };
 
 export function isMemberType(value: unknown): value is MemberType {
