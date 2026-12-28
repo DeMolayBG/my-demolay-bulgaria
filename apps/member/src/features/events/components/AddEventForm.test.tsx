@@ -88,9 +88,7 @@ describe('AddEventForm', () => {
     await user.click(screen.getByRole('button', { name: 'Add event' }));
     expect(await screen.findByText('DETAIL PAGE')).toBeInTheDocument();
     expect(
-      await screen.findByText(
-        /The Master Councillor, the Chairman and the Scribe have been told/,
-      ),
+      await screen.findByText(/The Master Councillor, the Chairman and the Scribe have been told/),
     ).toBeInTheDocument();
     const added = db
       .find('events', (e) => e.addedByMember && e.createdBy === 'u-member')

@@ -81,7 +81,11 @@ export const recordOfficeResultSchema = z.strictObject({
 });
 
 export const minutesStatusSchema = z.enum(['draft', 'submitted', 'approved']);
-const ballotCounts = z.strictObject({ elected: z.number(), deferred: z.number(), rejected: z.number() });
+const ballotCounts = z.strictObject({
+  elected: z.number(),
+  deferred: z.number(),
+  rejected: z.number(),
+});
 
 export const minutesListSchema = z.array(
   z.strictObject({
@@ -137,7 +141,9 @@ export const minutesSchema = z.strictObject({
   approvedAt: iso.nullable(),
   returnNote: z.string().nullable(),
   resourceId: z.guid().nullable(),
-  stations: z.array(z.strictObject({ officeCode: z.string(), person: officeHolderSchema.nullable() })),
+  stations: z.array(
+    z.strictObject({ officeCode: z.string(), person: officeHolderSchema.nullable() }),
+  ),
   attendance: z.array(
     z.strictObject({
       id: z.guid(),
