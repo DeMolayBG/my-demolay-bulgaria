@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Documents and rituals: a member browses, searches and downloads (a demo toast, nothing is

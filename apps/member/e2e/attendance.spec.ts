@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /** M2b.4: the attendance sheet. Every test starts from the seeded store (fresh browser context). */
 

@@ -6,7 +6,7 @@
     "map": {
       "title": "Map of Europe",
       "label": "Map of DeMolay jurisdictions in Europe",
-      "note": "Simplified, illustrative map, not geodetically accurate.",
+      "note": "Map data from Natural Earth (public domain). The borders are the source's de facto lines and state no position of DeMolay Bulgaria.",
       "countryLink": "{{name}}: {{group}}, site of the jurisdiction (opens in a new tab)",
       "legend": "Legend"
     },
@@ -15,6 +15,18 @@
       "regionX": "Region X (Europe)",
       "regionIX": "Region IX (Europe)",
       "other": "Other jurisdiction"
+    },
+    "countries": {
+      "BG": "Bulgaria",
+      "RO": "Romania",
+      "GR": "Greece",
+      "RS": "Serbia",
+      "AL": "Albania",
+      "IT": "Italy",
+      "DE": "Germany",
+      "FR": "France",
+      "CZ": "Czechia",
+      "PT": "Portugal"
     },
     "list": {
       "title": "Jurisdictions in Europe",

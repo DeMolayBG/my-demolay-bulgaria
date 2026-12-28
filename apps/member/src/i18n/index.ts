@@ -16,7 +16,8 @@ import { installZodErrorMap } from './validation';
 
 /**
  * i18next singleton.
- *  - English on first visit regardless of browser language; the choice persists in sessionStorage.
+ *  - Bulgarian on first visit regardless of browser language (owner, 2026-12-28); the choice persists in
+ *    sessionStorage and the person's choice always wins.
  *  - Switching language never remounts the app: react-i18next re-renders subscribers in place.
  *  - <html lang> follows the active language (so Bulgarian typography / screen readers apply).
  */

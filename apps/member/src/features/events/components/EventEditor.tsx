@@ -46,7 +46,7 @@ import {
 } from '@/domain';
 import { LIMITS } from '@/domain/schemas/common';
 import { labelKeys } from '@/i18n/labels';
-import { useLocalized } from '@/i18n/public';
+import { useLocale, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
@@ -110,6 +110,7 @@ export function EventEditor({
 }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
+  const { lang: uiLanguage } = useLocale();
   const navigate = useNavigate();
   const policy = usePolicy();
 
@@ -161,7 +162,8 @@ export function EventEditor({
   const { isDirty, errors } = useFormState({ control: form.control });
   const values = useWatch({ control: form.control }) as EventFormValues;
 
-  const [language, setLanguage] = useState<Locale>('en');
+  // the language tab opens on the interface language (Bulgarian by default, owner 2026-12-28)
+  const [language, setLanguage] = useState<Locale>(uiLanguage);
   const [busy, setBusy] = useState<Busy>(null);
   const [leaving, setLeaving] = useState<{ to: string; replace: boolean } | null>(null);
 

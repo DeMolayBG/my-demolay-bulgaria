@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Own profile: bio, verified phone change, privacy, password change, per-persona views and anchors.

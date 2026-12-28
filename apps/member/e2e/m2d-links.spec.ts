@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 /**
  * M2d cross-screen links (written with M2d.10 because it sees every screen of the launch flow), on

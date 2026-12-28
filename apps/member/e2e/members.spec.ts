@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Members roster (M2a.5): staff search the roster, open the drawer, change an account status with a

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Open feed (M2i.6): a parent and an active member write a post for the own chapter from the News

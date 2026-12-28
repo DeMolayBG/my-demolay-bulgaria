@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2d.5: the first sign-in wizard (`/welcome`). A person who has just claimed a seeded fictional link

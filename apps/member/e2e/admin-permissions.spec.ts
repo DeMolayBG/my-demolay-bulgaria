@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Admin > Permissions: the read-only catalogue and role matrix. The list and the matrix are

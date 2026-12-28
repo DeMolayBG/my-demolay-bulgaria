@@ -25,7 +25,7 @@ export type CountryCode = 'BG' | 'RO' | 'GR' | 'RS' | 'AL' | 'IT' | 'DE' | 'FR' 
 
 export interface Jurisdiction {
   code: CountryCode;
-  /** English name, shown in both languages as on the public site. */
+  /** English name (the list and the map show `abroad.countries.<code>` in the interface language). */
   name: string;
   group: JurisdictionGroup;
   /** The jurisdiction's site, or the directory when none is published. */

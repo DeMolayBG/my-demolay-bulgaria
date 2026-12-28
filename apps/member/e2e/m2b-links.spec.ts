@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2b cross-screen links (orchestrator spec, written by M2b.7 because it sees every route of the

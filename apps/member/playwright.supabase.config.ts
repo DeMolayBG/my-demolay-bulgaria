@@ -80,6 +80,9 @@ export default defineConfig({
       VITE_PAYMENTS_STRIPE: 'on',
       // The role tips would cover the first page of every flow (TourProvider); none of these specs tests them.
       VITE_E2E_NO_AUTO_TOUR: 'true',
+      // Bulgarian is the app's default (owner, 2026-12-28); these specs are written in English and open many
+      // contexts of their own, so the test build starts in English (src/i18n/config.ts). Production never sets it.
+      VITE_E2E_DEFAULT_LOCALE: 'en',
       E2E_SUPABASE_ORIGIN: new URL(stack.SUPABASE_URL).origin,
     },
   },

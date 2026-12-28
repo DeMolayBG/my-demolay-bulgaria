@@ -42,7 +42,7 @@ import {
   isoToSofiaWallTime,
   formatRelative,
 } from './format';
-import { getLanguage, i18n, setLanguage } from './index';
+import { getLanguage, i18n, readStoredLanguage, setLanguage } from './index';
 import { labelKeys } from './labels';
 import { localize, localizeText } from './localize';
 import { formatMessage } from './message';
@@ -53,8 +53,13 @@ const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 const normalizeKey = (key: string): string => key.replace(PLURAL_SUFFIX, '');
 
 describe('i18n resources', () => {
-  it('loads EN and BG with English as default on first visit', () => {
-    expect(DEFAULT_LOCALE).toBe('en');
+  it('loads EN and BG with Bulgarian as default on first visit; a stored choice wins', () => {
+    expect(DEFAULT_LOCALE).toBe('bg');
+    window.sessionStorage.removeItem('mdb.lang');
+    expect(readStoredLanguage()).toBe('bg');
+    window.sessionStorage.setItem('mdb.lang', 'en');
+    expect(readStoredLanguage()).toBe('en');
+    // the suite itself runs in English (src/test/setup.ts)
     expect(getLanguage()).toBe('en');
     expect(i18n.t('app.name')).toBe('My DeMolay Bulgaria');
     expect(i18n.t('app.subtitle')).toBe('Member Portal');
@@ -116,6 +121,42 @@ describe('i18n resources', () => {
     expect(stale).toEqual([]);
     expect(i18n.getFixedT('en')('roles.exec_director.name')).toBe('Executive Officer (EO)');
     expect(i18n.getFixedT('bg')('roles.exec_director.name')).toBe('Изпълнителен директор (EO)');
+  });
+
+  it('has Bulgarian text in every BG value, except names and codes kept in Latin', () => {
+    // Bulgarian is the primary language (owner, 2026-12-28): a BG value with no Cyrillic is English left behind.
+    const LATIN_ALLOWED = new Set([
+      'app.name',
+      'app.shortName',
+      'brand.internationalLogoAlt',
+      'languages.endonym.en',
+      'legal.language.en',
+      'profile.personal.language.options.en',
+      'adminPeople.columns.demId',
+      'registryImport.columns.items.dem_id',
+      'treasury.members.demId',
+      'treasury.drawer.demId',
+      'profile.summary.demId',
+      'receipts.payerWithId',
+      'duesPage.bank.iban',
+      'duesPage.bank.bic',
+    ]);
+    const latin: string[] = [];
+    const walk = (tree: TranslationTree, prefix: string, file: string) => {
+      for (const [key, value] of Object.entries(tree)) {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (typeof value !== 'string') {
+          walk(value, path, file);
+          continue;
+        }
+        const text = value.replace(/\{\{[^}]*\}\}/g, '').replace(/<[^>]*>/g, '');
+        if (/[A-Za-z]{3,}/.test(text) && !/[А-Яа-я]/.test(text) && !LATIN_ALLOWED.has(path))
+          latin.push(`${file}: ${path}`);
+      }
+    };
+    for (const source of getResourceSources())
+      if (source.locale === 'bg') walk(source.tree, '', source.file);
+    expect(latin).toEqual([]);
   });
 
   it('has no empty translation values', () => {

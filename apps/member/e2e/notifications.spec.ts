@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Notifications: list, filters, read state, "Mark all as read", preferences and per-persona links.

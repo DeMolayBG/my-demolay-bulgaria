@@ -30,8 +30,9 @@ const QUIET_PATHS: readonly string[] = [
 /**
  * Opens the role tour once per sign-in, after the first sign-in wizard and the questionnaire, and
  * offers the replay. It waits for the questionnaire to be answered or skipped, and for the seen keys.
- * Only the database remembers what was seen: nothing is written to the device, and closing the dialog
- * with Escape marks nothing (the tour is back at the next sign-in).
+ * Only the database remembers what was seen: nothing is written to the device, and closing the panel
+ * with Escape or its close button marks nothing (the tour is back at the next sign-in). The panel does
+ * not cover the app: each card opens its own screen behind it (TourDialog).
  */
 export function TourProvider({ children }: { children: ReactNode }) {
   const { subject } = useAuth();
@@ -83,11 +84,18 @@ export function TourProvider({ children }: { children: ReactNode }) {
     setHandledFor(userId);
   };
 
-  const finish = (action: 'skip' | 'done' | 'open', card: TourCard) => {
+  /** Готово: the shown sets are marked seen; the last card's screen stays open. */
+  const finish = () => {
     const keys = plan?.sets.map((s) => s.key) ?? [];
     if (keys.length > 0) markSeen.mutate(keys);
     close();
-    if (action === 'open' && card.to) void navigate(card.to());
+  };
+
+  /** Each card opens its screen behind the panel (owner, 2026-12-28); a card with no screen stays put. */
+  const pathname = location.pathname;
+  const show = (card: TourCard) => {
+    const to = card.to?.();
+    if (to && to !== pathname) void navigate(to);
   };
 
   const value = useMemo(() => ({ replay }), [replay]);
@@ -100,9 +108,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
           formal={subject?.memberType === 'parent'}
           onFinish={finish}
           onDismiss={close}
-          onOpen={(card) => {
-            if (card.to) void navigate(card.to());
-          }}
+          onShow={show}
+          // From home (the landing after sign-in) or a replay, the tour opens its first screen; over any
+          // other page (an email's link, a reload) it stays there until Напред.
+          showFirstScreen={replayOpen || location.pathname === ROUTE_PATTERNS.home}
         />
       ) : null}
     </TourContext.Provider>
