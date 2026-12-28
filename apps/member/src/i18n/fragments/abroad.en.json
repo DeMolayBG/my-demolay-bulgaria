@@ -29,6 +29,14 @@
     },
     "audit": {
       "coordinatorSet": "Changed the DeMolay Europe coordinator address"
+    },
+    "coordinator": {
+      "title": "Coordinator address",
+      "description": "Shown as the contact button above. Leave it empty to hide the button. Only system administrators see this.",
+      "label": "DeMolay Europe coordinator e-mail",
+      "save": "Save address",
+      "saved": "Address saved",
+      "cleared": "Address removed; the contact button is hidden"
     }
   }
 }

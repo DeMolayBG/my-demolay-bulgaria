@@ -147,5 +147,16 @@ export function createSupabaseHelpdeskRepository(deps: SupabaseDeps): HelpdeskRe
       );
       return email ?? null;
     },
+
+    /** `set_europe_coordinator_email` (system.manage; audited without the address). */
+    async setEuropeCoordinatorEmail(email) {
+      const stored = await callRpc(
+        deps,
+        'set_europe_coordinator_email',
+        { p_email: email.trim() },
+        { audited: true, contract: z.string().email().nullable() },
+      );
+      return stored ?? null;
+    },
   };
 }

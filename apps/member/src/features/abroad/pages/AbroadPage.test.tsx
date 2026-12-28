@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -121,6 +122,41 @@ describe('AbroadPage', () => {
     expect(
       screen.queryByRole('heading', { name: 'Travelling or moving abroad?' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows the coordinator address field to a system administrator only', async () => {
+    renderAbroad();
+    await screen.findByRole('link', { name: 'Contact the DeMolay Europe coordinator' });
+    expect(screen.queryByLabelText('DeMolay Europe coordinator e-mail')).not.toBeInTheDocument();
+  });
+
+  it('lets a system administrator change and clear the address, which moves the button', async () => {
+    const user = userEvent.setup();
+    renderAbroad('en', 'sysadmin');
+    const field = await screen.findByLabelText('DeMolay Europe coordinator e-mail');
+    await waitFor(() => expect(field).toHaveValue('europe.coordinator@example.org'));
+
+    await user.clear(field);
+    await user.type(field, 'not-an-address');
+    await user.click(screen.getByRole('button', { name: 'Save address' }));
+    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
+
+    await user.clear(field);
+    await user.type(field, 'Region.Office@Example.org');
+    await user.click(screen.getByRole('button', { name: 'Save address' }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('link', { name: 'Contact the DeMolay Europe coordinator' }),
+      ).toHaveAttribute('href', 'mailto:region.office@example.org'),
+    );
+
+    await user.clear(field);
+    await user.click(screen.getByRole('button', { name: 'Save address' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('link', { name: 'Contact the DeMolay Europe coordinator' }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it('renders in Bulgarian with the English country names marked as English', async () => {

@@ -241,4 +241,22 @@ describe('supabase helpdesk adapter: the Europe coordinator setting', () => {
     const repo = createSupabaseHelpdeskRepository(fake.deps);
     await expect(repo.europeCoordinatorEmail()).resolves.toBeNull();
   });
+
+  it('sets and clears it through set_europe_coordinator_email', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        set_europe_coordinator_email: (args: Record<string, unknown>) =>
+          args.p_email ? 'europe@example.org' : null,
+      },
+    });
+    const repo = createSupabaseHelpdeskRepository(fake.deps);
+    await expect(repo.setEuropeCoordinatorEmail(' Europe@example.org ')).resolves.toBe(
+      'europe@example.org',
+    );
+    await expect(repo.setEuropeCoordinatorEmail('')).resolves.toBeNull();
+    expect(fake.rpcCalls('set_europe_coordinator_email').map((call) => call.args.p_email)).toEqual([
+      'Europe@example.org',
+      '',
+    ]);
+  });
 });
