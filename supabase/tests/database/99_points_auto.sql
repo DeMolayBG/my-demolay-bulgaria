@@ -3,7 +3,7 @@
 -- from present, reopened minutes and a cancelled event reverse; a hand reversal is never given back; no term queues
 -- the source until a term covers it; a senior is never scored; with the feature off nothing is collected.
 begin;
-select plan(28);
+select plan(29);
 select tests.set_now('2026-12-20 10:00:00+00');
 insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true';
 alter table public.office_terms disable trigger require_audit;
@@ -78,6 +78,11 @@ select pg_temp.ev('e-none', 'meeting', '2026-12-09 15:00+00') is not null as cre
 select pg_temp.mark('e-none', 'u-s05', 'present');
 select is(pg_temp.live('u-s05', 'attendance'), 'rehearsal:30', 'an ordinary meeting scores nothing by default');
 select is((select public.event_points_activity(tests.uid('e-none')) from (select tests.as_persona('u-s01')) x) ->> 'effective', 'none', 'its effective activity is none');
+select tests.reset();
+-- the event kind of #106: a rehearsal by kind, with no activity of its own, scores as a rehearsal
+select pg_temp.ev('e-reh-kind', 'meeting', '2026-12-09 17:00+00') is not null as created;
+update public.events set kind = 'rehearsal' where id = tests.uid('e-reh-kind');
+select is((select public.event_points_activity(tests.uid('e-reh-kind')) from (select tests.as_persona('u-s01')) x) ->> 'effective', 'rehearsal', 'a rehearsal by kind scores as a rehearsal');
 select tests.reset();
 select is((select points from public.points_entries where subject_key = tests.uid('u-s05')), 30, 'one row');
 
