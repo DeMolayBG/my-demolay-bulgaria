@@ -1079,7 +1079,10 @@
     "message_report": "Message report",
     "comment": "Comment",
     "faq_item": "Help center question",
-    "application": "Membership application"
+    "application": "Membership application",
+    "points_entry": "Points entry",
+    "points_proposal": "Exceptional credit proposal",
+    "points_plan": "Weekly plan"
   },
   "auditActions": {
     "auth": {
@@ -1322,6 +1325,20 @@
     "poll": {
       "created": "Added a poll",
       "closed": "Closed a poll early"
+    },
+    "points": {
+      "recorded": "Recorded an activity for points",
+      "discretion_awarded": "Awarded points at the Master Councilor's discretion",
+      "reversed": "Reversed a points entry",
+      "proposal_opened": "Proposed an exceptional credit",
+      "proposal_voted": "Voted on an exceptional credit",
+      "proposal_approved": "Approved an exceptional credit",
+      "proposal_rejected": "Rejected an exceptional credit",
+      "proposal_withdrawn": "Withdrew an exceptional credit",
+      "month_closed": "Closed a points month",
+      "after_close_applied": "Applied a change to a closed points month",
+      "plan_updated": "Updated the weekly plan",
+      "catalogue_changed": "Changed the points catalogue"
     }
   },
   "languages": {

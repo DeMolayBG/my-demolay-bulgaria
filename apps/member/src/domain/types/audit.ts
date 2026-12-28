@@ -170,6 +170,18 @@ export const AUDIT_ACTIONS = [
   'poll.created',
   'poll.closed',
   'event.guests_changed',
+  'points.recorded',
+  'points.discretion_awarded',
+  'points.reversed',
+  'points.proposal_opened',
+  'points.proposal_voted',
+  'points.proposal_approved',
+  'points.proposal_rejected',
+  'points.proposal_withdrawn',
+  'points.month_closed',
+  'points.after_close_applied',
+  'points.plan_updated',
+  'points.catalogue_changed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

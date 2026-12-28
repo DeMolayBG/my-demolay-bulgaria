@@ -109,6 +109,9 @@ export const ENTITY_TYPES = [
   'comment',
   'faq_item',
   'application',
+  'points_entry',
+  'points_proposal',
+  'points_plan',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
