@@ -1,0 +1,20 @@
+{
+  "important": {
+    "marker": "Important",
+    "composer": {
+      "importantLabel": "Important",
+      "importantDescription": "Readers get it at once by email and on their phone, even if they chose a digest. They can’t mute important posts.",
+      "cap_one": "Up to {{count}} important post per week for this audience.",
+      "cap_other": "Up to {{count}} important posts per week for this audience.",
+      "left_one": "{{count}} left this week.",
+      "left_other": "{{count}} left this week.",
+      "ackLabel": "Ask readers to confirm",
+      "ackDescription": "Readers see “I have read this” at the end of the post, and you see who has confirmed.",
+      "reminderLabel": "Reminder to those who haven’t confirmed",
+      "reminderNone": "No reminder",
+      "reminderDays_one": "After {{count}} day",
+      "reminderDays_other": "After {{count}} days",
+      "saveFailed": "The post was saved, but its important and confirmation settings were not."
+    }
+  }
+}
