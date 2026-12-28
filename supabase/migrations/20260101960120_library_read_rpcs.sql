@@ -44,6 +44,7 @@ language sql immutable set search_path = '' as $$
     when 'svg' then array['image/svg+xml']
     when 'zip' then array['application/zip', 'application/x-zip-compressed']
     when 'mp4' then array['video/mp4']
+    when 'mov' then array['video/quicktime']
     when 'txt' then array['text/plain']
     else array[]::text[] end)
 $$;
@@ -118,7 +119,7 @@ begin
   end if;
   if p_input ? 'fileType' then
     v_file_type := p_input ->> 'fileType';
-    if v_file_type is null or not (v_file_type = any (array['pdf', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'webp', 'svg', 'zip', 'mp4', 'txt'])) then
+    if v_file_type is null or not (v_file_type = any (array['pdf', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'webp', 'svg', 'zip', 'mp4', 'mov', 'txt'])) then
       perform internal.resource_invalid('validation.selectOption', 'fileType');
     end if;
   end if;

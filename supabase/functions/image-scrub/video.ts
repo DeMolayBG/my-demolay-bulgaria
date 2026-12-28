@@ -1,22 +1,30 @@
 // A copy of apps/member/src/lib/videoScrub.ts (M2g.2), kept equal by supabase/scrub-copies.test.ts.
 /**
- * The video location scrubber (M2g.2): removes the place where an MP4 was filmed before it leaves
- * the phone. Like the image scrubber it is the first line of defence and is not trusted: the server
- * repeats the same check (M2g.7). It reads nothing but the given file and makes no network call.
+ * The video metadata scrubber (M2g.2): removes the place where an MP4 was filmed, and every tag that
+ * names the camera or the person (owner answer 2026-12-28: make, model, software, dates and the rest),
+ * before it leaves the phone. Like the image scrubber it is the first line of defence and is not
+ * trusted: the server repeats the same patch (M2g.7). It reads nothing but the given file and makes
+ * no network call.
  *
  * It works in place and keeps the size, with no transcoding:
  * - the box tree is read with `Blob.slice`, box headers only, plus the small non-media boxes
  *   (`moov` and its siblings); `mdat` is never read;
- * - every location box (`©xyz`, `loci`, anywhere in the tree) and every Apple location item of a
- *   `meta` box (keys `com.apple.quicktime.location.*`) is renamed to `free` and its payload zeroed;
+ * - every user-data box (`udta`, with `©mak`, `©mod`, `©swr`, `©day`, `©xyz`, `XMP_`...), every
+ *   metadata box (`meta`, with the Apple `com.apple.quicktime.*` items), every XMP `uuid` box and
+ *   every `loci` box, anywhere in the tree, is renamed to `free` and its payload zeroed. None of
+ *   them is needed to play the video. The creation times of `mvhd`, `tkhd` and `mdhd` stay;
  * - the result is a `Blob` of the unchanged slices plus the patched boxes, so no size or offset
  *   moves and the sample tables stay valid;
- * - the whole tree is then read again from the result and verified: no location box, no ISO 6709
- *   string (`+dd.dd-ddd.dd`), no XMP GPS field and no timed-metadata track (`mebx`, `gpmd`,
+ * - the whole tree is then read again from the result and verified: no metadata box left, no ISO
+ *   6709 string (`+dd.dd-ddd.dd`), no XMP packet and no timed-metadata track (`mebx`, `gpmd`,
  *   `text`). Anything that cannot be proven clean is refused (`cannotVerify`), not stored.
+ *
+ * A QuickTime file with HEVC (an iPhone video) is cleaned on the server, not on the phone (owner
+ * answer 2026-12-28): the phone gets `serverOnly` and sends the file unchanged; the server calls
+ * this with `{ hevc: true }`.
  */
 
-export type VideoScrubReason = 'unsupported' | 'cannotVerify' | 'tooLarge';
+export type VideoScrubReason = 'unsupported' | 'cannotVerify' | 'tooLarge' | 'serverOnly';
 
 export type VideoScrubResult =
   { ok: true; blob: Blob; removed: number } | { ok: false; reason: VideoScrubReason };
@@ -26,7 +34,10 @@ export const VIDEO_MAX_BOX_READ = 16 * 1024 * 1024;
 const MAX_TOP_LEVEL_BOXES = 4096;
 const MAX_DEPTH = 32;
 
-const LOCATION_BOXES = new Set(['\u00a9xyz', 'loci']);
+/** Boxes blanked whole wherever they are: user data, metadata, location. */
+const METADATA_BOXES = new Set(['udta', 'meta', 'loci', '\u00a9xyz', 'XMP_']);
+/** The user type of an XMP `uuid` box. */
+const XMP_UUID = 'be7acfcb97a942e89c71999491e3afac';
 const TIMED_METADATA = new Set(['mebx', 'gpmd', 'text']);
 const HEVC = new Set(['hvc1', 'hev1']);
 /** Media payload, never read. */
@@ -37,7 +48,6 @@ const CONTAINERS = new Set([
   'mdia',
   'minf',
   'stbl',
-  'udta',
   'edts',
   'dinf',
   'mvex',
@@ -45,7 +55,7 @@ const CONTAINERS = new Set([
   'traf',
 ]);
 const ISO6709 = /[+-]\d{2}\.\d+[+-]\d{3}\.\d+/;
-const XMP_GPS = /GPS(Latitude|Longitude|Coordinates)/;
+const XMP_PACKET = /<x:xmpmeta|xmlns:exif=|GPS(Latitude|Longitude|Coordinates)/;
 
 /** The file is not a box tree this module can read. */
 class Unsupported extends Error {}
@@ -151,57 +161,31 @@ function children(bytes: Uint8Array, start: number, end: number, anyType = false
 }
 
 interface Findings {
-  /** Location boxes and items to blank. */
+  /** Metadata boxes to blank. */
   locations: Box[];
   sampleEntries: string[];
 }
 
-/** The keys of an Apple `keys` box, in order (item types in `ilst` are 1-based indexes into it). */
-function readKeys(bytes: Uint8Array, box: Box): string[] {
-  const keys: string[] = [];
-  const count = u32(bytes, box.start + box.header + 4);
-  let offset = box.start + box.header + 8;
-  for (let i = 0; i < count; i += 1) {
-    if (offset + 8 > box.end) throw new Unsupported();
-    const size = u32(bytes, offset);
-    if (size < 8 || offset + size > box.end) throw new Unsupported();
-    keys.push(String.fromCharCode(...bytes.subarray(offset + 8, offset + size)));
-    offset += size;
-  }
-  return keys;
-}
-
-function visitMeta(bytes: Uint8Array, box: Box, found: Findings, depth: number): void {
-  // An ISO `meta` is a full box (four bytes of version and flags first); a QuickTime one is not.
-  const quickTime = fourcc(bytes, box.start + box.header + 4) === 'hdlr';
-  const inner = children(bytes, box.start + box.header + (quickTime ? 0 : 4), box.end);
-  const keysBox = inner.find((child) => child.type === 'keys');
-  const keys = keysBox ? readKeys(bytes, keysBox) : [];
-  for (const child of inner) {
-    if (child.type === 'ilst') {
-      for (const item of children(bytes, child.start + child.header, child.end, true)) {
-        const key = keys[u32(bytes, item.start + 4) - 1];
-        if (LOCATION_BOXES.has(item.type) || (key !== undefined && /location/i.test(key))) {
-          found.locations.push(item);
-        }
-      }
-    } else {
-      visit(bytes, child, found, depth + 1);
-    }
-  }
+function hex(bytes: Uint8Array, start: number, end: number): string {
+  let out = '';
+  for (let i = start; i < end; i += 1) out += (bytes[i] ?? 0).toString(16).padStart(2, '0');
+  return out;
 }
 
 function visit(bytes: Uint8Array, box: Box, found: Findings, depth: number): void {
   if (depth > MAX_DEPTH) throw new Unsupported();
-  if (LOCATION_BOXES.has(box.type)) {
+  if (METADATA_BOXES.has(box.type)) {
+    found.locations.push(box);
+  } else if (
+    box.type === 'uuid' &&
+    hex(bytes, box.start + box.header, box.start + box.header + 16) === XMP_UUID
+  ) {
     found.locations.push(box);
   } else if (box.type === 'stsd') {
     // A full box, then a 32-bit entry count, then one box per sample entry.
     for (const entry of children(bytes, box.start + box.header + 8, box.end)) {
       found.sampleEntries.push(entry.type);
     }
-  } else if (box.type === 'meta') {
-    visitMeta(bytes, box, found, depth);
   } else if (CONTAINERS.has(box.type)) {
     for (const child of children(bytes, box.start + box.header, box.end)) {
       visit(bytes, child, found, depth + 1);
@@ -234,18 +218,22 @@ async function verify(blob: Blob): Promise<boolean> {
     if (found.locations.length > 0) return false;
     if (found.sampleEntries.some((entry) => TIMED_METADATA.has(entry))) return false;
     const text = latin1(bytes);
-    if (ISO6709.test(text) || XMP_GPS.test(text)) return false;
+    if (ISO6709.test(text) || XMP_PACKET.test(text)) return false;
   }
   return true;
 }
 
 /**
- * Removes the filming location from an MP4 (or QuickTime) file without changing its size, then
- * verifies the result. Refuses what it cannot read (`unsupported`: not a box tree, truncated, a
- * QuickTime file with HEVC), what it cannot prove clean (`cannotVerify`: a timed-metadata track, a
- * position left anywhere outside the media data) and a non-media box too large to read (`tooLarge`).
+ * Removes the filming location and every identifying tag from an MP4 (or QuickTime) file without
+ * changing its size, then verifies the result. Refuses what it cannot read (`unsupported`: not a box
+ * tree, truncated), what it cannot prove clean (`cannotVerify`: a timed-metadata track, a position
+ * left anywhere outside the media data) and a non-media box too large to read (`tooLarge`). A
+ * QuickTime file with HEVC is `serverOnly` unless `options.hevc` (the server) is set.
  */
-export async function scrubVideoLocation(file: Blob): Promise<VideoScrubResult> {
+export async function scrubVideoLocation(
+  file: Blob,
+  options: { hevc?: boolean } = {},
+): Promise<VideoScrubResult> {
   try {
     const boxes = await topLevel(file);
     if (boxes.filter((box) => box.type === 'moov').length !== 1)
@@ -273,8 +261,8 @@ export async function scrubVideoLocation(file: Blob): Promise<VideoScrubResult> 
       patches.push({ start: box.start, bytes });
     }
 
-    if (quickTime && sampleEntries.some((entry) => HEVC.has(entry))) {
-      return { ok: false, reason: 'unsupported' };
+    if (!options.hevc && quickTime && sampleEntries.some((entry) => HEVC.has(entry))) {
+      return { ok: false, reason: 'serverOnly' };
     }
     if (sampleEntries.some((entry) => TIMED_METADATA.has(entry))) {
       return { ok: false, reason: 'cannotVerify' };

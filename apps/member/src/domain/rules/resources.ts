@@ -40,7 +40,7 @@ export function canDownloadResource(
 /** The size class of a member file: documents, images or video (Decision 4). */
 export function libraryKindOf(fileType: string): 'document' | 'image' | 'video' {
   if (fileType === 'png' || fileType === 'jpg' || fileType === 'webp') return 'image';
-  if (fileType === 'mp4') return 'video';
+  if (fileType === 'mp4' || fileType === 'mov') return 'video';
   return 'document';
 }
 

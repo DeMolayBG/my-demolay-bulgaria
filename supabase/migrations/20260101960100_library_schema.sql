@@ -18,7 +18,7 @@ alter table public.resources add constraint resources_category_check
   check (category in ('new_members', 'meetings', 'events', 'policies', 'leadership', 'rituals', 'forms', 'branding', 'parents'));
 alter table public.resources drop constraint resources_file_type_check;
 alter table public.resources add constraint resources_file_type_check
-  check (file_type in ('pdf', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'webp', 'svg', 'zip', 'mp4', 'txt'));
+  check (file_type in ('pdf', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'webp', 'svg', 'zip', 'mp4', 'mov', 'txt'));
 
 -- When a member sent the item for review; null for staff uploads. uploaded_by is the submitter.
 alter table public.resources add column submitted_at timestamptz;
@@ -66,5 +66,5 @@ update storage.buckets
      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
      'image/png', 'image/jpeg', 'image/webp', 'image/svg+xml',
      'application/zip', 'application/x-zip-compressed',
-     'video/mp4', 'text/plain']
+     'video/mp4', 'video/quicktime', 'text/plain']
  where id = 'resources';

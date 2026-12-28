@@ -92,7 +92,7 @@
       "saving": "Saving…"
     },
     "errors": {
-      "unknownExtension": "This file type is not accepted. Use PDF, Word, Excel, PowerPoint, an image, ZIP, MP4 or text.",
+      "unknownExtension": "This file type is not accepted. Use PDF, Word, Excel, PowerPoint, an image, ZIP, MP4, MOV or text.",
       "fileName": "The file name must not contain slashes or control characters.",
       "fileRequired": "Choose a file.",
       "tooLarge": "The file is too large. Choose a file of at most {{max}} MB."

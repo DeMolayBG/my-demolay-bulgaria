@@ -125,6 +125,7 @@ export const LIBRARY_FILE_TYPES = [
   'jpg',
   'webp',
   'mp4',
+  'mov',
 ] as const;
 export type LibraryFileType = (typeof LIBRARY_FILE_TYPES)[number];
 

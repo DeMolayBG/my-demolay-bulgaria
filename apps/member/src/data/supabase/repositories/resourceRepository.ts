@@ -45,7 +45,7 @@ const uploadReservationSchema = z.strictObject({
 });
 
 /** Library files the server scrubs again (M2g.7) before an approver may accept them. */
-const SCRUBBED_TYPES: ReadonlySet<FileType> = new Set(['png', 'jpg', 'webp', 'mp4']);
+const SCRUBBED_TYPES: ReadonlySet<FileType> = new Set(['png', 'jpg', 'webp', 'mp4', 'mov']);
 const VIDEO_UNVERIFIABLE = 'edgeErrors.errors.videoUnverifiable';
 
 /**
@@ -76,6 +76,7 @@ const CONTENT_TYPES: Readonly<Record<FileType, string>> = {
   svg: 'image/svg+xml',
   zip: 'application/zip',
   mp4: 'video/mp4',
+  mov: 'video/quicktime',
   txt: 'text/plain',
 };
 

@@ -22,6 +22,8 @@ export const SUBMIT_ACCEPT = [
   'image/png',
   'image/webp',
   'video/mp4',
+  '.mov',
+  'video/quicktime',
 ].join(',');
 
 /** The library type of a file name (jpeg counts as jpg); null when members may not send it. */
@@ -80,7 +82,13 @@ export async function prepareSubmitFile(file: File): Promise<PreparedFile> {
     }
   }
   if (kind === 'video') {
+    const contentType = type === 'mov' ? 'video/quicktime' : 'video/mp4';
     const result = await scrubVideoLocation(file);
+    // An iPhone video (QuickTime with HEVC) is cleaned on the server, not here (owner answer
+    // 2026-12-28): it is sent unchanged and image-scrub patches it before it can be approved.
+    if (!result.ok && result.reason === 'serverOnly') {
+      return { ok: true, file: new File([file], file.name, { type: contentType }) };
+    }
     if (!result.ok) {
       return {
         ok: false,
@@ -92,7 +100,7 @@ export async function prepareSubmitFile(file: File): Promise<PreparedFile> {
               : 'library.errors.videoLocation',
       };
     }
-    return { ok: true, file: new File([result.blob], file.name, { type: 'video/mp4' }) };
+    return { ok: true, file: new File([result.blob], file.name, { type: contentType }) };
   }
   return { ok: true, file };
 }

@@ -2,7 +2,7 @@
 --
 --   service_image_scrub_mark(bucket, name)              marks one object as scrubbed (idempotent); an open library
 --                                                       reservation takes the clean object's size (M2g.7)
---   service_images_unscrubbed(bucket, min_age, limit)   the sweep's list: image objects (and mp4 in resources)
+--   service_images_unscrubbed(bucket, min_age, limit)   the sweep's list: image objects (and mp4 or mov in resources)
 --                                                       older than min_age that have no mark, oldest first
 --   service_library_expired_objects(limit)              rejected and withdrawn submissions 30 days after the
 --                                                       decision, for the sweep to delete their objects
@@ -35,7 +35,7 @@ end $$;
 create function public.service_images_unscrubbed(p_bucket text, p_min_age interval default '15 minutes', p_limit int default 100)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
-  v_ext text := case when p_bucket = 'resources' then '\.(png|jpe?g|webp|mp4)$' else '\.(png|jpe?g|webp)$' end;
+  v_ext text := case when p_bucket = 'resources' then '\.(png|jpe?g|webp|mp4|mov)$' else '\.(png|jpe?g|webp)$' end;
 begin
   if p_bucket is null or not (p_bucket = any (array['avatars', 'post-photos', 'event-images', 'resources'])) then
     perform internal.raise_validation('dbCore.errors.invalidInput', pg_catalog.jsonb_build_object('bucket', 'dbCore.errors.invalidInput'));

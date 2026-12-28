@@ -107,14 +107,18 @@ const box = (type: string, ...payload: Uint8Array[]) => {
   const body = concat(...payload);
   return concat(u32be(8 + body.length), fourcc(type), body);
 };
-/** An MP4 box tree with a fictional ©xyz and loci under moov/udta, or a gpmd sample entry. */
-function mp4(options: { location?: boolean; gpmd?: boolean } = {}): Uint8Array {
-  const ftyp = box('ftyp', enc('isom'), u32be(0), enc('isommp41'));
+/**
+ * An MP4 box tree with a fictional ©xyz, loci and camera (©mak, ©mod) under moov/udta, or a gpmd
+ * sample entry; `iphone` makes it a QuickTime file with HEVC.
+ */
+function mp4(options: { location?: boolean; gpmd?: boolean; iphone?: boolean } = {}): Uint8Array {
+  const brand = options.iphone ? 'qt  ' : 'isom';
+  const ftyp = box('ftyp', enc(brand), u32be(0), enc(`${brand}mp41`));
   const stsd = box(
     'stsd',
     u32be(0),
     u32be(1),
-    box(options.gpmd ? 'gpmd' : 'avc1', new Uint8Array(8)),
+    box(options.gpmd ? 'gpmd' : options.iphone ? 'hvc1' : 'avc1', new Uint8Array(8)),
   );
   const trak = box('trak', box('mdia', box('minf', box('stbl', stsd))));
   const udta = options.location
@@ -122,6 +126,8 @@ function mp4(options: { location?: boolean; gpmd?: boolean } = {}): Uint8Array {
         'udta',
         box('\u00a9xyz', enc('+00.0000+000.0000/')),
         box('loci', u32be(0), enc('Nowhere')),
+        box('\u00a9mak', enc('Fictional Camera Co.')),
+        box('\u00a9mod', enc('Imaginary One')),
       )
     : box('udta');
   const moov = box('moov', box('mvhd', new Uint8Array(100)), trak, udta);
@@ -323,7 +329,21 @@ Deno.test('an MP4 loses its location with the same length and the same media byt
   assertEquals([stored.bytes.length, stored.contentType], [file.length, 'video/mp4']);
   const text = new TextDecoder('latin1').decode(stored.bytes);
   assert(!text.includes('\u00a9xyz') && !text.includes('loci') && !text.includes('+00.0000'));
+  assert(!text.includes('Fictional Camera') && !text.includes('Imaginary One'));
   assert(text.endsWith('fictional media bytes, never read'));
+  assertEquals(w.marks, [{ p_bucket: 'resources', p_name: path }]);
+});
+
+Deno.test('an iPhone .mov with HEVC is cleaned here, not refused', async () => {
+  const file = mp4({ location: true, iphone: true });
+  const w = world({ file });
+  const path = `${PATH}.mov`;
+  const { status, body } = await w.call({ bucket: 'resources', path });
+  assertEquals(status, 200, JSON.stringify(body));
+  const stored = w.uploads.get(`resources/${path}`)!;
+  assertEquals([stored.bytes.length, stored.contentType], [file.length, 'video/quicktime']);
+  const text = new TextDecoder('latin1').decode(stored.bytes);
+  assert(!text.includes('+00.0000') && !text.includes('Fictional Camera'));
   assertEquals(w.marks, [{ p_bucket: 'resources', p_name: path }]);
 });
 

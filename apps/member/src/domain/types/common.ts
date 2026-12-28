@@ -59,6 +59,7 @@ export const FILE_TYPES = [
   'svg',
   'zip',
   'mp4',
+  'mov',
   'txt',
 ] as const;
 export type FileType = (typeof FILE_TYPES)[number];

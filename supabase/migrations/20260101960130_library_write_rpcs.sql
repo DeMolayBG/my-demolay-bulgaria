@@ -35,14 +35,14 @@ language plpgsql stable security definer set search_path = '' as $$
 declare
   v_mib int;
 begin
-  if p_file_type is null or not (p_file_type = any (array['pdf', 'docx', 'xlsx', 'pptx', 'txt', 'png', 'jpg', 'webp', 'mp4'])) then
+  if p_file_type is null or not (p_file_type = any (array['pdf', 'docx', 'xlsx', 'pptx', 'txt', 'png', 'jpg', 'webp', 'mp4', 'mov'])) then
     perform internal.resource_invalid('libraryDb.errors.typeNotAllowed', 'fileType');
   end if;
   if p_size is null or p_size < 1 then
     perform internal.resource_invalid('validation.invalidNumber', 'fileSize');
   end if;
   v_mib := case when p_file_type in ('png', 'jpg', 'webp') then app.limit('LIBRARY_IMAGE_MAX_MIB')
-                when p_file_type = 'mp4' then app.limit('LIBRARY_VIDEO_MAX_MIB')
+                when p_file_type in ('mp4', 'mov') then app.limit('LIBRARY_VIDEO_MAX_MIB')
                 else app.limit('LIBRARY_DOC_MAX_MIB') end;
   if p_size > v_mib::bigint * 1048576 then
     perform internal.raise_validation('libraryDb.errors.tooLarge',
@@ -206,7 +206,7 @@ begin
   v_size := (v_obj ->> 'size')::bigint;
   perform internal.resource_check_hints(v_in, v_up.file_name, v_up.file_type, v_size);
   perform internal.library_check_file(v_up.file_type, v_size);
-  if v_up.file_type in ('png', 'jpg', 'webp', 'mp4') and p_consent is distinct from true then
+  if v_up.file_type in ('png', 'jpg', 'webp', 'mp4', 'mov') and p_consent is distinct from true then
     perform internal.resource_invalid('libraryDb.errors.consentRequired', 'consent');
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('resource_submit:' || v_uid::text, 0));
@@ -306,7 +306,7 @@ begin
   end if;
   v_row := internal.library_lock_for_review(p_id, v_uid);
   -- the scrub gate (Decision 6): an image or a video is approved only after image-scrub marked its object
-  if v_row.file_type in ('png', 'jpg', 'webp', 'mp4')
+  if v_row.file_type in ('png', 'jpg', 'webp', 'mp4', 'mov')
      and not exists (select 1 from public.image_scrub_marks s where s.bucket = v_row.storage_bucket and s.object_name = v_row.storage_path) then
     perform internal.raise_conflict('libraryDb.errors.notScrubbed');
   end if;

@@ -3,8 +3,8 @@
  *
  * - A member sends `{ bucket: 'resources', path }` after uploading a library file to their own
  *   reservation. An image (jpeg, png, webp) is decoded, turned upright and re-encoded in its own format
- *   with nothing but its pixels (quality 85, longest side at most 4096, never enlarged); an MP4 gets the
- *   size-preserving location patch of `video.ts` and is proven clean by reading it again. The clean
+ *   with nothing but its pixels (quality 85, longest side at most 4096, never enlarged); an MP4 or .mov gets the
+ *   size-preserving metadata patch of `video.ts` and is proven clean by reading it again. The clean
  *   bytes replace the object under the same name, and only then is the scrub mark written, without
  *   which an image or video cannot be approved into the library.
  * - The scheduler sends `{ sweep: true }` with `x-dm-cron-key`: every image (and library MP4) older than
@@ -46,18 +46,22 @@ export const SWEEP_LIMIT = 25;
 /** A sweep stops taking new objects after this long; the next run continues. */
 export const SWEEP_BUDGET_MS = 100_000;
 
-const EXTENSIONS: Record<string, ImageFormat | 'mp4'> = {
+type VideoFormat = 'mp4' | 'mov';
+
+const EXTENSIONS: Record<string, ImageFormat | VideoFormat> = {
   jpg: 'jpeg',
   jpeg: 'jpeg',
   png: 'png',
   webp: 'webp',
   mp4: 'mp4',
+  mov: 'mov',
 };
-const CONTENT_TYPES: Record<ImageFormat | 'mp4', string> = {
+const CONTENT_TYPES: Record<ImageFormat | VideoFormat, string> = {
   jpeg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
   mp4: 'video/mp4',
+  mov: 'video/quicktime',
 };
 
 type Answer<T> = PromiseLike<{ data: T | null; error: unknown }>;
@@ -102,11 +106,12 @@ export async function scrubBytes(
   const declared = EXTENSIONS[path.slice(path.lastIndexOf('.') + 1).toLowerCase()];
   if (!declared) throw new EdgeError('edgeErrors.errors.imageUnsupported', 415);
 
-  if (declared === 'mp4') {
+  if (declared === 'mp4' || declared === 'mov') {
     if (bucket !== 'resources') throw new EdgeError('edgeErrors.errors.imageUnsupported', 415);
-    // An MP4 starts with its `ftyp` box.
+    // An MP4 or QuickTime file starts with its `ftyp` box.
     if (String.fromCharCode(...bytes.subarray(4, 8)) !== 'ftyp') throw unreadable();
-    const result = await scrubVideoLocation(new Blob([bytes.slice()]));
+    // HEVC in QuickTime (an iPhone video) is cleaned here, not on the phone (owner answer 2026-12-28).
+    const result = await scrubVideoLocation(new Blob([bytes.slice()]), { hevc: true });
     if (!result.ok) {
       throw result.reason === 'unsupported'
         ? unreadable()
@@ -116,7 +121,7 @@ export async function scrubBytes(
       bytes: new Uint8Array(await result.blob.arrayBuffer()),
       width: 0,
       height: 0,
-      contentType: CONTENT_TYPES.mp4,
+      contentType: CONTENT_TYPES[declared],
     };
   }
 
