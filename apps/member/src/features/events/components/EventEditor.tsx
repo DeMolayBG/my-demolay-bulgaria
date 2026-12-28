@@ -72,6 +72,7 @@ import { EventLocationFields, EventPlaceFields } from './EventLocationFields';
 import { EventRadioField } from './EventRadioField';
 import { EventScheduleFields } from './EventScheduleFields';
 import { EventKindField } from './EventKindField';
+import { EventPointsActivityField } from '@/features/points/components/EventPointsActivityField';
 
 const LOCALES: Locale[] = ['en', 'bg'];
 
@@ -596,6 +597,7 @@ export function EventEditor({
           ) : null}
         </div>
       </form>
+      {event ? <EventPointsActivityField eventId={event.id} /> : null}
     </Form>
   );
 }

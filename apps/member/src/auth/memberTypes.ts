@@ -76,6 +76,12 @@ const PARENTS_POST_GRANT: PermissionGrant = { permission: 'parents.post', scope:
 const MINUTES_GRANTS: PermissionGrant[] = (['minutes.read', 'minutes.ballot.read'] as const).map(
   (permission): PermissionGrant => ({ permission, scope: 'chapter' }),
 );
+/**
+ * Brothers' points (M2k, owner 2026-12-28): scoring is open, so every member of the chapter (active,
+ * senior, advisor) reads the chapter's points and how they were earned. Parents get no grant: they
+ * read their linked child's page through the link, which SQL checks.
+ */
+const POINTS_READ_GRANT: PermissionGrant = { permission: 'points.read', scope: 'chapter' };
 const SETUP_ANSWER_GRANT: PermissionGrant = {
   permission: 'chapter.setup.answer',
   scope: 'chapter',
@@ -89,6 +95,7 @@ export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
     ...MINUTES_GRANTS,
     SUBMIT_GRANT,
     PARENTS_READ_GRANT,
+    POINTS_READ_GRANT,
   ],
   senior: [
     ...MEMBER_BASE,
@@ -96,6 +103,7 @@ export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
     ...MINUTES_GRANTS,
     SUBMIT_GRANT,
     PARENTS_READ_GRANT,
+    POINTS_READ_GRANT,
   ],
   advisor: [
     ...MEMBER_BASE,
@@ -105,6 +113,7 @@ export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
     SETUP_ANSWER_GRANT,
     SUBMIT_GRANT,
     PARENTS_READ_GRANT,
+    POINTS_READ_GRANT,
   ],
   parent: [
     ...PARENT_BASE,

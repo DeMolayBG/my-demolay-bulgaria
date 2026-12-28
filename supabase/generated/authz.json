@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "24486a288899d285b3c272206c9056bed7942b7dee5ba982d0838b3a429cb55a",
+  "grantsSha256": "1d99c648a7311618b7eeb7293bf10ac8ecc6915ed30bc307ff0f39c4a8b61de3",
   "limits": {
     "ADULT_AGE": 18,
     "APPLICATION_RETENTION_MONTHS": 12,
@@ -118,6 +118,12 @@
       "memberType": "active",
       "permission": "payment.pay",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "points.read",
+      "scopeLevel": "chapter"
     },
     {
       "linked": false,
@@ -250,6 +256,12 @@
       "memberType": "advisor",
       "permission": "payment.pay",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "points.read",
+      "scopeLevel": "chapter"
     },
     {
       "linked": false,
@@ -466,6 +478,12 @@
       "memberType": "senior",
       "permission": "payment.pay",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "points.read",
+      "scopeLevel": "chapter"
     },
     {
       "linked": false,
@@ -1050,6 +1068,36 @@
       ]
     },
     {
+      "code": "points.admin",
+      "grp": "points",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
+    },
+    {
+      "code": "points.manage",
+      "grp": "points",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "points.read",
+      "grp": "points",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
       "code": "post.approve",
       "grp": "posts",
       "plannedPhase": null,
@@ -1435,6 +1483,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "points.read",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
@@ -1534,6 +1589,20 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "event.add",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.manage",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
       "role": "ch_jc",
       "scopeLevel": "chapter"
     },
@@ -1673,6 +1742,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "points.manage",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.archive",
       "role": "ch_mc",
       "scopeLevel": "chapter"
@@ -1723,6 +1806,20 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "event.add",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.manage",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
       "role": "ch_sc",
       "scopeLevel": "chapter"
     },
@@ -1842,6 +1939,20 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "person.chapter.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.manage",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
       "role": "ch_sec",
       "scopeLevel": "chapter"
     },
@@ -2163,6 +2274,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "points.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -2381,6 +2499,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
       "role": "nat_coord",
       "scopeLevel": "national"
     },
@@ -2779,6 +2904,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "points.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "nat_rep",
       "scopeLevel": "national"
@@ -3074,6 +3206,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "person.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
       "role": "nat_sec",
       "scopeLevel": "national"
     },
@@ -3620,6 +3759,27 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "person.restricted.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.admin",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "points.read",
       "role": "sysadmin",
       "scopeLevel": "system"
     },

@@ -120,6 +120,15 @@ export const MATRIX: MatrixRow[] = [
     cells: ['Y', '', '', '', '', '', '', 'C', 'C', '', '', '', '', ''] },
   { capability: 'Answer the "About your chapter" questions', permissions: ['chapter.setup.answer'], target: 'chapter',
     cells: ['Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', '', '', 'C', 'C', ''] },
+  // M2k rows, outside the imported matrix (docs/DECISIONS.md, "2026-12-28: brothers' points system
+  // (owner)"). Scoring is open: every member type but the parent reads the own chapter's points
+  // ('C'); the national readers hold the grant nationally but SQL gives them aggregates only. A parent
+  // reads the linked child's page through the link, not through this grant. Managing is the four
+  // officers' (MC, SC, JC, Scribe); SQL decides each action from the office capacity on top of it.
+  { capability: 'Read chapter points', permissions: ['points.read'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', ''] },
+  { capability: 'Manage points', permissions: ['points.manage'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', '', 'C', 'C', 'C', '', '', ''] },
 ];
 
 export const columnSubject = (column: Column): Subject =>
