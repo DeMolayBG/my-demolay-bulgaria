@@ -2,6 +2,7 @@
   "governanceDb": {
     "errors": {
       "agenda": "The agenda is not valid. Check each item and try again.",
+      "balanceMismatch": "The closing balance does not match the opening balance plus income minus spending. Check the numbers or tick that the balance differs.",
       "closedBeforeStart": "A term cannot end before it starts.",
       "duplicateMinutes": "Minutes for this meeting already exist.",
       "event": "Pick a meeting of this chapter.",
@@ -11,6 +12,9 @@
       "mcElsewhere": "This person already holds the Master Councilor office in another chapter.",
       "minutesRequired": "Pick approved minutes that record this decision.",
       "notEditable": "These minutes can no longer be changed.",
+      "officeNotRecordable": "You cannot record this office.",
+      "scopeNotCovered": "You can record officers only for your own chapter.",
+      "selfAction": "You cannot record yourself in an office that gives access.",
       "startDate": "The start date must be within the last two years and no more than a year ahead."
     },
     "audit": {

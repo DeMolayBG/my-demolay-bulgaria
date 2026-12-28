@@ -56,6 +56,22 @@ import type {
   PaymentMethod,
   ReceiptState,
 } from '@/domain/types/dues';
+import type { OfficeTerm } from '@/domain/types/offices';
+import type {
+  MinutesAgenda,
+  MinutesAttendanceStatus,
+  MinutesBallotInput,
+  MinutesDecisionInput,
+  MinutesGroup,
+  MinutesMoney,
+  MinutesStationInput,
+  MinutesStatus,
+} from '@/domain/types/minutes';
+import type {
+  SetupAnswerKind,
+  SetupAnswerStatus,
+  SetupAnswerValue,
+} from '@/domain/types/chapterSetup';
 
 /**
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
@@ -428,6 +444,14 @@ export interface DatabaseCollections {
   memberEnrichment: Record<ID, EnrichmentRecord>;
   mailOutbox: Record<ID, MailOutboxRecord>;
   duesLedger: Record<ID, DuesLedgerRow>;
+  /** Chapter office terms (M2e, `public.office_terms`). */
+  officeTerms: Record<ID, OfficeTermRecord>;
+  /** Chapter meeting minutes with their child rows (M2e, `public.chapter_minutes` and children). */
+  minutes: Record<ID, MinutesRecord>;
+  /** "About your chapter" answers (M2e, `public.chapter_setup_answers`). */
+  setupAnswers: Record<ID, SetupAnswerRecord>;
+  /** The step's own progress per person and chapter (`public.chapter_setup_progress`). */
+  setupProgress: Record<ID, SetupProgressRecord>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -470,6 +494,10 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'memberEnrichment',
   'mailOutbox',
   'duesLedger',
+  'officeTerms',
+  'minutes',
+  'setupAnswers',
+  'setupProgress',
 ];
 
 export interface SessionRecord {
@@ -502,6 +530,80 @@ export interface SignupDraftRecord {
   lastSentAt?: ISODateTime;
   /** Resends so far (at most three, row S7). */
   resendCount?: number;
+}
+
+/** A stored office term (M2e): the domain shape plus who closed it and the closing note. */
+export interface OfficeTermRecord extends OfficeTerm {
+  closedBy: ID | null;
+  closeNote: string | null;
+}
+
+export interface MinutesAttendanceRecord {
+  id: ID;
+  personId: ID | null;
+  userId: ID | null;
+  visitorName: string | null;
+  visitorChapter: string | null;
+  group: MinutesGroup;
+  jurisdiction: string | null;
+  status: MinutesAttendanceStatus;
+  excuseApprovedBy: ID | null;
+  excuseNote: string | null;
+}
+
+/** Minutes with their stations, attendance, decisions and ballot embedded (one SQL row plus children). */
+export interface MinutesRecord {
+  id: ID;
+  chapterId: ID;
+  number: number;
+  year: number;
+  meetingDate: ISODate;
+  place: string;
+  eventId: ID | null;
+  openedInitiatoryAt: string | null;
+  openedDemolayAt: string | null;
+  closedAt: string | null;
+  visitorsWelcomedBy: string | null;
+  agenda: MinutesAgenda;
+  money: MinutesMoney;
+  status: MinutesStatus;
+  draftedBy: ID;
+  submittedAt: ISODateTime | null;
+  approvedBy: ID | null;
+  approvedAt: ISODateTime | null;
+  returnNote: string | null;
+  resourceId: ID | null;
+  stations: MinutesStationInput[];
+  attendance: MinutesAttendanceRecord[];
+  decisions: Array<MinutesDecisionInput & { id: ID }>;
+  ballot: Array<MinutesBallotInput & { id: ID }>;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+export interface SetupAnswerRecord {
+  id: ID;
+  chapterId: ID;
+  answeredBy: ID;
+  kind: SetupAnswerKind;
+  officeCode: string | null;
+  personId: ID | null;
+  userId: ID | null;
+  answer: SetupAnswerValue;
+  startsOn: ISODate | null;
+  status: SetupAnswerStatus;
+  termId: ID | null;
+  reviewedBy: ID | null;
+  createdAt: ISODateTime;
+}
+
+/** id = `<userId>:<chapterId>`. */
+export interface SetupProgressRecord {
+  id: ID;
+  userId: ID;
+  chapterId: ID;
+  deferrals: number;
+  completedAt: ISODateTime | null;
 }
 
 /** One person's answers about one chapter (id = `<userId>:<chapterId>`). */
@@ -579,6 +681,10 @@ export function emptyCollections(): DatabaseCollections {
     memberEnrichment: {},
     mailOutbox: {},
     duesLedger: {},
+    officeTerms: {},
+    minutes: {},
+    setupAnswers: {},
+    setupProgress: {},
   };
 }
 

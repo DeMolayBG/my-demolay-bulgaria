@@ -14,6 +14,8 @@ import { seedDemoAccounts } from './demoAccounts';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
+import { seedMinutes } from './minutes';
+import { seedOfficeTerms } from './offices';
 import { seedOnboarding } from './onboarding';
 import { seedPersonRegistry } from './personRegistry';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
@@ -159,6 +161,10 @@ export function buildSeedState(now: Date): DatabaseState {
   const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
   put('tickets', helpdesk.tickets);
   put('ticketMessages', helpdesk.messages);
+
+  // Chapter governance (M2e): office holders and the minutes of Sveta Sofia (fictional).
+  put('officeTerms', seedOfficeTerms(ctx, collections));
+  put('minutes', seedMinutes(ctx, collections));
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

@@ -206,6 +206,8 @@ export interface RoleAssignment {
   source: AssignmentSource;
   /** Mapping id when source = 'mapping'. */
   mappingId: ID | null;
+  /** The office term that projects the row when source = 'office' (M2e); absent otherwise. */
+  officeTermId?: ID | null;
   /** User id of the admin, or null when assigned automatically by synchronisation. */
   assignedBy: ID | null;
   assignedAt: ISODateTime;

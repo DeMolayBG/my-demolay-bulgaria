@@ -267,6 +267,13 @@ describe('all 27 repositories', () => {
     'tours.seen',
     'tours.markSeen',
     'tours.reset',
+    // M2e.2: chapter offices
+    'offices.listOfficers',
+    'offices.listTerms',
+    'offices.checkRecord',
+    'offices.recordOffice',
+    'offices.endOffice',
+    'offices.correctTerm',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {
