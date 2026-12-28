@@ -1,0 +1,305 @@
+{
+  "points": {
+    "off": {
+      "title": "Brothers' points are not on yet",
+      "body": "They start once the privacy notice describes them."
+    },
+    "noChapter": "You are not in a chapter, so there are no points to show.",
+    "chapter": {
+      "description": "Every brother of the chapter sees everyone's points and how they were earned."
+    },
+    "tabs": {
+      "label": "Points views",
+      "table": "Brothers",
+      "terms": "Terms"
+    },
+    "manageLink": "Officers' console",
+    "term": {
+      "label": "Term of {{name}}",
+      "noName": "Master Councilor's term",
+      "dates": "{{from}} – {{to}}",
+      "cycleWeek": "Cycle {{cycle}}, week {{week}}",
+      "review": "Cycle {{cycle}}, review week",
+      "none": "There is no Master Councilor's term yet, so nothing is scored.",
+      "current": "Current",
+      "closedOn": "Closed on {{date}}"
+    },
+    "table": {
+      "caption": "Brothers' points",
+      "name": "Brother",
+      "official": "Official",
+      "unofficial": "Unofficial",
+      "total": "Total",
+      "chapterTotal": "Chapter total: {{total}}",
+      "sortLabel": "Order",
+      "sortName": "By name",
+      "sortTotal": "Most points first",
+      "empty": "No brother is scored yet."
+    },
+    "terms": {
+      "points": "Points",
+      "brothers": "Brothers scored",
+      "average": "Average per brother",
+      "attendance": "Attendance at official events",
+      "execution": "Weekly plan carried out",
+      "empty": "No terms yet.",
+      "note": "A chapter's points reflect the work of its Master Councilor's term."
+    },
+    "cycles": {
+      "title": "Cycles",
+      "item": "Cycle {{n}}",
+      "caption": "Points per 12-week cycle",
+      "weeks": "Weekly plan by week",
+      "week": "Week {{week}}: {{score}}",
+      "weekNone": "Week {{week}}: nothing planned"
+    },
+    "person": {
+      "titleOwn": "My points",
+      "titleOf": "Points of {{name}}",
+      "description": "Each entry shows the activity, when it was booked and why.",
+      "total": "Total this term",
+      "formula": "Official {{base}} × 2 + unofficial {{unofficial}} = {{total}}",
+      "child": "Child",
+      "back": "Brothers' points"
+    },
+    "history": {
+      "title": "History",
+      "caption": "Points entries",
+      "empty": "No points yet in this term."
+    },
+    "entry": {
+      "activity": "Activity",
+      "date": "Date of the activity",
+      "booked": "Booked in",
+      "points": "Points",
+      "source": "From",
+      "reason": "Reason",
+      "reversed": "Reversed",
+      "reversal": "Reversal",
+      "official": "official, ×2",
+      "actions": "Actions"
+    },
+    "sources": {
+      "minutes": "Minutes",
+      "attendance": "Attendance sheet",
+      "recorded": "Recorded",
+      "discretion": "Master Councilor's discretion",
+      "exceptional": "Exceptional credit",
+      "after_close": "Change after close",
+      "system": "System"
+    },
+    "capacities": {
+      "mc": "Master Councilor",
+      "sc": "Senior Councilor",
+      "jc": "Junior Councilor",
+      "scribe": "Scribe",
+      "chairman": "Chapter Chairman",
+      "sysadmin": "System administrator"
+    },
+    "card": {
+      "title": "Brothers' points",
+      "description": "Open to every brother: who earned what, and why.",
+      "mine": "My points this term: {{total}}",
+      "open": "See the table",
+      "myPage": "My points"
+    },
+    "national": {
+      "title": "Points by chapter",
+      "description": "Totals only, never a brother's name.",
+      "chapter": "Chapter",
+      "empty": "No chapter has points yet."
+    },
+    "admin": {
+      "title": "Brothers' points",
+      "description": "Turn on only after the privacy notice describes open scoring. Nothing from before is scored.",
+      "switch": "Brothers' points are on",
+      "turnedOn": "Brothers' points are on.",
+      "turnedOff": "Brothers' points are off."
+    },
+    "notOfficer": {
+      "title": "Only for the officers",
+      "body": "The Master, Senior and Junior Councilors, the Scribe and the Chapter Chairman use this page."
+    },
+    "manage": {
+      "description": "Record, propose, vote and close months.",
+      "as": "You act as: {{list}}",
+      "tabs": {
+        "label": "Console sections",
+        "record": "Record",
+        "proposals": "Proposals",
+        "close": "Months",
+        "inactive": "Inactive",
+        "plan": "Week plan"
+      },
+      "reasonWarning": "Every brother reads the reason. Write what was done: no health or family details, and no other minor's name."
+    },
+    "form": {
+      "brother": "Brother",
+      "pick": "Choose a brother",
+      "activity": "Activity",
+      "pickActivity": "Choose an activity",
+      "date": "Date of the activity",
+      "reason": "Reason",
+      "points": "Points",
+      "required": "Fill in every field."
+    },
+    "record": {
+      "title": "Record an activity",
+      "description": "For a brother other than yourself; one entry per brother, activity and date.",
+      "submit": "Record",
+      "done": "Points recorded."
+    },
+    "suggestions": {
+      "title": "Suggestions",
+      "use": "Use",
+      "useFor": "Use: {{title}}",
+      "empty": "Nothing to suggest right now.",
+      "kinds": {
+        "organiser": "Organised an event",
+        "library": "Shared a material",
+        "no_sheet": "Event without an attendance sheet"
+      }
+    },
+    "discretion": {
+      "title": "Master Councilor's discretion",
+      "description": "You alone may give 1 to 30 points, with a reason.",
+      "submit": "Award",
+      "done": "Points awarded."
+    },
+    "exceptional": {
+      "title": "Propose exceptional credit",
+      "description": "1 to 50 points, approved by all four. For one of the four, the Chapter Chairman votes in his seat; a vacant seat waits for a system administrator.",
+      "kind": "What to propose",
+      "kindExceptional": "Exceptional credit",
+      "kindAfterClose": "An activity in a closed month",
+      "submit": "Propose",
+      "applyNow": "Apply now as system administrator",
+      "done": "Proposal sent to the four.",
+      "applied": "Change applied."
+    },
+    "proposals": {
+      "title": "Proposals",
+      "empty": "No proposals.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "voted": "Vote recorded.",
+      "withdrawn": "Proposal withdrawn.",
+      "waiting": "Waiting",
+      "standIn": "{{who}} votes",
+      "voteFor": "Vote for the vacant seat of {{seat}}",
+      "vacantReason": "Why you vote for the vacant seat",
+      "summary": "{{name}}: {{points}} points",
+      "votes": "Votes",
+      "states": {
+        "open": "Open",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "withdrawn": "Withdrawn",
+        "expired": "Expired"
+      },
+      "kinds": {
+        "exceptional": "Exceptional credit",
+        "after_close_award": "Activity in a closed month",
+        "after_close_reversal": "Reversal in a closed month"
+      },
+      "vote": {
+        "approve": "Approved",
+        "reject": "Rejected"
+      }
+    },
+    "months": {
+      "caption": "Months of the term",
+      "month": "Month",
+      "state": "State",
+      "entries": "Entries",
+      "brothers": "Brothers",
+      "total": "Points",
+      "close": "Close {{month}}",
+      "closeTitle": "Close {{month}}?",
+      "closeBody": "After closing, any change to the month needs all four.",
+      "closeConfirm": "Close the month",
+      "closed": "Month closed.",
+      "states": {
+        "open": "Open",
+        "closed": "Closed",
+        "future": "Ahead"
+      },
+      "empty": "No months yet."
+    },
+    "givers": {
+      "caption": "Points by giver",
+      "capacity": "Given as",
+      "empty": "No officer has given points yet."
+    },
+    "inactive": {
+      "title": "Brothers not seen for six weeks",
+      "description": "Only the officers see this list. Reach out to each brother.",
+      "caption": "Inactive brothers",
+      "lastPresent": "Last present",
+      "never": "Not yet",
+      "reached": "Mark as reached",
+      "reachedFor": "Mark {{name}} as reached",
+      "reachedDone": "Marked as reached.",
+      "empty": "Every brother has been present lately."
+    },
+    "reverse": {
+      "action": "Reverse",
+      "actionFor": "Reverse the entry of {{date}}",
+      "title": "Reverse this entry?",
+      "bodyOpen": "The entry stays in the history with a reversal next to it.",
+      "bodyClosed": "The month is closed, so this sends a proposal to the four.",
+      "reason": "Reason for the reversal",
+      "confirm": "Reverse",
+      "done": "Entry reversed.",
+      "proposed": "Proposal sent to the four."
+    },
+    "plan": {
+      "title": "Week plan",
+      "description": "Up to 15 tactics for the week; tick them as they are done.",
+      "week": "Week of {{date}}",
+      "prev": "Previous week",
+      "next": "Next week",
+      "tactic": "Tactic {{n}}",
+      "doneLabel": "Tactic {{n}} done",
+      "add": "Add a tactic",
+      "remove": "Remove tactic {{n}}",
+      "save": "Save the plan",
+      "saved": "Plan saved.",
+      "score": "Carried out: {{score}}",
+      "noScore": "Nothing planned",
+      "locked": "This week can no longer change.",
+      "doneOnly": "Only the ticks can still change.",
+      "empty": "No tactics yet."
+    },
+    "leadLag": {
+      "title": "Lead and lag",
+      "description": "This cycle next to the previous one.",
+      "caption": "Lead and lag measures",
+      "measure": "Measure",
+      "current": "This cycle",
+      "previous": "Previous cycle",
+      "lead": "Lead",
+      "lag": "Lag",
+      "m": {
+        "executionAverage": "Weekly plan carried out",
+        "eventsHeld": "Events held",
+        "eventsPlanned": "Events planned",
+        "contacted": "Inactive brothers reached",
+        "officialAttendanceRate": "Attendance at official events",
+        "points": "Points",
+        "averagePerBrother": "Average per brother",
+        "activeBrothers": "Active brothers",
+        "newInitiates": "New initiates"
+      }
+    },
+    "eventField": {
+      "label": "Points for attendance",
+      "default": "From the category: {{activity}}",
+      "none": "No points",
+      "hint": "{{points}} points for each brother present.",
+      "locked": "The attendance sheet has entries, so this no longer changes.",
+      "saved": "Points for attendance saved."
+    }
+  }
+}

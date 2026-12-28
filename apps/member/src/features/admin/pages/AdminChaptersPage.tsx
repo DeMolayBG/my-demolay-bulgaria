@@ -20,6 +20,7 @@ import type { Chapter, ChapterStatus } from '@/domain';
 import { ChapterFormDialog } from '../chapters/ChapterFormDialog';
 import { ChapterStatusDialog } from '../chapters/ChapterStatusDialog';
 import { ChaptersTable, type ChapterRow } from '../chapters/ChaptersTable';
+import { PointsSwitchCard } from '@/features/points/components/PointsSwitchCard';
 
 type StatusFilter = 'all' | ChapterStatus;
 const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'active', 'inactive'];
@@ -178,6 +179,8 @@ export default function AdminChaptersPage() {
           onToggleStatus={setStatusTarget}
         />
       </Section>
+
+      <PointsSwitchCard />
 
       <ChapterFormDialog
         // A fresh form for each chapter, never a leftover from the previous one.
