@@ -1,0 +1,90 @@
+{
+  "intro": {
+    "welcome": {
+      "title": "Welcome to My DeMolay",
+      "titleFormal": "Welcome to My DeMolay",
+      "lead": "Here is what changes, the rules we keep, some advice and what the leadership asks of you. It takes two minutes.",
+      "leadFormal": "Here is what changes, the rules we keep, some advice and what the leadership asks of you. It takes two minutes.",
+      "sections": {
+        "whatsNew": "What is new",
+        "rules": "Our rules",
+        "advice": "Advice",
+        "requests": "Requests from the leadership"
+      },
+      "continue": "Continue",
+      "close": "Close",
+      "loading": "Loading the welcome page…"
+    },
+    "defaults": {
+      "member": {
+        "whatsNew": "My DeMolay is the new home of DeMolay Bulgaria and replaces the old app.\n- One personal account, linked to your DeMolay International record.\n- Everything in Bulgarian and in English.\n- Every event says whether it is a public ceremony (guests welcome) or a closed work (members only).\n- Important posts, read confirmations and polls in the news.\n- Messages, the library and the help center in one place.\n- Dues and receipts online.",
+        "rules": "- Live the DeMolay virtues here too: be respectful, kind and honest.\n- What happens in a closed work stays in the chapter: never share ritual texts, photos or details of closed works.\n- Do not share other members' personal data, and do not post photos of others without their consent.\n- Your account is yours alone: never give your password or sign-in code to anyone.\n- Report anything wrong or hurtful through Help.",
+        "advice": "- Complete your profile so your brothers recognise you.\n- Turn on notifications so you do not miss important news.\n- Add the app to your phone's home screen: it then opens like any other app.\n- Reply to every event, even when you cannot come.\n- Stuck? The help center answers the most common questions.",
+        "requests": "- Keep your phone number and email address up to date.\n- When a post asks you to confirm that you have read it, tap \"I have read this\".\n- Reply to events before the deadline so the organisers can plan.\n- Pay your dues on time.\n- If something about you is wrong, tell your Chapter Scribe or write to Help."
+      },
+      "parent": {
+        "whatsNew": "My DeMolay is the new home of DeMolay Bulgaria and replaces the old app.\n- One personal account for you, linked to your child's chapter.\n- Everything in Bulgarian and in English.\n- Every event says whether it is a public ceremony (guests and families welcome) or a closed work (members only).\n- News, the calendar and the library of the chapter in one place.\n- Dues and receipts for your child online.",
+        "rules": "- Be respectful and kind in every message and comment.\n- Closed works are for members only; families are welcome at public ceremonies.\n- Do not share other members' personal data, and do not post photos of other children without their parents' consent.\n- Your account is yours alone: never give your password or sign-in code to anyone.\n- Report anything wrong or hurtful through Help.",
+        "advice": "- Turn on notifications so you do not miss news about events.\n- Add the app to your phone's home screen: it then opens like any other app.\n- Check the calendar for the public ceremonies you can attend.\n- Questions? The help center answers the most common ones.",
+        "requests": "- Keep your phone number and email address up to date.\n- When a post asks you to confirm that you have read it, tap \"I have read this\".\n- Help your child reply to events before the deadline.\n- If something about you or your child is wrong, tell the Chapter Scribe or write to Help."
+      }
+    },
+    "install": {
+      "title": "Add My DeMolay to your phone",
+      "lead": "Put the app on your home screen or desktop: it opens in one tap, like any other app, and can show phone notifications.",
+      "leadFormal": "Put the app on your home screen or desktop: it opens in one tap, like any other app, and can show phone notifications.",
+      "installed": "My DeMolay is already installed on this device.",
+      "now": "Install now",
+      "done": "Done",
+      "later": "Later",
+      "accepted": "My DeMolay is installed.",
+      "otherDevices": "On another device",
+      "platforms": {
+        "ios": "iPhone or iPad",
+        "android": "Android phone",
+        "desktop": "Computer"
+      },
+      "steps": {
+        "ios": {
+          "1": "Open My DeMolay in Safari.",
+          "2": "Tap Share (the square with an arrow pointing up).",
+          "3": "Scroll down and tap \"Add to Home Screen\", then \"Add\"."
+        },
+        "android": {
+          "1": "Open My DeMolay in Chrome.",
+          "2": "Tap the menu (three dots) at the top right.",
+          "3": "Tap \"Install app\" or \"Add to Home screen\", then confirm."
+        },
+        "desktop": {
+          "1": "Open My DeMolay in Chrome or Edge.",
+          "2": "Click the install icon at the right end of the address bar.",
+          "3": "Click \"Install\". The app then opens from your desktop or Start menu."
+        }
+      }
+    },
+    "links": {
+      "welcome": "Welcome page",
+      "install": "Add the app to your phone",
+      "title": "Getting started"
+    },
+    "editor": {
+      "title": "Welcome page",
+      "description": "The page every new account sees once after the role tips. An empty field uses the default text. A line that starts with \"- \" becomes a list item.",
+      "audience": "Readers",
+      "audiences": {
+        "member": "Members and advisors",
+        "parent": "Parents (formal Bulgarian)"
+      },
+      "language": "Language",
+      "languages": {
+        "en": "English",
+        "bg": "Bulgarian"
+      },
+      "save": "Save",
+      "saved": "Welcome page saved.",
+      "useDefault": "Use the default text",
+      "preview": "Preview",
+      "count": "{{count}} / {{max}}"
+    }
+  }
+}

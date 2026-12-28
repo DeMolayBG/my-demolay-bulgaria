@@ -31,7 +31,7 @@ select ok(tests.throws_code('x-locked-pending', 'select public.tours_mark_seen(a
 select ok(tests.throws_code('x-locked-suspended', 'select public.tours_reset_mine()', 'PT403'), 'a suspended account is refused (reset)');
 
 -- the allowlist
-select is(internal.tour_keys(), array['member', 'active_dues', 'parent', 'ch_mc', 'ch_sec', 'ch_treas', 'ch_chairman', 'national', 'nat_treas', 'sysadmin', 'install'], 'the eleven keys');
+select is(internal.tour_keys(), array['member', 'active_dues', 'parent', 'ch_mc', 'ch_sec', 'ch_treas', 'ch_chairman', 'national', 'nat_treas', 'sysadmin', 'install', 'welcome'], 'the twelve keys (welcome: 20260101980500)');
 select is(pg_temp.err('select public.tours_mark_seen(array[''member'', ''admin_everything''])', 'u-s01'), 'PT422:toursDb.errors.unknownKey', 'a key outside the allowlist is refused');
 select is(pg_temp.err('select public.tours_mark_seen(''{}'')', 'u-s01'), 'PT422:toursDb.errors.keyCount', 'no keys is refused');
 select is(pg_temp.err('select public.tours_mark_seen(null)', 'u-s01'), 'PT422:toursDb.errors.keyCount', 'null is refused');
