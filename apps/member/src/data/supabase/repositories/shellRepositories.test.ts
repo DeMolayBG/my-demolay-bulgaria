@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 33 repositories', () => {
+describe('all 34 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 33 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(274);
+    expect(count).toBe(289);
   });
 
   const implemented = new Set([
@@ -184,6 +184,7 @@ describe('all 33 repositories', () => {
     'events.myEventPrompts',
     'events.setParticipantVisibility',
     'events.setCapacity',
+    'events.setGuestsAllowed',
     'events.rsvp',
     'events.myRsvp',
     'events.listParticipants',
@@ -320,6 +321,20 @@ describe('all 33 repositories', () => {
     'faq.setSupportEmail',
     'faq.welcomeTexts',
     'faq.setWelcomeTexts',
+    'engagement.importantCap',
+    'engagement.setPostEngagement',
+    'engagement.ack',
+    'engagement.ackStatus',
+    'engagement.exportAcks',
+    'engagement.pendingAcks',
+    'engagement.getPoll',
+    'engagement.savePoll',
+    'engagement.closePoll',
+    'engagement.vote',
+    'engagement.pushSubscribe',
+    'engagement.pushUnsubscribe',
+    'engagement.pushStatus',
+    'engagement.pushTest',
     'applications.chapters',
     'applications.formToken',
     'applications.submit',

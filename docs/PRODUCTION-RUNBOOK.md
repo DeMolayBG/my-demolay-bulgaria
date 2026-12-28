@@ -187,6 +187,9 @@ Then delete the file or keep it only in the password manager. Names, with no val
 | `TURNSTILE_SECRET_KEY` | the Turnstile secret key ("Turnstile", below). With it set every sign-up start and resend is verified with Cloudflare | owner, from Cloudflare |
 | `TURNSTILE_DISABLED` | leave unset. `true` only as the explicit choice to run production **without** the human check while no key exists; ignored once `TURNSTILE_SECRET_KEY` is set. Without a secret and without this, production refuses to start a sign-up (fail closed) | owner |
 | `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`, `SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH` | optional; the defaults are in `supabase/functions/_shared/core/config.ts` | owner |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | phone notifications (M2j.5): one P-256 key pair as base64url, e.g. from `npx web-push generate-vapid-keys`; the public key also goes to the app as `VITE_VAPID_PUBLIC_KEY`. Without them `push-send` answers 503 and nothing is sent | you, once |
+| `VAPID_SUBJECT` | `mailto:` and the DeMolay Gmail address | owner |
+| `PUSH_BATCH` | optional; devices per `push-send` run, default 50 | owner |
 | `DM_VERSION` | optional; `health` shows it | the deploy |
 
 Never set on production: `SINK_VIEW_TOKEN`, `STAGING_MAIL_ALLOWLIST`. Production refuses a sink and `health`
@@ -202,7 +205,7 @@ Deploy every function except `dev-sink`, with the platform JWT check off (each f
 
 ```
 supabase functions deploy signup resource-download invitation-email claim-send avatar-resize \
-  send-email send-sms send-outbox scheduled health --no-verify-jwt --use-api \
+  send-email send-sms send-outbox push-send scheduled health --no-verify-jwt --use-api \
   --import-map supabase/functions/deno.json --project-ref "$PRODUCTION_PROJECT_REF"
 ```
 

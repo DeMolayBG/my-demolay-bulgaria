@@ -40,12 +40,15 @@ import { downloadTextFile } from '@/lib/download';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
+import { PollView } from '@/features/polls/components/PollView';
+
 import { AddNoteForm } from '../components/AddNoteForm';
 import { AddedByMemberBadge } from '../components/AddedByMemberBadge';
 import { DetailsToConfirmBadge } from '../components/DetailsToConfirmBadge';
 import { EventKindBadge } from '../components/EventKindBadge';
 import { EventActionsBar } from '../components/EventActionsBar';
 import { EventPhotoGallery } from '../components/EventPhotoGallery';
+import { GuestStepper } from '../components/GuestStepper';
 import { eventCover } from '../eventPhotos';
 import { eventUrgency } from '../eventUrgency';
 
@@ -60,18 +63,42 @@ const RSVP_ICONS: Record<RsvpStatus, LucideIcon> = {
  * (rsvpOptions); when replies are closed the reason is shown as text. The current reply is marked
  * with aria-pressed, a filled surface and a check icon.
  */
+/** Whether a "going" reply with this many guests would be accepted (limit and places left). */
+function decideGuests(context: Parameters<typeof ownRsvpOptions>[0], guests: number): boolean {
+  return ownRsvpOptions(context, guests).going.allowed;
+}
+
 function RsvpPanel({ event }: { event: EventView }) {
   const { t } = useTranslation();
   const rsvp = useRsvp();
-  const options = ownRsvpOptions({
+  const myGuests = event.myRsvp === 'going' ? event.myGuests : 0;
+  const context = {
     event,
     current: event.myRsvp,
-    othersGoing: event.totals.going - (event.myRsvp === 'going' ? 1 : 0),
+    currentGuests: myGuests,
+    // Places the others' "going" replies take, with their guests (M2j.4).
+    othersGoing:
+      event.totals.going + event.totals.guests - (event.myRsvp === 'going' ? 1 + myGuests : 0),
     now: clock.now(),
-  });
+  };
+  const options = ownRsvpOptions(context, myGuests);
+  const guestsAllowed = event.guestsAllowed ?? 0;
+  const showGuests = guestsAllowed > 0 && event.myRsvp === 'going';
   const closed = Object.values(options).every((option) => !option.allowed)
     ? options.not_going
     : null;
+
+  const setGuests = (guests: number) =>
+    rsvp.mutate(
+      { eventId: event.id, status: 'going', guests },
+      {
+        onSuccess: () => toast.success(t('guests.reply.saved', { count: guests })),
+        onError: (error) => {
+          const { key, params } = errorMessageKey(error);
+          toast.error(t(key, params));
+        },
+      },
+    );
 
   const reply = (status: RsvpStatus) => {
     if (status === event.myRsvp) return;
@@ -95,6 +122,7 @@ function RsvpPanel({ event }: { event: EventView }) {
           {event.myRsvp ? (
             <p className="flex flex-wrap items-center gap-2">
               {t('events.rsvp.yourReply')} <StatusBadge kind="rsvp" status={event.myRsvp} />
+              {myGuests > 0 ? <span>{t('guests.reply.summary', { count: myGuests })}</span> : null}
             </p>
           ) : null}
           <p className="text-sm text-muted-foreground">
@@ -134,6 +162,18 @@ function RsvpPanel({ event }: { event: EventView }) {
             );
           })}
         </div>
+        {showGuests ? (
+          <GuestStepper
+            value={myGuests}
+            limit={guestsAllowed}
+            canAdd={decideGuests(context, myGuests + 1)}
+            disabled={rsvp.isPending}
+            onChange={setGuests}
+          />
+        ) : null}
+        {myGuests > 0 ? (
+          <p className="font-medium">{t('guests.reply.summary', { count: myGuests })}</p>
+        ) : null}
         {!options.going.allowed && options.going.reason === 'event.full' ? (
           <p className="text-sm text-muted-foreground">{t('events.rsvp.fullHint')}</p>
         ) : (
@@ -264,6 +304,9 @@ export default function EventDetailPage() {
     });
 
   const { totals } = event;
+  // Organisers see going, guests and the places they take together (M2j.4).
+  const showGuestTotals =
+    policy.canManageEvent(event) && ((event.guestsAllowed ?? 0) > 0 || totals.guests > 0);
   const facts = [
     {
       id: 'when',
@@ -345,15 +388,29 @@ export default function EventDetailPage() {
             {' · '}
             {t('events.detail.maybeCount', { count: totals.maybe })}
           </span>
+          {showGuestTotals ? (
+            <span>
+              {t('guests.totals.line', {
+                going: number(totals.going),
+                count: totals.guests,
+                total: number(totals.going + totals.guests),
+              })}
+            </span>
+          ) : null}
           <span className="text-muted-foreground">
             {totals.capacity === null
               ? t('events.detail.noLimit')
               : totals.isFull
                 ? t('events.flags.full')
-                : t('events.detail.capacityLeft', {
-                    left: number(totals.spotsLeft ?? 0),
-                    capacity: number(totals.capacity),
-                  })}
+                : showGuestTotals
+                  ? t('guests.totals.ofCapacity', {
+                      total: number(totals.going + totals.guests),
+                      capacity: number(totals.capacity),
+                    })
+                  : t('events.detail.capacityLeft', {
+                      left: number(totals.spotsLeft ?? 0),
+                      capacity: number(totals.capacity),
+                    })}
           </span>
         </span>
       ),
@@ -456,6 +513,7 @@ export default function EventDetailPage() {
               ) : null}
               <PlainTextBody text={content.value?.description} lang={content.lang} />
             </article>
+            {event.pollId ? <PollView target="event" targetId={event.id} /> : null}
           </div>
           <SectionCard title={t('common.labels.details')} headingLevel={2}>
             <KeyValueList items={facts} layout="stacked" />

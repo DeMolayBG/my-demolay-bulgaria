@@ -37,6 +37,8 @@ export interface EventFormValues {
   deadlineTime: string;
   capacityMode: 'none' | 'limit';
   capacity: string;
+  /** Guests one member may bring, '0' to '10' (M2j); saved by its own call after the event. */
+  guestsAllowed: string;
   participantVisibility: ParticipantVisibility;
   /** An obligatory day id, or `none`. */
   obligatoryDay: string;
@@ -74,6 +76,7 @@ export function emptyEventForm(target: string): EventFormValues {
     deadlineTime: '',
     capacityMode: 'none',
     capacity: '',
+    guestsAllowed: '0',
     // The product owner's answer: new events show who replied to every member.
     participantVisibility: 'members',
     obligatoryDay: NO_OBLIGATORY_DAY,
@@ -109,6 +112,7 @@ export function eventToForm(event: EventView): EventFormValues {
     deadlineTime: deadline?.time ?? '',
     capacityMode: event.capacity === null ? 'none' : 'limit',
     capacity: event.capacity === null ? '' : String(event.capacity),
+    guestsAllowed: String(event.guestsAllowed ?? 0),
     participantVisibility: event.participantVisibility,
     obligatoryDay: event.obligatoryDay ?? NO_OBLIGATORY_DAY,
     online: event.location.online,

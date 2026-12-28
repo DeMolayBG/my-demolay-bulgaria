@@ -15,6 +15,8 @@ export interface RawEnv {
   VITE_PHONE_VERIFICATION?: string;
   /** The Cloudflare Turnstile SITE key (public by design; the secret lives only in the signup function). */
   VITE_TURNSTILE_SITE_KEY?: string;
+  /** The VAPID PUBLIC key of phone notifications (public by design; the private key lives in push-send). */
+  VITE_VAPID_PUBLIC_KEY?: string;
   MODE?: string;
   /** True in the dev server and in tests; false in production builds. */
   DEV?: boolean;
@@ -54,6 +56,8 @@ export interface AppEnv {
   phoneVerification: boolean;
   /** Turnstile site key of the human check on sign-up; null = no widget (local, staging without keys). */
   turnstileSiteKey: string | null;
+  /** The VAPID public key for phone notifications (M2j.5); null = not set up (demo uses a local one). */
+  vapidPublicKey: string | null;
   mockLatency: LatencyRange;
   isTest: boolean;
 }
@@ -104,6 +108,7 @@ export function parseEnv(raw: RawEnv): AppEnv {
     functionsEnabled: parseFlag(raw.VITE_FUNCTIONS_ENABLED, false),
     phoneVerification: parseFlag(raw.VITE_PHONE_VERIFICATION, false),
     turnstileSiteKey: raw.VITE_TURNSTILE_SITE_KEY?.trim() || null,
+    vapidPublicKey: raw.VITE_VAPID_PUBLIC_KEY?.trim() || null,
     mockLatency: parseLatency(raw),
     isTest: raw.MODE === 'test',
   };

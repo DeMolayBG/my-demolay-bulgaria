@@ -101,6 +101,7 @@
   ],
   "EVENT_ATTENDANCE_SHEET_FIELDS": [
     "chapterId",
+    "guests",
     "person",
     "record",
     "rsvp"
@@ -113,6 +114,7 @@
   ],
   "EVENT_PARTICIPANT_FIELDS": [
     "chapterId",
+    "guests",
     "person",
     "respondedAt",
     "status"
@@ -135,6 +137,7 @@
   "EVENT_TOTALS_FIELDS": [
     "capacity",
     "going",
+    "guests",
     "isFull",
     "maybe",
     "notGoing",
@@ -152,10 +155,14 @@
     "createdBy",
     "datePrecision",
     "endsAt",
+    "goingCount",
+    "guestCount",
+    "guestsAllowed",
     "id",
     "imageUrl",
     "kind",
     "location",
+    "myGuests",
     "myRsvp",
     "needsDetails",
     "notes",
@@ -165,6 +172,7 @@
     "participantVisibility",
     "photoCount",
     "photos",
+    "pollId",
     "publishedAt",
     "registrationDeadline",
     "revision",

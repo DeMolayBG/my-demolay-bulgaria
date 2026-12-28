@@ -51,7 +51,7 @@ select ok((select allowed_actions from internal.require_audit_registry where tab
 select ok((select allowed_actions from internal.require_audit_registry where table_name = 'public.resources'::regclass) @> array['translation.updated', 'translation.reviewed'], 'resources allow the two translation actions');
 select ok((select allowed_actions from internal.require_audit_registry where table_name = 'public.resources'::regclass)
   @> array['resource.created', 'resource.updated', 'resource.archived', 'resource.restored'], 'resources keep their original actions');
-select is((select cardinality(allowed_actions) from internal.require_audit_registry where table_name = 'public.posts'::regclass), 11, 'the posts registry row is unchanged (content already allowed both actions)');
+select is((select cardinality(allowed_actions) from internal.require_audit_registry where table_name = 'public.posts'::regclass), 13, 'the posts registry row is unchanged (content already allowed both actions)');
 select is((select count(*)::int from pg_trigger where tgrelid = 'public.events'::regclass and tgname = 'require_audit'), 1, 'events still have exactly one guard trigger');
 select is((select count(*)::int from pg_trigger where tgrelid = 'public.resources'::regclass and tgname = 'require_audit'), 1, 'resources still have exactly one guard trigger');
 select is((select count(*)::int from internal.require_audit_registry where table_name = 'public.translation_reviews'::regclass), 0, 'the ledger is not registered (a derived projection)');

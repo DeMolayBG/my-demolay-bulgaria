@@ -19,7 +19,7 @@ $$;
 select is(pg_temp.cnt(pg_temp.parts('u-member', 2), 'going'), 12, 'a member sees the going replies');
 select is(pg_temp.cnt(pg_temp.parts('u-member', 2), 'maybe'), 2, 'a member sees the maybe replies');
 select is(pg_temp.cnt(pg_temp.parts('u-member', 2), 'not_going'), 0, 'a member never sees not_going replies');
-select is(tests.keys(pg_temp.parts('u-member', 2) -> 0), array['chapterId', 'person', 'respondedAt', 'status'], 'a participant has exactly person, chapterId, status, respondedAt');
+select is(tests.keys(pg_temp.parts('u-member', 2) -> 0), array['chapterId', 'guests', 'person', 'respondedAt', 'status'], 'a participant has exactly person, chapterId, status, respondedAt and guests (M2j)');
 select is(tests.keys(pg_temp.parts('u-member', 2) -> 0 -> 'person'), array['avatarUrl', 'displayName', 'id'], 'the person is exactly the person_ref set (no e-mail, username or phone)');
 select is(pg_temp.parts('u-member', 2) -> 0 ->> 'status', 'going', 'going comes first');
 
@@ -52,7 +52,7 @@ select is((select count(*)::int from jsonb_array_elements(pg_temp.parts('u-offic
   0, 'suspended and expelled attendees are excluded');
 
 -- totals reach everyone who can see the event
-select is(pg_temp.get('u-member', 3) -> 'totals', '{"going": 10, "maybe": 1, "notGoing": 1, "capacity": 12, "spotsLeft": 2, "isFull": false}'::jsonb,
+select is(pg_temp.get('u-member', 3) -> 'totals', '{"going": 10, "maybe": 1, "notGoing": 1, "capacity": 12, "spotsLeft": 2, "isFull": false, "guests": 0}'::jsonb,
   'totals on an organizers-only event for a plain member');
 select is(pg_temp.get('u-member', 4) -> 'totals' ->> 'isFull', 'true', 'the full bowling event reports isFull');
 select is(pg_temp.get('u-par1', 3) -> 'totals' ->> 'going', '10', 'a parent sees the totals');
@@ -82,7 +82,7 @@ select ok(not exists (select 1 from jsonb_array_elements(tests.rows_as('u-s12', 
 
 -- exact keys
 select is(tests.keys(pg_temp.get('u-s12', 2)), array['addedByMember', 'cancelledAt', 'cancelledReason', 'capacity', 'category', 'chapterId', 'chapterName', 'createdAt', 'createdBy', 'datePrecision', 'endsAt',
-  'id', 'imageUrl', 'kind', 'location', 'myRsvp', 'needsDetails', 'notes', 'obligatoryDay', 'organizer', 'organizerId', 'participantVisibility', 'photoCount', 'photos', 'publishedAt', 'registrationDeadline', 'revision', 'scope', 'startsAt', 'status',
+  'goingCount', 'guestCount', 'guestsAllowed', 'id', 'imageUrl', 'kind', 'location', 'myGuests', 'myRsvp', 'needsDetails', 'notes', 'obligatoryDay', 'organizer', 'organizerId', 'participantVisibility', 'photoCount', 'photos', 'pollId', 'publishedAt', 'registrationDeadline', 'revision', 'scope', 'startsAt', 'status',
   'totals', 'translations', 'translationStatus', 'updatedAt'], 'get_event has exactly the EventView keys');
 select is(tests.keys(tests.rows_as('u-member', $q$ select public.list_events('{}') as l $q$) -> 0 -> 'l' -> 'items' -> 0),
   tests.keys(pg_temp.get('u-s12', 2)), 'list_events items have the same keys as get_event');

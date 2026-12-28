@@ -1,0 +1,34 @@
+{
+  "ack": {
+    "button": "I have read this",
+    "confirmed": "Confirmed on {{date}}",
+    "toast": "Thank you, your confirmation is saved.",
+    "prompt": "The author asks readers to confirm that they have read this post.",
+    "status": {
+      "title": "Read confirmations",
+      "progress": "{{acked}} of {{audience}} confirmed",
+      "tabsLabel": "Readers",
+      "acked": "Confirmed ({{count}})",
+      "pending": "Not yet ({{count}})",
+      "chapter": "Chapter",
+      "allChapters": "All chapters",
+      "noChapter": "No chapter",
+      "emptyAcked": "No one has confirmed yet.",
+      "emptyPending": "Everyone has confirmed.",
+      "export": "Download CSV",
+      "exported": "The list was downloaded.",
+      "csv": {
+        "name": "Name",
+        "chapter": "Chapter",
+        "status": "Status",
+        "confirmedAt": "Confirmed at",
+        "confirmed": "Confirmed",
+        "notYet": "Not yet"
+      }
+    },
+    "home": {
+      "title": "Waiting for your confirmation",
+      "description": "These posts ask you to confirm that you have read them."
+    }
+  }
+}

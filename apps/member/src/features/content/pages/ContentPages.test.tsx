@@ -534,6 +534,31 @@ describe('AnnouncementEditorPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('offers "Important" with its weekly cap to publishers only (M2j.2)', async () => {
+    const first = renderEditor('/content/new', 'chapter_chairman');
+    expect(await screen.findByRole('switch', { name: /^Important/ })).toBeInTheDocument();
+    expect(await screen.findByText(/Up to 2 important posts per week/)).toBeInTheDocument();
+    expect(screen.getByText(/2 left this week/)).toBeInTheDocument();
+    first.unmount();
+    renderEditor('/content/new');
+    await screen.findByRole('textbox', { name: /^Title/ });
+    expect(screen.queryByRole('switch', { name: /^Important/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: /Ask readers to confirm/ })).toBeInTheDocument();
+  });
+
+  it('stores the confirmation request and its reminder when the post is saved (M2j.2)', async () => {
+    const { user } = renderEditor('/content/ann-ch1-submitted-comfort/edit', 'chapter_chairman');
+    await user.click(await screen.findByRole('switch', { name: /Ask readers to confirm/ }));
+    expect(
+      screen.getByRole('combobox', { name: 'Reminder to those who haven’t confirmed' }),
+    ).toHaveTextContent('After 3 days');
+    await user.click(screen.getByRole('switch', { name: /^Important/ }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument();
+    const stored = db.get('announcements', 'ann-ch1-submitted-comfort');
+    expect(stored).toMatchObject({ important: true, ackRequired: true, ackReminderDays: 3 });
+  });
+
   it('has no axe violations', async () => {
     const { container } = renderEditor('/content/ann-ch1-returned-bowling/edit');
     await screen.findByText('Changes requested');

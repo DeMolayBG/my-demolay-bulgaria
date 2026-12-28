@@ -81,7 +81,12 @@ export const notificationSchema = z.strictObject({
 });
 export const notificationListSchema = z.array(notificationSchema);
 
-const channel = z.strictObject({ inApp: z.boolean(), email: z.boolean() });
+// M2j: the push switch per category (every read carries it; a write may leave it out to keep the stored one)
+const channel = z.strictObject({
+  inApp: z.boolean(),
+  email: z.boolean(),
+  push: z.boolean().optional(),
+});
 export const notificationPreferencesSchema = z.strictObject({
   categories: z.strictObject({
     announcements: channel,

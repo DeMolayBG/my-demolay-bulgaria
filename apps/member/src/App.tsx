@@ -1,5 +1,6 @@
 import { RouterProvider } from 'react-router';
 
+import { PushResubscribe } from '@/features/notifications/push/PushResubscribe';
 import { PwaUpdatePrompt } from '@/features/shell/pwa/PwaUpdatePrompt';
 import { startInstallPromptCapture } from '@/features/shell/pwa/installPrompt';
 
@@ -19,6 +20,7 @@ export default function App() {
     <>
       <RouterProvider router={router} />
       <PwaUpdatePrompt />
+      <PushResubscribe />
     </>
   );
 }

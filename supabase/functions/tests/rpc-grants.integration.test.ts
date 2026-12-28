@@ -38,6 +38,11 @@ const SERVICE_FUNCTIONS: Record<string, Record<string, unknown>> = {
   service_purge_registry_rows: {},
   purge_service_data: {},
   job_run_record: { p_job: 'purge', p_ok: true },
+  // M2j (band 99): the push outbox of push-send and the reminder of read confirmations.
+  push_claim: {},
+  push_complete: { p_id: uuid, p_outcome: 'sent' },
+  push_purge: {},
+  service_ack_reminders: {},
 };
 
 describe.skipIf(!running)('grants of the service functions', () => {

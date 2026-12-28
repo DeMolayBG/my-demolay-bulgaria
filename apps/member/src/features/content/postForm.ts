@@ -1,4 +1,5 @@
 import type {
+  AckReminderDays,
   Announcement,
   AnnouncementInput,
   AnnouncementTranslation,
@@ -6,6 +7,7 @@ import type {
   AudienceScope,
   ID,
   Locale,
+  PostEngagementInput,
   PostPhoto,
 } from '@/domain';
 import { normalizeAudience } from '@/domain/rules/announcements';
@@ -23,6 +25,10 @@ export interface PostFormValues {
   photos: PostPhoto[];
   attachments: Announcement['attachments'];
   relatedIds: ID[];
+  /** M2j: set after the save by their own call (post_set_engagement). */
+  important: boolean;
+  ackRequired: boolean;
+  ackReminderDays: AckReminderDays | null;
 }
 
 const EMPTY_TRANSLATION: AnnouncementTranslation = { title: '', summary: '', body: '' };
@@ -45,6 +51,9 @@ export function emptyPostForm(audience: Audience): PostFormValues {
     photos: [],
     attachments: [],
     relatedIds: [],
+    important: false,
+    ackRequired: false,
+    ackReminderDays: 3,
   };
 }
 
@@ -60,7 +69,32 @@ export function postToForm(post: Announcement): PostFormValues {
     photos: post.photos.map((photo) => ({ ...photo, alt: { ...photo.alt } })),
     attachments: post.attachments,
     relatedIds: post.relatedIds,
+    important: post.important ?? false,
+    ackRequired: post.ackRequired ?? false,
+    ackReminderDays: post.ackRequired ? (post.ackReminderDays ?? null) : 3,
   };
+}
+
+/** The composer's engagement switches as the call takes them (M2j). */
+export function toEngagementInput(values: PostFormValues): PostEngagementInput {
+  return {
+    important: values.important,
+    ackRequired: values.ackRequired,
+    ackReminderDays: values.ackRequired ? values.ackReminderDays : null,
+  };
+}
+
+/** Whether the switches differ from what the post has stored. */
+export function engagementChanged(
+  post: Pick<Announcement, 'important' | 'ackRequired' | 'ackReminderDays'> | null | undefined,
+  values: PostFormValues,
+): boolean {
+  const next = toEngagementInput(values);
+  return (
+    next.important !== (post?.important ?? false) ||
+    next.ackRequired !== (post?.ackRequired ?? false) ||
+    next.ackReminderDays !== (post?.ackRequired ? (post.ackReminderDays ?? null) : null)
+  );
 }
 
 export function toInput(values: PostFormValues): AnnouncementInput {

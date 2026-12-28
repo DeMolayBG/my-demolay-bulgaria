@@ -25,7 +25,7 @@ select lives_ok(format($$ update public.rsvps set responded_at = internal.now() 
 -- going on the installation
 select is(pg_temp.rsvp('u-member', 2, 'going') -> 'totals' ->> 'going', '13', 'going on the installation raises the total to 13');
 select is(pg_temp.rsvp('u-member', 2, 'going') -> 'status', '"going"'::jsonb, 'the result carries the status');
-select is(tests.keys(pg_temp.rsvp('u-member', 2, 'going')), array['status', 'totals'], 'rsvp_set returns exactly status and totals');
+select is(tests.keys(pg_temp.rsvp('u-member', 2, 'going')), array['guests', 'status', 'totals'], 'rsvp_set returns exactly status, totals and guests (M2j)');
 select is(pg_temp.going(2), 13, 'repeating going does not add a second row');
 
 -- the full bowling event
@@ -63,8 +63,8 @@ select is(pg_temp.rsvp('u-national-officer', 11, 'maybe') ->> 'status', 'maybe',
 select is(pg_temp.rsvp('u-member', 11, 'going') -> 'totals' ->> 'going', '7', 'a ch-1 member replies to the national conference');
 
 -- no uid parameter
-select is((select proargnames from pg_proc where proname = 'rsvp_set' and pronamespace = 'public'::regnamespace), array['p_event_id', 'p_status'], 'rsvp_set takes no caller uid');
-select is(has_function_privilege('anon', 'public.rsvp_set(uuid, text)', 'execute'), false, 'anon cannot execute rsvp_set');
+select is((select proargnames from pg_proc where proname = 'rsvp_set' and pronamespace = 'public'::regnamespace), array['p_event_id', 'p_status', 'p_guests'], 'rsvp_set takes no caller uid');
+select is(has_function_privilege('anon', 'public.rsvp_set(uuid, text, int)', 'execute'), false, 'anon cannot execute rsvp_set');
 
 -- locked-account cleanup: suspending or expelling frees the seats of future events only
 select ok(exists (select 1 from internal.member_lock_hooks where fn = 'internal.release_user_rsvps(uuid)'::regprocedure::regproc), 'the hook is registered');

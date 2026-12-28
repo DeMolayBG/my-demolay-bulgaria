@@ -170,6 +170,11 @@ export const useSetEventCapacity = () =>
   useEventCommand(({ eventId, capacity }: { eventId: ID; capacity: number | null }) =>
     idempotent(() => repositories.events.setCapacity(eventId, capacity)),
   );
+/** The most guests one member may bring (M2j). Audited. */
+export const useSetGuestsAllowed = () =>
+  useEventCommand(({ eventId, guestsAllowed }: { eventId: ID; guestsAllowed: number }) =>
+    idempotent(() => repositories.events.setGuestsAllowed(eventId, guestsAllowed)),
+  );
 
 /**
  * RSVP for the signed-in member. Optimistic: the cached event's `myRsvp` flips immediately and
@@ -180,13 +185,21 @@ export const useSetEventCapacity = () =>
 export function useRsvp() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ eventId, status }: { eventId: ID; status: RsvpStatus }) =>
-      repositories.events.rsvp(eventId, status),
-    onMutate: async ({ eventId, status }) => {
+    mutationFn: ({
+      eventId,
+      status,
+      guests = 0,
+    }: {
+      eventId: ID;
+      status: RsvpStatus;
+      guests?: number;
+    }) => repositories.events.rsvp(eventId, status, guests),
+    onMutate: async ({ eventId, status, guests = 0 }) => {
       const key = queryKeys.events.detail(eventId);
       await client.cancelQueries({ queryKey: key });
       const previous = client.getQueryData<EventView>(key);
-      if (previous) client.setQueryData<EventView>(key, { ...previous, myRsvp: status });
+      if (previous)
+        client.setQueryData<EventView>(key, { ...previous, myRsvp: status, myGuests: guests });
       return { previous };
     },
     onError: (_error, { eventId }, context) => {

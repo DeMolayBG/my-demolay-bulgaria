@@ -132,8 +132,13 @@ export interface Event {
   revision: number;
   /** A member added this event to the own chapter's calendar, with no approval (M2i). */
   addedByMember: boolean;
+  /** The most guests one member may bring, 0 to 10; 0 or absent = none (M2j). */
+  guestsAllowed?: number;
 }
 export type OrgEvent = Event;
+
+/** The most guests an organiser may allow per member (M2j). */
+export const MAX_GUESTS_PER_MEMBER = 10;
 
 export interface ParticipantTotals {
   going: number;
@@ -143,6 +148,8 @@ export interface ParticipantTotals {
   /** null when capacity is unlimited. */
   spotsLeft: number | null;
   isFull: boolean;
+  /** Guests of the going replies; they take places too (M2j). */
+  guests: number;
 }
 
 /** Event as returned to the UI. `notes` is [] unless the viewer can manage the event. */
@@ -157,6 +164,13 @@ export interface EventView extends Omit<Event, 'organizerId' | 'createdBy'> {
   chapterName: LocalizedText | null;
   myRsvp: RsvpStatus | null;
   totals: ParticipantTotals;
+  /** M2j: guests per member (0 = none), the viewer's own guests, and the organiser's counts. */
+  guestsAllowed: number;
+  myGuests: number;
+  goingCount: number;
+  guestCount: number;
+  /** The event's poll, if it has one (M2j). */
+  pollId: ID | null;
 }
 
 /** One RSVP (one per user per event). */
@@ -166,6 +180,8 @@ export interface RSVP {
   userId: ID;
   status: RsvpStatus;
   respondedAt: ISODateTime;
+  /** Guests coming with a going reply (M2j); never named. Absent = 0. */
+  guests?: number;
 }
 export type Rsvp = RSVP;
 
@@ -175,6 +191,8 @@ export interface Participant {
   chapterId: ID;
   status: RsvpStatus;
   respondedAt: ISODateTime;
+  /** M2j: a count only. */
+  guests: number;
 }
 
 export interface AttendanceRecord {
@@ -192,6 +210,8 @@ export interface AttendanceEntry {
   chapterId: ID;
   rsvp: RsvpStatus | null;
   record: AttendanceRecord | null;
+  /** M2j: the guests of a going reply, a count only. */
+  guests: number;
 }
 
 export interface AttendanceInput {

@@ -207,7 +207,7 @@ function notifyPublicSignOffNeeded(subject: Subject, post: Announcement): void {
  * Recipients of a published announcement: everyone in the audience for national content; for
  * chapter / multi-chapter content, the audience members who belong to the addressed chapters.
  */
-function audienceRecipients(post: Announcement): ID[] {
+export function audienceRecipients(post: Announcement): ID[] {
   const now = clock.now();
   return activeUserSubjects()
     .filter((u) => isInAudience(u.subject, post, now))

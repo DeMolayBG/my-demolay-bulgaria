@@ -15,6 +15,7 @@ import { useNotificationPreferences, useUpdateNotificationPreferences } from '@/
 import {
   DIGEST_FREQUENCIES,
   NOTIFICATION_CATEGORIES,
+  PUSH_DEFAULTS,
   type DigestFrequency,
   type NotificationCategory,
   type NotificationPreferences,
@@ -22,13 +23,19 @@ import {
 import { labelKeys } from '@/i18n/labels';
 import { env } from '@/lib/env';
 
+/** The phone switch of a category, its default when never set (M2j.5). */
+function pushOf(preferences: NotificationPreferences, category: NotificationCategory): boolean {
+  return preferences.categories[category].push ?? PUSH_DEFAULTS[category];
+}
+
 function samePreferences(a: NotificationPreferences, b: NotificationPreferences): boolean {
   return (
     a.digest === b.digest &&
     NOTIFICATION_CATEGORIES.every(
       (c) =>
         a.categories[c].inApp === b.categories[c].inApp &&
-        a.categories[c].email === b.categories[c].email,
+        a.categories[c].email === b.categories[c].email &&
+        pushOf(a, c) === pushOf(b, c),
     )
   );
 }
@@ -60,7 +67,11 @@ export function PreferencesPanel() {
   const current = edits ?? saved;
   const dirty = edits !== null && !samePreferences(edits, saved);
 
-  const setChannel = (category: NotificationCategory, channel: 'inApp' | 'email', on: boolean) =>
+  const setChannel = (
+    category: NotificationCategory,
+    channel: 'inApp' | 'email' | 'push',
+    on: boolean,
+  ) =>
     setEdits({
       ...current,
       categories: {
@@ -142,6 +153,20 @@ export function PreferencesPanel() {
                   onCheckedChange={(on) => setChannel(category, 'email', on)}
                 />
               </div>
+              {/* Chat has no phone notifications (out of M2j's scope: M2h polls for chat). */}
+              {category !== 'chat' ? (
+                <div className="flex min-h-11 items-center justify-between gap-4">
+                  <label htmlFor={`pref-${category}-push`} className="text-sm">
+                    {t('push.profile.categoryLabel')}
+                  </label>
+                  <Switch
+                    id={`pref-${category}-push`}
+                    aria-label={t('push.profile.categoryFor', { category: name })}
+                    checked={pushOf(current, category)}
+                    onCheckedChange={(on) => setChannel(category, 'push', on)}
+                  />
+                </div>
+              ) : null}
             </fieldset>
           );
         })}

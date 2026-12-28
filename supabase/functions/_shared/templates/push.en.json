@@ -1,0 +1,12 @@
+{
+  "push.titles.announcements": "New post in My DeMolay",
+  "push.titles.important": "Important post in My DeMolay",
+  "push.titles.events": "Event update in My DeMolay",
+  "push.titles.resources": "New resource in My DeMolay",
+  "push.titles.chapter": "News from your chapter",
+  "push.titles.approvals": "Something waits for your approval",
+  "push.titles.account": "Account notice from My DeMolay",
+  "push.titles.system": "Notice from My DeMolay",
+  "push.titles.chat": "New message in My DeMolay",
+  "push.titles.test": "Test notification from My DeMolay"
+}

@@ -37,6 +37,7 @@ import {
   rsvpStatusSchema,
 } from '@/domain/schemas';
 import {
+  MAX_GUESTS_PER_MEMBER,
   PARTICIPANT_VISIBILITIES,
   type AttendanceEntry,
   type AttendanceRecord,
@@ -237,7 +238,7 @@ function eligibleAttendees(event: Event): ID[] {
 }
 
 function attendanceSheet(event: Event): AttendanceEntry[] {
-  const rsvps = new Map(rsvpsOf(event.id).map((r) => [r.userId, r.status]));
+  const own = new Map(rsvpsOf(event.id).map((r) => [r.userId, r]));
   const records = new Map(
     db.find('attendance', (a) => a.eventId === event.id).map((a) => [a.userId, a]),
   );
@@ -247,8 +248,9 @@ function attendanceSheet(event: Event): AttendanceEntry[] {
       return {
         person: personRef(userId),
         chapterId: member.chapterId,
-        rsvp: rsvps.get(userId) ?? null,
+        rsvp: own.get(userId)?.status ?? null,
         record: records.get(userId) ?? null,
+        guests: own.get(userId)?.status === 'going' ? (own.get(userId)?.guests ?? 0) : 0,
       };
     })
     .sort(
@@ -886,7 +888,7 @@ export function createMockEventRepository(): EventRepository {
         return toEventView(updated, subject);
       }),
 
-    rsvp: (eventId, status) =>
+    rsvp: (eventId, status, guests = 0) =>
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
@@ -903,17 +905,65 @@ export function createMockEventRepository(): EventRepository {
             now: clock.now(),
           },
           requested,
+          guests,
         );
         if (!decision.allowed)
           throw new ConflictError(RSVP_REJECTION_MESSAGE_KEYS[decision.reason]);
+        // M2j: guests come only with "going", at most as many as the event allows (SQL: rsvp_set)
+        if (!Number.isInteger(guests) || guests < 0 || (guests > 0 && requested !== 'going')) {
+          throw new ValidationError({ guests: vmsg('engagementDb.errors.guestsOnlyGoing') });
+        }
+        if (guests > (event.guestsAllowed ?? 0)) {
+          throw new ValidationError({
+            guests: vmsg('engagementDb.errors.guestsNotAllowed', {
+              count: event.guestsAllowed ?? 0,
+            }),
+          });
+        }
+        const previous = db.get('rsvps', `${event.id}:${subject.userId}`);
         db.upsert('rsvps', {
           id: `${event.id}:${subject.userId}`,
           eventId: event.id,
           userId: subject.userId,
           status: requested,
-          respondedAt: clock.nowIso(),
+          respondedAt: previous?.status === requested ? previous.respondedAt : clock.nowIso(),
+          guests,
         });
         return toEventView(event, subject);
+      }),
+
+    setGuestsAllowed: (eventId, guestsAllowed) =>
+      mockCall((): EventView => {
+        const subject = requireSubject();
+        const event = visibleEvent(subject, eventId);
+        const mayEdit =
+          mayUpdate(subject, event) ||
+          (event.addedByMember &&
+            event.createdBy === subject.userId &&
+            can(subject, 'event.add', eventTarget(event)));
+        if (!mayEdit) throw new ForbiddenError('permission_denied', 'event.update');
+        if (
+          !Number.isInteger(guestsAllowed) ||
+          guestsAllowed < 0 ||
+          guestsAllowed > MAX_GUESTS_PER_MEMBER
+        ) {
+          throw new ValidationError({ guestsAllowed: vmsg('engagementDb.errors.guestsAllowed') });
+        }
+        assertNotCancelled(event);
+        if ((event.guestsAllowed ?? 0) === guestsAllowed) return toEventView(event, subject);
+        const updated: Event = { ...event, guestsAllowed, updatedAt: clock.nowIso() };
+        db.transaction(() => {
+          db.upsert('events', updated);
+          auditEvent(
+            subject,
+            'event.guests_changed',
+            updated,
+            'eventGuestsChanged',
+            { guests: guestsAllowed },
+            { from: event.guestsAllowed ?? 0, to: guestsAllowed },
+          );
+        });
+        return toEventView(updated, subject);
       }),
 
     myRsvp: (eventId) =>
@@ -939,6 +989,7 @@ export function createMockEventRepository(): EventRepository {
             chapterId: db.get('members', r.userId)?.chapterId ?? '',
             status: r.status,
             respondedAt: r.respondedAt,
+            guests: r.guests ?? 0,
           }))
           .sort(
             (a, b) =>
