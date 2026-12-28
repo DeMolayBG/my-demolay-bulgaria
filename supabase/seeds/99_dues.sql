@@ -109,3 +109,10 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.service_dues_session_attach', 'dues', 'Attaches the provider session id to a prepared card payment.'),
   ('service_function', 'public.service_dues_provider_event', 'dues', 'Applies a verified provider event (idempotent on the event id).'),
   ('service_function', 'public.service_dues_import_legacy', 'dues', 'Loads the old debts from the import script.');
+
+-- Lint allowlist: the service functions of the donations (band 98, owner 2026-12-29) share the payment plumbing of the dues
+-- and are executable by service_role only.
+insert into tests.lint_allow (kind, name, domain, reason) values
+  ('service_function', 'public.service_donation_session_attach', 'dues', 'Attaches the provider session id to a prepared card donation.'),
+  ('service_function', 'public.service_donation_provider_event', 'dues', 'Applies a verified provider event to a donation (idempotent on the event id).'),
+  ('service_function', 'public.service_donation_subscription_cancel', 'dues', 'Records a monthly donation the donor stopped (called by donation-cancel).');

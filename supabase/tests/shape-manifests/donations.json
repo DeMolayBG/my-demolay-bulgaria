@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "donation_my",
+      "persona": "u-member",
+      "sql": "select public.donation_my()",
+      "contract": "donations",
+      "schema": "donationMySchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_checkout_prepare",
+      "persona": "u-parent",
+      "sql": "select public.donation_checkout_prepare('monthly', 1000)",
+      "contract": "donations",
+      "schema": "donationCheckoutSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_report",
+      "persona": "u-admin",
+      "sql": "select public.donation_report()",
+      "contract": "donations",
+      "schema": "donationReportSchema"
+    }
+  ]
+}
