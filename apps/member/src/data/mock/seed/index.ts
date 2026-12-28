@@ -7,6 +7,7 @@ import {
   type EntityOf,
 } from '@/data/store/schema';
 
+import { seedApplications } from './applications';
 import { seedChapters } from './chapters';
 import { seedChat } from './chat';
 import { seedContent } from './content';
@@ -180,6 +181,7 @@ export function buildSeedState(now: Date): DatabaseState {
   put('faqItems', faq.items);
   put('appSettings', faq.settings);
   put('comments', seedComments(ctx));
+  put('applications', seedApplications(ctx));
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

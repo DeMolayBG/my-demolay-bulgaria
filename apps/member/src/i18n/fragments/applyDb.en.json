@@ -17,6 +17,7 @@
       "sponsorRequired": "Give the name of at least one sponsor (up to three).",
       "rateLimited": "Too many applications were sent from here. Try again later.",
       "chapterFull": "This chapter cannot take more applications right now. Try again later or contact the chapter.",
+      "formExpired": "The form was sent too quickly or stayed open too long. Reload the page and send it again.",
       "forbidden": "You can't do this with applications.",
       "notFound": "This application does not exist or you can't open it.",
       "notEditable": "This field cannot be corrected. A different date of birth needs a new application.",

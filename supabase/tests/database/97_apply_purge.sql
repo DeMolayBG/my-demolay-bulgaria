@@ -1,7 +1,7 @@
 -- M2h.4: the purge deletes only past-due shells and applications untouched for 12 months; idempotent. Fictional data;
 -- everything rolls back.
 begin;
-select plan(5);
+select plan(7);
 select tests.set_now('2026-12-24 10:00:00+00');
 
 -- A valid application (an adult of chapter 1), merged with the overrides.
@@ -92,6 +92,9 @@ select is((select count(*)::int from public.membership_applications where id in 
   'and keeps the others');
 select is((select count(*)::int from public.application_restricted where application_id = (select id from a3)), 0, 'the restricted row goes with them');
 select is(internal.applications_purge(), 0, 'a second run deletes nothing');
+select is((tests.rows_as('service', 'select public.service_purge_communication() as r') -> 0 -> 'r' ->> 'applications')::int, 0,
+  'the dm-purge job reaches the applications purge');
+select ok(tests.throws_code('u-admin', 'select public.service_purge_communication()', '42501'), 'only the service role runs it');
 
 select * from finish();
 rollback;

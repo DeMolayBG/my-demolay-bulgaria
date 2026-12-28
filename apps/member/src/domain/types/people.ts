@@ -40,7 +40,8 @@ export const MINOR_REVIEW_STATUSES = [
 export type MinorReviewStatus = (typeof MINOR_REVIEW_STATUSES)[number];
 
 /** Where a person record came from. */
-export const PERSON_SOURCES = ['di_csv', 'ledger', 'manual'] as const;
+/** `application`: created at the initiation of a membership application (M2h.4). */
+export const PERSON_SOURCES = ['di_csv', 'ledger', 'manual', 'application'] as const;
 export type PersonSource = (typeof PERSON_SOURCES)[number];
 
 /** The steps of the first sign-in wizard; `chapter` is reserved for M2e.5. */

@@ -92,7 +92,8 @@
     "sources": {
       "di_csv": "DeMolay International export",
       "ledger": "Dues ledger",
-      "manual": "Entered by hand"
+      "manual": "Entered by hand",
+      "application": "Membership application"
     },
     "restricted": {
       "title": "Restricted data",

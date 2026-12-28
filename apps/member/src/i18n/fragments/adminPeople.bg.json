@@ -92,7 +92,8 @@
     "sources": {
       "di_csv": "Износ от DeMolay International",
       "ledger": "Книга за вноските",
-      "manual": "Въведен ръчно"
+      "manual": "Въведен ръчно",
+      "application": "Кандидатура за членство"
     },
     "restricted": {
       "title": "Ограничени данни",

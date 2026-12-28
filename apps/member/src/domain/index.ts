@@ -26,3 +26,4 @@ export * from './rules/obligatoryDays';
 export * from './types/chat';
 export * from './types/comments';
 export * from './types/faq';
+export * from './types/applications';
