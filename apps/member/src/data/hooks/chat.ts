@@ -48,6 +48,17 @@ export function useConversation(conversationId: ID | null) {
   });
 }
 
+/**
+ * An older page of a thread (keyset by message id), loaded on request; the polled first page
+ * stays in the thread query.
+ */
+export function useOlderMessages() {
+  return useMutation({
+    mutationFn: (vars: { conversationId: ID; before: number }) =>
+      repositories.chat.get(vars.conversationId, vars.before),
+  });
+}
+
 export function useGroupMembers(conversationId: ID | null, enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.chat.members(conversationId ?? ''),
