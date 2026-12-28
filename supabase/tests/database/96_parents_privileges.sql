@@ -8,9 +8,9 @@ select p.oid, n.nspname as schema, p.proname as name
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where (n.nspname = 'public' and p.proname in ('submit_parent_post', 'withdraw_parent_post', 'approve_parent_post', 'reject_parent_post',
           'list_parent_posts', 'list_my_parent_posts', 'list_pending_parent_posts'))
-    or (n.nspname = 'internal' and (p.proname like 'parents\_%' or p.proname = 'parent_post_dto'));
+    or (n.nspname = 'internal' and (p.proname like 'parents\_%' or p.proname in ('parent_post_dto', 'parent_post_visible_to')));
 
-select is((select count(*)::int from par_fns), 7 + 5, 'the parents'' feed adds 7 public functions and 5 internal helpers');
+select is((select count(*)::int from par_fns), 7 + 6, 'the parents'' feed adds 7 public functions and 6 internal helpers');
 select is_empty($$ select schema || '.' || name from par_fns where not coalesce(array_to_string((select proconfig from pg_proc where oid = par_fns.oid), ',') like '%search_path=""%', false) $$,
   'every parents function sets an empty search_path');
 select is_empty($$ select schema || '.' || name from par_fns where has_function_privilege('anon', oid, 'execute') or has_function_privilege('public'::name, oid, 'execute') $$,

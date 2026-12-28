@@ -1,7 +1,7 @@
 -- M2g.8: who reads a parents' post, by every read path: the feed RPC, the own list, the queue and a direct
 -- select. A pending or rejected post is read only by its author and the moderators.
 begin;
-select plan(22);
+select plan(26);
 
 select tests.set_now('2026-06-01 12:30:00+00');
 
@@ -68,6 +68,12 @@ select is(pg_temp.err('x-locked-suspended', 'select public.list_parent_posts()')
 select is(pg_temp.sees('x-locked-suspended', (select pub from ids)), 0, 'a suspended member reads nothing by a direct select');
 select is(pg_temp.sees('u-s11', (select pub from ids)), 0, 'a pending member reads nothing by a direct select');
 select is(pg_temp.call('u-member', 'public.list_parent_posts()') -> 'items' -> 0 -> 'authorName' ->> 'en', (select display_name_en from public.members where user_id = tests.uid('u-parent')), 'the feed shows the author''s display name');
+
+-- the shared read rule (internal.parent_post_visible_to) agrees with RLS
+select ok(internal.parent_post_visible_to(tests.uid('u-member'), (select p from public.parent_posts p where p.id = (select pub from ids))), 'the helper: a member sees a published post');
+select ok(not internal.parent_post_visible_to(tests.uid('u-member'), (select p from public.parent_posts p where p.id = (select pend from ids))), 'the helper: a member does not see a pending post');
+select ok(internal.parent_post_visible_to(tests.uid('x-nat-officer'), (select p from public.parent_posts p where p.id = (select rej from ids))), 'the helper: a moderator sees a rejected post');
+select ok(not internal.parent_post_visible_to(tests.uid('x-locked-suspended'), (select p from public.parent_posts p where p.id = (select pub from ids))), 'the helper: a suspended member sees nothing');
 
 select * from finish();
 rollback;
