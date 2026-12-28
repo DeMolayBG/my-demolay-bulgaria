@@ -1,0 +1,45 @@
+{
+  "applyDb": {
+    "errors": {
+      "invalidInput": "Check the highlighted fields.",
+      "chapterInvalid": "Choose one of the chapters in the list.",
+      "nameRequired": "Enter the name in Latin letters.",
+      "tooLong": "This is too long.",
+      "birthDateRequired": "Enter the date of birth.",
+      "age": "Applicants must be at least 12 and under 40 years old on the day they apply.",
+      "contactRequired": "Give an e-mail address or a phone number.",
+      "emailInvalid": "Enter a valid e-mail address.",
+      "phoneInvalid": "Enter a valid phone number.",
+      "parentRequired": "An applicant under 18 needs a parent or guardian with an e-mail address and a phone number.",
+      "consentRequired": "An applicant under 18 needs the agreement of a parent or guardian.",
+      "privacyRequired": "Tick the box to confirm you have read how the data is used.",
+      "beliefRequired": "Answer the question about belief. The answer is confidential.",
+      "sponsorRequired": "Give the name of at least one sponsor (up to three).",
+      "rateLimited": "Too many applications were sent from here. Try again later.",
+      "chapterFull": "This chapter cannot take more applications right now. Try again later or contact the chapter.",
+      "forbidden": "You can't do this with applications.",
+      "notFound": "This application does not exist or you can't open it.",
+      "notEditable": "This field cannot be corrected. A different date of birth needs a new application.",
+      "wrongStatus": "This step does not fit the application's current state.",
+      "dateRequired": "Choose a date.",
+      "stepFuture": "The date can be at most 60 days ahead.",
+      "stepBeforeSubmission": "The date cannot be before the application was sent.",
+      "stepOrder": "The second reading needs the first one, on the same day or later.",
+      "stepsMissing": "Record both readings and the interview first.",
+      "minutesNotApproved": "Choose approved minutes of this chapter.",
+      "notInMinutes": "These minutes have no vote for this candidate. Choose the minutes of the ballot.",
+      "initiateDate": "The initiation date cannot be before the ballot or in the future.",
+      "duplicatePerson": "A person with this e-mail address and date of birth is already in the registry. Ask a system administrator."
+    },
+    "notifications": {
+      "applicationReceived": {
+        "title": "New membership application",
+        "body": "A new application for your chapter is waiting for your review."
+      },
+      "initiated": {
+        "title": "A new member was initiated",
+        "body": "A chapter initiated a new member. Their record waits in People for a DeM ID and a sign-in link."
+      }
+    }
+  }
+}
