@@ -42,6 +42,16 @@ export const DB_LIMITS = {
   LIBRARY_DOC_MAX_MIB: 25,
   LIBRARY_IMAGE_MAX_MIB: 10,
   LIBRARY_VIDEO_MAX_MIB: 50,
+  /** Messages, comments and closed reports are kept this many months, then purged (M2h). */
+  MESSAGE_RETENTION_MONTHS: 48,
+  /** Longest message body, in characters (M2h). */
+  MESSAGE_MAX_CHARS: 2000,
+  /** Longest comment body, in characters (M2h). */
+  COMMENT_MAX_CHARS: 1000,
+  /** Applications that do not lead to membership are purged after this many months (M2h). */
+  APPLICATION_RETENTION_MONTHS: 12,
+  /** New one-to-one conversations one member may start per day (M2h). */
+  CHAT_NEW_DIRECT_PER_DAY: 20,
 } as const;
 
 export type DbLimitKey = keyof typeof DB_LIMITS;

@@ -215,6 +215,8 @@ const SELF_ONLY_PERMISSIONS: readonly Permission[] = [
   'notification.read',
   'helpdesk.create',
   'payment.pay',
+  'chat.use',
+  'comment.create',
 ];
 /** Posting to the parents' feed belongs to the parent member type only (M2g.8), never to a role. */
 const MEMBER_TYPE_ONLY_PERMISSIONS: readonly Permission[] = ['parents.post'];
@@ -242,6 +244,9 @@ const CH_CHAIRMAN = compose(
   [grant('payment.read.chapter', 'chapter'), grant('person.chapter.read', 'chapter')],
   // Approves the chapter's member submissions to the library (M2g Decision 17).
   [grant('resource.approve', 'chapter')],
+  // M2h (docs/DECISIONS.md, 2026-12-24 M2h): the Chairman moderates the own chapter's group chat
+  // and reviews the chapter's membership applications.
+  grants(['chat.moderate', 'application.review'], 'chapter'),
 );
 
 /** Chapter Master Councillor: publishes chapter posts and creates events; approvals stay with the Chairman. */

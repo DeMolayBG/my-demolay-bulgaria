@@ -42,6 +42,8 @@ export type NavSection =
   | 'treasury'
   | 'abroad'
   | 'parents'
+  | 'messages'
+  | 'applications'
   | 'admin';
 
 export type FeatureOwner =
@@ -62,6 +64,8 @@ export type FeatureOwner =
   | 'helpdesk'
   | 'abroad'
   | 'parents'
+  | 'chat'
+  | 'apply'
   | 'search'
   | 'admin'
   | 'access'
@@ -485,6 +489,42 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     access: { routeId: 'treasury' },
   },
   {
+    id: 'messages',
+    path: P.messages,
+    titleKey: 'nav.messages',
+    section: 'messages',
+    owner: 'chat',
+    file: 'src/features/chat/pages/MessagesPage.tsx',
+    // PLACEHOLDER until M2h.6 builds the page.
+    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    skeleton: 'list',
+    access: { routeId: 'messages' },
+  },
+  {
+    id: 'applications',
+    path: P.applications,
+    titleKey: 'nav.applications',
+    section: 'applications',
+    owner: 'apply',
+    file: 'src/features/apply/pages/ApplicationsPage.tsx',
+    // PLACEHOLDER until M2h.10 builds the page.
+    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    skeleton: 'list',
+    access: { routeId: 'applications' },
+  },
+  {
+    id: 'applicationDetail',
+    path: P.applicationDetail,
+    titleKey: 'shell.routes.applicationDetail',
+    section: 'applications',
+    owner: 'apply',
+    file: 'src/features/apply/pages/ApplicationDetailPage.tsx',
+    // PLACEHOLDER until M2h.10 builds the page.
+    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    skeleton: 'detail',
+    access: { routeId: 'applicationDetail' },
+  },
+  {
     id: 'admin',
     path: P.admin,
     titleKey: 'nav.administration',
@@ -609,6 +649,15 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'src/features/admin/pages/AdminUsagePage.tsx',
         () => import('@/features/admin/pages/AdminUsagePage'),
       ],
+      [
+        'adminReports',
+        P.adminReports,
+        'nav.admin.reports',
+        'admin',
+        'src/features/admin/pages/AdminReportsPage.tsx',
+        // PLACEHOLDER until M2h.7 builds the page.
+        () => import('@/features/shell/pages/ComingSoonPage'),
+      ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({
     id,
@@ -651,6 +700,17 @@ export const OPEN_ROUTES: readonly AppRouteDefinition[] = [
     file: 'src/features/shell/pages/ComingSoonPage.tsx',
     load: () => import('@/features/shell/pages/ComingSoonPage'),
     skeleton: 'detail',
+  },
+  {
+    id: 'apply',
+    path: P.apply,
+    titleKey: 'shell.routes.apply',
+    section: null,
+    owner: 'apply',
+    file: 'src/features/apply/pages/ApplyPage.tsx',
+    // PLACEHOLDER until M2h.10 builds the page.
+    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    skeleton: 'form',
   },
 ];
 

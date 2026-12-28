@@ -100,6 +100,11 @@ export const ENTITY_TYPES = [
   'dues_receipt',
   'setting',
   'parent_post',
+  'conversation',
+  'message_report',
+  'comment',
+  'faq_item',
+  'application',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 

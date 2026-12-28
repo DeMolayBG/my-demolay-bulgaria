@@ -21,6 +21,8 @@ export const SECTION_META: Record<NavSection, { labelKey: string; path: string }
   treasury: { labelKey: 'nav.treasury', path: ROUTE_PATTERNS.treasury },
   abroad: { labelKey: 'nav.abroad', path: ROUTE_PATTERNS.abroad },
   parents: { labelKey: 'nav.parents', path: ROUTE_PATTERNS.parents },
+  messages: { labelKey: 'nav.messages', path: ROUTE_PATTERNS.messages },
+  applications: { labelKey: 'nav.applications', path: ROUTE_PATTERNS.applications },
   admin: { labelKey: 'nav.administration', path: ROUTE_PATTERNS.admin },
 };
 

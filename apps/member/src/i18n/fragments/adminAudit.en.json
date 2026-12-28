@@ -103,7 +103,13 @@
       "demo": "All: Demo data",
       "dues": "Dues and payments",
       "usage": "Usage analytics",
-      "parent_post": "Parents' posts"
+      "parent_post": "Parents' posts",
+      "chat": "All: Messages",
+      "comment": "All: Comments",
+      "faq": "All: Help center",
+      "setting": "All: Settings",
+      "application": "All: Applications",
+      "calendar": "All: Calendar import"
     },
     "metadata": {
       "role": "Role",

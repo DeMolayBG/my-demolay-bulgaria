@@ -78,6 +78,12 @@ export const PERMISSIONS = [
   'parents.read',
   'parents.post',
   'parents.moderate',
+  'chat.use',
+  'chat.moderate',
+  'chat.report.review',
+  'comment.create',
+  'help.manage',
+  'application.review',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
