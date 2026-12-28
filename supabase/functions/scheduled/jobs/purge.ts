@@ -1,9 +1,11 @@
 /**
- * Deletes what has expired: signup drafts and old rate limits, staged registry rows, and the
- * service tables. The three parts are independent, so one that fails does not stop the others.
+ * Deletes what has expired: signup drafts and old rate limits, staged registry rows, the service
+ * tables, and the M2h chat messages, comments and applications. The parts are independent, so one
+ * that fails does not stop the others.
  */
 import {
   purgeServiceDataSchema,
+  servicePurgeCommunicationSchema,
   servicePurgeRegistryRowsSchema,
 } from '../../../contracts/services.ts';
 import { callRpc } from '../../_shared/core/signupCounters.ts';
@@ -26,6 +28,9 @@ export const purge: Job = async ({ database, log }) => {
     servicePurgeRegistryRowsSchema.parse(data),
   );
   await step('services', 'purge_service_data', (data) => purgeServiceDataSchema.parse(data));
+  await step('communication', 'service_purge_communication', (data) =>
+    servicePurgeCommunicationSchema.parse(data),
+  );
   if (failed > 0) summary.failed = failed;
   return { ok: failed === 0, summary };
 };

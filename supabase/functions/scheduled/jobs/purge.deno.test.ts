@@ -10,6 +10,7 @@ function database() {
   let drafts = 3;
   let rows = 2;
   let done = 5;
+  let applications = 1;
   return {
     purge_expired_accounts_data: () => {
       const answer = { drafts, rateLimits: 0 };
@@ -26,10 +27,15 @@ function database() {
       done = 0;
       return answer;
     },
+    service_purge_communication: () => {
+      const answer = { messages: 0, comments: 0, applications };
+      applications = 0;
+      return answer;
+    },
   };
 }
 
-Deno.test('runs the three purges in order and answers their counts', async () => {
+Deno.test('runs the four purges in order and answers their counts', async () => {
   const fake = fakes({ rpc: database() });
   const first = await purge(fake.context);
   assertEquals(first, {
@@ -38,11 +44,17 @@ Deno.test('runs the three purges in order and answers their counts', async () =>
       accounts: { drafts: 3, rateLimits: 0 },
       registryRows: 2,
       services: { ...nothing, outboxDone: 5 },
+      communication: { messages: 0, comments: 0, applications: 1 },
     },
   });
   assertEquals(
     fake.calls.map((call) => call.name),
-    ['purge_expired_accounts_data', 'service_purge_registry_rows', 'purge_service_data'],
+    [
+      'purge_expired_accounts_data',
+      'service_purge_registry_rows',
+      'purge_service_data',
+      'service_purge_communication',
+    ],
   );
   assert(hasNoPersonalData(first.summary));
 
@@ -51,6 +63,7 @@ Deno.test('runs the three purges in order and answers their counts', async () =>
     accounts: { drafts: 0, rateLimits: 0 },
     registryRows: 0,
     services: nothing,
+    communication: { messages: 0, comments: 0, applications: 0 },
   });
 });
 

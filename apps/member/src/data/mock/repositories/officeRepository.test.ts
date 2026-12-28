@@ -9,6 +9,7 @@ import { clock } from '@/lib/clock';
 
 import { auditEntries, notificationsOf, signInAs, signInAsUser } from '../testing';
 
+import { createMockMinutesRepository } from './minutesRepository';
 import { createMockOfficeRepository } from './officeRepository';
 
 const offices = createMockOfficeRepository();
@@ -228,5 +229,17 @@ describe('mock officeRepository: recording', () => {
         chapterId: 'ch-1',
       }),
     ).toBe(true);
+  });
+});
+
+describe('mock officeRepository: recorders read what they record (20260101940100)', () => {
+  it('gives the Junior Councilor the history and the absence flags, a member neither', async () => {
+    const minutes = createMockMinutesRepository();
+    signInAsUser('u-s03');
+    expect((await offices.listOfficers('ch-1')).canSeeHistory).toBe(true);
+    await expect(minutes.absenceFlags('ch-1')).resolves.toBeInstanceOf(Array);
+    signInAs('active_member');
+    expect((await offices.listOfficers('ch-1')).canSeeHistory).toBe(false);
+    expect(await catchError(minutes.absenceFlags('ch-1'))).toBeInstanceOf(ForbiddenError);
   });
 });
