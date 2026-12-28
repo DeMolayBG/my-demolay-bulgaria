@@ -1,12 +1,24 @@
 import { z } from 'zod';
 
 import { resourceDownloadResponseSchema } from '@db/contracts/functions';
+import {
+  libraryUploadSchema,
+  type librarySubmissionSchema,
+  myLibrarySubmissionsSchema,
+  pendingLibrarySchema,
+} from '@db/contracts/library';
 import { resourceListSchema, resourceViewSchema } from '@db/contracts/resources';
 
 import { NetworkError, NotFoundError, ServiceError, ValidationError } from '@/data/errors';
 import type { ResourceRepository } from '@/data/repositories';
 import { currentRequestId, deriveRequestId, withRequestId } from '@/data/requestId';
-import { FILE_TYPES, type FileType, type ResourceInput, type ResourceView } from '@/domain';
+import {
+  FILE_TYPES,
+  type FileType,
+  type LibrarySubmission,
+  type ResourceInput,
+  type ResourceView,
+} from '@/domain';
 
 import { isUuid } from '../dto';
 import { fetchAllPages } from '../paging';
@@ -17,6 +29,7 @@ import { fileTooLargeError, toSupabaseError } from '../errors';
 import type { AppError } from '@/data/errors';
 
 type ResourceDto = z.output<typeof resourceViewSchema>;
+type SubmissionDto = z.output<typeof librarySubmissionSchema>;
 
 /** `list_resources` pages hold at most 100 rows (default 50); a list collects at most 1000. */
 const PAGE_SIZE = 50;
@@ -149,6 +162,21 @@ export function createSupabaseResourceRepository(deps: SupabaseDeps): ResourceRe
     return toView(dto);
   }
 
+  async function toSubmission(dto: SubmissionDto): Promise<LibrarySubmission> {
+    return { ...dto, resource: await toView(dto.resource) };
+  }
+
+  async function review(name: string, resourceId: string, extra: Record<string, unknown> = {}) {
+    if (!isUuid(resourceId)) throw new NotFoundError('resource', resourceId);
+    const dto = await callRpc(
+      deps,
+      name,
+      { p_id: resourceId, ...extra },
+      { audited: true, entity: { type: 'resource', id: resourceId }, contract: resourceViewSchema },
+    );
+    return toView(dto);
+  }
+
   const repository: ResourceRepository = {
     async list(query = {}) {
       const args: Record<string, unknown> = {};
@@ -214,6 +242,72 @@ export function createSupabaseResourceRepository(deps: SupabaseDeps): ResourceRe
       const id = base && stored ? deriveRequestId(base, 'update') : base;
       const dto = await (id ? withRequestId(id, write) : write());
       return toView(dto);
+    },
+
+    async submit(input, file) {
+      const base = currentRequestId();
+      const fileName = file.name.trim();
+      const fileType = fileTypeOf(fileName);
+      if (!fileType) throw new ValidationError({ fileType: 'libraryDb.errors.typeNotAllowed' });
+      const limit = effectiveUploadLimit('resources');
+      if (file.size > limit) throw fileTooLargeError(Math.floor(limit / MIB));
+      // The server checks the member types, the limits and resource.submit, and picks the chapter.
+      const reservation = await callRpc(
+        deps,
+        'begin_resource_submission',
+        { p_file_name: fileName, p_file_type: fileType, p_file_size: file.size },
+        { contract: libraryUploadSchema },
+      );
+      const { error } = await deps.client.storage
+        .from('resources')
+        .upload(reservation.path, file, { upsert: false, contentType: CONTENT_TYPES[fileType] });
+      if (error) throw storageUploadError(error, reservation.path, Math.floor(limit / MIB));
+      const write = () =>
+        callRpc(
+          deps,
+          'submit_resource',
+          {
+            p_upload_id: reservation.uploadId,
+            p_input: {
+              translations: input.translations,
+              category: input.category,
+              language: input.language,
+              version: input.version,
+              visibility: 'all_members',
+              fileName,
+              fileType,
+              fileSize: file.size,
+            },
+            p_consent: input.consent,
+          },
+          { audited: true, contract: resourceViewSchema },
+        );
+      const dto = await (base ? withRequestId(deriveRequestId(base, 'submit'), write) : write());
+      return toView(dto);
+    },
+
+    withdraw: (resourceId) => review('withdraw_resource', resourceId),
+    approve: (resourceId) => review('approve_resource', resourceId),
+    reject: (resourceId, reason) => review('reject_resource', resourceId, { p_reason: reason }),
+
+    async listMine() {
+      const dto = await callRpc(
+        deps,
+        'list_my_submissions',
+        {},
+        { contract: myLibrarySubmissionsSchema },
+      );
+      return Promise.all(dto.items.map(toSubmission));
+    },
+
+    async listPending(chapterId) {
+      const dto = await callRpc(
+        deps,
+        'list_pending_resources',
+        chapterId ? { p_chapter_id: chapterId } : {},
+        { contract: pendingLibrarySchema },
+      );
+      return { items: await Promise.all(dto.items.map(toSubmission)), total: dto.total };
     },
 
     archive: (resourceId) => command('archive_resource', resourceId),

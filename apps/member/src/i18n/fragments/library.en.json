@@ -1,0 +1,74 @@
+{
+  "library": {
+    "views": {
+      "label": "Show",
+      "library": "Library",
+      "mine": "My submissions",
+      "review": "To review"
+    },
+    "add": "Add to the library",
+    "dialog": {
+      "title": "Send a file to the library",
+      "titleParents": "Send a file to the parents' section",
+      "description": "Your file waits for review. It appears in the library once it is approved.",
+      "file": "File",
+      "limits": "Documents (PDF, Word, Excel, PowerPoint, text) up to {{doc}} MiB, pictures (JPG, PNG, WebP) up to {{image}} MiB, video (MP4) up to {{video}} MiB.",
+      "videoHint": "Video: MP4 only. On a phone, share or export the video as MP4 (H.264).",
+      "titleField": "Title",
+      "descriptionField": "Description",
+      "category": "Section",
+      "language": "Language of the file",
+      "version": "Version",
+      "consent": "Everyone shown in this file has agreed to be photographed and filmed for use inside My DeMolay.",
+      "imageNote": "Before upload, the picture is re-saved on your device without its location and camera data.",
+      "videoNote": "Before upload, the place where the video was filmed is removed from the file on your device.",
+      "preparing": "Preparing the file…",
+      "send": "Send for review",
+      "sending": "Sending…",
+      "sent": "Sent. Your file is waiting for review.",
+      "noFile": "Choose a file.",
+      "noTitle": "Write a title."
+    },
+    "errors": {
+      "videoLocation": "The location could not be removed from this video. Export it again as MP4 and send it again.",
+      "imageUnreadable": "This picture could not be read. Try a JPG or PNG file."
+    },
+    "states": {
+      "pending": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "withdrawn": "Withdrawn"
+    },
+    "mine": {
+      "title": "My submissions",
+      "empty": "You have not sent any files yet.",
+      "reason": "Reason: {{reason}}",
+      "withdraw": "Withdraw",
+      "withdrawn": "Your file was withdrawn.",
+      "submitted": "Sent {{date}}",
+      "count_one": "{{count}} submission",
+      "count_other": "{{count}} submissions"
+    },
+    "review": {
+      "title": "Waiting for review",
+      "empty": "Nothing is waiting for review.",
+      "notice": "Only you and the person who sent a file see it until you approve it. Rejected and withdrawn files are deleted 30 days later.",
+      "from": "From {{name}}",
+      "where": "{{chapter}} · {{type}} · {{size}} · sent {{date}}",
+      "national": "National",
+      "open": "Open",
+      "approve": "Approve",
+      "approved": "Approved. The file is in the library.",
+      "reject": "Reject",
+      "rejected": "Rejected. The sender can read your reason.",
+      "count_one": "{{count}} file waiting",
+      "count_other": "{{count}} files waiting"
+    },
+    "reject": {
+      "title": "Reject this file",
+      "description": "The sender reads your reason in My submissions. Do not mention health, family or other personal details, and do not name other minors.",
+      "reason": "Reason",
+      "confirm": "Reject"
+    }
+  }
+}

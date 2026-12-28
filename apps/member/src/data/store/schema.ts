@@ -85,6 +85,17 @@ export interface UsageSessionRow {
   deviceClass: 'phone' | 'tablet' | 'desktop' | 'other' | null;
 }
 
+/** One decision on a library submission (the mock's `resource_reviews`, M2g.3). */
+export interface ResourceReviewRow {
+  id: ID;
+  resourceId: ID;
+  /** `submitted` marks a resource as a member submission; the others are the decisions. */
+  decision: 'submitted' | 'approved' | 'rejected' | 'withdrawn';
+  reason: string | null;
+  reviewerId: ID;
+  decidedAt: ISODateTime;
+}
+
 /** One feature event (the mock's `usage_events`): a route id code, never a URL or free text. */
 export interface UsageEventRow {
   id: ID;
@@ -456,6 +467,7 @@ export interface DatabaseCollections {
   toursSeen: Record<ID, TourSeenRecord>;
   /** Usage analytics raw rows (M2g.1/M2g.4); the mock computes the roll-up on read. */
   usageSessions: Record<ID, UsageSessionRow>;
+  resourceReviews: Record<ID, ResourceReviewRow>;
   usageEvents: Record<ID, UsageEventRow>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
@@ -498,6 +510,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'onboarding',
   'toursSeen',
   'usageSessions',
+  'resourceReviews',
   'usageEvents',
   'questionnaireResponses',
   'questionnaireReviews',
@@ -609,6 +622,7 @@ export function emptyCollections(): DatabaseCollections {
     onboarding: {},
     toursSeen: {},
     usageSessions: {},
+    resourceReviews: {},
     usageEvents: {},
     questionnaireResponses: {},
     questionnaireReviews: {},

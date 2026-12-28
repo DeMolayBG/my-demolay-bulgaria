@@ -62,7 +62,7 @@ describe('all 25 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(193);
+    expect(count).toBe(199);
   });
 
   const implemented = new Set([
@@ -118,6 +118,13 @@ describe('all 25 repositories', () => {
     'resources.restore',
     'resources.download',
     'resources.readFile',
+    // M2g.5: member submissions
+    'resources.submit',
+    'resources.withdraw',
+    'resources.approve',
+    'resources.reject',
+    'resources.listMine',
+    'resources.listPending',
     'notifications.unreadCount',
     'notifications.list',
     'notifications.markRead',

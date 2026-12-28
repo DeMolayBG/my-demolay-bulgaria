@@ -77,6 +77,8 @@ export const queryKeys = {
     all: [...root, 'resources'] as const,
     list: (query: ResourceListQuery) => [...root, 'resources', 'list', query] as const,
     detail: (resourceId: ID) => [...root, 'resources', 'detail', resourceId] as const,
+    mine: () => [...root, 'resources', 'mine'] as const,
+    pending: (chapterId: ID | null) => [...root, 'resources', 'pending', chapterId] as const,
   },
   notifications: {
     all: [...root, 'notifications'] as const,

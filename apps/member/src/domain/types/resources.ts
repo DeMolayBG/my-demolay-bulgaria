@@ -106,3 +106,44 @@ export interface DownloadTicket {
   /** Rituals only: the reader the file is watermarked for; null otherwise. */
   watermarkedFor: LocalizedText | null;
 }
+
+/** The review state of a member submission (M2g.3): a withdrawn item is `rejected` in `status`. */
+export const REVIEW_STATES = ['pending', 'approved', 'rejected', 'withdrawn'] as const;
+export type ReviewState = (typeof REVIEW_STATES)[number];
+
+/** Categories a member may submit into (Decision 5); a parent submits into `parents` only. */
+export const LIBRARY_MEMBER_CATEGORIES = ['events', 'forms', 'new_members', 'meetings'] as const;
+
+/** File types a member may submit (Decision 5): no svg and no zip. */
+export const LIBRARY_FILE_TYPES = [
+  'pdf',
+  'docx',
+  'xlsx',
+  'pptx',
+  'txt',
+  'png',
+  'jpg',
+  'webp',
+  'mp4',
+] as const;
+export type LibraryFileType = (typeof LIBRARY_FILE_TYPES)[number];
+
+/** A member submission: what the uploader sends (the file comes with it, the chapter is the server's). */
+export interface ResourceSubmitInput {
+  translations: Translations<ResourceTranslation>;
+  category: ResourceCategory;
+  language: ResourceLanguage;
+  version: string;
+  /** The consent tick for an image or a video (Decision 8). */
+  consent: boolean;
+}
+
+/** One submission as its uploader and its approvers read it (`list_my_submissions`). */
+export interface LibrarySubmission {
+  resource: ResourceView;
+  state: ReviewState;
+  /** The reason of a rejection; only the uploader and the approvers read it. */
+  reason: string | null;
+  submittedAt: ISODateTime;
+  decidedAt: ISODateTime | null;
+}
