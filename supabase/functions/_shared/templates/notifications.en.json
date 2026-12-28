@@ -290,5 +290,33 @@
   "governanceDb.notifications.setupPending": {
     "title": "Answers about the chapter to review",
     "body": "Someone answered questions about your chapter's officers. Open the officers page to apply or reject the answers."
+  },
+  "chatDb.notifications.newMessage": {
+    "title": "New message",
+    "body": "You have a new message. Open Messages to read it."
+  },
+  "chatDb.notifications.reportOpened": {
+    "title": "A conversation was reported",
+    "body": "A conversation was reported. Open the reports queue to look into it."
+  },
+  "chatDb.notifications.reportClosed": {
+    "title": "Your report was handled",
+    "body": "Thank you. The system administrators have looked into your report."
+  },
+  "chatDb.notifications.messageHidden": {
+    "title": "A moderator hid your message",
+    "body": "One of your messages in a group was hidden by a moderator."
+  },
+  "chatDb.notifications.muted": {
+    "title": "You are muted in a group",
+    "body": "A moderator muted you in a group until {{until}}."
+  },
+  "commentsDb.notifications.newComment": {
+    "title": "New comment on your post",
+    "body": "Someone commented on your post. Open it to read the comment."
+  },
+  "commentsDb.notifications.commentHidden": {
+    "title": "A moderator hid your comment",
+    "body": "One of your comments was hidden by a moderator."
   }
 }

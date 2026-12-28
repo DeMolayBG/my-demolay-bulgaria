@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "add_comment",
+      "persona": "u-member",
+      "sql": "select public.add_comment('post', 'a0050000-0000-4000-8000-000000000005', 'A fictional comment.')",
+      "contract": "comments",
+      "schema": "commentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_comments",
+      "persona": "u-member",
+      "sql": "select public.list_comments('post', 'a0050000-0000-4000-8000-000000000005')",
+      "contract": "comments",
+      "schema": "commentPageSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "comment_counts",
+      "persona": "u-member",
+      "sql": "select public.comment_counts('post', array['a0050000-0000-4000-8000-000000000005', 'a0010000-0000-4000-8000-000000000001']::uuid[])",
+      "contract": "comments",
+      "schema": "commentCountsSchema"
+    }
+  ]
+}

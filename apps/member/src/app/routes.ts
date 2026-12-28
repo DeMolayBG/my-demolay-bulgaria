@@ -529,8 +529,7 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     section: 'messages',
     owner: 'chat',
     file: 'src/features/chat/pages/MessagesPage.tsx',
-    // PLACEHOLDER until M2h.6 builds the page.
-    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    load: () => import('@/features/chat/pages/MessagesPage'),
     skeleton: 'list',
     access: { routeId: 'messages' },
   },
@@ -681,8 +680,7 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'nav.admin.reports',
         'admin',
         'src/features/admin/pages/AdminReportsPage.tsx',
-        // PLACEHOLDER until M2h.7 builds the page.
-        () => import('@/features/shell/pages/ComingSoonPage'),
+        () => import('@/features/admin/pages/AdminReportsPage'),
       ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({

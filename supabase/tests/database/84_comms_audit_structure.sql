@@ -42,8 +42,8 @@ select is(pg_temp.commit_check($$
 -- no messaging
 select is_empty($$ select p.proname from pg_proc p where p.pronamespace in ('public'::regnamespace, 'app'::regnamespace, 'internal'::regnamespace) and p.proname like 'message\_%' $$,
   'no message_* function exists');
-select is_empty($$ select c.relname from pg_class c where c.relnamespace in ('public'::regnamespace, 'app'::regnamespace, 'internal'::regnamespace) and c.relname in ('messages', 'in_app_messages') $$,
-  'no messages table exists');
+select is_empty($$ select c.relname from pg_class c where c.relnamespace in ('public'::regnamespace, 'app'::regnamespace, 'internal'::regnamespace) and c.relname in ('in_app_messages') $$,
+  'no in-app messages table exists (public.messages is the M2h chat table)');
 
 -- function lints for the new objects
 create temp table mine on commit drop as

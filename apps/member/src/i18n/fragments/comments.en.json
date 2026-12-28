@@ -1,0 +1,51 @@
+{
+  "comments": {
+    "title": "Comments",
+    "count_one": "{{count}} comment",
+    "count_other": "{{count}} comments",
+    "empty": "No comments yet.",
+    "loadMore": "Show earlier comments",
+    "loadFailed": "The comments could not be loaded.",
+    "form": {
+      "label": "Your comment",
+      "label_parent": "Your comment",
+      "notice": "Comments are visible to everyone who can read this post. Be respectful; nothing about health or family, and no names of minors who are not here.",
+      "notice_parent": "Comments are visible to everyone who can read this post. Be respectful; nothing about health or family, and no names of minors who are not here.",
+      "counter": "{{count}} of {{max}}",
+      "submit": "Post comment",
+      "posted": "Comment posted."
+    },
+    "item": {
+      "by": "Comment by {{name}}",
+      "unknownAuthor": "Comment",
+      "hidden": "Hidden by a moderator",
+      "hiddenMine": "Hidden by a moderator. Only you and the moderators see the text.",
+      "hiddenMine_parent": "Hidden by a moderator. Only you and the moderators see the text.",
+      "hiddenModerator": "Hidden ({{reason}}). Members see \"Hidden by a moderator\".",
+      "deleted": "Deleted",
+      "removed": "Comment deleted.",
+      "actions": "Actions for the comment by {{name}}",
+      "delete": "Delete",
+      "deleteTitle": "Delete your comment?",
+      "deleteTitle_parent": "Delete your comment?",
+      "deleteDescription": "Readers will see \"Deleted\" in its place. This can't be undone.",
+      "hide": "Hide",
+      "unhide": "Show again",
+      "unhidden": "The comment is visible again."
+    },
+    "hide": {
+      "title": "Hide this comment",
+      "description": "Readers will see \"Hidden by a moderator\". The author is told without the text. The action is recorded in the audit log.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "hidden": "Comment hidden.",
+      "reasons": {
+        "abuse": "Abuse",
+        "harassment": "Harassment",
+        "spam": "Spam or off-topic",
+        "personal_data": "Personal data",
+        "other": "Other"
+      }
+    }
+  }
+}

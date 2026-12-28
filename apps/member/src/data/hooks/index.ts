@@ -33,3 +33,6 @@ export * from './tours';
 export * from './offices';
 export * from './minutes';
 export * from './chapterSetup';
+export * from './chat';
+export * from './comments';
+export * from './faq';

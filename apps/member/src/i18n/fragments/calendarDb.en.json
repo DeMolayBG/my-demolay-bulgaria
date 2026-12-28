@@ -1,0 +1,11 @@
+{
+  "calendarDb": {
+    "errors": {
+      "invalidBatch": "A batch is a list of at most 50 rows.",
+      "invalidRow": "The row is not valid.",
+      "unknownChapter": "The chapter of the row is not known.",
+      "endsBeforeStart": "The end time is not after the start time.",
+      "keyTaken": "The row's key belongs to an event of the past-events import."
+    }
+  }
+}

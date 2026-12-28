@@ -36,7 +36,7 @@ select is(
      select (table_schema || '.' || table_name)::text from information_schema.column_privileges
       where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x),
   array['public.attendance', 'public.chapter_details', 'public.chapter_questionnaire_responses', 'public.chapters', 'public.consent_documents',
-        'public.event_notes', 'public.event_photos', 'public.events', 'public.helpdesk_messages', 'public.helpdesk_tickets', 'public.invitations', 'public.member_private', 'public.members',
+        'public.event_notes', 'public.event_photos', 'public.events', 'public.faq_items', 'public.helpdesk_messages', 'public.helpdesk_tickets', 'public.invitations', 'public.member_private', 'public.members',
         'public.notification_prefs', 'public.notifications', 'public.onboarding_answers',
         'public.parent_child_links', 'public.position_role_mappings', 'public.position_role_mappings_v',
         'public.post_attachments', 'public.post_photos', 'public.post_reads', 'public.post_related',
@@ -45,7 +45,8 @@ select is(
         'public.registry_imports', 'public.registry_people', 'public.resource_download_counts',
         'public.resource_download_log', 'public.resource_uploads', 'public.resources',
         'public.role_assignments', 'public.role_assignments_v', 'public.rsvps', 'public.special_assignments',
-        'public.special_assignments_v', 'public.translation_reviews', 'public.translation_reviews_v'],
+        'public.special_assignments_v', 'public.translation_reviews', 'public.translation_reviews_v',
+        'public.user_blocks'],
   'authenticated reads exactly the documented objects, foundation and domains together');
 
 -- 3. anon: only public_chapters and registered anon objects

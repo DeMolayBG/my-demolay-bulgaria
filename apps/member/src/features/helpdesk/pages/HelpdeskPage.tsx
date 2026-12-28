@@ -10,6 +10,9 @@ import { useTickets } from '@/data/hooks';
 import { paths } from '@/lib/routes';
 
 import { NewTicketDialog } from '../components/NewTicketDialog';
+import { FaqEditor } from '../faq/FaqEditor';
+import { FaqList } from '../faq/FaqList';
+import { parseFaqQuery, withFaqQuery, type FaqUrlState } from '../faq/faqView';
 import { TicketDrawer } from '../components/TicketDrawer';
 import { TicketFilters } from '../components/TicketFilters';
 import { TicketList } from '../components/TicketList';
@@ -23,8 +26,9 @@ import {
 } from '../helpdeskQuery';
 
 /**
- * "Help": raise a ticket and follow your own tickets. The thread opens in a drawer
- * (`?ticket=<id>`). Everyone who may raise tickets sees only their own.
+ * "Help": the help center FAQ (M2h.9; `?q=` filters it, `?view=faq-admin` opens the editor for
+ * help.manage holders), then raise a ticket and follow your own tickets. The thread opens in a
+ * drawer (`?ticket=<id>`). Everyone who may raise tickets sees only their own.
  */
 export default function HelpdeskPage() {
   const { t } = useTranslation();
@@ -32,6 +36,8 @@ export default function HelpdeskPage() {
   const policy = usePolicy();
   const [params, setParams] = useSearchParams();
   const state = useMemo(() => parseHelpdeskQuery(params, 'mine'), [params]);
+  const faqState = useMemo(() => parseFaqQuery(params), [params]);
+  const managesFaq = useCan('help.manage');
   const [newOpen, setNewOpen] = useState(false);
   const query = useTickets(MINE_QUERY, { enabled: allowed });
 
@@ -49,7 +55,12 @@ export default function HelpdeskPage() {
   if (!allowed) return <PermissionDenied />;
 
   const update = (patch: Partial<HelpdeskUrlState>, options?: { replace?: boolean }) =>
-    setParams(serializeHelpdeskQuery({ ...state, ...patch }, 'mine'), options);
+    setParams(
+      withFaqQuery(serializeHelpdeskQuery({ ...state, ...patch }, 'mine'), faqState),
+      options,
+    );
+  const updateFaq = (patch: Partial<FaqUrlState>, options?: { replace?: boolean }) =>
+    setParams(withFaqQuery(params, { ...faqState, ...patch }), options);
   const clear = () =>
     update({ ...defaultHelpdeskState('mine'), ticket: state.ticket }, { replace: true });
 
@@ -76,6 +87,16 @@ export default function HelpdeskPage() {
         }
       />
       <PageStack>
+        {faqState.admin && managesFaq ? (
+          <FaqEditor onBack={() => updateFaq({ admin: false })} />
+        ) : (
+          <FaqList
+            query={faqState.q}
+            onQueryChange={(q) => updateFaq({ q }, { replace: true })}
+            onRaiseTicket={() => setNewOpen(true)}
+            onManage={managesFaq ? () => updateFaq({ admin: true }) : undefined}
+          />
+        )}
         <InfoNotice tone="info" title={t('helpdesk.notice.title')}>
           <p>{t('helpdesk.notice.safety')}</p>
           <p className="mt-1">{t('helpdesk.notice.privacy')}</p>

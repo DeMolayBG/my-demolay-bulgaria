@@ -8,9 +8,12 @@ import {
 } from '@/data/store/schema';
 
 import { seedChapters } from './chapters';
+import { seedChat } from './chat';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
+import { seedComments } from './comments';
+import { seedFaq } from './faq';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
@@ -165,6 +168,18 @@ export function buildSeedState(now: Date): DatabaseState {
   // Chapter governance (M2e): office holders and the minutes of Sveta Sofia (fictional).
   put('officeTerms', seedOfficeTerms(ctx, collections));
   put('minutes', seedMinutes(ctx, collections));
+
+  const chat = seedChat(ctx, Object.keys(collections.chapters).sort());
+  put('conversations', chat.conversations);
+  put('conversationParticipants', chat.participants);
+  put('chatMessages', chat.messages);
+  put('messageReports', chat.reports);
+  put('chatUsers', chat.chatUsers);
+
+  const faq = seedFaq(ctx);
+  put('faqItems', faq.items);
+  put('appSettings', faq.settings);
+  put('comments', seedComments(ctx));
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

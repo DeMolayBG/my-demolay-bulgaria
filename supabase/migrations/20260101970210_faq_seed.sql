@@ -1,0 +1,47 @@
+-- M2h.3: the ten launch questions (the owner's launch-texts draft, section 4; no personal data). Reference rows
+-- inserted by the migration, idempotent by position (a deferrable unique key cannot be an ON CONFLICT arbiter). `{support_email}` is replaced when read (970230). Answer 6
+-- states M2f's placeholder rates (8 EUR a month, 24 a quarter, 96 a year; 20260101950010_dues_tables.sql).
+insert into public.faq_items (position, question_bg, answer_bg, question_en, answer_en)
+select v.position, v.question_bg, v.answer_bg, v.question_en, v.answer_en from (values
+  (1, 'Как да вляза за първи път?',
+      'Отвори връзката от поканата си по имейл. Ако е изтекла, пиши ни от „Помощ“ или на {support_email}.',
+      'How do I sign in the first time?',
+      'Open the link in your invitation email. If it has expired, write to us from Help or at {support_email}.'),
+  (2, 'Забравих паролата си.',
+      'На екрана за вход натисни „Забравена парола“ и следвай кода, който ще получиш по имейл.',
+      'I forgot my password.',
+      'On the sign-in screen tap "Forgot password" and use the code we email you.'),
+  (3, 'Как да остана влязъл?',
+      'Отметни „Запомни ме“ при вход. Не го прави на чужд или общ компютър.',
+      'How do I stay signed in?',
+      'Tick "Remember me" when you sign in. Don''t on a shared computer.'),
+  (4, 'Как да добавя приложението на телефона си?',
+      'iPhone: Safari → „Сподели“ → „Добави към началния екран“. Android: Chrome → ⋮ → „Инсталирай приложението“.',
+      'How do I add the app to my phone?',
+      'iPhone: Safari → Share → "Add to Home Screen". Android: Chrome → ⋮ → "Install app".'),
+  (5, 'Данните ми са грешни.',
+      'Поправи ги в „Профил“. Ако не можеш (напр. DeMolay ID или обител), пиши ни от „Помощ“.',
+      'My details are wrong.',
+      'Fix them in Profile. If you can''t (e.g. DeMolay ID or chapter), write to us from Help.'),
+  (6, 'Колко е членският внос и как се плаща?',
+      '8 € на месец, 24 € на тримесечие или 96 € на година, с банков превод и основанието от страница „Членски внос“. Плаща се до месеца, в който навършваш 21 г., включително.',
+      'How much are dues and how do I pay?',
+      '8 € a month, 24 € a quarter or 96 € a year, by bank transfer with the reference on the Dues page, up to and including the month you turn 21.'),
+  (7, 'Платих, но не се вижда.',
+      'Преводите се отбелязват ръчно от ковчежника до няколко работни дни. Ако след седмица не се вижда, пиши ни.',
+      'I paid but it doesn''t show.',
+      'The Treasurer records transfers by hand within a few working days. If it still doesn''t show after a week, write to us.'),
+  (8, 'Кой вижда данните ми?',
+      'Членовете виждат името и обителта ти. Телефонът, адресът и данните на родителите виждат само ръководството и администраторите.',
+      'Who sees my details?',
+      'Members see your name and chapter. Phone, address and parents'' details are seen only by leaders and administrators.'),
+  (9, 'Как да се свържа с Дьо Моле в чужбина?',
+      'В „Дьо Моле по света“ има карта, връзки към юрисдикциите и бутон за контакт с координатора за Европа.',
+      'How do I contact DeMolay abroad?',
+      '"DeMolay around the world" has a map, links to the jurisdictions and a button to contact the coordinator for Europe.'),
+  (10, 'Как да изтрия профила си?',
+      'Пиши ни от „Помощ“. Записите за плащания се пазят 10 години по закон, без контактните ти данни.',
+      'How do I delete my account?',
+      'Write to us from Help. Payment records are kept 10 years by law, without your contact details.')
+  ) as v (position, question_bg, answer_bg, question_en, answer_en)
+ where not exists (select 1 from public.faq_items f where f.position = v.position);
