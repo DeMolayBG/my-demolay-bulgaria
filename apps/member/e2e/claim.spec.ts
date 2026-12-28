@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2d.4: the claim at the first link click (`/invite/:token`, claim variant). The tokens are the

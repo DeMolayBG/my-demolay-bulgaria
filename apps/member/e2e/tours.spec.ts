@@ -1,9 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
- * Role tips after the first sign-in (M2g.10): the administrator gets the admin tour, replays it from
- * the profile, and a member gets the short member tour. The other specs run with the demo switch
- * `dm.demo.tours=off` (playwright.config.ts); this one starts without it.
+ * Role tips after the first sign-in (M2g.10), as a side panel (owner, 2026-12-28): the administrator gets
+ * the admin tour, replays it from the profile, and a member gets the short member tour, each card over its
+ * own screen. The other specs run with the demo switch `dm.demo.tours=off` (playwright.config.ts); this
+ * one starts without it.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -22,7 +23,8 @@ async function signIn(page: Page, username: string, password: string) {
   await page.getByLabel('Username').fill(username);
   await page.getByRole('textbox', { name: 'Password' }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // Home, or the first card's screen once the tour opens over it
+  await expect(page).not.toHaveURL(/\/login/);
 }
 
 /**
@@ -39,7 +41,7 @@ async function finishIntro(page: Page) {
   await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-/** Steps through the tour with Next and returns every card title in order. */
+/** Steps through the tour with Next and returns every card title in order (Next is Done on the last card). */
 async function walk(page: Page): Promise<string[]> {
   const dialog = page.getByRole('dialog');
   const titles: string[] = [];
@@ -74,7 +76,7 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
   ]) {
     expect(titles, wanted).toContain(wanted);
   }
-  // The home-screen card is gone: the install guide after the welcome page shows those steps.
+  // The home-screen steps are not a tour card (the install guide shows them).
   expect(titles).not.toContain('Add to your home screen');
   expect(
     titles.filter((title) => ['News', 'Calendar and your own events'].includes(title)),
@@ -87,18 +89,18 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();
 
-  // Replay from the profile brings it back at once.
+  // Replay from the profile brings it back at once, over the first card's screen.
   await page.goto('/profile');
   await page.getByRole('button', { name: 'Show the tour again' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByTestId('tour-progress')).toHaveText(/^1 \/ \d+$/);
-  await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click();
-  // the replay forgets every key, so the welcome page and the install guide come again
-  await finishIntro(page);
+  await expect(page).toHaveURL(/\/news$/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Close the tour' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   expect(problems).toEqual([]);
 });
 
-test('a member gets the short member tour; Escape marks nothing, Open moves on', async ({
+test('a member gets the member tour as a side panel: Next and Back open each screen, Escape marks nothing', async ({
   page,
 }) => {
   const problems = collectConsoleProblems(page);
@@ -106,6 +108,21 @@ test('a member gets the short member tour; Escape marks nothing, Open moves on',
 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('aria-modal', 'false');
+  await expect(dialog.getByRole('button', { name: 'Skip' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Open' })).toHaveCount(0);
+
+  // Each card sits over its own screen, which stays visible behind the panel.
+  await expect(page).toHaveURL(/\/news$/);
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/\/events$/);
+  await expect(page.getByTestId('tour-progress')).toHaveText(/^2 \/ \d+$/);
+  await expect(dialog.getByRole('button', { name: 'Next' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/news$/);
+  await expect(page.getByTestId('tour-progress')).toHaveText(/^1 \/ \d+$/);
+
   const titles = await walk(page);
   expect(titles).toEqual([
     'News',
@@ -116,20 +133,18 @@ test('a member gets the short member tour; Escape marks nothing, Open moves on',
     'Help',
     'Your profile',
   ]);
-  expect(titles).not.toContain('Admin console');
+  await expect(page).toHaveURL(/\/profile$/);
 
   // Escape closes without marking: the tour is back after a reload.
+  await dialog.getByRole('heading').first().focus();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(dialog).toBeVisible();
 
-  // Open shows the card's screen and goes on to the next card; Skip then marks the tour seen.
-  await dialog.getByRole('button', { name: 'Open' }).click();
-  await expect(page).toHaveURL(/\/news$/);
-  await expect(dialog).toBeVisible();
-  await expect(page.getByTestId('tour-progress')).toHaveText(/^2 \/ \d+$/);
-  await dialog.getByRole('button', { name: 'Skip' }).click();
+  // Done on the last card marks the tour seen.
+  await walk(page);
+  await dialog.getByRole('button', { name: 'Done' }).click();
   await finishIntro(page);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();

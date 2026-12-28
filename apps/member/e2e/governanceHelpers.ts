@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page } from './fixtures';
 
 /** Console errors and warnings of the tab, checked at the end of each governance spec. */
 export function collectConsoleProblems(page: Page): string[] {

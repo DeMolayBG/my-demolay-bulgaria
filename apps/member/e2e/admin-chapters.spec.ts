@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Chapters administration: the system administrator creates a chapter by keyboard, edits a meeting

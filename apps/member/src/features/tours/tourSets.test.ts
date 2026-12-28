@@ -69,8 +69,11 @@ describe('card text', () => {
         'intro.install.stepsFormal.iosSafari.1',
         'intro.install.openInSafari',
         'tours.dialog.progress',
-        'tours.dialog.skip',
-        'tours.dialog.open',
+        'tours.dialog.back',
+        'tours.dialog.next',
+        'tours.dialog.done',
+        'tours.dialog.close',
+        'tours.dialog.announce',
         'tours.replay',
       ]) {
         expect(have.has(key), `${locale} ${key}`).toBe(true);

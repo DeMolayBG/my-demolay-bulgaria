@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Past events with photos (fictional demo data): the Past tab grouped by year, month-precision dates with the

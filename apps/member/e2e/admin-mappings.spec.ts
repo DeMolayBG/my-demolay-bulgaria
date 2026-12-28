@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Position mappings: the system administrator creates the NAT_INSPECTOR mapping from the unmapped

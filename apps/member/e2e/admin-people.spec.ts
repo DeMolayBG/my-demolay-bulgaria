@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2d.6: the people registry at /admin/people as the system administrator (`admin.demo`): the table

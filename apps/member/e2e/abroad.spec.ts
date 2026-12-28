@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * DeMolay around the world (M2g.6): the map and list of jurisdictions, the Europe coordinator
@@ -80,9 +80,7 @@ test('a member opens the page from the navigation and finds every jurisdiction',
 
   const map = page.getByRole('group', { name: 'Map of DeMolay jurisdictions in Europe' });
   await expect(map.getByRole('link')).toHaveCount(COUNTRIES.length);
-  await expect(
-    page.getByText('Simplified, illustrative map, not geodetically accurate.'),
-  ).toBeVisible();
+  await expect(page.getByText(/^Map data from Natural Earth \(public domain\)/)).toBeVisible();
 
   const list = page.getByRole('region', { name: 'Jurisdictions in Europe' });
   for (const name of COUNTRIES) {
@@ -117,10 +115,14 @@ test('the map countries are reachable by keyboard and show a focus mark', async 
   const bulgaria = map.getByRole('link', { name: /^Bulgaria: / });
   await bulgaria.focus();
   await expect(bulgaria).toBeFocused();
-  const width = await bulgaria
-    .locator('path')
-    .evaluate((path) => getComputedStyle(path).strokeWidth);
-  expect(parseFloat(width)).toBeGreaterThan(2);
+  // the stroke grows with a short transition
+  await expect
+    .poll(async () =>
+      parseFloat(
+        await bulgaria.locator('path').evaluate((path) => getComputedStyle(path).strokeWidth),
+      ),
+    )
+    .toBeGreaterThan(2);
   // Tab moves on to the next country on the map.
   await page.keyboard.press('Tab');
   await expect(map.getByRole('link', { name: /^Romania: / })).toBeFocused();
@@ -167,7 +169,12 @@ test('reads in Bulgarian', async ({ page }) => {
   await expect(
     page.getByRole('link', { name: 'Свържи се с координатора на Дьо Моле за Европа' }),
   ).toBeVisible();
-  await expect(page.locator('span[lang="en"]', { hasText: 'Portugal' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Юрисдикции в Европа' })
+      .getByRole('link', { name: /^Португалия/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/^Картата е по данни на Natural Earth/)).toBeVisible();
   expect(problems).toEqual([]);
 });
 

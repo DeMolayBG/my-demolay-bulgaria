@@ -3,10 +3,16 @@ import { STORAGE_KEYS } from '@/lib/storage';
 
 export type { Locale };
 
-/** Supported UI / content languages. `en` is the default and fallback. */
+/**
+ * Supported UI / content languages. Bulgarian is the default for everyone who has not chosen a language
+ * (owner, 2026-12-28); English is the fallback for a key missing in Bulgarian (the parity test keeps
+ * that from happening).
+ */
 export const SUPPORTED_LOCALES = LOCALES;
 
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale =
+  // Test builds only: the full-stack browser suite (playwright.supabase.config.ts) is written in English.
+  import.meta.env.VITE_E2E_DEFAULT_LOCALE === 'en' ? 'en' : 'bg';
 export const FALLBACK_LOCALE: Locale = 'en';
 
 /** sessionStorage key for the chosen UI language (session-only, like all prototype state). */
