@@ -150,6 +150,18 @@ export interface FaqItemRow {
   updatedAt: ISODateTime;
   updatedBy: ID | null;
 }
+/** A comment on a news post (M2h.8). A deleted one keeps the row with an empty body. */
+export interface CommentRow {
+  id: ID;
+  postId: ID;
+  authorId: ID | null;
+  body: string;
+  createdAt: ISODateTime;
+  deletedAt: ISODateTime | null;
+  hiddenAt: ISODateTime | null;
+  hiddenBy: ID | null;
+  hiddenReason: HideReason | null;
+}
 /** `id` = the setting key (app.settings). */
 export interface SettingRow {
   id: string;
@@ -527,6 +539,7 @@ export interface DatabaseCollections {
   chatUsers: Record<ID, ChatUserRow>;
   faqItems: Record<ID, FaqItemRow>;
   appSettings: Record<string, SettingRow>;
+  comments: Record<ID, CommentRow>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -578,6 +591,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'chatUsers',
   'faqItems',
   'appSettings',
+  'comments',
 ];
 
 export interface SessionRecord {
@@ -696,6 +710,7 @@ export function emptyCollections(): DatabaseCollections {
     chatUsers: {},
     faqItems: {},
     appSettings: {},
+    comments: {},
   };
 }
 

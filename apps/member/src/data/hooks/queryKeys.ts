@@ -186,6 +186,13 @@ export const queryKeys = {
     all: [...root, 'tours'] as const,
     seen: () => [...root, 'tours', 'seen'] as const,
   },
+  comments: {
+    all: [...root, 'comments'] as const,
+    list: (subjectType: string, subjectId: string) =>
+      [...root, 'comments', 'list', subjectType, subjectId] as const,
+    counts: (subjectType: string, ids: readonly string[]) =>
+      [...root, 'comments', 'counts', subjectType, [...ids].sort().join(',')] as const,
+  },
   faq: {
     all: [...root, 'faq'] as const,
     list: () => [...root, 'faq', 'list'] as const,
