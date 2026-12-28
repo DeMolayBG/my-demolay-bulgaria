@@ -36,3 +36,4 @@ export * from './chapterSetup';
 export * from './chat';
 export * from './comments';
 export * from './faq';
+export * from './applications';

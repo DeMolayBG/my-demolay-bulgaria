@@ -786,6 +786,26 @@ Answers of the owner (`gio-atp`) in chat on 2026-12-28; open to correction by th
 2. **The Chapter Chairman is "Представител на Обителта" in Bulgarian** ("Chapter Chairman" in English). The chapters have no Advisory Council, and "Председател" is not the title they use. The office `chairman`, the role `ch_chairman`, the persona, the position `CH_CHAIRMAN` of the seeds and every Bulgarian sentence that names the Chairman use "Представител на Обителта" (its forms: "Представителя на Обителта", "Представителят на Обителта"). The Treasurer note says: a Treasurer under 18 works with the Представителя на Обителта or an advisor who keeps an eye on the accounts.
 3. **Counsel has confirmed that every member of the chapter may read the names in the ballot of approved minutes**, minors and rejected candidates included (M2e Q10, decision 10 of `docs/milestones/M2e.md`). The counsel flag on chapter-wide ballot reading is closed; nothing changes in the grants.
 
+## 2026-12-28: M2h applications, build choices (M2h.4, M2h.10, M2h.11)
+
+Choices made while building the membership applications; open to correction by the product owner.
+
+1. **The submit limits answer PT409 with the hint `rate_limited`, not PT429.** The hourly (5) and daily (30) limits per hashed client and the 200 open applications per chapter come from `service_application_submit`, which raises PT409 `applyDb.errors.rateLimited` / `chapterFull` the way `internal.rate_limit_hit` does elsewhere. The edge function passes the status and key through unchanged.
+2. **The form token is a POST action, not a GET.** `application-submit` takes `{action:'token'}` and `{action:'submit', …}` on one POST endpoint, like `signup`. The token is `<issued ms>.<HMAC>` with `CODE_HMAC_PEPPER`. A submit sooner than 20 seconds or later than 6 hours after the token, a forged token, or a filled honeypot all get the same 422 `applyDb.errors.formExpired`. The client IP reaches SQL only as an HMAC (`p_client_hash`). Nothing of the form is logged.
+3. **The purges run in the daily `dm-purge` job, not in new cron rows.** `public.service_purge_communication()` (20260101970370, service role only) calls `internal.messages_purge`, `internal.comments_purge` and `internal.applications_purge` and answers counts only. `functions/scheduled/jobs/purge.ts` runs it as a fourth, independent step. `supabase/ops/schedules.sql` is unchanged.
+4. **The ballot result is read, never typed.** `application_record_ballot` takes approved minutes of the same chapter and reads the candidate's `vote` row in `minutes_ballot` by the normalised name (Latin or Cyrillic, first-last or last-first, with or without the middle name). Without a matching row it refuses with `notInMinutes`. The detail page shows the result with the minutes it came from.
+5. **The mock has no fill-time check.** Its form token is a plain start time; it keeps the honeypot and every SQL rule and key. The 20-second check is the edge function's (Deno tests).
+6. **What the Chairman sees of the confidential part.** The Chairman sees whether the belief question is answered, the sponsors, the sponsor's lodge, the parents' status and the number of Masonic relatives. Only `person.restricted.read` opens the belief text and the relatives' names, and each read is audited (`application.restricted_viewed`, `full` true or false).
+7. **Comments on parents' posts are not wired:** M2g's `public.parent_posts` is not on main yet.
+
+## 2026-12-28: recorders read what they record, and the Offices page reads terms (coordinator, for the owner)
+
+Follow-ups to "2026-12-28: M2e owner follow-ups (owner)", decided by the coordinator; the owner has the final say.
+
+1. **Whoever may record an office at a chapter also reads its basis, its history and the 317.9 absence flags.** These are the office.record grant there, a recording capacity there (the MC, the Chairman, the Scribe, the SC or the JC, by role or by an open, started term), and the governance admins. The new migration `20260101940100_governance_recorder_reads` adds `internal.office_may_see_full`. It replaces `list_office_terms`, `chapter_officers` and `office_absence_flags` so that each uses this rule. The mock (`maySeeOfficeRecord`) matches it. The applied migrations 940040 and 940060 are not edited.
+2. **The Offices page offers Record and End from an open office term too, not only from a role**, as the server does. `useRecordSubject` takes the offices the user holds by a started, open term from the chapter's Offices panel data. The chapter's panel and its Record and End dialogs use it.
+3. Still with the owner, built as described in the entry above: the five recorders end elected offices without minutes, and the Chairman's view of an application's confidential part (see "2026-12-28: M2h applications, build choices", point 6).
+
 ## 2026-12-28: Owner follow-ups: welcome page, install guide, event kinds, engagement rules (owner)
 
 Decisions of the owner (`gio-atp`) in chat on 2026-12-28, built on branch `feature/owner-followups-1228`; the lines marked "Claude" are how the build reads them, open to correction by the product owner.

@@ -6,6 +6,48 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      application_restricted: {
+        Row: {
+          application_id: string;
+          belief_answer: string;
+          masonic_relatives: NonNullable<Json>;
+          parent1_status: string | null;
+          parent2_status: string | null;
+          sponsor_lodge: string | null;
+          sponsor_lodge_town: string | null;
+          sponsor_names: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          application_id: string;
+          belief_answer: string;
+          masonic_relatives?: NonNullable<Json>;
+          parent1_status?: string | null;
+          parent2_status?: string | null;
+          sponsor_lodge?: string | null;
+          sponsor_lodge_town?: string | null;
+          sponsor_names: string[];
+        };
+        Update: {
+          application_id?: string;
+          belief_answer?: string;
+          masonic_relatives?: NonNullable<Json>;
+          parent1_status?: string | null;
+          parent2_status?: string | null;
+          sponsor_lodge?: string | null;
+          sponsor_lodge_town?: string | null;
+          sponsor_names?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'application_restricted_application_id_fkey';
+            columns: ['application_id'];
+            isOneToOne: true;
+            referencedRelation: 'membership_applications';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       attendance: {
         Row: {
           event_chapter_id: string | null;
@@ -2555,6 +2597,178 @@ export type Database = {
             columns: ['chapter_id'];
             isOneToOne: false;
             referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      membership_applications: {
+        Row: {
+          address_line: string | null;
+          ballot_minutes_id: string | null;
+          ballot_result: string | null;
+          birth_date: string | null;
+          chapter_id: string;
+          city: string | null;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          email: string | null;
+          first_name_bg: string | null;
+          first_name_en: string | null;
+          first_reading_on: string | null;
+          how_heard: string | null;
+          id: string;
+          initiated_on: string | null;
+          interests: string | null;
+          interview_on: string | null;
+          last_name_bg: string | null;
+          last_name_en: string | null;
+          middle_name_en: string | null;
+          parent_consent: boolean;
+          parent1_email: string | null;
+          parent1_name: string | null;
+          parent1_phone: string | null;
+          parent1_relation: string | null;
+          parent2_email: string | null;
+          parent2_name: string | null;
+          parent2_phone: string | null;
+          parent2_relation: string | null;
+          person_id: string | null;
+          phone: string | null;
+          postal_code: string | null;
+          privacy_accepted_at: string;
+          purge_after: string | null;
+          reference: string;
+          school_grade: string | null;
+          school_name: string | null;
+          second_reading_on: string | null;
+          status: string;
+          submitted_by: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address_line?: string | null;
+          ballot_minutes_id?: string | null;
+          ballot_result?: string | null;
+          birth_date?: string | null;
+          chapter_id: string;
+          city?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          email?: string | null;
+          first_name_bg?: string | null;
+          first_name_en?: string | null;
+          first_reading_on?: string | null;
+          how_heard?: string | null;
+          id?: string;
+          initiated_on?: string | null;
+          interests?: string | null;
+          interview_on?: string | null;
+          last_name_bg?: string | null;
+          last_name_en?: string | null;
+          middle_name_en?: string | null;
+          parent_consent?: boolean;
+          parent1_email?: string | null;
+          parent1_name?: string | null;
+          parent1_phone?: string | null;
+          parent1_relation?: string | null;
+          parent2_email?: string | null;
+          parent2_name?: string | null;
+          parent2_phone?: string | null;
+          parent2_relation?: string | null;
+          person_id?: string | null;
+          phone?: string | null;
+          postal_code?: string | null;
+          privacy_accepted_at: string;
+          purge_after?: string | null;
+          reference: string;
+          school_grade?: string | null;
+          school_name?: string | null;
+          second_reading_on?: string | null;
+          status?: string;
+          submitted_by: string;
+          updated_at?: string;
+        };
+        Update: {
+          address_line?: string | null;
+          ballot_minutes_id?: string | null;
+          ballot_result?: string | null;
+          birth_date?: string | null;
+          chapter_id?: string;
+          city?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          email?: string | null;
+          first_name_bg?: string | null;
+          first_name_en?: string | null;
+          first_reading_on?: string | null;
+          how_heard?: string | null;
+          id?: string;
+          initiated_on?: string | null;
+          interests?: string | null;
+          interview_on?: string | null;
+          last_name_bg?: string | null;
+          last_name_en?: string | null;
+          middle_name_en?: string | null;
+          parent_consent?: boolean;
+          parent1_email?: string | null;
+          parent1_name?: string | null;
+          parent1_phone?: string | null;
+          parent1_relation?: string | null;
+          parent2_email?: string | null;
+          parent2_name?: string | null;
+          parent2_phone?: string | null;
+          parent2_relation?: string | null;
+          person_id?: string | null;
+          phone?: string | null;
+          postal_code?: string | null;
+          privacy_accepted_at?: string;
+          purge_after?: string | null;
+          reference?: string;
+          school_grade?: string | null;
+          school_name?: string | null;
+          second_reading_on?: string | null;
+          status?: string;
+          submitted_by?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'membership_applications_ballot_minutes_id_fkey';
+            columns: ['ballot_minutes_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_minutes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'membership_applications_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'membership_applications_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'membership_applications_decided_by_fkey';
+            columns: ['decided_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'membership_applications_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
             referencedColumns: ['id'];
           },
         ];
@@ -5529,6 +5743,28 @@ export type Database = {
         Args: { p_answers: Json; p_chapter: string; p_request_id?: string };
         Returns: Json;
       };
+      application_get: { Args: { p_id: string }; Returns: Json };
+      application_initiate: {
+        Args: { p_id: string; p_on: string; p_request_id?: string };
+        Returns: Json;
+      };
+      application_mark_ready: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      application_record_ballot: {
+        Args: { p_id: string; p_minutes_id: string; p_request_id?: string };
+        Returns: Json;
+      };
+      application_record_step: {
+        Args: { p_id: string; p_on: string; p_request_id?: string; p_step: string };
+        Returns: Json;
+      };
+      application_restricted_get: { Args: { p_id: string }; Returns: Json };
+      application_start_review: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      application_update: {
+        Args: { p_id: string; p_patch: Json; p_request_id?: string };
+        Returns: Json;
+      };
+      application_withdraw: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      applications_list: { Args: { p_chapter?: string; p_status?: string }; Returns: Json };
       approve_excuse: {
         Args: { p_attendance: string; p_note?: string; p_request_id?: string };
         Returns: Json;
@@ -6088,6 +6324,7 @@ export type Database = {
         Args: { p_body: string; p_conversation: string; p_request_id?: string };
         Returns: Json;
       };
+      service_application_submit: { Args: { p_client_hash: string; p_input: Json }; Returns: Json };
       service_bootstrap_first_admin: {
         Args: {
           p_first_name: string;
@@ -6148,6 +6385,7 @@ export type Database = {
         Returns: Json;
       };
       service_phone_verification: { Args: Record<PropertyKey, never>; Returns: boolean };
+      service_purge_communication: { Args: Record<PropertyKey, never>; Returns: Json };
       service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
       service_resource_import: {
         Args: { p: Json; p_actor: string; p_request_id?: string };

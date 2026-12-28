@@ -295,7 +295,16 @@
       "faqUpdated": "Edited a help center question",
       "faqDeleted": "Deleted a help center question",
       "faqReordered": "Reordered the help center questions",
-      "settingChanged": "Changed an application setting"
+      "settingChanged": "Changed an application setting",
+      "applicationSubmitted": "Received a membership application",
+      "applicationUpdated": "Corrected a membership application",
+      "applicationReviewStarted": "Started the review of an application",
+      "applicationStepRecorded": "Recorded a step of an application",
+      "applicationMarkedReady": "Marked an application ready for the ballot",
+      "applicationBallotRecorded": "Linked an application to the ballot in the minutes",
+      "applicationInitiated": "Initiated an applicant into the registry",
+      "applicationWithdrawn": "Withdrew a membership application",
+      "applicationRestrictedViewed": "Opened the confidential part of an application"
     }
   }
 }

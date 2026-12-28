@@ -33,6 +33,8 @@ function target(chapterId: ID | null) {
 export function recordSubjectOf(
   subject: Subject | null,
   chapterId: ID | null,
+  /** The offices the subject holds at the chapter by an open, started term (20260101940090). */
+  heldOffices: readonly OfficeCode[] = [],
 ): OfficeRecordSubject {
   if (!subject) {
     return {
@@ -53,7 +55,7 @@ export function recordSubjectOf(
               (r.scope.chapterIds ?? []).includes(chapterId),
           )
           .map((r) => r.role);
-  const capacities = capacitiesFromRoles(roles);
+  const capacities = capacitiesFromRoles(roles, chapterId === null ? [] : heldOffices);
   return {
     userId: subject.userId,
     // the SC and the JC record from their office, without the office.record grant (20260101940090)
@@ -191,4 +193,19 @@ export function checkLine(check: OfficeCheck | undefined): string | null {
   return check.allowed
     ? 'offices.record.allowed'
     : `offices.check.${check.reason ?? 'missing_permission'}`;
+}
+
+/**
+ * The offices the user holds by an open term in the chapter's Offices panel data (`chapter_officers`
+ * lists only open terms), started by today: their capacities record like the role does.
+ */
+export function heldOfficesOf(
+  officers: ChapterOfficers | undefined,
+  userId: ID | null | undefined,
+  today: string,
+): OfficeCode[] {
+  if (!officers || !userId) return [];
+  return officers.slots
+    .filter((slot) => slot.term?.holder.userId === userId && slot.term.startsOn <= today)
+    .map((slot) => slot.officeCode);
 }

@@ -30,7 +30,6 @@ import {
   candidateOf,
   capacitiesOf,
   holdsAtSystem,
-  isGovernanceAdmin,
   isSelf,
   officeTarget,
   officeToday,
@@ -40,6 +39,7 @@ import {
   projectOffice,
   termView,
   unprojectOffice,
+  maySeeOfficeRecord,
 } from '../services/governance';
 import { notifyUsers } from '../services/notify';
 
@@ -261,7 +261,7 @@ export function recordOfficeCore(subject: Subject, input: OfficeCoreInput): Reco
 }
 
 function seesHistory(subject: Subject, chapterId: ID | null): boolean {
-  return can(subject, 'office.record', officeTarget(chapterId)) || isGovernanceAdmin(subject);
+  return maySeeOfficeRecord(subject, chapterId);
 }
 
 function replay<T>(subject: Subject, requestId: string | undefined, run: () => T): T {

@@ -5,7 +5,6 @@ import type { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { useSubject } from '@/auth';
 import { FormErrorAlert, SelectField, TextareaField } from '@/components/common/FormFields';
 import { applyServerErrors } from '@/components/common/formErrors';
 import { ResponsiveDialog } from '@/components/common/ResponsiveDialog';
@@ -20,7 +19,8 @@ import { OFFICE_REASON_MAX, endOfficeSchema } from '@/domain/schemas/offices';
 import { OFFICE_END_REASONS, type OfficeTermView } from '@/domain/types/offices';
 import { useFormatters, useLocalized } from '@/i18n/public';
 
-import { approvedMinutes, recordSubjectOf } from './officesView';
+import { approvedMinutes } from './officesView';
+import { useRecordSubject } from './useRecordSubject';
 
 const FORM_ID = 'end-office-form';
 const resolver = zodResolver(endOfficeSchema);
@@ -31,8 +31,7 @@ export function EndOfficeDialog({ term, onClose }: { term: OfficeTermView; onClo
   const { t } = useTranslation();
   const { text } = useLocalized();
   const format = useFormatters();
-  const subject = useSubject();
-  const who = recordSubjectOf(subject, term.chapterId);
+  const who = useRecordSubject(term.chapterId);
   const office = t(`offices.names.${term.officeCode}`);
   // The Scribe ends an elected office only from minutes recording the resignation or vacancy.
   const office0 = officeDefinition(term.officeCode);

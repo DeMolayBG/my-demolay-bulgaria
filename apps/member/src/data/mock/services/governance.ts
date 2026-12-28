@@ -160,6 +160,18 @@ export function capacitiesOf(subject: Subject, chapterId: ID | null): OfficeReco
   return capacitiesFromRoles(subjectRolesAt(subject, chapterId), held);
 }
 
+/**
+ * `internal.office_may_see_full` (20260101940100): the basis, the history and the absence flags of a
+ * chapter's offices, to whoever may record there (the grant or a recording capacity) and the admins.
+ */
+export function maySeeOfficeRecord(subject: Subject, chapterId: ID | null): boolean {
+  return (
+    can(subject, 'office.record', officeTarget(chapterId)) ||
+    capacitiesOf(subject, chapterId).length > 0 ||
+    isGovernanceAdmin(subject)
+  );
+}
+
 /** Holds a subject the permission at system scope (`internal.holds_at_scope(..., 'system')`)? */
 export function holdsAtSystem(subject: Subject, permission: Parameters<typeof can>[1]): boolean {
   return effectivePermissions(subject).some(
