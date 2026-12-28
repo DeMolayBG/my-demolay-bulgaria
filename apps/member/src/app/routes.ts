@@ -75,7 +75,8 @@ export type FeatureOwner =
   | 'treasury'
   | 'receipts'
   | 'offices'
-  | 'minutes';
+  | 'minutes'
+  | 'points';
 
 type PageModule = { default: ComponentType };
 
@@ -259,6 +260,50 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/chapter/pages/ChapterOfficesPage'),
     skeleton: 'list',
     access: { routeId: 'chapterOffices' },
+  },
+  {
+    id: 'chapterPoints',
+    path: P.chapterPoints,
+    titleKey: 'shell.routes.chapterPoints',
+    section: 'chapter',
+    owner: 'points',
+    file: 'src/features/points/pages/ChapterPointsPage.tsx',
+    load: () => import('@/features/points/pages/ChapterPointsPage'),
+    skeleton: 'table',
+    access: { routeId: 'chapterPoints' },
+  },
+  {
+    id: 'chapterPointsManage',
+    path: P.chapterPointsManage,
+    titleKey: 'shell.routes.chapterPointsManage',
+    section: 'chapter',
+    owner: 'points',
+    file: 'src/features/points/pages/PointsManagePage.tsx',
+    load: () => import('@/features/points/pages/PointsManagePage'),
+    skeleton: 'list',
+    access: { routeId: 'chapterPointsManage' },
+  },
+  {
+    id: 'points',
+    path: P.points,
+    titleKey: 'shell.routes.points',
+    section: 'chapter',
+    owner: 'points',
+    file: 'src/features/points/pages/PersonPointsPage.tsx',
+    load: () => import('@/features/points/pages/PersonPointsPage'),
+    skeleton: 'detail',
+    access: { routeId: 'points' },
+  },
+  {
+    id: 'pointsPerson',
+    path: P.pointsPerson,
+    titleKey: 'shell.routes.points',
+    section: 'chapter',
+    owner: 'points',
+    file: 'src/features/points/pages/PersonPointsPage.tsx',
+    load: () => import('@/features/points/pages/PersonPointsPage'),
+    skeleton: 'detail',
+    access: { routeId: 'pointsPerson' },
   },
   {
     id: 'minutes',

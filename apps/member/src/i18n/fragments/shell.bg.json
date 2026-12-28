@@ -15,7 +15,10 @@
       "minutesNew": "Нов протокол",
       "minutesDetail": "Протокол",
       "apply": "Кандидатствай за членство",
-      "applicationDetail": "Кандидатура"
+      "applicationDetail": "Кандидатура",
+      "chapterPoints": "Точки на братята",
+      "chapterPointsManage": "Точки: офицери",
+      "points": "Точки"
     },
     "nav": {
       "profileAndSettings": "Профил и настройки",
