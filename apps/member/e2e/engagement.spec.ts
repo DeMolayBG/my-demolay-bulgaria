@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Engagement (M2j): the Chairman marks a chapter post important, asks for confirmation and adds a
