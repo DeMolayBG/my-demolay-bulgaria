@@ -23,9 +23,9 @@ import { useAckStatus, useExportAcks } from '@/data/hooks';
 import type { AckPerson, AnnouncementView } from '@/domain';
 import { toSofiaDateKey, useFormatters, useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
+import { downloadTextFile } from '@/lib/download';
 
 import { ackCsv } from '../lib/ackCsv';
-import { downloadCsv } from '../lib/download';
 
 const ALL = 'all';
 const NONE = 'none';
@@ -114,7 +114,11 @@ export function AckStatusPanel({ post }: { post: AnnouncementView }) {
         });
         const title = pick(post.translations).value?.title ?? post.id;
         const slug = title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40) || 'post';
-        downloadCsv(`confirmations-${slug}-${toSofiaDateKey(clock.now())}.csv`, csv);
+        downloadTextFile(
+          `confirmations-${slug}-${toSofiaDateKey(clock.now())}.csv`,
+          `\uFEFF${csv}`,
+          'text/csv',
+        );
         toast.success(t('ack.status.exported'));
       },
       onError: (caught) => {

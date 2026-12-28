@@ -1,0 +1,31 @@
+{
+  "guests": {
+    "editor": {
+      "label": "Гости на член",
+      "description": "Най-много гости, които един член може да доведе. Гостите заемат места в рамките на ограничението.",
+      "none": "Без гости",
+      "count_one": "{{count}} гост",
+      "count_other": "До {{count}} гости",
+      "saveFailed": "Събитието е запазено, но броят на гостите не е."
+    },
+    "reply": {
+      "stepper": "Гости, които идват с мен",
+      "fewer": "Един гост по-малко",
+      "more": "Още един гост",
+      "limit": "До {{count}} на член.",
+      "summary_one": "Идвам, плюс {{count}} гост",
+      "summary_other": "Идвам, плюс {{count}} гости",
+      "saved_one": "Водиш {{count}} гост.",
+      "saved_other": "Водиш {{count}} гости."
+    },
+    "totals": {
+      "line_one": "{{going}} идват, {{count}} гост: {{total}} места",
+      "line_other": "{{going}} идват, {{count}} гости: {{total}} места",
+      "ofCapacity": "Заети {{total}} от {{capacity}} места"
+    },
+    "attendance": {
+      "count_one": "+{{count}} гост",
+      "count_other": "+{{count}} гости"
+    }
+  }
+}

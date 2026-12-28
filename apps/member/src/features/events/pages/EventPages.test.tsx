@@ -91,6 +91,48 @@ describe('EventDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Maybe' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('lets a member going bring guests within the limit, and says so (M2j.4)', async () => {
+    const event = db.get('events', 'ev-ch1-meeting-next');
+    if (!event) throw new Error('seed event missing');
+    db.upsert('events', { ...event, guestsAllowed: 2 });
+    const { user } = renderDetail('ev-ch1-meeting-next');
+    const group = await screen.findByRole('group', { name: 'Guests coming with me' });
+    expect(within(group).getByRole('button', { name: 'One guest fewer' })).toBeDisabled();
+    await user.click(within(group).getByRole('button', { name: 'One guest more' }));
+    expect(await screen.findByText('You are bringing 1 guest.')).toBeInTheDocument();
+    await user.click(within(group).getByRole('button', { name: 'One guest more' }));
+    expect(await screen.findByText('Going, plus 2 guests')).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: 'One guest more' })).toBeDisabled();
+    const stored = db.find('rsvps', (r) => r.eventId === event.id && r.userId === MEMBER)[0];
+    expect(stored?.guests).toBe(2);
+  });
+
+  it('offers no guests on an event that allows none (M2j.4)', async () => {
+    renderDetail('ev-ch1-meeting-next');
+    await screen.findByRole('button', { name: 'Going' });
+    expect(screen.queryByRole('group', { name: 'Guests coming with me' })).not.toBeInTheDocument();
+  });
+
+  it('shows organisers going, guests and the places they take (M2j.4)', async () => {
+    const event = db.get('events', 'ev-ch1-meeting-next');
+    const mine = db.find(
+      'rsvps',
+      (r) => r.eventId === 'ev-ch1-meeting-next' && r.userId === MEMBER,
+    )[0];
+    if (!event || !mine) throw new Error('seed missing');
+    db.upsert('events', { ...event, guestsAllowed: 3 });
+    db.upsert('rsvps', { ...mine, guests: 2 });
+    const going = db.find('rsvps', (r) => r.eventId === event.id && r.status === 'going').length;
+    renderWithProviders(<EventDetailPage />, {
+      route: `/events/${event.id}`,
+      path: '/events/:eventId',
+      persona: 'chapter_chairman',
+    });
+    expect(
+      await screen.findByText(`${going} going, 2 guests: ${going + 2} places`),
+    ).toBeInTheDocument();
+  });
+
   it('lists who is coming when the event shares participants', async () => {
     renderDetail('ev-ch1-meeting-next');
     expect(
