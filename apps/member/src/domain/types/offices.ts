@@ -52,8 +52,20 @@ export type OfficeLevel = (typeof OFFICE_LEVELS)[number];
 export const OFFICE_AGE_RULES = ['active_member', 'adult_or_advisor', 'any_member'] as const;
 export type OfficeAgeRule = (typeof OFFICE_AGE_RULES)[number];
 
-/** The capacities that may record an office (`app.offices.recorded_by`). */
-export const OFFICE_RECORDERS = ['scribe_from_minutes', 'mc', 'chairman', 'sysadmin'] as const;
+/**
+ * The capacities that may record an office (`app.offices.recorded_by`): the Scribe from approved
+ * minutes, the five chapter recorders (owner, 2026-12-28: the MC, the Chapter Chairman, the Scribe,
+ * the SC and the JC) and the sysadmin.
+ */
+export const OFFICE_RECORDERS = [
+  'scribe_from_minutes',
+  'mc',
+  'chairman',
+  'scribe',
+  'sc',
+  'jc',
+  'sysadmin',
+] as const;
 export type OfficeRecorder = (typeof OFFICE_RECORDERS)[number];
 
 export interface OfficeDefinition {

@@ -21,8 +21,16 @@ import {
  */
 
 // Owner, 2026-12-28 (20260101940090): the MC and the Chairman record every chapter office.
-const ELECTED: readonly OfficeRecorder[] = ['scribe_from_minutes', 'mc', 'chairman', 'sysadmin'];
-const BY_LEADERS: readonly OfficeRecorder[] = ['mc', 'chairman', 'sysadmin'];
+const ELECTED: readonly OfficeRecorder[] = [
+  'scribe_from_minutes',
+  'mc',
+  'chairman',
+  'scribe',
+  'sc',
+  'jc',
+  'sysadmin',
+];
+const BY_LEADERS: readonly OfficeRecorder[] = ['mc', 'chairman', 'scribe', 'sc', 'jc', 'sysadmin'];
 const BY_SYSADMIN: readonly OfficeRecorder[] = ['sysadmin'];
 
 function chapterOffice(
@@ -270,11 +278,21 @@ export function officePersonOk(
   return null;
 }
 
-/** The capacities a set of open roles at the chapter gives (`internal.office_capacities`). */
-export function capacitiesFromRoles(roles: readonly Role[]): OfficeRecorder[] {
+/**
+ * The capacities that open roles and open office terms at the chapter give
+ * (`internal.office_capacities`, 20260101940090): the MC, the Chairman, the Scribe (also from
+ * minutes), the SC and the JC.
+ */
+export function capacitiesFromRoles(
+  roles: readonly Role[],
+  heldOffices: readonly OfficeCode[] = [],
+): OfficeRecorder[] {
   const caps: OfficeRecorder[] = [];
-  if (roles.includes('ch_mc')) caps.push('mc');
+  if (roles.includes('ch_mc') || heldOffices.includes('mc')) caps.push('mc');
   if (roles.includes('ch_chairman')) caps.push('chairman');
-  if (roles.includes('ch_sec')) caps.push('scribe_from_minutes');
+  if (roles.includes('ch_sec') || heldOffices.includes('scribe'))
+    caps.push('scribe_from_minutes', 'scribe');
+  if (roles.includes('ch_sc') || heldOffices.includes('sc')) caps.push('sc');
+  if (roles.includes('ch_jc') || heldOffices.includes('jc')) caps.push('jc');
   return caps;
 }

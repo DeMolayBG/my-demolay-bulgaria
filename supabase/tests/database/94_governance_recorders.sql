@@ -1,8 +1,9 @@
--- Chapter governance, owner follow-up of 2026-12-28 (20260101940090): the Chapter Chairman and the Master Councilor
--- record every chapter office from approved minutes, the decision kind following the office (elected for the MC, SC
--- and JC, appointed otherwise), and end any chapter office. Fictional subjects only; everything rolls back.
+-- Chapter governance, owner follow-up of 2026-12-28 (20260101940090): the Chapter Chairman, the Master Councilor, the
+-- Scribe, the Senior Councilor and the Junior Councilor record every chapter office from approved minutes, from their
+-- role or their open office term, the decision kind following the office (elected for the MC, SC and JC, appointed
+-- otherwise), and end any chapter office. Fictional subjects only; everything rolls back.
 begin;
-select plan(9);
+select plan(16);
 
 select tests.set_now('2026-12-24 10:00:00+00');
 
@@ -45,10 +46,16 @@ alter table public.members disable trigger require_audit;
 alter table public.member_private disable trigger require_audit;
 alter table public.chapter_minutes disable trigger require_audit;
 alter table public.minutes_office_decisions disable trigger require_audit;
+alter table public.role_assignments disable trigger require_audit;
 
 select pg_temp.mk('r-act1', 'active', '2010-03-03');
 select pg_temp.mk('r-act2', 'active', '2009-04-04');
 select pg_temp.mk('r-adult', 'advisor', '1980-06-06');
+select pg_temp.mk('r-act3', 'active', '2008-05-05');
+select pg_temp.mk('r-act4', 'active', '2008-07-07');
+select pg_temp.mk('r-jc', 'active', '2009-08-08');
+insert into public.role_assignments (user_id, role, scope_level, chapter_ids, source)
+values (tests.uid('r-jc'), 'ch_jc', 'chapter', array['c0a00000-0000-4000-8000-000000000001'::uuid], 'manual');
 
 insert into public.chapter_minutes (id, chapter_id, number, year, meeting_date, drafted_by, status, approved_by, approved_at) values
   (tests.uid('rm-ok'), 'c0a00000-0000-4000-8000-000000000001', 77, 2026, '2026-11-25', tests.uid('u-officer'), 'approved', tests.uid('u-s01'), now());
@@ -56,21 +63,38 @@ insert into public.minutes_office_decisions (minutes_id, office_code, person_id,
   (tests.uid('rm-ok'), 'sc', null, tests.uid('r-act1'), 'elected'),
   (tests.uid('rm-ok'), 'jc', null, tests.uid('r-act2'), 'appointed'),
   (tests.uid('rm-ok'), 'orator', null, tests.uid('r-act2'), 'appointed'),
-  (tests.uid('rm-ok'), 'scribe', null, tests.uid('r-adult'), 'appointed');
+  (tests.uid('rm-ok'), 'scribe', null, tests.uid('r-adult'), 'appointed'),
+  (tests.uid('rm-ok'), 'chaplain', null, tests.uid('r-act3'), 'appointed'),
+  (tests.uid('rm-ok'), 'marshal', null, tests.uid('r-act4'), 'appointed');
 
-select is(pg_temp.why('u-officer', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'office_not_recordable',
-  'the Scribe still records elected offices only');
+select is((select recorded_by from app.offices where code = 'orator'), array['mc', 'chairman', 'scribe', 'sc', 'jc', 'sysadmin'],
+  'the five chapter recorders and the sysadmin record an appointed office');
 select is(pg_temp.why('u-advisor', pg_temp.rec('sc', tests.uid('r-act1'), tests.uid('rm-ok'))), 'ok',
   'the Chairman records an elected Senior Councilor from approved minutes');
 select is(pg_temp.why('u-s01', pg_temp.rec('jc', tests.uid('r-act2'), tests.uid('rm-ok'))), 'minutes_required',
   'an elected office needs an election in the minutes, not an appointment');
-select is(pg_temp.why('u-advisor', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'ok',
-  'the Chairman appoints the Orator from approved minutes');
+select is(pg_temp.why('r-act1', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'ok',
+  'the Senior Councilor records from the open term, without the role');
+select is(pg_temp.why('u-officer', pg_temp.rec('chaplain', tests.uid('r-act3'), tests.uid('rm-ok'))), 'ok',
+  'the Scribe appoints the Chaplain from approved minutes');
+select is(pg_temp.why('r-jc', pg_temp.rec('marshal', tests.uid('r-act4'), tests.uid('rm-ok'))), 'ok',
+  'the Junior Councilor records from the role');
+select is(pg_temp.why('r-act2', pg_temp.rec('marshal', tests.uid('r-act4'), tests.uid('rm-ok'))), 'missing_permission',
+  'the Orator records nothing');
 select is(pg_temp.why('u-s01', pg_temp.rec('scribe', tests.uid('r-adult'), tests.uid('rm-ok'))), 'ok',
   'the MC records the Scribe from approved minutes');
 select is((select source from public.role_assignments where user_id = tests.uid('r-adult') and role = 'ch_sec' and ended_at is null),
   'office', 'the Scribe term projects ch_sec');
 
+select is(pg_temp.why('r-jc', format('select public.end_office(%L::uuid, ''resigned'')',
+  (select id from public.office_terms where office_code = 'orator' and user_id = tests.uid('r-act2') and closed_on is null))), 'ok',
+  'the Junior Councilor ends the Orator');
+select is(pg_temp.why('r-act1', format('select public.end_office(%L::uuid, ''resigned'')',
+  (select id from public.office_terms where office_code = 'chaplain' and user_id = tests.uid('r-act3') and closed_on is null))), 'ok',
+  'the Senior Councilor ends the Chaplain from the open term');
+select is(pg_temp.why('u-officer', format('select public.end_office(%L::uuid, ''resigned'')',
+  (select id from public.office_terms where office_code = 'marshal' and user_id = tests.uid('r-act4') and closed_on is null))), 'ok',
+  'the Scribe ends the Marshal');
 select is(pg_temp.why('u-s01', format('select public.end_office(%L::uuid, ''resigned'')',
   (select id from public.office_terms where office_code = 'scribe' and user_id = tests.uid('r-adult') and closed_on is null))), 'ok',
   'the MC ends the Scribe');
@@ -79,6 +103,8 @@ select is(pg_temp.why('u-advisor', format('select public.end_office(%L::uuid, ''
   'the Chairman ends an elected office without minutes');
 select is((select count(*)::int from public.role_assignments where user_id = tests.uid('r-adult') and role = 'ch_sec' and ended_at is null), 0,
   'ending the Scribe ends ch_sec');
+select is(pg_temp.why('r-act1', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'missing_permission',
+  'the right ends with the term');
 
 select * from finish();
 rollback;

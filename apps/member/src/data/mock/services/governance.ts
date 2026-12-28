@@ -146,7 +146,18 @@ function subjectRolesAt(subject: Subject, chapterId: ID): Role[] {
 /** `internal.office_capacities`: mc, chairman, scribe_from_minutes. */
 export function capacitiesOf(subject: Subject, chapterId: ID | null): OfficeRecorder[] {
   if (chapterId === null || subject.accountStatus !== 'active') return [];
-  return capacitiesFromRoles(subjectRolesAt(subject, chapterId));
+  const today = officeToday();
+  const held = db
+    .find(
+      'officeTerms',
+      (t) =>
+        t.userId === subject.userId &&
+        t.chapterId === chapterId &&
+        t.closedOn === null &&
+        t.startsOn <= today,
+    )
+    .map((t) => t.officeCode);
+  return capacitiesFromRoles(subjectRolesAt(subject, chapterId), held);
 }
 
 /** Holds a subject the permission at system scope (`internal.holds_at_scope(..., 'system')`)? */

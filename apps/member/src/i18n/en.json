@@ -428,15 +428,15 @@
     },
     "ch_sc": {
       "name": "Senior Councillor",
-      "description": "Drafts chapter posts and submits them for approval."
+      "description": "Drafts chapter posts, submits them for approval and records the chapter's officers."
     },
     "ch_jc": {
       "name": "Junior Councillor",
-      "description": "Drafts chapter posts and submits them for approval."
+      "description": "Drafts chapter posts, submits them for approval and records the chapter's officers."
     },
     "ch_sec": {
       "name": "Chapter Scribe",
-      "description": "Submits posts for approval, drafts the meeting minutes, uploads minutes, keeps attendance, manages the roster and records election results."
+      "description": "Submits posts for approval, drafts the meeting minutes, uploads minutes, keeps attendance, manages the roster and records the chapter's officers."
     },
     "ch_treas": {
       "name": "Chapter Treasurer",

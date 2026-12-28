@@ -47,10 +47,11 @@ function sqlCatalogue() {
 }
 
 describe('office catalogue: TypeScript and SQL hold the same literal list', () => {
-  it('widens every chapter office to the MC and the Chairman, and only those', () => {
+  it('widens every chapter office to the five chapter recorders', () => {
     const widened = sqlRecorders();
     expect(widened.size).toBe(23);
-    for (const [, by] of widened) expect(by).toEqual(expect.arrayContaining(['mc', 'chairman']));
+    for (const [, by] of widened)
+      expect(by).toEqual(expect.arrayContaining(['mc', 'chairman', 'scribe', 'sc', 'jc']));
   });
 
   it('matches row for row', () => {

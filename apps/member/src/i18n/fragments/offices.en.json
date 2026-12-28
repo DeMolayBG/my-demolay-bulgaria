@@ -48,7 +48,7 @@
     "givesAccess": "Gives access",
     "termRange": "{{from}} to {{to}}",
     "noAccount": "No account yet. Access starts when they sign in.",
-    "treasurerNote": "A Treasurer under 18 works with the Chairman or an advisor who keeps an eye on the accounts.",
+    "treasurerNote": "A Treasurer under 18 works with the Chapter Chairman or an advisor who keeps an eye on the accounts.",
     "national": {
       "title": "National office",
       "description": "The National Master Councillor serves for one year. Only the system administrator records this office."
