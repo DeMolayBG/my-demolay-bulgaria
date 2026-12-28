@@ -1476,6 +1476,7 @@ export type Database = {
           id: string;
           image_path: string | null;
           import_key: string | null;
+          imported_at: string | null;
           location_name_bg: string;
           location_name_en: string;
           location_url: string | null;
@@ -1489,6 +1490,7 @@ export type Database = {
           registration_deadline: string | null;
           revision: number;
           scope: string;
+          source_hash: string | null;
           starts_at: string;
           status: string;
           summary_bg: string;
@@ -1517,6 +1519,7 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           import_key?: string | null;
+          imported_at?: string | null;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -1530,6 +1533,7 @@ export type Database = {
           registration_deadline?: string | null;
           revision?: number;
           scope: string;
+          source_hash?: string | null;
           starts_at: string;
           status?: string;
           summary_bg?: string;
@@ -1557,6 +1561,7 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           import_key?: string | null;
+          imported_at?: string | null;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -1570,6 +1575,7 @@ export type Database = {
           registration_deadline?: string | null;
           revision?: number;
           scope?: string;
+          source_hash?: string | null;
           starts_at?: string;
           status?: string;
           summary_bg?: string;
@@ -5407,6 +5413,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      service_calendar_import: { Args: { p_actor: string; p_rows: Json }; Returns: Json };
       service_chapter_create: {
         Args: { p_actor: string; p_code: string; p_input: Json; p_request_id?: string };
         Returns: Json;

@@ -288,6 +288,7 @@
       "chatMessageUnhidden": "Showed a group message again",
       "chatMemberMuted": "Muted a member in a group",
       "chatMemberUnmuted": "Lifted a mute in a group",
+      "calendarImported": "Imported the event calendar",
       "commentHidden": "Hid a comment",
       "commentUnhidden": "Showed a comment again",
       "faqCreated": "Added a help center question",
