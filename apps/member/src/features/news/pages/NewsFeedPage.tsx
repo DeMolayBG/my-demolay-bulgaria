@@ -14,7 +14,7 @@ import { SegmentedFilter } from '@/components/common/SegmentedFilter';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useFeed } from '@/data/hooks';
+import { useCommentCounts, useFeed } from '@/data/hooks';
 import { ANNOUNCEMENT_FEEDS, type AnnouncementFeed } from '@/domain';
 import { paths } from '@/lib/routes';
 
@@ -54,6 +54,10 @@ export default function NewsFeedPage() {
 
   const query = useFeed({ feed, search: search || undefined, unreadOnly });
   const posts = query.data ?? [];
+  const counts = useCommentCounts(
+    'post',
+    posts.slice(0, 50).map((post) => post.id),
+  );
   const filtered = feed !== 'all' || search !== '' || unreadOnly;
 
   const clearFilters = () => setParams(new URLSearchParams(), { replace: true });
@@ -154,7 +158,7 @@ export default function NewsFeedPage() {
           <ul className="flex flex-col gap-3" aria-label={t('nav.news')}>
             {posts.map((post) => (
               <li key={post.id}>
-                <PostCard post={post} />
+                <PostCard post={post} commentCount={counts.data?.[post.id]} />
               </li>
             ))}
           </ul>

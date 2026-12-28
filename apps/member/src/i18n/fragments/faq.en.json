@@ -1,0 +1,56 @@
+{
+  "faq": {
+    "title": "Help center",
+    "description": "Answers to the questions we hear most often.",
+    "search": "Search the questions",
+    "searchPlaceholder": "For example: password",
+    "results_one": "{{count}} question",
+    "results_other": "{{count}} questions",
+    "none": "No question matches. Try another word, or raise a ticket below.",
+    "listLabel": "Questions and answers",
+    "notFound": "Didn't find your answer?",
+    "raiseTicket": "Raise a ticket",
+    "manage": "Manage the help center",
+    "editor": {
+      "title": "Manage the help center",
+      "description": "Questions in both languages, in the order members see them. Every change is recorded in the audit log.",
+      "back": "Back to the help center",
+      "add": "Add a question",
+      "listLabel": "All questions",
+      "published": "Published",
+      "unpublished": "Not published",
+      "publishedToggle": "Show \"{{question}}\" to members",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete this question?",
+      "deleteDescription": "\"{{question}}\" is removed in both languages. This can't be undone.",
+      "deleted": "Question deleted.",
+      "moved": "Order saved.",
+      "full": "The help center holds at most {{max}} questions.",
+      "count": "{{count}} of {{max}} questions",
+      "token": "Write {support_email} where the support address should appear."
+    },
+    "dialog": {
+      "createTitle": "Add a question",
+      "editTitle": "Edit the question",
+      "description": "Both languages are required.",
+      "questionBg": "Question in Bulgarian",
+      "questionEn": "Question in English",
+      "answerBg": "Answer in Bulgarian",
+      "answerEn": "Answer in English",
+      "counter": "{{count}} of {{max}} characters",
+      "published": "Published",
+      "publishedHint": "Members see published questions only.",
+      "save": "Save the question",
+      "saved": "Question saved."
+    },
+    "email": {
+      "label": "Support e-mail",
+      "description": "Shown in the answers as the address to write to. Leave it empty to leave it out.",
+      "save": "Save the address",
+      "saved": "Support address saved."
+    }
+  }
+}

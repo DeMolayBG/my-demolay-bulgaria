@@ -186,6 +186,29 @@ export const queryKeys = {
     all: [...root, 'tours'] as const,
     seen: () => [...root, 'tours', 'seen'] as const,
   },
+  comments: {
+    all: [...root, 'comments'] as const,
+    list: (subjectType: string, subjectId: string) =>
+      [...root, 'comments', 'list', subjectType, subjectId] as const,
+    counts: (subjectType: string, ids: readonly string[]) =>
+      [...root, 'comments', 'counts', subjectType, [...ids].sort().join(',')] as const,
+  },
+  faq: {
+    all: [...root, 'faq'] as const,
+    list: () => [...root, 'faq', 'list'] as const,
+    listAll: () => [...root, 'faq', 'all'] as const,
+    supportEmail: () => [...root, 'faq', 'supportEmail'] as const,
+  },
+  chat: {
+    all: [...root, 'chat'] as const,
+    state: () => [...root, 'chat', 'state'] as const,
+    list: () => [...root, 'chat', 'list'] as const,
+    thread: (conversationId: string) => [...root, 'chat', 'thread', conversationId] as const,
+    members: (conversationId: string) => [...root, 'chat', 'members', conversationId] as const,
+    blocks: () => [...root, 'chat', 'blocks'] as const,
+    people: (query: string) => [...root, 'chat', 'people', query] as const,
+    reports: (status: string) => [...root, 'chat', 'reports', status] as const,
+  },
 } as const;
 
 export type QueryDomain = Exclude<keyof typeof queryKeys, 'all'>;

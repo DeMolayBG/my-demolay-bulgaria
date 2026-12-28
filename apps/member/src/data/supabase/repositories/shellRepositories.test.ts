@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 24 repositories', () => {
+describe('all 27 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 24 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(187);
+    expect(count).toBe(220);
   });
 
   const implemented = new Set([
@@ -267,6 +267,41 @@ describe('all 24 repositories', () => {
     'tours.seen',
     'tours.markSeen',
     'tours.reset',
+    // M2h.6/.7: messages and the reports queue on band 97
+    // M2h.9: the help center on band 97
+    'faq.list',
+    'faq.listAll',
+    'faq.upsert',
+    'faq.remove',
+    'faq.reorder',
+    'faq.supportEmail',
+    'faq.setSupportEmail',
+    'comments.list',
+    'comments.counts',
+    'comments.add',
+    'comments.remove',
+    'comments.hide',
+    'comments.unhide',
+    'chat.state',
+    'chat.ackNotice',
+    'chat.list',
+    'chat.get',
+    'chat.markRead',
+    'chat.startDirect',
+    'chat.send',
+    'chat.searchPeople',
+    'chat.block',
+    'chat.unblock',
+    'chat.blocks',
+    'chat.report',
+    'chat.groupMembers',
+    'chat.hide',
+    'chat.unhide',
+    'chat.mute',
+    'chat.unmute',
+    'chat.reports',
+    'chat.readReported',
+    'chat.closeReport',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

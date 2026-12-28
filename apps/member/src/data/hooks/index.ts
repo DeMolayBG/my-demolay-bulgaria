@@ -30,3 +30,6 @@ export * from './claims';
 export * from './minors';
 export * from './legal';
 export * from './tours';
+export * from './chat';
+export * from './comments';
+export * from './faq';

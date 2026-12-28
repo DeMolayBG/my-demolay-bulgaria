@@ -1,0 +1,23 @@
+{
+  "commentsDb": {
+    "errors": {
+      "notReadable": "You can't read this post, so you can't see or write comments on it.",
+      "postNotPublished": "Comments open once the post is published.",
+      "invalidBody": "A comment is 1 to 1000 characters of plain text.",
+      "invalidInput": "Check the highlighted fields.",
+      "rateLimited": "You are commenting too fast. Wait a few minutes and try again.",
+      "forbidden": "You can't do this here.",
+      "notFound": "This comment does not exist or you can't open it."
+    },
+    "notifications": {
+      "newComment": {
+        "title": "New comment on your post",
+        "body": "Someone commented on your post. Open it to read the comment."
+      },
+      "commentHidden": {
+        "title": "A moderator hid your comment",
+        "body": "One of your comments was hidden by a moderator."
+      }
+    }
+  }
+}

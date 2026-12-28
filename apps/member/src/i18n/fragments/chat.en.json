@@ -1,0 +1,164 @@
+{
+  "chat": {
+    "description": "Private messages, your chapter's group and the national group.",
+    "newMessage": "New message",
+    "you": "You",
+    "formerMember": "Former member",
+    "nationalGroup": "All DeMolay Bulgaria",
+    "chapterGroup": "Chapter: {{name}}",
+    "list": {
+      "label": "Conversations",
+      "filter": "Show conversations",
+      "all": "All",
+      "people": "People",
+      "groups": "Groups",
+      "unread_one": "{{count}} unread",
+      "unread_other": "{{count}} unread",
+      "noMessages": "No messages yet",
+      "youPrefix": "You: {{text}}",
+      "emptyTitle": "No messages yet",
+      "emptyDescription": "Start with a brother from your chapter or an advisor.",
+      "emptyFilterTitle": "Nothing to show here",
+      "emptyFilterDescription": "Choose \"All\" to see every conversation."
+    },
+    "thread": {
+      "back": "Back to conversations",
+      "messages": "Messages",
+      "loadOlder": "Show older messages",
+      "newMessages": "New messages",
+      "announce_one": "{{count}} new message",
+      "announce_other": "{{count}} new messages",
+      "empty": "No messages yet. Say hello.",
+      "selectTitle": "Choose a conversation",
+      "selectDescription": "Your conversations open here.",
+      "hidden": "Hidden by a moderator",
+      "hiddenOwn": "Hidden by a moderator. Only you and the moderators see the text.",
+      "hiddenModerator": "Hidden: {{reason}}",
+      "report": "Report",
+      "reportPerson": "Report the conversation with {{name}}",
+      "reportGroup": "Report this group conversation",
+      "reported": "Reported. Thank you. The system administrators will look into it.",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blockedByMe": "You blocked this person. Neither of you can write here.",
+      "mutedUntil": "A moderator has muted you in this group until {{until}}.",
+      "mutedNow": "A moderator has muted you in this group.",
+      "whoIsHere": "Who is here",
+      "moreActions": "More actions",
+      "notFoundTitle": "Conversation not found",
+      "notFoundDescription": "It does not exist or you can't open it."
+    },
+    "composer": {
+      "label": "Your message",
+      "placeholder": "Write a message",
+      "counter": "{{count}} of {{max}} characters",
+      "plainText": "Plain text only. Links that start with https:// open in a new tab.",
+      "enterHint": "Enter sends; Shift and Enter start a new line.",
+      "send": "Send",
+      "needsNotice": "Read the safe messaging notice before you write.",
+      "openNotice": "Read the notice"
+    },
+    "notice": {
+      "title": "Safe messaging",
+      "private": "Messages are private between you and the other person.",
+      "report": "Anyone in a conversation can report it. A system administrator can read a private conversation only after it has been reported, and every such reading is recorded.",
+      "parents": "Parents do not see their children's messages.",
+      "retention": "Messages are kept for 48 months and then deleted.",
+      "kind": "Be kind. No one may ask you to keep a secret; if someone does, report the conversation.",
+      "accept": "I understand",
+      "later": "Not now"
+    },
+    "newDialog": {
+      "title": "New message",
+      "description": "Find someone you may write to.",
+      "search": "Name",
+      "hint": "Type at least two letters of the name.",
+      "parentHint": "You can write to the advisors of your child's chapter.",
+      "results_one": "{{count}} person found",
+      "results_other": "{{count}} people found",
+      "none": "Nobody found whom you can write to.",
+      "write": "Write to {{name}}"
+    },
+    "report": {
+      "title": "Report this conversation",
+      "titleMessage": "Report this message",
+      "description": "The system administrators are notified. They may read this conversation to look into it.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "reasons": {
+        "abuse": "Insults or threats",
+        "harassment": "Harassment or bullying",
+        "inappropriate_adult": "An adult behaving inappropriately",
+        "spam": "Spam or advertising",
+        "personal_data": "Someone's personal details shared",
+        "other": "Something else"
+      },
+      "note": "Note (optional)",
+      "noteHint": "Do not repeat the message or anyone's name. {{count}} of {{max}} characters.",
+      "submit": "Report",
+      "done": "Reported. Thank you."
+    },
+    "block": {
+      "title": "Block {{name}}?",
+      "description": "Neither of you will be able to write in this conversation. {{name}} is not told. You can still report the conversation.",
+      "confirm": "Block",
+      "done": "Blocked.",
+      "unblocked": "Unblocked."
+    },
+    "group": {
+      "title": "Who is here",
+      "description": "Members, advisors and the Chairman of this group.",
+      "roles": {
+        "member": "Member",
+        "advisor": "Advisor",
+        "chairman": "Chairman"
+      },
+      "mutedUntil": "Muted until {{until}}",
+      "mute": "Mute {{name}}",
+      "unmute": "Unmute {{name}}",
+      "unmuteShort": "Unmute",
+      "unmuted": "Mute lifted.",
+      "empty": "Nobody is in this group yet."
+    },
+    "moderate": {
+      "menu": "Actions for the message from {{name}}",
+      "hide": "Hide",
+      "unhide": "Show again",
+      "reportMessage": "Report this message",
+      "hideTitle": "Hide this message",
+      "hideDescription": "Members will see \"Hidden by a moderator\". The sender is told without the text. The action is recorded in the audit log.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "reasons": {
+        "abuse": "Insults or threats",
+        "harassment": "Harassment or bullying",
+        "spam": "Spam or advertising",
+        "personal_data": "Personal details",
+        "other": "Something else"
+      },
+      "hidden": "Message hidden.",
+      "unhidden": "Message shown again."
+    },
+    "mute": {
+      "title": "Mute {{name}}",
+      "description": "{{name}} can read the group but can't write until the time runs out. The person is told the end time only. The action is recorded in the audit log.",
+      "length": "For how long",
+      "lengths": {
+        "1": "1 hour",
+        "24": "1 day",
+        "168": "7 days",
+        "720": "30 days"
+      },
+      "reason": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "reasons": {
+        "abuse": "Insults or threats",
+        "harassment": "Harassment or bullying",
+        "spam": "Spam or advertising",
+        "other": "Something else"
+      },
+      "confirm": "Mute",
+      "done": "Muted until {{until}}."
+    }
+  }
+}

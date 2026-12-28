@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "list_faq",
+      "persona": "u-member",
+      "sql": "select public.list_faq()",
+      "contract": "help",
+      "schema": "faqListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "faq_list_all",
+      "persona": "u-admin",
+      "sql": "select public.faq_list_all()",
+      "contract": "help",
+      "schema": "faqListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_support_email",
+      "persona": "u-member",
+      "sql": "select to_jsonb(public.get_support_email())",
+      "contract": "help",
+      "schema": "supportEmailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "faq_upsert",
+      "persona": "u-admin",
+      "sql": "select public.faq_upsert(null, '{\"questionBg\":\"Въпрос?\",\"questionEn\":\"Question?\",\"answerBg\":\"Отговор.\",\"answerEn\":\"Answer.\"}')",
+      "contract": "help",
+      "schema": "faqItemSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "set_setting",
+      "persona": "u-admin",
+      "sql": "select public.set_setting('support_email', 'help@example.org')",
+      "contract": "help",
+      "schema": "settingResultSchema"
+    }
+  ]
+}

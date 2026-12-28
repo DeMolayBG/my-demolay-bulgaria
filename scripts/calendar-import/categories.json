@@ -1,0 +1,57 @@
+{
+  "ceremony": [
+    "церемон",
+    "посвещ",
+    "инициац",
+    "встъпване",
+    "инсталац",
+    "ceremon",
+    "initiat",
+    "installation"
+  ],
+  "service": [
+    "благотвор",
+    "доброволч",
+    "дарител",
+    "кампания за",
+    "почистване",
+    "service project",
+    "volunteer",
+    "charity"
+  ],
+  "social": [
+    "парти",
+    "празник",
+    "вечеря",
+    "коледа",
+    "бал",
+    "среща с родители",
+    "party",
+    "social",
+    "dinner",
+    "celebration"
+  ],
+  "education": [
+    "обучение",
+    "семинар",
+    "лекция",
+    "уъркшоп",
+    "работилница",
+    "education",
+    "workshop",
+    "training",
+    "lecture"
+  ],
+  "sports": ["спорт", "турнир", "футбол", "поход", "туризъм", "sport", "tournament", "hike"],
+  "conference": ["конференц", "конгрес", "асамблея", "conference", "congress", "assembly"],
+  "fundraiser": [
+    "набиране на средства",
+    "базар",
+    "търг",
+    "fundraiser",
+    "fundraising",
+    "bazaar",
+    "auction"
+  ],
+  "meeting": ["заседание", "събрание", "среща на обител", "meeting"]
+}

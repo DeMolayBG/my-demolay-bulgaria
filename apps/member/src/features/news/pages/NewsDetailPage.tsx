@@ -15,6 +15,7 @@ import { useMarkPostRead, usePost, useRelatedPosts } from '@/data/hooks';
 import type { AnnouncementView } from '@/domain';
 import { useFormatters, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
+import { CommentSection } from '@/features/comments/components/CommentSection';
 
 import { PostCard } from '../components/PostCard';
 import { PostPhotos } from '../components/PostPhotos';
@@ -151,6 +152,9 @@ export default function NewsDetailPage() {
         </article>
         <Attachments post={post} />
         <RelatedPosts postId={post.id} />
+        {post.status === 'published' ? (
+          <CommentSection subjectType="post" subjectId={post.id} />
+        ) : null}
       </PageStack>
     </>
   );

@@ -397,6 +397,102 @@ export type Database = {
         };
         Relationships: [];
       };
+      chat_users: {
+        Row: {
+          notice_ack_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          notice_ack_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          notice_ack_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chat_users_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      comments: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          created_at: string;
+          deleted_at: string | null;
+          hidden_at: string | null;
+          hidden_by: string | null;
+          hidden_reason: string | null;
+          id: string;
+          parent_post_id: string | null;
+          post_id: string | null;
+          request_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: string;
+          parent_post_id?: string | null;
+          post_id?: string | null;
+          request_id?: string | null;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: string;
+          parent_post_id?: string | null;
+          post_id?: string | null;
+          request_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'comments_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'comments_hidden_by_fkey';
+            columns: ['hidden_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'comments_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'comments_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       consent_documents: {
         Row: {
           created_at: string;
@@ -421,6 +517,96 @@ export type Database = {
           version?: string;
         };
         Relationships: [];
+      };
+      conversation_participants: {
+        Row: {
+          conversation_id: string;
+          joined_at: string;
+          last_read_message_id: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          joined_at?: string;
+          last_read_message_id?: number | null;
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          joined_at?: string;
+          last_read_message_id?: number | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_participants_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_participants_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          chapter_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          direct_key: string | null;
+          id: string;
+          kind: string;
+          last_message_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          direct_key?: string | null;
+          id?: string;
+          kind: string;
+          last_message_at?: string | null;
+        };
+        Update: {
+          chapter_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          direct_key?: string | null;
+          id?: string;
+          kind?: string;
+          last_message_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
       };
       dues_adjustments: {
         Row: {
@@ -1290,6 +1476,7 @@ export type Database = {
           id: string;
           image_path: string | null;
           import_key: string | null;
+          imported_at: string | null;
           location_name_bg: string;
           location_name_en: string;
           location_url: string | null;
@@ -1303,6 +1490,7 @@ export type Database = {
           registration_deadline: string | null;
           revision: number;
           scope: string;
+          source_hash: string | null;
           starts_at: string;
           status: string;
           summary_bg: string;
@@ -1331,6 +1519,7 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           import_key?: string | null;
+          imported_at?: string | null;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -1344,6 +1533,7 @@ export type Database = {
           registration_deadline?: string | null;
           revision?: number;
           scope: string;
+          source_hash?: string | null;
           starts_at: string;
           status?: string;
           summary_bg?: string;
@@ -1371,6 +1561,7 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           import_key?: string | null;
+          imported_at?: string | null;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -1384,6 +1575,7 @@ export type Database = {
           registration_deadline?: string | null;
           revision?: number;
           scope?: string;
+          source_hash?: string | null;
           starts_at?: string;
           status?: string;
           summary_bg?: string;
@@ -1440,6 +1632,107 @@ export type Database = {
           to_status?: string;
         };
         Relationships: [];
+      };
+      faq_items: {
+        Row: {
+          answer_bg: string;
+          answer_en: string;
+          created_at: string;
+          id: string;
+          position: number;
+          published: boolean;
+          question_bg: string;
+          question_en: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_bg: string;
+          answer_en: string;
+          created_at?: string;
+          id?: string;
+          position: number;
+          published?: boolean;
+          question_bg: string;
+          question_en: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          answer_bg?: string;
+          answer_en?: string;
+          created_at?: string;
+          id?: string;
+          position?: number;
+          published?: boolean;
+          question_bg?: string;
+          question_en?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'faq_items_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      group_mutes: {
+        Row: {
+          conversation_id: string;
+          created_at: string;
+          lifted_at: string | null;
+          muted_by: string | null;
+          muted_until: string;
+          reason: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          created_at?: string;
+          lifted_at?: string | null;
+          muted_by?: string | null;
+          muted_until: string;
+          reason: string;
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          created_at?: string;
+          lifted_at?: string | null;
+          muted_by?: string | null;
+          muted_until?: string;
+          reason?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'group_mutes_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'group_mutes_muted_by_fkey';
+            columns: ['muted_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'group_mutes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
       };
       helpdesk_messages: {
         Row: {
@@ -1965,6 +2258,140 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'public_chapters';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      message_reports: {
+        Row: {
+          closed_at: string | null;
+          closed_by: string | null;
+          conversation_id: string;
+          created_at: string;
+          id: string;
+          message_id: number | null;
+          note: string | null;
+          outcome: string | null;
+          outcome_note: string | null;
+          reason: string;
+          reporter_id: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closed_at?: string | null;
+          closed_by?: string | null;
+          conversation_id: string;
+          created_at?: string;
+          id?: string;
+          message_id?: number | null;
+          note?: string | null;
+          outcome?: string | null;
+          outcome_note?: string | null;
+          reason: string;
+          reporter_id?: string | null;
+          status?: string;
+        };
+        Update: {
+          closed_at?: string | null;
+          closed_by?: string | null;
+          conversation_id?: string;
+          created_at?: string;
+          id?: string;
+          message_id?: number | null;
+          note?: string | null;
+          outcome?: string | null;
+          outcome_note?: string | null;
+          reason?: string;
+          reporter_id?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'message_reports_closed_by_fkey';
+            columns: ['closed_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'message_reports_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'message_reports_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'message_reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          hidden_at: string | null;
+          hidden_by: string | null;
+          hidden_reason: string | null;
+          id: number;
+          request_id: string | null;
+          sender_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: never;
+          request_id?: string | null;
+          sender_id?: string | null;
+        };
+        Update: {
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          hidden_reason?: string | null;
+          id?: never;
+          request_id?: string | null;
+          sender_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'messages_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'messages_hidden_by_fkey';
+            columns: ['hidden_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'messages_sender_id_fkey';
+            columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
           },
         ];
       };
@@ -4105,6 +4532,40 @@ export type Database = {
           },
         ];
       };
+      user_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_blocks_blocked_id_fkey';
+            columns: ['blocked_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'user_blocks_blocker_id_fkey';
+            columns: ['blocker_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
     };
     Views: {
       position_role_mappings_v: {
@@ -4433,6 +4894,15 @@ export type Database = {
       };
     };
     Functions: {
+      add_comment: {
+        Args: {
+          p_body: string;
+          p_request_id?: string;
+          p_subject_id: string;
+          p_subject_type: string;
+        };
+        Returns: Json;
+      };
       add_event: {
         Args: { p_event_id?: string; p_input: Json; p_request_id?: string };
         Returns: Json;
@@ -4469,6 +4939,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      block_user: { Args: { p_user: string }; Returns: undefined };
       can_i: { Args: { p: string; p_target?: Json }; Returns: boolean };
       cancel_event: {
         Args: { p_event_id: string; p_reason: string; p_request_id?: string };
@@ -4490,6 +4961,9 @@ export type Database = {
         Returns: Json;
       };
       chapter_summaries: { Args: Record<PropertyKey, never>; Returns: Json };
+      chat_ack_notice: { Args: Record<PropertyKey, never>; Returns: Json };
+      chat_people: { Args: { p_query: string }; Returns: Json };
+      chat_state: { Args: Record<PropertyKey, never>; Returns: Json };
       check_assign_role: {
         Args: { p_role: string; p_scope: Json; p_target: string };
         Returns: Json;
@@ -4504,6 +4978,7 @@ export type Database = {
       claim_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_set_step: { Args: { p_step: string }; Returns: Json };
       close_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
+      comment_counts: { Args: { p_ids: string[]; p_subject_type: string }; Returns: Json };
       consent_accept_current: {
         Args: { p_kinds: string[]; p_photo?: boolean; p_request_id?: string };
         Returns: Json;
@@ -4539,6 +5014,7 @@ export type Database = {
       };
       create_ticket: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      delete_comment: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       delete_position_mapping: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       directory: { Args: { p_chapter_id: string }; Returns: Json };
       dismiss_event_placeholder: {
@@ -4631,6 +5107,10 @@ export type Database = {
       enrichment_submit: { Args: { p: Json }; Returns: Json };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
+      faq_delete: { Args: { p_id: string; p_request_id?: string }; Returns: undefined };
+      faq_list_all: { Args: Record<PropertyKey, never>; Returns: Json };
+      faq_reorder: { Args: { p_ids: string[]; p_request_id?: string }; Returns: Json };
+      faq_upsert: { Args: { p_id: string; p_input: Json; p_request_id?: string }; Returns: Json };
       fill_event_details: {
         Args: {
           p_event_id: string;
@@ -4640,6 +5120,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_conversation: {
+        Args: { p_before?: number; p_id: string; p_limit?: number };
+        Returns: Json;
+      };
       get_event: { Args: { p_event_id: string }; Returns: Json };
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_member: { Args: { p_user_id: string }; Returns: Json };
@@ -4647,7 +5131,17 @@ export type Database = {
       get_registry_import: { Args: { p_id: string }; Returns: Json };
       get_related_posts: { Args: { p_id: string }; Returns: Json };
       get_resource: { Args: { p_id: string }; Returns: Json };
+      get_support_email: { Args: Record<PropertyKey, never>; Returns: string };
       get_ticket: { Args: { p_ticket_id: string }; Returns: Json };
+      group_members: { Args: { p_conversation: string }; Returns: Json };
+      hide_comment: {
+        Args: { p_id: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
+      hide_message: {
+        Args: { p_message: number; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
       ignore_registry_exception: {
         Args: { p_id: string; p_note: string; p_request_id?: string };
         Returns: Json;
@@ -4661,7 +5155,14 @@ export type Database = {
         Args: { p_job: string; p_ok: boolean; p_summary?: Json };
         Returns: undefined;
       };
+      list_blocks: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_comments: {
+        Args: { p_before?: string; p_limit?: number; p_subject_id: string; p_subject_type: string };
+        Returns: Json;
+      };
+      list_conversations: { Args: Record<PropertyKey, never>; Returns: Json };
       list_events: { Args: { p_query?: Json }; Returns: Json };
+      list_faq: { Args: Record<PropertyKey, never>; Returns: Json };
       list_imported_positions: { Args: Record<PropertyKey, never>; Returns: Json[] };
       list_members: {
         Args: {
@@ -4693,6 +5194,7 @@ export type Database = {
       };
       list_tickets: { Args: { p_query?: Json }; Returns: Json };
       list_translation_tasks: { Args: { p_query?: Json }; Returns: Json };
+      mark_conversation_read: { Args: { p_id: string; p_up_to: number }; Returns: undefined };
       mark_post_read: { Args: { p_id: string }; Returns: undefined };
       mark_translation_reviewed: {
         Args: {
@@ -4711,6 +5213,16 @@ export type Database = {
         Returns: Json;
       };
       minor_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      mute_member: {
+        Args: {
+          p_conversation: string;
+          p_hours: number;
+          p_reason: string;
+          p_request_id?: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       my_event_prompts: { Args: Record<PropertyKey, never>; Returns: Json };
       my_linked_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_parent_children: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -4837,6 +5349,25 @@ export type Database = {
         Args: { p_body: string; p_request_id?: string; p_ticket_id: string };
         Returns: Json;
       };
+      report_close: {
+        Args: { p_note?: string; p_outcome: string; p_report: string; p_request_id?: string };
+        Returns: Json;
+      };
+      report_conversation: {
+        Args: {
+          p_conversation: string;
+          p_message_id?: number;
+          p_note?: string;
+          p_reason?: string;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
+      report_read_conversation: {
+        Args: { p_before?: number; p_limit?: number; p_report: string };
+        Returns: Json;
+      };
+      reports_list: { Args: { p_status?: string }; Returns: Json };
       request_resource_download: { Args: { p_id: string }; Returns: Json };
       resolve_registry_exception: {
         Args: {
@@ -4869,6 +5400,10 @@ export type Database = {
         Returns: Json;
       };
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
+      send_message: {
+        Args: { p_body: string; p_conversation: string; p_request_id?: string };
+        Returns: Json;
+      };
       service_bootstrap_first_admin: {
         Args: {
           p_first_name: string;
@@ -4878,6 +5413,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      service_calendar_import: { Args: { p_actor: string; p_rows: Json }; Returns: Json };
       service_chapter_create: {
         Args: { p_actor: string; p_code: string; p_input: Json; p_request_id?: string };
         Returns: Json;
@@ -4965,6 +5501,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      set_setting: {
+        Args: { p_key: string; p_request_id?: string; p_value: string };
+        Returns: Json;
+      };
       signup_finalize: { Args: { p_auth_user_id: string; p_signup_id: string }; Returns: Json };
       signup_options: { Args: Record<PropertyKey, never>; Returns: Json };
       signup_resend: {
@@ -4979,6 +5519,7 @@ export type Database = {
         Args: { p_email_code_hash: string; p_phone_code_hash: string; p_signup_id: string };
         Returns: Json;
       };
+      start_direct: { Args: { p_request_id?: string; p_user: string }; Returns: Json };
       storage_orphans: {
         Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
         Returns: string[];
@@ -4987,6 +5528,13 @@ export type Database = {
       tours_mark_seen: { Args: { p_keys: string[] }; Returns: string[] };
       tours_reset_mine: { Args: Record<PropertyKey, never>; Returns: undefined };
       tours_seen_mine: { Args: Record<PropertyKey, never>; Returns: string[] };
+      unblock_user: { Args: { p_user: string }; Returns: undefined };
+      unhide_comment: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      unhide_message: { Args: { p_message: number; p_request_id?: string }; Returns: Json };
+      unmute_member: {
+        Args: { p_conversation: string; p_request_id?: string; p_user: string };
+        Returns: Json;
+      };
       update_chapter: {
         Args: { p_chapter_id: string; p_input: Json; p_request_id?: string };
         Returns: Json;

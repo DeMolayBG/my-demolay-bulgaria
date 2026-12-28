@@ -1,0 +1,11 @@
+{
+  "faqDb": {
+    "errors": {
+      "forbidden": "Only system administrators can change the help center.",
+      "invalidInput": "Check the highlighted fields.",
+      "invalidEmail": "Enter a valid e-mail address, or leave it empty.",
+      "tooMany": "The help center holds at most 60 questions.",
+      "notFound": "This question does not exist any more."
+    }
+  }
+}
