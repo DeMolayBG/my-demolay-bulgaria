@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import {
   ticketListSchema,
   ticketQueueCountsSchema,
@@ -131,12 +133,19 @@ export function createSupabaseHelpdeskRepository(deps: SupabaseDeps): HelpdeskRe
     },
 
     /**
-     * STUB until the database has the setting (M2g.6). The address is meant to live in a settings
-     * row `europe_coordinator_email` read through a granted RPC; `internal.settings` has no grants
-     * and no such RPC exists yet, so the adapter answers "not set" and the page hides the button.
+     * The setting `europe_coordinator_email` (migration 20260101960400), read through
+     * `europe_coordinator_email`; `null` while it is empty, and the page hides the button.
      */
-    europeCoordinatorEmail() {
-      return Promise.resolve(null);
+    async europeCoordinatorEmail() {
+      const email = await callRpc(
+        deps,
+        'europe_coordinator_email',
+        {},
+        {
+          contract: z.string().email().nullable(),
+        },
+      );
+      return email ?? null;
     },
   };
 }

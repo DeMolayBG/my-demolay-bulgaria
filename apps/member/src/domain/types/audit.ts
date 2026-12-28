@@ -62,6 +62,7 @@ export const AUDIT_ACTIONS = [
   'chapter_questionnaire.saved',
   'chapter_questionnaire.reviewed',
   'chapter_questionnaire.switched',
+  'setting.europe_coordinator_set',
   'notification.broadcast',
   'sync.started',
   'sync.completed',

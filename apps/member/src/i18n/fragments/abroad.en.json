@@ -26,6 +26,9 @@
       "title": "Travelling or moving abroad?",
       "description": "Write to the DeMolay Europe coordinator, who can put you in touch with a chapter in the country you are going to.",
       "button": "Contact the DeMolay Europe coordinator"
+    },
+    "audit": {
+      "coordinatorSet": "Changed the DeMolay Europe coordinator address"
     }
   }
 }

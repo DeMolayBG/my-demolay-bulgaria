@@ -1225,7 +1225,8 @@
       "reordered": "Reordered the help center"
     },
     "setting": {
-      "changed": "Changed a setting"
+      "changed": "Changed a setting",
+      "europe_coordinator_set": "Changed the Europe coordinator address"
     },
     "application": {
       "submitted": "Received a membership application",
