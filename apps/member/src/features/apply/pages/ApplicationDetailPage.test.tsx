@@ -14,16 +14,16 @@ function renderDetail(id: string, persona: 'chapter_chairman' | 'sysadmin' = 'ch
 }
 
 describe('ApplicationDetailPage', () => {
-  it('shows the facts and the confidential summary without the belief text', async () => {
-    const { container } = renderDetail('app-ivan');
+  it('shows the facts and the confidential summary, and the Chairman opens the full answers', async () => {
+    const { container, user } = renderDetail('app-ivan');
     expect(await screen.findByRole('heading', { level: 1, name: 'Ivan Testov' })).toBeVisible();
     expect(screen.getByText('Petar Testov')).toBeVisible();
     expect(screen.getByText('The belief question is answered.')).toBeVisible();
     expect(container.textContent).not.toContain('Yes, I do.');
-    expect(
-      screen.queryByRole('button', { name: 'Read the full confidential answers' }),
-    ).not.toBeInTheDocument();
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+    // owner decision 2026-12-28: the Chapter Chairman reads the full application
+    await user.click(screen.getByRole('button', { name: 'Read the full confidential answers' }));
+    expect(await screen.findByText('Yes, I do.')).toBeVisible();
   });
 
   it('starts the review and records a reading', async () => {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { InstallSteps } from '@/features/intro/components/InstallSteps';
 import type { PwaInstallState } from '@/features/shell/pwa/usePwaInstall';
 
 import type { TourCard as TourCardDefinition } from '../tourSets';
@@ -14,25 +14,12 @@ export function TourCardBody({
   card: TourCardDefinition;
   /** Parents are addressed with вие in Bulgarian. */
   formal?: boolean;
-  pwa: Pick<PwaInstallState, 'platform' | 'canPrompt' | 'promptInstall'>;
+  pwa: Pick<PwaInstallState, 'platform' | 'iosRoute' | 'canPrompt' | 'promptInstall'>;
 }) {
   const { t } = useTranslation();
   if (card.id === 'install') {
-    return (
-      <div className="flex flex-col gap-3">
-        <p>{t(`tours.cards.install.${pwa.platform}${formal ? 'Formal' : ''}`)}</p>
-        {pwa.canPrompt ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="self-start"
-            onClick={() => void pwa.promptInstall()}
-          >
-            {t('tours.cards.install.now')}
-          </Button>
-        ) : null}
-      </div>
-    );
+    // the same steps as the install guide after the welcome page (features/intro)
+    return <InstallSteps pwa={pwa} formal={formal} />;
   }
   return (
     <div className="flex flex-col gap-2">

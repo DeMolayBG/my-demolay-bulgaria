@@ -157,6 +157,30 @@ describe('member repository — account status', () => {
     expect(JSON.stringify(note)).not.toContain('Membership dues');
   });
 
+  it('reinstating does not restore the roles or special permissions that the lock ended (owner, 2026-12-28)', async () => {
+    signInAs('sysadmin');
+    const open = () =>
+      db.find('roleAssignments', (a) => a.userId === 'u-treasurer' && !a.endedAt).length;
+    expect(open()).toBeGreaterThan(0);
+    await members.setStatus({
+      userId: 'u-treasurer',
+      status: 'suspended',
+      reason: 'Audit pending.',
+    });
+    expect(open()).toBe(0);
+    const back = await members.setStatus({
+      userId: 'u-treasurer',
+      status: 'active',
+      reason: 'Audit closed.',
+    });
+    expect(back.account.status).toBe('active');
+    expect(open()).toBe(0);
+    expect(back.roleAssignments.filter((a) => !a.endedAt)).toEqual([]);
+    expect(
+      db.find('specialAssignments', (a) => a.userId === 'u-treasurer' && !a.revokedAt),
+    ).toEqual([]);
+  });
+
   it('expelling ends role and special assignments and notifies without the reason', async () => {
     signInAs('chapter_chairman');
     expect(

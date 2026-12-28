@@ -71,6 +71,7 @@ import { EventImagePicker } from './EventImagePicker';
 import { EventLocationFields, EventPlaceFields } from './EventLocationFields';
 import { EventRadioField } from './EventRadioField';
 import { EventScheduleFields } from './EventScheduleFields';
+import { EventKindField } from './EventKindField';
 
 const LOCALES: Locale[] = ['en', 'bg'];
 
@@ -278,8 +279,9 @@ export function EventEditor({
         toast.error(t('eventEditor.errors.imageStep'));
       }
     }
-    // M2j.4: the guests per member are stored by their own call (set_event_guests).
-    const guestsAllowed = Number(current.guestsAllowed);
+    // M2j.4: the guests per member are stored by their own call (set_event_guests). Only a public
+    // ceremony has guests (owner 2026-12-28): saving a closed kind already cleared the limit.
+    const guestsAllowed = current.kind === 'public_ceremony' ? Number(current.guestsAllowed) : 0;
     if (guestsAllowed !== (saved.guestsAllowed ?? 0)) {
       try {
         saved = await setGuests.mutateAsync({ eventId: saved.id, guestsAllowed });
@@ -506,6 +508,7 @@ export function EventEditor({
                 label: t(labelKeys.eventCategory(value)),
               }))}
             />
+            <EventKindField control={form.control} />
             <SelectField
               control={form.control}
               name="obligatoryDay"

@@ -131,6 +131,7 @@ describe('EventDetailPage: management actions', () => {
       scope: 'chapter',
       chapterId: 'ch-1',
       category: 'meeting',
+      kind: 'public_ceremony',
       startsAt: new Date(Date.now() + 5 * 86_400_000).toISOString(),
       endsAt: new Date(Date.now() + 5 * 86_400_000 + 3_600_000).toISOString(),
       location: {

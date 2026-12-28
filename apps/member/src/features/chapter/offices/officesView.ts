@@ -1,4 +1,4 @@
-import { can, effectivePermissions } from '@/auth';
+import { can, canEndElectedOffice, effectivePermissions } from '@/auth';
 import type { ID, Subject } from '@/domain';
 import {
   OFFICE_ACCESS,
@@ -42,6 +42,7 @@ export function recordSubjectOf(
       canRecordHere: false,
       canRecordAnywhere: false,
       isSysadmin: false,
+      mayEndElected: false,
       capacities: [],
     };
   }
@@ -65,6 +66,7 @@ export function recordSubjectOf(
       (g) => g.permission === 'office.record' && g.scope.level === 'system',
     ),
     capacities,
+    mayEndElected: canEndElectedOffice(subject),
   };
 }
 
@@ -97,9 +99,16 @@ export function decisionKindsFor(
  * records, the MC his appointees; the Scribe an elected office (from minutes).
  */
 export function mayEnd(who: OfficeRecordSubject, officeCode: OfficeCode): boolean {
+  const office = officeDefinition(officeCode);
+  // an elected chapter office (MC, SC, JC) ends early only by a sysadmin or the EO, or by the Scribe from approved
+  // minutes (owner 2026-12-28, 20260101940110)
+  if (office.elected && office.level === 'chapter') {
+    return (
+      who.mayEndElected || (who.canRecordHere && who.capacities.includes('scribe_from_minutes'))
+    );
+  }
   if (!who.canRecordHere) return false;
   if (who.isSysadmin) return true;
-  const office = officeDefinition(officeCode);
   if (office.recordedBy.length === 1 && office.recordedBy[0] === 'sysadmin') return false;
   return who.capacities.some((c) => office.recordedBy.includes(c));
 }

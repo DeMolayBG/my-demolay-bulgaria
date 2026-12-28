@@ -1,4 +1,4 @@
-import { can } from '@/auth/policy';
+import { can, canEndElectedOffice } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { OfficeRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject, type OfficeTermRecord } from '@/data/store';
@@ -94,6 +94,7 @@ export function checkRecordRule(subject: Subject, input: RuleInput, viaGap = fal
         capacitiesOf(subject, input.chapterId).length > 0,
       canRecordAnywhere: can(subject, 'office.record'),
       isSysadmin: holdsAtSystem(subject, 'office.record'),
+      mayEndElected: canEndElectedOffice(subject),
       capacities: capacitiesOf(subject, input.chapterId),
     },
     {
@@ -402,9 +403,13 @@ export function createMockOfficeRepository(): OfficeRepository {
             throw new NotFoundError('office_term', termId);
           }
           const office = officeDefinition(term.officeCode);
+          // owner 2026-12-28 (20260101940110): a sysadmin or the EO ends an elected chapter office early
+          const electedHere = office.elected && term.chapterId !== null;
+          const admin = canEndElectedOffice(subject);
           if (
             !can(subject, 'office.record', officeTarget(term.chapterId)) &&
-            capacitiesOf(subject, term.chapterId).length === 0
+            capacitiesOf(subject, term.chapterId).length === 0 &&
+            !(admin && electedHere)
           ) {
             throw new ForbiddenError(
               can(subject, 'office.record') ? 'scope_not_covered' : 'missing_permission',
@@ -415,7 +420,26 @@ export function createMockOfficeRepository(): OfficeRepository {
           let ok = sysadmin;
           const sysadminOnly =
             office.recordedBy.length === 1 && office.recordedBy[0] === 'sysadmin';
-          if (!ok && term.chapterId !== null && !sysadminOnly) {
+          if (!ok && electedHere && term.chapterId !== null) {
+            // the five recorders no longer end an elected office; the Scribe still does from approved minutes
+            if (admin) {
+              ok = true;
+            } else if (
+              capacitiesOf(subject, term.chapterId).includes('scribe_from_minutes') &&
+              office.recordedBy.includes('scribe_from_minutes')
+            ) {
+              const decided = minutesDecide(
+                input.minutesId,
+                term.chapterId,
+                term.officeCode,
+                term.personId,
+                term.userId,
+                ['resigned', 'vacated'],
+              );
+              if (!decided) throw new ForbiddenError('minutes_required', 'office.record');
+              ok = true;
+            }
+          } else if (!ok && term.chapterId !== null && !sysadminOnly) {
             const caps = capacitiesOf(subject, term.chapterId);
             if (
               (caps.includes('chairman') &&

@@ -29,6 +29,7 @@ const addInput = (overrides: Partial<EventInput> = {}): EventInput => ({
   scope: 'chapter',
   chapterId: 'ch-1',
   category: 'social',
+  kind: 'public_ceremony',
   startsAt: inDays(7),
   endsAt: inDays(7, 17),
   location: {
@@ -51,6 +52,7 @@ const fillInput = (view: EventView, title = 'Spring gathering'): EventInput => (
   scope: view.scope,
   chapterId: view.chapterId,
   category: view.category,
+  kind: view.kind,
   startsAt: view.startsAt,
   endsAt: view.endsAt,
   location: {

@@ -155,7 +155,7 @@ select is(pg_temp.why('u-admin', format('select public.end_role(%L::uuid, ''Tryi
 create temp table treas as select id from public.office_terms where office_code = 'treasurer' and closed_on is null;
 select is(pg_temp.why('u-member', format('select public.end_office(%L::uuid, ''resigned'')', (select id from treas))), 'missing_permission', 'a member cannot end the Treasurer');
 select is(pg_temp.why('u-officer', format('select public.end_office(%L::uuid, ''resigned'')',
-  (select id from public.office_terms where office_code = 'mc' and closed_on is null and chapter_id is not null))), 'ok', 'the Scribe ends an elected office without minutes (owner, 2026-12-28)');
+  (select id from public.office_terms where office_code = 'mc' and closed_on is null and chapter_id is not null))), 'minutes_required', 'the Scribe ends an elected office only from approved minutes (owner, 2026-12-28, 20260101940110)');
 select is(pg_temp.why('u-advisor', format('select public.end_office(%L::uuid, ''other'', ''no'')', (select id from treas))), 'PT422', '"other" needs a note');
 select is(pg_temp.why('u-advisor', format('select public.end_office(%L::uuid, ''resigned'')', (select id from treas))), 'ok', 'the Chairman ends the Treasurer');
 select is((select count(*)::int from public.role_assignments where user_id = tests.uid('g-senior') and role = 'ch_treas' and ended_at is null), 0, 'ending the office ends its role');

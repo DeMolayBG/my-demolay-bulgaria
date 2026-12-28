@@ -3,6 +3,7 @@ import {
   faqListSchema,
   settingResultSchema,
   supportEmailSchema,
+  welcomeTextsSchema,
 } from '@db/contracts/help';
 
 import type { FaqRepository } from '@/data/repositories';
@@ -11,7 +12,8 @@ import { callRpc, type SupabaseDeps } from '../rpc';
 
 /**
  * Supabase implementation of `FaqRepository` (M2h.9) over the help functions of
- * 20260101970205_settings_support_email.sql and 20260101970230_faq_rpcs.sql. SQL applies every
+ * 20260101970205_settings_support_email.sql and 20260101970230_faq_rpcs.sql, and the welcome page
+ * texts of 20260101980500_welcome_texts.sql. SQL applies every
  * rule; the request id goes with each audited call.
  */
 export function createSupabaseFaqRepository(deps: SupabaseDeps): FaqRepository {
@@ -52,6 +54,17 @@ export function createSupabaseFaqRepository(deps: SupabaseDeps): FaqRepository {
         { contract: settingResultSchema, audited: true },
       );
       return result.value;
+    },
+    async welcomeTexts() {
+      return callRpc(deps, 'welcome_texts', {}, { contract: welcomeTextsSchema });
+    },
+    async setWelcomeTexts(audience, language, texts) {
+      return callRpc(
+        deps,
+        'set_welcome_texts',
+        { p_audience: audience, p_lang: language, p_texts: texts },
+        { contract: welcomeTextsSchema, audited: true },
+      );
     },
   };
 }

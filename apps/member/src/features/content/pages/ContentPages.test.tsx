@@ -537,8 +537,8 @@ describe('AnnouncementEditorPage', () => {
   it('offers "Important" with its weekly cap to publishers only (M2j.2)', async () => {
     const first = renderEditor('/content/new', 'chapter_chairman');
     expect(await screen.findByRole('switch', { name: /^Important/ })).toBeInTheDocument();
-    expect(await screen.findByText(/Up to 2 important posts per week/)).toBeInTheDocument();
-    expect(screen.getByText(/2 left this week/)).toBeInTheDocument();
+    expect(await screen.findByText(/Up to 5 important posts per week/)).toBeInTheDocument();
+    expect(screen.getByText(/5 left this week/)).toBeInTheDocument();
     first.unmount();
     renderEditor('/content/new');
     await screen.findByRole('textbox', { name: /^Title/ });

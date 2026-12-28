@@ -59,6 +59,7 @@ async function addEvent(page: Page, title: string) {
     .fill('City park');
   await page.getByLabel('Start date').fill(inDays(20));
   await page.getByLabel('Start time').fill('16:00');
+  await page.getByRole('radio', { name: /^Public ceremony/ }).click();
   await page.getByRole('button', { name: 'Add event' }).click();
   await expect(page).toHaveURL(/\/events\/[^/]+$/);
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -125,6 +126,7 @@ test('an officer completes a placeholder from the home prompt and a Chairman the
     .first()
     .fill('Chapter hall');
   await page.getByLabel('Start time').fill('18:00');
+  await page.getByRole('radio', { name: /^Public ceremony/ }).click();
   await page.getByRole('button', { name: 'Save details' }).click();
   await expect(page.getByText(/The event was completed/).first()).toBeVisible();
 

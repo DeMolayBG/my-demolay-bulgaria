@@ -26,7 +26,13 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { errorMessageKey } from '@/data/errors';
 import { useEvent, useExportEventCalendar, useParticipants, useRsvp } from '@/data/hooks';
-import { RSVP_STATUSES, type EventView, type Participant, type RsvpStatus } from '@/domain';
+import {
+  RSVP_STATUSES,
+  isClosedEventKind,
+  type EventView,
+  type Participant,
+  type RsvpStatus,
+} from '@/domain';
 import {
   hasEventEnded,
   registrationClosesAt,
@@ -45,6 +51,7 @@ import { PollView } from '@/features/polls/components/PollView';
 import { AddNoteForm } from '../components/AddNoteForm';
 import { AddedByMemberBadge } from '../components/AddedByMemberBadge';
 import { DetailsToConfirmBadge } from '../components/DetailsToConfirmBadge';
+import { EventKindBadge } from '../components/EventKindBadge';
 import { EventActionsBar } from '../components/EventActionsBar';
 import { EventPhotoGallery } from '../components/EventPhotoGallery';
 import { GuestStepper } from '../components/GuestStepper';
@@ -81,7 +88,8 @@ function RsvpPanel({ event }: { event: EventView }) {
     now: clock.now(),
   };
   const options = ownRsvpOptions(context, myGuests);
-  const guestsAllowed = event.guestsAllowed ?? 0;
+  // No guests at a closed work or a rehearsal (owner 2026-12-28), whatever an old limit says.
+  const guestsAllowed = isClosedEventKind(event.kind) ? 0 : (event.guestsAllowed ?? 0);
   const showGuests = guestsAllowed > 0 && event.myRsvp === 'going';
   const closed = Object.values(options).every((option) => !option.allowed)
     ? options.not_going
@@ -305,7 +313,9 @@ export default function EventDetailPage() {
   const { totals } = event;
   // Organisers see going, guests and the places they take together (M2j.4).
   const showGuestTotals =
-    policy.canManageEvent(event) && ((event.guestsAllowed ?? 0) > 0 || totals.guests > 0);
+    policy.canManageEvent(event) &&
+    !isClosedEventKind(event.kind) &&
+    ((event.guestsAllowed ?? 0) > 0 || totals.guests > 0);
   const facts = [
     {
       id: 'when',
@@ -427,6 +437,7 @@ export default function EventDetailPage() {
             <span className="text-sm font-bold tracking-[0.08em] text-muted-foreground uppercase">
               {t(labelKeys.eventCategory(event.category))}
             </span>
+            <EventKindBadge kind={event.kind} withHint />
             {event.status !== 'published' ? (
               <StatusBadge kind="event" status={event.status} />
             ) : null}

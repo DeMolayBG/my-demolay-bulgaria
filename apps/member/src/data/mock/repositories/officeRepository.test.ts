@@ -219,6 +219,22 @@ describe('mock officeRepository: recording', () => {
     expect(history.some((t) => t.id === term.id && t.state === 'ended')).toBe(true);
   });
 
+  it('lets only a sysadmin or the EO end an elected office early (owner 2026-12-28)', async () => {
+    signInAs('sysadmin');
+    const term = (await offices.listTerms({ chapterId: 'ch-1', officeCode: 'mc' }))[0]!;
+    signInAs('chapter_chairman');
+    expect(await refusal(offices.endOffice(term.id, { reason: 'resigned', note: null }))).toBe(
+      'office_not_recordable',
+    );
+    signInAs('chapter_secretary');
+    expect(await refusal(offices.endOffice(term.id, { reason: 'resigned', note: null }))).toBe(
+      'minutes_required',
+    );
+    signInAs('sysadmin');
+    const ended = await offices.endOffice(term.id, { reason: 'resigned', note: null });
+    expect(ended.state).toBe('ended');
+  });
+
   it('gives the new holder the permissions at once', async () => {
     signInAs('chapter_chairman');
     await offices.recordOffice(input());

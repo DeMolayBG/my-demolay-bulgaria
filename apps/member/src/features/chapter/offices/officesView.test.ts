@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Subject } from '@/domain';
 import type { ChapterOfficers } from '@/domain/types/offices';
 
-import { heldOfficesOf, mayRecord, recordSubjectOf } from './officesView';
+import { heldOfficesOf, mayEnd, mayRecord, recordSubjectOf } from './officesView';
 
 const officers = (startsOn: string): ChapterOfficers =>
   ({
@@ -38,5 +38,48 @@ describe('the Offices page reads open terms like the server (20260101940090)', (
     expect(who.canRecordHere).toBe(true);
     expect(who.capacities).toEqual(['sc']);
     expect(mayRecord(who, 'orator', 'ch-1')).toBe(true);
+  });
+});
+
+describe('ending an elected office early (owner 2026-12-28, 20260101940110)', () => {
+  const base: Subject = {
+    userId: 'u-y',
+    memberType: 'advisor',
+    accountStatus: 'active',
+    homeChapterId: 'ch-1',
+    linkedMemberIds: [],
+    roles: [],
+    specialAssignments: [],
+  };
+  const chapterRole = (role: 'ch_chairman' | 'ch_mc' | 'ch_sec') => ({
+    role,
+    scope: { level: 'chapter' as const, chapterIds: ['ch-1'] },
+  });
+
+  it('hides End on the MC, SC and JC for the recorders, keeps it on the appointed offices', () => {
+    for (const role of ['ch_chairman', 'ch_mc'] as const) {
+      const who = recordSubjectOf({ ...base, roles: [chapterRole(role)] }, 'ch-1');
+      for (const office of ['mc', 'sc', 'jc'] as const) expect(mayEnd(who, office)).toBe(false);
+      expect(mayEnd(who, 'orator')).toBe(true);
+    }
+  });
+
+  it('keeps End for the Scribe, who ends an elected office from approved minutes', () => {
+    const who = recordSubjectOf({ ...base, roles: [chapterRole('ch_sec')] }, 'ch-1');
+    expect(mayEnd(who, 'mc')).toBe(true);
+  });
+
+  it('shows End on an elected office to the Executive Officer and the sysadmin', () => {
+    const eo = recordSubjectOf(
+      { ...base, roles: [{ role: 'exec_director', scope: { level: 'national' } }] },
+      'ch-1',
+    );
+    expect(eo.mayEndElected).toBe(true);
+    expect(mayEnd(eo, 'sc')).toBe(true);
+    const admin = recordSubjectOf(
+      { ...base, roles: [{ role: 'sysadmin', scope: { level: 'system' } }] },
+      'ch-1',
+    );
+    expect(mayEnd(admin, 'jc')).toBe(true);
   });
 });

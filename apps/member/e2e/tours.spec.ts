@@ -25,6 +25,20 @@ async function signIn(page: Page, username: string, password: string) {
   await expect(page).toHaveURL(/\/$/);
 }
 
+/**
+ * After the tour (owner follow-ups 2026-12-28): the welcome page, then the install guide. Continue and Done mark them,
+ * so neither comes back after a reload.
+ */
+async function finishIntro(page: Page) {
+  const welcome = page.getByRole('dialog', { name: 'Welcome to My DeMolay' });
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole('button', { name: 'Continue' }).click();
+  const install = page.getByRole('dialog', { name: 'Add My DeMolay to your phone' });
+  await expect(install).toBeVisible();
+  await install.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
 /** Steps through the tour with Next and returns every card title in order. */
 async function walk(page: Page): Promise<string[]> {
   const dialog = page.getByRole('dialog');
@@ -60,15 +74,15 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
   ]) {
     expect(titles, wanted).toContain(wanted);
   }
-  // The home-screen card closes every tour that runs in a browser tab.
-  expect(titles.at(-1)).toBe('Add to your home screen');
+  // The home-screen card is gone: the install guide after the welcome page shows those steps.
+  expect(titles).not.toContain('Add to your home screen');
   expect(
     titles.filter((title) => ['News', 'Calendar and your own events'].includes(title)),
   ).toHaveLength(2);
 
-  // Done marks the sets seen: a reload does not bring the tour back.
+  // Done marks the sets seen; the welcome page and the install guide follow. A reload brings none of them back.
   await dialog.getByRole('button', { name: 'Done' }).click();
-  await expect(dialog).toBeHidden();
+  await finishIntro(page);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -79,7 +93,8 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByTestId('tour-progress')).toHaveText(/^1 \/ \d+$/);
   await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  // the replay forgets every key, so the welcome page and the install guide come again
+  await finishIntro(page);
   expect(problems).toEqual([]);
 });
 
@@ -100,7 +115,6 @@ test('a member gets the short member tour; Escape marks nothing, Open moves on',
     'Search',
     'Help',
     'Your profile',
-    'Add to your home screen',
   ]);
   expect(titles).not.toContain('Admin console');
 
@@ -116,7 +130,7 @@ test('a member gets the short member tour; Escape marks nothing, Open moves on',
   await expect(dialog).toBeVisible();
   await expect(page.getByTestId('tour-progress')).toHaveText(/^2 \/ \d+$/);
   await dialog.getByRole('button', { name: 'Skip' }).click();
-  await expect(dialog).toBeHidden();
+  await finishIntro(page);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();

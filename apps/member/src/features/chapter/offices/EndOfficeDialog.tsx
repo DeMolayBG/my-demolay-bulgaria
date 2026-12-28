@@ -35,10 +35,8 @@ export function EndOfficeDialog({ term, onClose }: { term: OfficeTermView; onClo
   const office = t(`offices.names.${term.officeCode}`);
   // The Scribe ends an elected office only from minutes recording the resignation or vacancy.
   const office0 = officeDefinition(term.officeCode);
-  const needsMinutes =
-    !who.isSysadmin &&
-    office0.elected &&
-    !who.capacities.some((c) => c !== 'scribe_from_minutes' && office0.recordedBy.includes(c));
+  // Owner 2026-12-28: only a sysadmin or the EO ends an elected office without minutes.
+  const needsMinutes = office0.elected && !who.mayEndElected;
   const end = useEndOffice();
   const [defaults] = useState<EndValues>(() => ({
     reason: 'resigned',

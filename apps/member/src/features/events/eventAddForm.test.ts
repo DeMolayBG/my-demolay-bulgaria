@@ -26,6 +26,7 @@ function filled(overrides: Partial<EventFormValues> = {}): EventFormValues {
     startTime: '10:00',
     endDate: '2027-03-20',
     endTime: '12:00',
+    kind: 'public_ceremony',
     ...overrides,
   };
 }

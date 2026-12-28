@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from 'react-router';
 import { useAuth, usePolicy } from '@/auth';
 import { useMarkToursSeen, useMyOnboarding, useResetTours, useSeenTours } from '@/data/hooks';
 import type { TourKey } from '@/domain';
-import { usePwaInstall } from '@/features/shell/pwa/usePwaInstall';
 import { ROUTE_PATTERNS } from '@/lib/routes';
 
 import { TourDialog } from './components/TourDialog';
@@ -28,8 +27,6 @@ const QUIET_PATHS: readonly string[] = [
   ROUTE_PATTERNS.forgotPassword,
 ];
 
-const INSTALL_CARD: TourCard = { id: 'install' };
-
 /**
  * Opens the role tour once per sign-in, after the first sign-in wizard and the questionnaire, and
  * offers the replay. It waits for the questionnaire to be answered or skipped, and for the seen keys.
@@ -45,28 +42,23 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const seenQuery = useSeenTours({ enabled: !!subject });
   const markSeen = useMarkToursSeen();
   const reset = useResetTours();
-  const pwa = usePwaInstall();
   /** The person who has already had the automatic tour in this sign-in (one per session). */
   const [handledFor, setHandledFor] = useState<string | null>(null);
   const [replayOpen, setReplayOpen] = useState(false);
 
   const userId = subject?.userId ?? null;
   const seen = useMemo(() => new Set<TourKey>(seenQuery.data ?? []), [seenQuery.data]);
+  // The home-screen steps are no longer a tour card: the install guide after the welcome page shows them
+  // (features/intro, owner follow-ups 2026-12-28).
   const plan = useMemo(() => {
     if (!subject) return null;
-    const base = planTour(
+    return planTour(
       subject.memberType,
       subject.roles.map((r) => r.role),
       seen,
       policy,
     );
-    // The home-screen card closes the tour, once, and is not counted in the cap.
-    if (pwa.isInstalled || seen.has('install')) return base;
-    return {
-      sets: [...base.sets, { key: 'install' as const, cards: [INSTALL_CARD] }],
-      cards: [...base.cards, { set: 'install' as const, card: INSTALL_CARD }],
-    };
-  }, [subject, seen, policy, pwa.isInstalled]);
+  }, [subject, seen, policy]);
 
   const questionnaireDone =
     onboarding.data?.state === 'completed' || onboarding.data?.state === 'skipped';

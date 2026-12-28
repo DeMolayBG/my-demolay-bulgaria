@@ -110,11 +110,16 @@ describe('mock applicationRepository: the review', () => {
     expect(await catchError(applications.list())).toBeInstanceOf(ForbiddenError);
   });
 
-  it('shows the Chairman the restricted summary, never the belief text', async () => {
+  it('shows the Chairman the summary and, on request, the full part (owner 2026-12-28)', async () => {
     signInAs('chapter_chairman');
     const detail = await applications.get('app-ivan');
     expect(detail.restricted).toMatchObject({ beliefGiven: true, sponsorNames: ['Petar Testov'] });
     expect(JSON.stringify(detail)).not.toContain('Yes, I do.');
+    expect(detail.canReadRestricted).toBe(true);
+    const full = await applications.restrictedGet('app-ivan');
+    expect(full.beliefAnswer).toBe('Yes, I do.');
+    expect(Array.isArray(full.masonicRelatives)).toBe(true);
+    signInAs('chapter_secretary');
     expect(await catchError(applications.restrictedGet('app-ivan'))).toBeInstanceOf(ForbiddenError);
     signInAs('sysadmin');
     expect((await applications.restrictedGet('app-ivan')).beliefAnswer).toBe('Yes, I do.');

@@ -15,7 +15,7 @@ import { useSignOut, useUnreadCount } from '@/components/layout/hooks';
 import { NavIcon } from '@/components/layout/NavIcon';
 import { CountBadge } from '@/components/layout/NotificationBell';
 import { Button } from '@/components/ui/button';
-import { ShowTourAgain } from '@/features/tours/components/ShowTourAgain';
+import { GettingStartedLinks } from '@/features/intro/components/GettingStartedLinks';
 import { SearchForm } from '@/features/search/components/SearchForm';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
@@ -149,7 +149,7 @@ export default function MorePage() {
           </div>
         ) : null}
 
-        <ShowTourAgain className="w-full sm:w-auto sm:self-start" />
+        <GettingStartedLinks withTour />
 
         <Button
           variant="outline"

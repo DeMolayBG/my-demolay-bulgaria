@@ -42,6 +42,7 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     scope: 'chapter',
     chapterId: CHAPTER_ID,
     category: 'meeting',
+    kind: 'closed_work',
     translations: {
       en: { title: 'Meeting', summary: 'Sum', description: 'Desc' },
       bg: { title: 'Среща', summary: 'Рез', description: 'Опис' },
@@ -89,6 +90,7 @@ const INPUT: EventInput = {
   scope: 'chapter',
   chapterId: CHAPTER_ID,
   category: 'meeting',
+  kind: 'public_ceremony',
   startsAt: '2027-03-10T15:00:00.000Z',
   endsAt: '2027-03-10T17:00:00.000Z',
   location: { name: text('Hall'), address: text('1 St'), online: false, url: null },
