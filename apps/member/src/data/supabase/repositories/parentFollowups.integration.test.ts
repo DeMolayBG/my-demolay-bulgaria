@@ -2,7 +2,8 @@
 /**
  * Integration test of the follow-ups of M2g, M2h and M2j against the stack: comments on a parents'
  * post (20260101985010), a parent's phone switch for a linked minor (20260101990500) and the
- * obligatory-day guidance (20260101985100). Everything changed here is put back at the end.
+ * obligatory-day guidance (20260101985100). The phone switch and the guide are put back at the end;
+ * the fictional post and its comment stay.
  */
 import { afterAll, describe, expect, it } from 'vitest';
 
