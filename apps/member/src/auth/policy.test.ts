@@ -653,11 +653,32 @@ describe('resources & member data', () => {
     expect(canViewResource(S.active_member, { ...base, status: 'archived' }, NOW)).toBe(false);
   });
 
-  it('rituals are readable by members, advisors and parents', () => {
+  it('rituals are readable by members (a minor included) and officers, never by parents', () => {
     const ritual = { ...base, chapterId: null, category: 'rituals' as const };
-    for (const subject of [S.active_member, S.chapter_chairman, S.parent]) {
+    const chapterRitual = { ...base, category: 'rituals' as const };
+    for (const subject of [S.active_member, S.chapter_chairman]) {
       expect(canViewResource(subject, ritual, NOW)).toBe(true);
+      expect(canViewResource(subject, chapterRitual, NOW)).toBe(true);
     }
+    // Owner decision 2026-12-28: parents read every other library item, never ritual material.
+    expect(canViewResource(S.parent, ritual, NOW)).toBe(false);
+    expect(canViewResource(S.parent, chapterRitual, NOW)).toBe(false);
+    expect(canViewResource(S.parent, base, NOW)).toBe(true);
+    expect(canViewResource(S.parent, { ...base, chapterId: null }, NOW)).toBe(true);
+    expect(canViewResource(S.parent, { ...base, category: 'new_members' as const }, NOW)).toBe(
+      true,
+    );
+  });
+
+  it('parents hold every member read except ritual.read; a minor member keeps ritual.read', () => {
+    expect(can(S.parent, 'ritual.read', IN_CH1, NOW)).toBe(false);
+    expect(can(S.parent, 'ritual.read', undefined, NOW)).toBe(false);
+    for (const permission of ['feed.read', 'event.read', 'resource.read'] as const) {
+      expect(can(S.parent, permission, IN_CH1, NOW)).toBe(true);
+    }
+    const minor = buildSubject('active', []);
+    expect(can(minor, 'ritual.read', IN_CH1, NOW)).toBe(true);
+    expect(can(S.active_member, 'ritual.read', IN_CH1, NOW)).toBe(true);
   });
 
   it('restricted member fields: self, roster managers in scope and national officers', () => {

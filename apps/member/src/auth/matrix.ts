@@ -41,8 +41,12 @@ export interface MatrixRow {
 
 // prettier-ignore
 export const MATRIX: MatrixRow[] = [
-  { capability: 'Read feed, calendar, documents, rituals, library', permissions: ['feed.read', 'event.read', 'resource.read', 'ritual.read'], target: 'chapter',
+  { capability: 'Read feed, calendar, documents, library', permissions: ['feed.read', 'event.read', 'resource.read'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] },
+  // Parents do not read rituals (owner decision 2026-12-28, docs/DECISIONS.md; supersedes the parent
+  // cell of the imported "Read feed, calendar, documents, rituals, library" row).
+  { capability: 'Read rituals', permissions: ['ritual.read'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', ''] },
   { capability: 'Read member directory', permissions: ['chapter.read'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', ''] },
   { capability: 'Publish national post', permissions: ['post.publish'], target: 'national',

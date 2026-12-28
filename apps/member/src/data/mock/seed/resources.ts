@@ -53,12 +53,12 @@ const RESOURCES: ResourceSeed[] = [
     en: {
       title: 'Initiatory Degree — ritual (placeholder)',
       description:
-        'Placeholder for the ritual text. Restricted to members, advisors and parents; every download is watermarked with the reader’s name.',
+        'Placeholder for the ritual text. Restricted to members and advisors (never parents); every download is watermarked with the reader’s name.',
     },
     bg: {
       title: 'Посветителна степен – ритуал (заместител)',
       description:
-        'Заместител на текста на ритуала. Достъпен само за членове, съветници и родители; всяко изтегляне се маркира с името на читателя.',
+        'Заместител на текста на ритуала. Достъпен само за членове и съветници (никога за родители); всяко изтегляне се маркира с името на читателя.',
     },
   },
   {

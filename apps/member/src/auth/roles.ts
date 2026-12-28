@@ -17,7 +17,8 @@ export { ROLES, type Role };
  * helpdesk.answer at national scope. Matrix legend → grant scope:
  *   Y (national role) → 'national' (or 'system' for sysadmin); C → 'chapter'; S → post.submit only.
  * Reading (feed, calendar, documents, rituals, directory) comes from the member type
- * (src/auth/memberTypes.ts); national roles widen it to every chapter.
+ * (src/auth/memberTypes.ts; parents never read rituals, owner 2026-12-28); national roles widen it
+ * to every chapter.
  * Permissions outside the matrix (attendance, translations, notifications, role.read) follow the
  * nearest matrix row and are noted inline. integration.read and integration.manage (registry
  * imports) are outside the matrix too: the Executive Officer (EO) and the National Secretary hold them

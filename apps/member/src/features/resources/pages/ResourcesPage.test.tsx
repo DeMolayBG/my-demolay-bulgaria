@@ -98,13 +98,38 @@ describe('ResourcesPage visibility', () => {
     expect(screen.getAllByText(/^Added by /).length).toBeGreaterThan(0);
   });
 
-  it('gives a parent the same read-only view, including rituals', async () => {
+  it('gives a parent the same read-only view without rituals (owner, 2026-12-28)', async () => {
     renderResources('parent');
     const all = await titles();
-    expect(all).toContain('Initiatory Degree — ritual (placeholder)');
+    expect(all).not.toContain('Initiatory Degree — ritual (placeholder)');
+    expect(all).toContain('Sveta Sofia welcome pack');
+    expect(all).toContain('The seven precepts — study card');
     expect(all).not.toContain(LEADERSHIP_ONLY[0]);
+    expect(screen.queryByRole('heading', { level: 2, name: 'Rituals' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Restricted')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New resource' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
+  });
+
+  it('offers a parent no Rituals filter and finds no ritual by search or deep link', async () => {
+    const parent = renderResources('parent', '/resources?category=rituals');
+    expect(await screen.findByText('No results')).toBeInTheDocument();
+    parent.unmount();
+
+    const search = renderResources('parent', '/resources?q=Initiatory');
+    expect(await screen.findByText('No results')).toBeInTheDocument();
+    expect(screen.queryByText('Initiatory Degree — ritual (placeholder)')).toBeNull();
+    await search.user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(options.map((o) => o.textContent)).toContain('Forms');
+    expect(options.map((o) => o.textContent)).not.toContain('Rituals');
+  });
+
+  it('keeps the Rituals filter for a member under 18', async () => {
+    const { user } = renderResources('active_member');
+    await user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(options.map((o) => o.textContent)).toContain('Rituals');
   });
 
   it('shows the Secretary the leadership files, and the treasurer does not see them', async () => {
