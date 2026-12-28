@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "chapter_officers",
+      "persona": "u-admin",
+      "sql": "select public.chapter_officers('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "governance",
+      "schema": "chapterOfficersSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_office_terms",
+      "persona": "u-admin",
+      "sql": "select public.list_office_terms('c0a00000-0000-4000-8000-000000000001'::uuid, null, true)",
+      "contract": "governance",
+      "schema": "officeTermListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_minutes",
+      "persona": "u-admin",
+      "sql": "select public.list_minutes('c0a00000-0000-4000-8000-000000000001'::uuid, null)",
+      "contract": "governance",
+      "schema": "minutesListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "office_absence_flags",
+      "persona": "u-admin",
+      "sql": "select public.office_absence_flags('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "governance",
+      "schema": "absenceFlagsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_setup_gaps",
+      "persona": "u-admin",
+      "sql": "select public.chapter_setup_gaps('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "governance",
+      "schema": "chapterSetupGapsSchema"
+    }
+  ]
+}

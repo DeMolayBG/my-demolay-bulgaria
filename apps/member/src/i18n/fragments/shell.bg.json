@@ -11,6 +11,9 @@
       "eventAttendance": "Присъствие",
       "contentCreate": "Нова публикация",
       "contentEdit": "Редактиране на публикация",
+      "chapterOffices": "Длъжностни лица",
+      "minutesNew": "Нов протокол",
+      "minutesDetail": "Протокол",
       "apply": "Кандидатствай за членство",
       "applicationDetail": "Кандидатура"
     },

@@ -66,7 +66,12 @@ export type ForbiddenReason =
   | 'account_expelled'
   | 'messaging_disabled'
   /** A live session whose account was locked meanwhile (SQL hint `account_inactive`): the session ends. */
-  | 'account_inactive';
+  | 'account_inactive'
+  /** The office recorder rule (M2e.1 rule 1): the remaining refusal reasons besides self_action. */
+  | 'missing_permission'
+  | 'scope_not_covered'
+  | 'office_not_recordable'
+  | 'minutes_required';
 
 const FORBIDDEN_KEYS: Record<ForbiddenReason, string> = {
   permission_denied: 'common.errors.forbidden',
@@ -79,6 +84,10 @@ const FORBIDDEN_KEYS: Record<ForbiddenReason, string> = {
   account_expelled: 'common.errors.accountExpelled',
   messaging_disabled: 'common.errors.messagingDisabled',
   account_inactive: 'common.errors.accountInactive',
+  missing_permission: 'common.errors.forbidden',
+  scope_not_covered: 'governanceDb.errors.scopeNotCovered',
+  office_not_recordable: 'governanceDb.errors.officeNotRecordable',
+  minutes_required: 'governanceDb.errors.minutesRequired',
 };
 
 /** 403 — authenticated but not allowed (permission, scope, account state, workflow state). */

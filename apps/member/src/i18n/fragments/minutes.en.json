@@ -1,0 +1,158 @@
+{
+  "minutes": {
+    "title": "Minutes",
+    "description": "The chapter's meeting minutes (Протокол) and attendance lists.",
+    "new": "New minutes",
+    "edit": "Edit",
+    "print": "Print",
+    "caption": "Minutes of the chapter",
+    "columns": {
+      "number": "No.",
+      "date": "Meeting",
+      "status": "Status",
+      "ballot": "Ballot"
+    },
+    "numberYear": "No. {{number}}/{{year}}",
+    "docTitle": "Minutes No. {{number}}/{{year}}",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Waiting for approval",
+      "approved": "Approved"
+    },
+    "ballotCounts": "{{elected}} elected, {{deferred}} deferred, {{rejected}} rejected",
+    "empty": "No minutes yet.",
+    "emptyDraft": "Start the minutes of the next meeting with New minutes.",
+    "count": "{{count}} minutes",
+    "draftOpen": "There is an open draft. Continue it before starting new minutes.",
+    "fields": {
+      "number": "Number",
+      "meetingDate": "Meeting date",
+      "place": "Place",
+      "event": "Chapter meeting in the calendar",
+      "noEvent": "Not linked",
+      "openedInitiatoryAt": "Opened in the Initiatory degree at",
+      "openedDemolayAt": "Opened in the DeMolay degree at",
+      "closedAt": "Closed at",
+      "visitorsWelcomedBy": "Visitors and guests welcomed by"
+    },
+    "sections": {
+      "header": "Meeting",
+      "stations": "Officers at their stations",
+      "attendance": "Attendance list",
+      "agenda": "Agenda",
+      "money": "Treasurer's report",
+      "decisions": "Officer decisions",
+      "ballot": "Ballot"
+    },
+    "stationsHint": "Filled in from the recorded officers. Change who sat at each station.",
+    "stationEmpty": "Nobody",
+    "agenda": {
+      "reportBy": "1. Attendance report given by",
+      "reportOverrideNote": "Note when the paper list differs",
+      "messages": "Messages received",
+      "previousAdopted": "2. The previous minutes were read and adopted",
+      "balanceNote": "3. Note on the balance",
+      "admissionsBy": "4. Admissions committee report given by",
+      "admissionsNotes": "Admissions notes",
+      "initiated": "6. Initiated in the Initiatory degree",
+      "degreeOpenedAt": "DeMolay degree opened for the ritual at",
+      "raised": "Raised to the DeMolay degree",
+      "electionResult": "7. Election results",
+      "otherMatters": "8. Matters raised",
+      "otherDecisions": "Decisions taken",
+      "announcements": "Announcements by the Master Councillor"
+    },
+    "money": {
+      "opening": "Opening balance (EUR)",
+      "received": "Received (EUR)",
+      "spent": "Spent (EUR)",
+      "balance": "Balance (EUR)",
+      "balanceOn": "Balance on",
+      "differs": "The balance differs from the calculation",
+      "check": "Opening plus received minus spent is {{amount}}."
+    },
+    "attendanceCounts": "{{present}} present, {{excused}} excused, {{absent}} absent",
+    "attendance": {
+      "group": {
+        "advisor": "Advisors",
+        "member": "Members",
+        "visitor": "Visitors"
+      },
+      "status": {
+        "present": "Present",
+        "absent": "Absent",
+        "excused": "Excused"
+      },
+      "add": "Add",
+      "addVisitor": "Add a visitor",
+      "visitorName": "Visitor's name",
+      "visitorChapter": "Visitor's chapter",
+      "person": "Person",
+      "remove": "Remove {{name}}",
+      "statusOf": "Attendance of {{name}}",
+      "excuseApproved": "Excuse approved",
+      "empty": "Nobody on the list yet.",
+      "groupLabel": "Group"
+    },
+    "decisions": {
+      "office": "Office",
+      "kind": "Decision",
+      "person": "Person",
+      "kinds": {
+        "elected": "Elected",
+        "appointed": "Appointed",
+        "resigned": "Resigned",
+        "vacated": "Vacated"
+      },
+      "add": "Add a decision",
+      "remove": "Remove the decision",
+      "empty": "No officer decisions."
+    },
+    "ballot": {
+      "candidate": "Candidate",
+      "reading": "Reading",
+      "result": "Result",
+      "readings": {
+        "first": "First reading",
+        "second": "Second reading",
+        "vote": "Vote"
+      },
+      "results": {
+        "none": "No result",
+        "elected": "Elected",
+        "deferred": "Deferred",
+        "rejected": "Rejected"
+      },
+      "add": "Add a candidate",
+      "remove": "Remove the candidate",
+      "hidden": "Only the counts are shown to you."
+    },
+    "actions": {
+      "save": "Save draft",
+      "submit": "Submit for approval",
+      "approve": "Approve",
+      "return": "Return for changes",
+      "reopen": "Reopen"
+    },
+    "saved": "Draft saved.",
+    "submitted": "Minutes submitted.",
+    "approved": "Minutes approved.",
+    "returned": "Minutes returned.",
+    "reopened": "Minutes reopened.",
+    "mirrored": "{{count}} attendance rows copied to the meeting's sheet.",
+    "differences": "{{count}} people already had a different mark on the meeting's sheet. Those marks were kept.",
+    "returnTitle": "Return the minutes",
+    "returnNote": "What to change",
+    "reopenTitle": "Reopen approved minutes",
+    "reopenReason": "Reason",
+    "noteHint": "Between 5 and 500 characters.",
+    "returnedNote": "Returned for changes: {{note}}",
+    "draftedBy": "Drafted by {{name}}",
+    "approvedBy": "Approved by {{name}}",
+    "chapter": "Chapter",
+    "notFound": "These minutes are not available.",
+    "cannotDraft": "Only the Scribe drafts the minutes, or the Master, Senior or Junior Councillor while the chapter has no Scribe.",
+    "yes": "Yes",
+    "no": "No"
+  }
+}

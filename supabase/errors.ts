@@ -55,6 +55,11 @@ const FORBIDDEN_REASONS: readonly ForbiddenReason[] = [
   // Raised as `raise_forbidden(..., 'account_inactive')` when `app.is_active()` is false: a live
   // token of an account that was locked meanwhile (RPCs of every domain, 21 migrations).
   'account_inactive',
+  // The office recorder rule of band 94 (M2e.1 rule 1), besides self_action.
+  'missing_permission',
+  'scope_not_covered',
+  'office_not_recordable',
+  'minutes_required',
 ];
 
 function forbiddenReason(hint: string | null | undefined): ForbiddenReason {

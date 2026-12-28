@@ -1,0 +1,148 @@
+{
+  "offices": {
+    "title": "Chapter officers",
+    "description": "Who holds each office of the chapter, and since when. Every term lasts one year.",
+    "chapter": "Chapter",
+    "caption": "Offices of the chapter",
+    "count": "{{count}} of {{total}} offices filled",
+    "columns": {
+      "office": "Office",
+      "holder": "Holder",
+      "term": "Term",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "names": {
+      "mc": "Master Councillor",
+      "sentinel": "Sentinel",
+      "sc": "Senior Councillor",
+      "standard_bearer": "Standard Bearer",
+      "jc": "Junior Councillor",
+      "almoner": "Almoner",
+      "treasurer": "Treasurer",
+      "orator": "Orator",
+      "scribe": "Scribe",
+      "preceptor_1": "First Preceptor",
+      "preceptor_2": "Second Preceptor",
+      "preceptor_3": "Third Preceptor",
+      "preceptor_4": "Fourth Preceptor",
+      "preceptor_5": "Fifth Preceptor",
+      "preceptor_6": "Sixth Preceptor",
+      "preceptor_7": "Seventh Preceptor",
+      "chaplain": "Chaplain",
+      "senior_deacon": "Senior Deacon",
+      "junior_deacon": "Junior Deacon",
+      "senior_steward": "Senior Steward",
+      "junior_steward": "Junior Steward",
+      "marshal": "Marshal",
+      "organist": "Organist",
+      "chairman": "Chairman of the Advisory Council",
+      "nat_mc": "National Master Councillor"
+    },
+    "states": {
+      "current": "Current",
+      "holding_over": "Holding over",
+      "vacant": "Vacant",
+      "ended": "Ended"
+    },
+    "givesAccess": "Gives access",
+    "termRange": "{{from}} to {{to}}",
+    "noAccount": "No account yet. Access starts when they sign in.",
+    "treasurerNote": "A Treasurer under 18 serves with an advisor who supervises the accounts.",
+    "national": {
+      "title": "National office",
+      "description": "The National Master Councillor serves for one year. Only the system administrator records this office."
+    },
+    "actions": {
+      "record": "Record",
+      "recordOffice": "Record {{office}}",
+      "end": "End",
+      "endOffice": "End {{office}}",
+      "history": "History",
+      "historyOf": "History of {{office}}",
+      "approveExcuse": "Approve excuse"
+    },
+    "record": {
+      "title": "Record {{office}}",
+      "description": "The person holds the office for one year from the start date.",
+      "basis": "Decided by",
+      "basisMinutes": "Approved minutes",
+      "basisAdmin": "Administrator's reason",
+      "minutes": "Minutes",
+      "minutesOption": "No. {{number}}/{{year}}, meeting of {{date}}",
+      "minutesNone": "No approved minutes of this chapter yet. Record the decision in the minutes first.",
+      "minutesLoading": "Loading the minutes…",
+      "person": "Person",
+      "personFromMinutes": "Person named in the minutes",
+      "noDecision": "These minutes record no decision for this office that you may record. Pick other minutes.",
+      "personPlaceholder": "Choose a person",
+      "personNoAccount": "{{name}} (no account yet)",
+      "startsOn": "Start date",
+      "endsOn": "The term ends on {{date}}.",
+      "reason": "Reason",
+      "reasonHint": "Between 5 and 500 characters. The reason is kept in the history.",
+      "reelect": "{{name}} holds this office now. Recording again starts a new term.",
+      "succeeds": "{{name}} holds this office now. Their term ends the day before the new one starts.",
+      "submit": "Record officer",
+      "success": "Officer recorded.",
+      "allowed": "You may record this office."
+    },
+    "check": {
+      "missing_permission": "You cannot record officers.",
+      "scope_not_covered": "You can record officers only for your own chapter.",
+      "office_not_recordable": "You cannot record this office.",
+      "self_action": "You cannot record yourself in an office that gives access.",
+      "minutes_required": "Pick approved minutes that record this decision."
+    },
+    "end": {
+      "title": "End {{office}}",
+      "description": "{{name}} gets a notification. The term stays in the history.",
+      "reason": "Reason",
+      "reasons": {
+        "resigned": "Resigned",
+        "removed": "Removed from office",
+        "vacated_absence": "Vacated after repeated absence",
+        "other": "Other"
+      },
+      "note": "Note",
+      "noteHint": "Required for Other: 5 to 500 characters.",
+      "minutes": "Minutes recording the resignation or vacancy",
+      "submit": "End office",
+      "success": "Office ended."
+    },
+    "history": {
+      "description": "Terms of this office, newest first.",
+      "empty": "No terms recorded yet.",
+      "recordedBy": "Recorded by {{name}}",
+      "closedOn": "Ended on {{date}}",
+      "openMinutes": "Open the minutes",
+      "basis": {
+        "minutes": "From approved minutes",
+        "gap_answer": "From the chapter setup answers",
+        "admin": "Recorded by an administrator"
+      },
+      "closeReasons": {
+        "succeeded": "A successor took office",
+        "resigned": "Resigned",
+        "vacated_absence": "Vacated after repeated absence",
+        "aged_out": "No longer eligible by age",
+        "removed": "Removed from office",
+        "ineligible": "Not eligible",
+        "correction": "Corrected",
+        "other": "Other"
+      }
+    },
+    "flags": {
+      "warning": "Three meetings missed without an approved excuse",
+      "approveTitle": "Approve the excuse",
+      "approveDescription": "Approving the excuse for the most recent missed meeting ends the run of absences. The office stays as it is.",
+      "note": "Note",
+      "noteHint": "Up to 200 characters.",
+      "rowMissing": "The attendance row for this officer could not be found in the minutes.",
+      "submit": "Approve excuse",
+      "success": "Excuse approved."
+    },
+    "emptyTitle": "No offices to show",
+    "emptyDescription": "This chapter has no offices yet."
+  }
+}

@@ -62,7 +62,7 @@ describe('all 28 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(235);
+    expect(count).toBe(254);
   });
 
   const implemented = new Set([
@@ -268,6 +268,26 @@ describe('all 28 repositories', () => {
     'tours.seen',
     'tours.markSeen',
     'tours.reset',
+    // M2e.2: chapter offices
+    'offices.listOfficers',
+    'offices.listTerms',
+    'offices.checkRecord',
+    'offices.recordOffice',
+    'offices.endOffice',
+    'offices.correctTerm',
+    'minutes.list',
+    'minutes.get',
+    'minutes.save',
+    'minutes.submit',
+    'minutes.returnToDraft',
+    'minutes.approve',
+    'minutes.reopen',
+    'minutes.approveExcuse',
+    'minutes.absenceFlags',
+    'chapterSetup.gaps',
+    'chapterSetup.answer',
+    'chapterSetup.review',
+    'chapterSetup.defer',
     // M2h.6/.7: messages and the reports queue on band 97
     // M2h.9: the help center on band 97
     'faq.list',
