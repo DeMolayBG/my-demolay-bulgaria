@@ -1772,6 +1772,7 @@ export type Database = {
           image_path: string | null;
           import_key: string | null;
           imported_at: string | null;
+          kind: string;
           location_name_bg: string;
           location_name_en: string;
           location_url: string | null;
@@ -1815,6 +1816,7 @@ export type Database = {
           image_path?: string | null;
           import_key?: string | null;
           imported_at?: string | null;
+          kind?: string;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -1857,6 +1859,7 @@ export type Database = {
           image_path?: string | null;
           import_key?: string | null;
           imported_at?: string | null;
+          kind?: string;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;

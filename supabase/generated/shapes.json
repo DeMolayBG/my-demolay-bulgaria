@@ -154,6 +154,7 @@
     "endsAt",
     "id",
     "imageUrl",
+    "kind",
     "location",
     "myRsvp",
     "needsDetails",
