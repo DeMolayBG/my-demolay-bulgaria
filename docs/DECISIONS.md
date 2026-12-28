@@ -923,6 +923,23 @@ Decided by the owner (`gio-atp`) in chat on 2026-12-28; open to correction by th
 4. **The library page offers a parent no Rituals filter**, so the category's existence is not advertised; a deep link to `?category=rituals` shows "No results".
 5. **Parents see every event (owner, 2026-12-28).** Public ceremonies, closed works and rehearsals stay in a parent's list, detail, calendar, search and notifications, exactly as before. Event visibility (`event.read`) and ritual material (`ritual.read`, the library) are now separate rules: pgTAP `98_events_kind.sql` no longer requires every `event.read` grant to come with `ritual.read` for parents; it still does for every other member type and role, and it pins that a parent opens and lists a closed work and a rehearsal. This answers the open point in "Owner follow-ups", point 3.
 
+## 2026-12-28: brothers' points system (owner)
+
+Answers of the owner (`gio-atp`) in chat on 2026-12-28 to the questions of `docs/milestones/M2k.md`, built on branch `milestone/M2k-points`; the lines marked "Claude" are how the build reads them, open to correction by the product owner.
+
+1. **Open scoring, built now and switched off in production.** Every brother of the chapter sees every brother's points and how he earned them, reasons included (this overrules the spec's narrower reason visibility, Q10). A parent sees the linked child's page. The feature stays off until a system administrator turns on the setting `points_enabled`, which happens only once the privacy notice carries a paragraph on the open scoring of minors (Q1). The draft of that paragraph is in the M2k pull request for the owner and counsel.
+   - Claude: while the setting is off, the automatic triggers do nothing (no ledger rows, no notifications) and every points call but `points_status` refuses with `pointsDb.errors.disabled`. Nothing about a minor is collected before the notice. When the setting is turned on, nothing earlier is booked: the term's points start from that day (the nightly re-sync looks back 7 days only).
+   - Claude: there is no sidebar entry. My Chapter shows a "Points" card when the feature is on, and the parent's child list links to the child's page.
+2. **Only active members are scored (Q2).** Seniors, advisors and parents never are. Claude: "active" is the effective member type on the activity date (the automatic move to senior at 21 counts), and the account must not be locked.
+3. **Never scored: donations of money, time or resources (Q4), posts, comments, read confirmations and dues.** The catalogue has 17 activities of the board document plus the hidden `exceptional` row; `time_resources` is gone.
+4. **Exceptional credits need all four: the MC, the SC, the Scribe and the JC (Q6).** When the credit is for one of the four, the Chapter Chairman (Представител на Обителта) votes in that seat; when a seat is vacant, a system administrator votes in it, with a reason. Separately, the MC alone awards 1 to 30 points at his discretion, with a reason, never to himself.
+5. **Limits and period (Q5, Q8, Q11):** exceptional credits 1 to 50; MC discretion 1 to 30; the MC closes each month; entries are kept for the term plus two years; the period is the MC's one-year term, cut into 12-week cycles with a review week, with the MC's weekly plan score.
+6. **Minors' safety holds:** no bottom or "worst" list, no ranking numbers, no ascending sort, no negative points; the "inactive for 6 weeks" list is for the four, the Chairman and system administrators only.
+7. Claude: **a brother is keyed by his subject id**, his registry record (`person_records.id`) or, without one, his account (`members.user_id`), as the dues ledger keys its rows (`subject_key`). Members who signed up themselves have no registry record and still earn points.
+8. Claude: **the event's activity is its own field.** PR #106 (the event `kind`: public ceremony, closed work, rehearsal) was not on `main` when M2k started, and its three kinds do not tell a sports event, a Mason meeting, a dinner or a training apart. M2k adds `events.points_activity`, with a default from the category, and sets it through its own call (`event_points_activity_set`), so `update_event` and `internal.event_json` keep their latest bodies. A closed work is never mapped to a ritual (every imported event defaults to a closed work); only a rehearsal is taken from the kind; #106 merged on 2026-12-28 and the branch merged `main` after it.
+9. Claude: **the database work ran on local slot 5**, not 8. `SCHEMA_VERSION` goes to 27 after merging `main` with #107 (baseline 23). The authz reference is regenerated after `20260101000912`.
+10. Claude: **a plain brother never asks the officers' console.** `points_my_role(chapter)` gives any signed-in member his own seats and the Chairman and sysadmin flags (empty for a plain brother); the chapter and brother pages ask it first and open `points_console` only for those who act in it, so a plain brother gets no `not_officer` refusal in the browser console.
+
 ## 2026-12-29: Follow-ups of M2g, M2h and M2j: comments on parents' posts, a parent's phone switch for a minor, obligatory-day guidance (Claude, open to correction by the product owner)
 
 1. **Comments on parents' posts (the M2h follow-up).** "2026-12-28: M2h applications, build choices", item 7, said comments on parents' posts were not wired because `public.parent_posts` was not on main. It is now, and this entry replaces that item (DECISIONS is append only, so item 7 itself is not edited).
@@ -943,8 +960,8 @@ Decided by the owner (`gio-atp`) in chat on 2026-12-28; open to correction by th
    - Every active signed-in person reads it in the day's dialog on the events page. A system administrator (`system.manage`) edits it in place; the office is any chapter office or the Chairman, shown with the office's own name. Each change is audited as `obligatory_day.guide_changed` with the day and the office, never the text.
 4. **Numbers.** Migrations `20260101985010` and `20260101985100` (band 98) and `20260101990500` (band 99, before M2k's `995NNN`); pgTAP `98_owner_parent_comments.sql`, `98_owner_obligatory_guides.sql`, `99_push_parent.sql`; the demo store's `SCHEMA_VERSION` goes to 25.
 
-Questions for the owner (the defaults above apply until answered):
-- (a) Should a parent's switch also silence important posts on the minor's phone? Default: yes, on the phone only.
-- (b) With two linked parents, one shared setting where the last change wins? Default: yes.
-- (c) Should the guidance be editable by the Executive Officer or the national staff as well as system administrators? Default: system administrators only.
-- (d) Are the offices suggested for each day right for Bulgarian chapters?
+Owner answers (2026-12-29):
+- (a) Confirmed: a parent's switch also silences important posts on the minor's phone (the phone only).
+- (b) Confirmed: two linked parents share one setting, and the last change wins.
+- (c) Superseded by a follow-up: the Executive Officer and the national staff may edit the guidance as well as system administrators. Item 3 above stays as built until that follow-up lands.
+- (d) Superseded by a follow-up: no day has a responsible office (every day can be run by all), and every member may propose ideas. Item 3 above stays as built until that follow-up lands.

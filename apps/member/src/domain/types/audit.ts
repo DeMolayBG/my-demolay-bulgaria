@@ -172,6 +172,20 @@ export const AUDIT_ACTIONS = [
   'event.guests_changed',
   'parent.minor_push_changed',
   'obligatory_day.guide_changed',
+  'points.recorded',
+  'points.discretion_awarded',
+  'points.reversed',
+  'points.proposal_opened',
+  'points.proposal_voted',
+  'points.proposal_approved',
+  'points.proposal_rejected',
+  'points.proposal_withdrawn',
+  'points.proposal_expired',
+  'points.month_closed',
+  'points.after_close_applied',
+  'points.plan_updated',
+  'points.catalogue_changed',
+  'points.inactive_contacted',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

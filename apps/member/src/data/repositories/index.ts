@@ -25,6 +25,7 @@ import type { SyncRepository } from './syncRepository';
 import type { ChatRepository } from './chatRepository';
 import type { CommentRepository } from './commentRepository';
 import type { EngagementRepository } from './engagementRepository';
+import type { PointsRepository } from './pointsRepository';
 import type { FaqRepository } from './faqRepository';
 import type { ApplicationRepository } from './applicationRepository';
 import type { TourRepository } from './tourRepository';
@@ -68,6 +69,7 @@ export type {
   VerificationRepository,
   WaveRepository,
   EngagementRepository,
+  PointsRepository,
 };
 
 /** The complete data API. Mock and API implementations both satisfy this contract. */
@@ -119,4 +121,6 @@ export interface Repositories {
   engagement: EngagementRepository;
   /** Membership applications and the Chairman's review (M2h.10). */
   applications: ApplicationRepository;
+  /** The brothers' points (M2k). */
+  points: PointsRepository;
 }

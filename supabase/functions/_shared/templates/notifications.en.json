@@ -362,5 +362,25 @@
   "applyDb.notifications.initiated": {
     "title": "A new member was initiated",
     "body": "A chapter initiated a new member. Their record waits in People for a DeM ID and a sign-in link."
+  },
+  "pointsDb.notifications.awarded": {
+    "title": "You got points",
+    "body": "Open your points to see what for."
+  },
+  "pointsDb.notifications.proposalOpened": {
+    "title": "Exceptional points to approve",
+    "body": "A proposal for exceptional points needs your vote."
+  },
+  "pointsDb.notifications.proposalApproved": {
+    "title": "Exceptional points approved",
+    "body": "All four approved your proposal. The points are written."
+  },
+  "pointsDb.notifications.proposalRejected": {
+    "title": "Exceptional points rejected",
+    "body": "Your proposal for exceptional points was rejected."
+  },
+  "pointsDb.notifications.monthClosed": {
+    "title": "The points month {{month}} is closed",
+    "body": "The Master Councilor closed the month. Changes now need all four."
   }
 }

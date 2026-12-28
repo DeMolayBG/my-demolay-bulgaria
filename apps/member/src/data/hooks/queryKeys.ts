@@ -237,6 +237,28 @@ export const queryKeys = {
       [...root, 'engagement', 'poll', target, targetId] as const,
     push: (endpoint: string | null) => [...root, 'engagement', 'push', endpoint ?? ''] as const,
   },
+  /** Brothers' points (M2k). Every points write invalidates `points.all`. */
+  points: {
+    all: [...root, 'points'] as const,
+    status: () => [...root, 'points', 'status'] as const,
+    catalogue: () => [...root, 'points', 'catalogue'] as const,
+    table: (chapterId: ID, termId: ID | null) =>
+      [...root, 'points', 'table', chapterId, termId ?? ''] as const,
+    person: (subjectId: ID | null, termId: ID | null) =>
+      [...root, 'points', 'person', subjectId ?? 'me', termId ?? ''] as const,
+    terms: (chapterId: ID) => [...root, 'points', 'terms', chapterId] as const,
+    national: () => [...root, 'points', 'national'] as const,
+    myRole: (chapterId: ID) => [...root, 'points', 'myRole', chapterId] as const,
+    console: (chapterId: ID) => [...root, 'points', 'console', chapterId] as const,
+    suggestions: (chapterId: ID) => [...root, 'points', 'suggestions', chapterId] as const,
+    proposals: (chapterId: ID) => [...root, 'points', 'proposals', chapterId] as const,
+    inactive: (chapterId: ID) => [...root, 'points', 'inactive', chapterId] as const,
+    weekPlan: (chapterId: ID, weekStart: string) =>
+      [...root, 'points', 'weekPlan', chapterId, weekStart] as const,
+    cycles: (chapterId: ID) => [...root, 'points', 'cycles', chapterId] as const,
+    leadLag: (chapterId: ID) => [...root, 'points', 'leadLag', chapterId] as const,
+    eventActivity: (eventId: ID) => [...root, 'points', 'eventActivity', eventId] as const,
+  },
   comments: {
     all: [...root, 'comments'] as const,
     list: (subjectType: string, subjectId: string) =>

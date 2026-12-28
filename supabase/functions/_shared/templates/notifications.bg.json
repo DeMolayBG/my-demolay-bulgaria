@@ -362,5 +362,25 @@
   "applyDb.notifications.initiated": {
     "title": "Посветен е нов член",
     "body": "Обител посвети нов член. Записът му чака в „Хора“ за DeM ID и линк за вход."
+  },
+  "pointsDb.notifications.awarded": {
+    "title": "Получи точки",
+    "body": "Отвори точките си, за да видиш за какво."
+  },
+  "pointsDb.notifications.proposalOpened": {
+    "title": "Изключителни точки за одобрение",
+    "body": "Предложение за изключителни точки чака твоя глас."
+  },
+  "pointsDb.notifications.proposalApproved": {
+    "title": "Изключителните точки са одобрени",
+    "body": "И четиримата одобриха предложението ти. Точките са записани."
+  },
+  "pointsDb.notifications.proposalRejected": {
+    "title": "Изключителните точки са отхвърлени",
+    "body": "Предложението ти за изключителни точки беше отхвърлено."
+  },
+  "pointsDb.notifications.monthClosed": {
+    "title": "Месецът {{month}} за точките е затворен",
+    "body": "Главният Съветник затвори месеца. Промените вече изискват и четиримата."
   }
 }

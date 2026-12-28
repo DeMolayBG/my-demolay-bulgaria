@@ -56,6 +56,17 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   chapterQuestionnaire: AUTHENTICATED,
   /** Everyone who reads the chapter sees titles and holders; recording is gated inside (M2e.2). */
   chapterOffices: { allOf: ['chapter.read'] },
+  /**
+   * Brothers' points (M2k). The chapter table and terms: every member of the chapter, the Chairman,
+   * the national readers (aggregates only) and the sysadmin. The console opens to the same readers
+   * because the four act from their office term too (a JC by term holds no role); the server answers
+   * with the capacities, and a reader without one gets the "only for the officers" state.
+   */
+  chapterPoints: { anyOf: ['points.read', 'points.admin'] },
+  chapterPointsManage: { anyOf: ['points.manage', 'points.admin', 'points.read'] },
+  /** A brother's page: the brother, a linked parent, a brother of the chapter; the server decides. */
+  points: AUTHENTICATED,
+  pointsPerson: AUTHENTICATED,
   minutes: { allOf: ['minutes.read'] },
   /**
    * Every minutes reader may reach the editor route: the Master, Senior and Junior Councillor draft

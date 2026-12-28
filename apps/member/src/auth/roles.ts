@@ -138,6 +138,15 @@ const ADMIN_M2G: Permission[] = ['analytics.read', 'analytics.user.read', 'paren
 const OFFICE_RECORDER: Permission[] = ['office.record'];
 const MINUTES_READ: Permission[] = ['minutes.read', 'minutes.ballot.read'];
 
+/**
+ * Brothers' points (M2k, owner 2026-12-28). The national readers see the chapters' aggregates only
+ * (no brother's name; SQL `points_national_overview`). `points.manage` opens the officers' console;
+ * SQL decides each action from the office capacity (`internal.points_capacity`), so a term holder
+ * without the role acts too, and the role alone is not enough for the MC's own actions.
+ */
+const POINTS_READ: Permission[] = ['points.read'];
+const POINTS_MANAGE: Permission[] = ['points.manage', 'points.read'];
+
 /** "View all payments and dues". */
 const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 
@@ -159,6 +168,7 @@ const NATIONAL_LEAD = compose(
   grants(MASS_EMAIL, 'national'),
   grants(ROSTER, 'national'),
   grants(ADMIN_M2G, 'national'),
+  grants(POINTS_READ, 'national'),
 );
 
 /**
@@ -199,6 +209,7 @@ const NAT_SEC = compose(
   // An admin reads the dues oversight page and records nothing (M2f).
   [grant('payment.read.all', 'national')],
   grants(ADMIN_M2G, 'national'),
+  grants(POINTS_READ, 'national'),
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
@@ -214,6 +225,7 @@ const NAT_COORD = compose(
   grants(ACCOUNTS, 'national'),
   grants(MASS_EMAIL, 'national'),
   [grant('helpdesk.answer', 'national')],
+  grants(POINTS_READ, 'national'),
 );
 
 /** National Master Councillor: national posts only (no chapter posts, no approvals). */
@@ -271,6 +283,8 @@ const CH_CHAIRMAN = compose(
   // M2h (docs/DECISIONS.md, 2026-12-24 M2h): the Chairman moderates the own chapter's group chat
   // and reviews the chapter's membership applications.
   grants(['chat.moderate', 'application.review'], 'chapter'),
+  // Reads everything the four officers read and votes only in place of a concerned officer (M2k).
+  grants(POINTS_READ, 'chapter'),
 );
 
 /** Chapter Master Councillor: publishes chapter posts and creates events; approvals stay with the Chairman. */
@@ -283,6 +297,7 @@ const CH_MC = compose(
   grants(OFFICE_RECORDER, 'chapter'),
   grants(MINUTES_READ, 'chapter'),
   grants(['minutes.approve', 'chapter.setup.answer'], 'chapter'),
+  grants(POINTS_MANAGE, 'chapter'),
 );
 
 /** Senior / Junior Councillor: submit posts for approval. */
@@ -290,6 +305,7 @@ const CH_COUNCILLOR = compose(
   [grant('chapter.directory.read', 'chapter')],
   grants(SUBMIT, 'chapter'),
   grants(ADD_EVENT, 'chapter'),
+  grants(POINTS_MANAGE, 'chapter'),
 );
 
 /** Chapter Scribe (code ch_sec): submits posts, uploads minutes, manages the roster and keeps attendance. */
@@ -304,6 +320,7 @@ const CH_SEC = compose(
   grants(OFFICE_RECORDER, 'chapter'),
   grants(MINUTES_READ, 'chapter'),
   [grant('minutes.draft', 'chapter')],
+  grants(POINTS_MANAGE, 'chapter'),
 );
 
 const CH_TREAS = compose(
