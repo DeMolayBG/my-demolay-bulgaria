@@ -57,6 +57,15 @@ describe('PersonPointsPage', () => {
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });
 
+  it("opens a child's page from the parent's link (an account id)", async () => {
+    await recordLogistics('u-member');
+    renderPerson('/points/u-member', { persona: 'parent' });
+    expect(
+      await screen.findByRole('heading', { name: `Points of ${nameOf('u-member')}` }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Official 0 × 2 + unofficial 10 = 10')).toBeInTheDocument();
+  });
+
   it('lets one of the four (the Scribe) reverse an award in an open month, with a reason', async () => {
     const b = plainBrother();
     await recordLogistics(b);

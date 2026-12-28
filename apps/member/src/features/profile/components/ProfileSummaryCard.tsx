@@ -13,6 +13,7 @@ import {
 } from '@/components/common';
 import type { CurrentMember } from '@/domain';
 import { labelKeys, useLocalized } from '@/i18n/public';
+import { ChildPointsLink } from '@/features/points/components/ChildPointsLink';
 
 /** Who you are in the organisation. Everything here is managed elsewhere, so it is read-only. */
 export function ProfileSummaryCard({ member }: { member: CurrentMember }) {
@@ -80,6 +81,7 @@ export function ProfileSummaryCard({ member }: { member: CurrentMember }) {
                     className="rounded-full border bg-card px-3 py-1 text-sm font-medium"
                   >
                     {text(child.displayName)}
+                    <ChildPointsLink childId={child.id} name={text(child.displayName)} />
                   </li>
                 ))}
               </ul>
