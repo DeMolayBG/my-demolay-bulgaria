@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "92239643d282d495921c323161904ec23ef127f011dd131190d3d6bcbfc0439b",
+  "grantsSha256": "24486a288899d285b3c272206c9056bed7942b7dee5ba982d0838b3a429cb55a",
   "limits": {
     "ADULT_AGE": 18,
     "APPLICATION_RETENTION_MONTHS": 12,
@@ -381,12 +381,6 @@
       "linked": false,
       "memberType": "parent",
       "permission": "resource.submit",
-      "scopeLevel": "chapter"
-    },
-    {
-      "linked": false,
-      "memberType": "parent",
-      "permission": "ritual.read",
       "scopeLevel": "chapter"
     },
     {

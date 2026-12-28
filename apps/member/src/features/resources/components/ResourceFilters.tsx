@@ -50,7 +50,10 @@ export function ResourceFilters({ values, onChange }: ResourceFiltersProps) {
         onValueChange={(value) => onChange('category', value)}
         options={[
           { value: 'all', label: t('resources.filters.allCategories') },
-          ...RESOURCE_CATEGORIES.map((value) => ({
+          // The Rituals option is offered only to readers of rituals (parents never, owner 2026-12-28).
+          ...RESOURCE_CATEGORIES.filter(
+            (value) => value !== 'rituals' || policy.can('ritual.read'),
+          ).map((value) => ({
             value,
             label: t(labelKeys.resourceCategory(value)),
           })),
