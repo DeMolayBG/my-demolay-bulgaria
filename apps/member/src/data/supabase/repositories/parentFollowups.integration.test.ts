@@ -1,0 +1,94 @@
+/// <reference types="node" />
+/**
+ * Integration test of the follow-ups of M2g, M2h and M2j against the stack: comments on a parents'
+ * post (20260101985010), a parent's phone switch for a linked minor (20260101990500) and the
+ * obligatory-day guidance (20260101985100). Everything changed here is put back at the end.
+ */
+import { afterAll, describe, expect, it } from 'vitest';
+
+import { ForbiddenError } from '@/data/errors';
+import { idempotent } from '@/data/requestId';
+import { personaTable } from '@/test/stack/env';
+
+import { disposeAll, signIn } from '../testing/peopleStack';
+
+afterAll(() => disposeAll());
+
+describe('comments on a parents’ post', () => {
+  it('lets a member comment on a published parents’ post and counts it', async () => {
+    const parent = await signIn('u-parent');
+    const admin = await signIn('u-admin');
+    const member = await signIn('u-member');
+    const post = await idempotent(() =>
+      parent.parents.submit({
+        kind: 'idea',
+        title: 'Fictional integration idea',
+        body: 'A fictional idea for the integration test.',
+      }),
+    );
+    await idempotent(() => admin.parents.approve(post.id));
+    expect((await member.parents.get(post.id)).status).toBe('published');
+
+    const comment = await idempotent(() =>
+      member.comments.add('parent_post', post.id, 'A fictional comment.'),
+    );
+    expect(comment.mine).toBe(true);
+    const page = await member.comments.list('parent_post', post.id);
+    expect(page.items.map((c) => c.id)).toContain(comment.id);
+    expect(page.canHide).toBe(false);
+    expect((await admin.comments.list('parent_post', post.id)).canHide).toBe(true);
+    expect(await member.comments.counts('parent_post', [post.id])).toEqual({ [post.id]: 1 });
+  });
+});
+
+describe('a parent’s phone switch for a linked minor', () => {
+  it('turns a category off, the minor sees it, and it is put back', async () => {
+    const parent = await signIn('u-parent');
+    const member = await signIn('u-member');
+    const childId = personaTable()['u-member']?.id ?? '';
+    const [child] = await parent.parents.minorPushList();
+    expect(child?.childId).toBe(childId);
+
+    const saved = await idempotent(() => parent.parents.setMinorPush(childId, false, ['events']));
+    expect(saved.offCategories).toEqual(['events']);
+    expect((await member.engagement.pushStatus(null)).parentOff).toEqual({
+      allOff: false,
+      categories: ['events'],
+    });
+    await expect(
+      idempotent(() => member.parents.setMinorPush(childId, true, [])),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+
+    await idempotent(() => parent.parents.setMinorPush(childId, false, []));
+    expect((await member.engagement.pushStatus(null)).parentOff).toBeNull();
+  });
+});
+
+describe('obligatory-day guidance', () => {
+  it('reads the seven days; only a system administrator changes one', async () => {
+    const member = await signIn('u-member');
+    const admin = await signIn('u-admin');
+    const guides = await member.events.obligatoryDayGuides();
+    expect(guides.map((g) => g.day)).toEqual([
+      'frank_land',
+      'comfort',
+      'patriots',
+      'devotional',
+      'educational',
+      'parents',
+      'government',
+    ]);
+    const comfort = guides[1]!;
+    const input = { officeCode: comfort.officeCode, window: comfort.window, ideas: comfort.ideas };
+    await expect(
+      idempotent(() => member.events.setObligatoryDayGuide('comfort', input)),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+
+    const changed = await idempotent(() =>
+      admin.events.setObligatoryDayGuide('comfort', { ...input, officeCode: 'chaplain' }),
+    );
+    expect(changed[1]?.officeCode).toBe('chaplain');
+    const restored = await idempotent(() => admin.events.setObligatoryDayGuide('comfort', input));
+    expect(restored[1]?.officeCode).toBe(comfort.officeCode);
+  });
+});
