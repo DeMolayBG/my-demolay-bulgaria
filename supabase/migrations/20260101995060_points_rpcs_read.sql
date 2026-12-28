@@ -104,7 +104,8 @@ create function public.points_person(p_subject uuid default null, p_term uuid de
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_uid uuid := internal.points_caller();
-  v_subject uuid := coalesce(p_subject, internal.points_subject_of_user(v_uid));
+  -- An account id (a parent's linked child) resolves to the brother's subject key, a record id stays itself.
+  v_subject uuid := internal.points_subject_of_user(coalesce(p_subject, v_uid));
   v_chapter uuid := internal.points_subject_chapter(v_subject);
   t public.office_terms%rowtype;
 begin

@@ -50,7 +50,8 @@ export interface PointsRepository {
   chapterTable(chapterId: ID, termId?: ID | null): Promise<PointsChapterTable>;
 
   /**
-   * POST rpc/points_person — a brother's entries. `subjectId` null: the caller's own page. Readers:
+   * POST rpc/points_person — a brother's entries. `subjectId` null: the caller's own page; an account id
+   * (a parent's linked child) resolves to the brother's subject key. Readers:
    * the brother, a linked parent, a chapter reader, the four, the Chairman, the sysadmin.
    */
   person(subjectId: ID | null, termId?: ID | null): Promise<PointsPerson>;

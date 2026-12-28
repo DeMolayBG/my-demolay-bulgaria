@@ -820,7 +820,8 @@ export function createMockPointsRepository(): PointsRepository {
       mockCall(() => {
         const subject = requireSubject();
         pointsCaller(subject);
-        const subjectId = subjectIdIn ?? subjectOfUser(subject.userId);
+        // An account id (a parent's linked child) resolves to the brother's subject key.
+        const subjectId = subjectOfUser(subjectIdIn ?? subject.userId);
         const chapterId = subjectChapter(subjectId);
         if (!chapterId) throw notFound('person', subjectId);
         if (!mayReadSubject(subject, subjectId)) throw forbidden();
