@@ -302,6 +302,20 @@ export const sendOutboxResponseSchema = z.strictObject({
   capped: z.boolean(),
 });
 export type SendOutboxRequest = z.infer<typeof sendOutboxRequestSchema>;
+
+/** `POST push-send` (M2j.5), run by the scheduler every minute and after an important post. */
+export const pushSendRequestSchema = z.strictObject({
+  limit: z.number().int().min(1).max(200).optional(),
+});
+export const pushSendResponseSchema = z.strictObject({
+  claimed: count,
+  sent: count,
+  gone: count,
+  retried: count,
+  failed: count,
+});
+export type PushSendRequest = z.infer<typeof pushSendRequestSchema>;
+export type PushSendResponse = z.infer<typeof pushSendResponseSchema>;
 export type SendOutboxResponse = z.infer<typeof sendOutboxResponseSchema>;
 
 export const SCHEDULED_JOBS = [

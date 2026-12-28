@@ -102,6 +102,7 @@
     "send-email": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "send-sms": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "send-outbox": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "push-send": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "scheduled": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "health": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "dev-sink": { "verify_jwt": false, "import_map": "./functions/deno.json" },

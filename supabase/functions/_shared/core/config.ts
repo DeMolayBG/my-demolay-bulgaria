@@ -95,6 +95,14 @@ const schema = z.object({
   ),
   /** Google shows the app password in groups of four; the spaces are dropped. */
   GMAIL_APP_PASSWORD: text.transform((value) => value?.replace(/\s+/g, '') || undefined),
+  /** Web Push (M2j.5): the VAPID key pair as base64url and the sender's `mailto:` contact. */
+  VAPID_PUBLIC_KEY: text,
+  VAPID_PRIVATE_KEY: text,
+  VAPID_SUBJECT: text.refine(
+    (value) => value === undefined || /^(mailto:|https:)/.test(value),
+    'must start with mailto: or https:',
+  ),
+  PUSH_BATCH: count(50),
   TWILIO_ACCOUNT_SID: text,
   TWILIO_AUTH_TOKEN: text,
   TWILIO_FROM: text,

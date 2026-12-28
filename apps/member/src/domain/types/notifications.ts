@@ -44,7 +44,21 @@ export interface ChannelPreference {
   inApp: boolean;
   /** Simulated — no email is ever sent by the prototype. */
   email: boolean;
+  /** Phone and desktop notifications (M2j.5); absent = the category's default. */
+  push?: boolean;
 }
+
+/** The push switch of each category when the reader never set it (SQL default_notification_prefs). */
+export const PUSH_DEFAULTS = {
+  announcements: true,
+  events: true,
+  resources: false,
+  chapter: true,
+  approvals: true,
+  account: true,
+  system: false,
+  chat: false,
+} as const satisfies Record<string, boolean>;
 
 export const DIGEST_FREQUENCIES = ['off', 'daily', 'weekly'] as const;
 export type DigestFrequency = (typeof DIGEST_FREQUENCIES)[number];

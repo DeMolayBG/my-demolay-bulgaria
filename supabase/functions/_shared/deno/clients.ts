@@ -103,7 +103,7 @@ export function hasCronKey(
   return cron || scheduler;
 }
 
-/** `allowScheduler` is for `send-outbox` and `scheduled` only (decision 35). */
+/** `allowScheduler` is for `send-outbox`, `scheduled` and `push-send` only (decision 35; M2j.5). */
 export function requireCronKey(
   req: Request,
   config: Pick<Config, 'CRON_SECRET' | 'SCHEDULER_KEY'>,

@@ -110,3 +110,5 @@ export const pushClaimRowSchema = z.strictObject({
   language: z.enum(['bg', 'en']),
   attempts: z.number().int().min(1),
 });
+
+export type PushClaimRow = z.infer<typeof pushClaimRowSchema>;
