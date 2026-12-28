@@ -11,8 +11,9 @@ import { signInAs } from './support/signupFlow';
 import { resetFunctionLimits } from './support/sink';
 
 /**
- * M4b rituals: the administrator uploads one, a member and a parent download it through
- * `resource-download`, cross-origin and under the preview's production CSP.
+ * M4b rituals: the administrator uploads one, a member downloads it through `resource-download`,
+ * cross-origin and under the preview's production CSP. A parent does not find it: parents no longer
+ * read ritual material (owner, 2026-12-28).
  */
 
 const DOC = path.resolve(import.meta.dirname, 'fixtures/doc.pdf');
@@ -49,7 +50,7 @@ async function downloadAs(browser: Browser, key: string, title: string) {
   await context.close();
 }
 
-test('@mobile an uploaded ritual downloads with a watermark for a member and a parent', async ({
+test('@mobile an uploaded ritual downloads with a watermark for a member, and a parent does not find it', async ({
   page,
   browser,
 }) => {
@@ -76,5 +77,13 @@ test('@mobile an uploaded ritual downloads with a watermark for a member and a p
   expect(problems).toEqual([]);
 
   await downloadAs(browser, 'u-member', title);
-  await downloadAs(browser, 'u-parent', title);
+
+  const context = await browser.newContext();
+  const parent = await context.newPage();
+  await signInAs(parent, 'u-parent');
+  await parent.goto(`/resources?q=${encodeURIComponent(title)}`);
+  await expect(parent.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await expect(parent.getByText('No results')).toBeVisible();
+  await expect(parent.getByText(title)).toHaveCount(0);
+  await context.close();
 });
