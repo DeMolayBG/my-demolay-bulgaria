@@ -72,6 +72,24 @@ describe('mock pointsRepository', () => {
     expect(await reason(points.chapterTable(CH))).toBe('pointsDb.errors.disabled');
   });
 
+  it("answers the caller's own role without refusing a plain brother", async () => {
+    signInAsUser(brother());
+    expect(await points.myRole(CH)).toEqual({
+      chapterId: CH,
+      capacities: [],
+      isChairman: false,
+      isSysadmin: false,
+    });
+    expect(await reason(points.console(CH))).toBe('pointsDb.errors.notOfficer');
+    signInAsUser(holder('mc'));
+    expect((await points.myRole(CH)).capacities).toEqual(['mc']);
+    signInAs('chapter_chairman');
+    expect((await points.myRole(CH)).isChairman).toBe(true);
+    expect(await reason(points.myRole('no-such-chapter'))).toBe('notFound');
+    setPointsEnabled(false);
+    expect(await reason(points.myRole(CH))).toBe('pointsDb.errors.disabled');
+  });
+
   it('lets only a sysadmin switch it on, audited', async () => {
     setPointsEnabled(false);
     signInAs('chapter_secretary');

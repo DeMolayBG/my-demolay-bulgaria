@@ -71,6 +71,14 @@ export function usePointsNational(enabled = true) {
   });
 }
 
+export function usePointsMyRole(chapterId: ID | null, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.points.myRole(chapterId ?? ''),
+    queryFn: () => repositories.points.myRole(chapterId ?? ''),
+    enabled: enabled && !!chapterId,
+  });
+}
+
 export function usePointsConsole(chapterId: ID | null, enabled = true) {
   return useQuery({
     queryKey: queryKeys.points.console(chapterId ?? ''),

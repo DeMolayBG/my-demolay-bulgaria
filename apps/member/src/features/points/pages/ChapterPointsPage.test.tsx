@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { db } from '@/data/store';
 import {
@@ -30,6 +30,10 @@ function renderPage(options: RenderWithProvidersOptions = {}) {
 const nameOf = (userId: string) => db.get('members', userId)?.displayName.en ?? userId;
 
 describe('ChapterPointsPage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('says the points are not on yet while the switch is off', async () => {
     const { container } = renderPage();
     expect(await screen.findByText("Brothers' points are not on yet")).toBeInTheDocument();
@@ -67,6 +71,18 @@ describe('ChapterPointsPage', () => {
     expect(await screen.findByText('Weekly plan carried out')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Points per 12-week cycle' })).toBeInTheDocument();
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
+  it("never asks a plain brother's console, so he gets no refusal", async () => {
+    setPointsEnabled(true);
+    const { repositories } = await import('@/data/registry');
+    const myRole = vi.spyOn(repositories.points, 'myRole');
+    const consoleCall = vi.spyOn(repositories.points, 'console');
+    renderPage();
+    expect(await screen.findByRole('table', { name: "Brothers' points" })).toBeInTheDocument();
+    await vi.waitFor(() => expect(myRole).toHaveBeenCalled());
+    expect(consoleCall).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: "Officers' console" })).not.toBeInTheDocument();
   });
 
   it('gives the officers the way to the console', async () => {

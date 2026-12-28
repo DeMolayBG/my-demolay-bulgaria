@@ -137,6 +137,14 @@ export const pointsNationalOverviewSchema = z.array(
   }),
 );
 
+/** `points_my_role(chapter)`: the caller's own role in the chapter's points; never refuses a plain brother. */
+export const pointsMyRoleSchema = z.strictObject({
+  chapterId: id,
+  capacities: z.array(capacity),
+  isChairman: z.boolean(),
+  isSysadmin: z.boolean(),
+});
+
 /** `points_console(chapter)`, `points_close_month(chapter, month)`. */
 export const pointsConsoleSchema = z.strictObject({
   chapterId: id,

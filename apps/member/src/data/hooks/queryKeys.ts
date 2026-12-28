@@ -245,6 +245,7 @@ export const queryKeys = {
       [...root, 'points', 'person', subjectId ?? 'me', termId ?? ''] as const,
     terms: (chapterId: ID) => [...root, 'points', 'terms', chapterId] as const,
     national: () => [...root, 'points', 'national'] as const,
+    myRole: (chapterId: ID) => [...root, 'points', 'myRole', chapterId] as const,
     console: (chapterId: ID) => [...root, 'points', 'console', chapterId] as const,
     suggestions: (chapterId: ID) => [...root, 'points', 'suggestions', chapterId] as const,
     proposals: (chapterId: ID) => [...root, 'points', 'proposals', chapterId] as const,

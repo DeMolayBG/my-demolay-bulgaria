@@ -4,7 +4,7 @@
 -- every read and write refuses while off; only a sysadmin turns it on. Never-scored: posts, comments, read
 -- confirmations, dues, donations and payments have no category and no trigger.
 begin;
-select plan(37);
+select plan(40);
 select tests.set_now('2026-12-20 10:00:00+00');
 alter table public.office_terms disable trigger require_audit;
 insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id)
@@ -86,6 +86,13 @@ select is(pg_temp.why('u-national-officer', pg_temp.person_q('u-member')), 'perm
 -- ---------------------------------------------------------------- officers only: the console and the inactive list
 select is(pg_temp.why('u-s07', 'select public.points_inactive(''c0a00000-0000-4000-8000-000000000001''::uuid)'), 'not_officer', 'the inactive list is for officers');
 select is(pg_temp.why('u-advisor', 'select public.points_inactive(''c0a00000-0000-4000-8000-000000000001''::uuid)'), 'ok', 'the Chairman reads it');
+select is(pg_temp.call('u-s07', 'select public.points_my_role(''c0a00000-0000-4000-8000-000000000001''::uuid)'),
+          jsonb_build_object('chapterId', 'c0a00000-0000-4000-8000-000000000001', 'capacities', '[]'::jsonb, 'isChairman', false, 'isSysadmin', false),
+          'a plain brother reads his own (empty) role without a refusal');
+select is(pg_temp.call('u-s01', 'select public.points_my_role(''c0a00000-0000-4000-8000-000000000001''::uuid)') -> 'capacities', '["mc"]'::jsonb,
+          'the MC reads his seat');
+select is(pg_temp.call('u-advisor', 'select public.points_my_role(''c0a00000-0000-4000-8000-000000000001''::uuid)') ->> 'isChairman', 'true',
+          'the Chairman reads his flag');
 
 -- ---------------------------------------------------------------- never scored
 select ok(not exists (select 1 from app.points_categories where code in ('post', 'comment', 'ack', 'dues', 'donation', 'payment', 'time_resources')),

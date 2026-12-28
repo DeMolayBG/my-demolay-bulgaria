@@ -1,16 +1,19 @@
-import { usePointsConsole } from '@/data/hooks';
-import type { ID, PointsConsole } from '@/domain';
+import { usePointsConsole, usePointsMyRole } from '@/data/hooks';
+import type { ID, PointsConsole, PointsMyRole } from '@/domain';
 
-/** Whether the console answers with a role for the caller: one of the four, the Chairman or the sysadmin. */
-export function actsInConsole(console: PointsConsole | undefined): boolean {
-  return !!console && (console.capacities.length > 0 || console.isChairman || console.isSysadmin);
+/** Whether the caller has a role in the console: one of the four, the Chairman or the sysadmin. */
+export function actsInConsole(role: PointsConsole | PointsMyRole | undefined): boolean {
+  return !!role && (role.capacities.length > 0 || role.isChairman || role.isSysadmin);
 }
 
 /**
- * The console of a chapter, asked only while the feature is on. A plain brother gets `notOfficer` (a client error, never
- * retried), so the links to the console show only for those who act in it.
+ * The console of a chapter, asked only while the feature is on and only for those who act in it. The caller's own role
+ * comes first from `points_my_role` (open to every member), so a plain brother never asks the console and never gets
+ * `notOfficer`; the links to the console show only for those who act in it.
  */
 export function useOfficerConsole(chapterId: ID | null, enabled: boolean) {
-  const console = usePointsConsole(chapterId, enabled);
-  return { console, acts: actsInConsole(console.data) };
+  const role = usePointsMyRole(chapterId, enabled);
+  const acts = actsInConsole(role.data);
+  const console = usePointsConsole(chapterId, enabled && acts);
+  return { console, acts };
 }

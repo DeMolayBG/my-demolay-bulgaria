@@ -207,6 +207,14 @@ export interface PointsGiverRow {
 }
 
 /** `points_console`: what the caller may do at the chapter, and the data of the console tabs. */
+/** The caller's own role in a chapter's points (`points_my_role`); empty for a plain brother. */
+export interface PointsMyRole {
+  chapterId: ID;
+  capacities: PointsCapacity[];
+  isChairman: boolean;
+  isSysadmin: boolean;
+}
+
 export interface PointsConsole {
   chapterId: ID;
   capacities: PointsCapacity[];

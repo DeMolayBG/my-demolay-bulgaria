@@ -13,6 +13,7 @@ import type {
   PointsLeadLag,
   PointsLeadLagValues,
   PointsMonth,
+  PointsMyRole,
   PointsNationalRow,
   PointsPerson,
   PointsProposal,
@@ -889,6 +890,19 @@ export function createMockPointsRepository(): PointsRepository {
               };
             }),
         );
+      }),
+
+    myRole: (chapterId) =>
+      mockCall((): PointsMyRole => {
+        const subject = requireSubject();
+        pointsCaller(subject);
+        chapterOr404(chapterId);
+        return {
+          chapterId,
+          capacities: capacitiesAt(subject, chapterId),
+          isChairman: isChairman(subject, chapterId),
+          isSysadmin: isPointsAdmin(subject),
+        };
       }),
 
     console: (chapterId) =>

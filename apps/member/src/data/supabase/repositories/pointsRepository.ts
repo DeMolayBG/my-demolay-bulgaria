@@ -10,6 +10,7 @@ import {
   pointsEntrySchema,
   pointsInactiveSchema,
   pointsLeadLagSchema,
+  pointsMyRoleSchema,
   pointsNationalOverviewSchema,
   pointsPersonSchema,
   pointsProposalSchema,
@@ -105,6 +106,16 @@ export function createSupabasePointsRepository(deps: SupabaseDeps): PointsReposi
 
     nationalOverview: () =>
       callRpc(deps, 'points_national_overview', {}, { contract: pointsNationalOverviewSchema }),
+
+    async myRole(chapterId) {
+      guard(chapterId, chapterEntity(chapterId));
+      return callRpc(
+        deps,
+        'points_my_role',
+        { p_chapter: chapterId },
+        { entity: chapterEntity(chapterId), contract: pointsMyRoleSchema },
+      );
+    },
 
     async console(chapterId) {
       guard(chapterId, chapterEntity(chapterId));

@@ -13,6 +13,7 @@ import type {
   PointsEventActivity,
   PointsInactiveRow,
   PointsLeadLag,
+  PointsMyRole,
   PointsNationalRow,
   PointsPerson,
   PointsProposal,
@@ -61,6 +62,12 @@ export interface PointsRepository {
 
   /** POST rpc/points_national_overview — per chapter, no names; national readers and the sysadmin. */
   nationalOverview(): Promise<PointsNationalRow[]>;
+
+  /**
+   * POST rpc/points_my_role — the caller's capacities in the chapter, the Chairman and sysadmin flags; any signed-in
+   * member (empty for a plain brother, never `notOfficer`). The pages ask this before opening the console.
+   */
+  myRole(chapterId: ID): Promise<PointsMyRole>;
 
   /** POST rpc/points_console — the caller's capacities and the officers' data; the four, the Chairman, the sysadmin. */
   console(chapterId: ID): Promise<PointsConsole>;
