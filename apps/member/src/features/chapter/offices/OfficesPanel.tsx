@@ -8,7 +8,6 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSubject } from '@/auth';
 import { DataTable, EmptyState, type DataTableColumn } from '@/components/common';
 import { InfoNotice } from '@/components/common/InfoNotice';
 import { Section } from '@/components/common/Section';
@@ -23,15 +22,8 @@ import { EndOfficeDialog } from './EndOfficeDialog';
 import { OfficeHolderCell, OfficeStateBadge, OfficeTermRange, OfficeTitle } from './OfficeRow';
 import { RecordOfficeDialog } from './RecordOfficeDialog';
 import { TermHistoryDrawer } from './TermHistoryDrawer';
-import {
-  filledCount,
-  flagOf,
-  mayApproveExcuse,
-  mayEnd,
-  mayRecord,
-  recordSubjectOf,
-  slotState,
-} from './officesView';
+import { filledCount, flagOf, mayApproveExcuse, mayEnd, mayRecord, slotState } from './officesView';
+import { useRecordSubject } from './useRecordSubject';
 
 type Open =
   | { kind: 'record'; slot: OfficeSlot }
@@ -47,8 +39,7 @@ type Open =
  */
 export function OfficesPanel({ chapterId }: { chapterId: ID }) {
   const { t } = useTranslation();
-  const subject = useSubject();
-  const who = recordSubjectOf(subject, chapterId);
+  const who = useRecordSubject(chapterId);
   const query = useChapterOfficers(chapterId);
   const canSeeHistory = query.data?.canSeeHistory ?? false;
   const flags = useAbsenceFlags(chapterId, { enabled: canSeeHistory });

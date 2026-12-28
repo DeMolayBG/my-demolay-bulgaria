@@ -3,7 +3,7 @@
 -- role or their open office term, the decision kind following the office (elected for the MC, SC and JC, appointed
 -- otherwise), and end any chapter office. Fictional subjects only; everything rolls back.
 begin;
-select plan(16);
+select plan(20);
 
 select tests.set_now('2026-12-24 10:00:00+00');
 
@@ -81,6 +81,14 @@ select is(pg_temp.why('r-jc', pg_temp.rec('marshal', tests.uid('r-act4'), tests.
   'the Junior Councilor records from the role');
 select is(pg_temp.why('r-act2', pg_temp.rec('marshal', tests.uid('r-act4'), tests.uid('rm-ok'))), 'missing_permission',
   'the Orator records nothing');
+select is((tests.rows_as('r-act1', 'select public.chapter_officers(''c0a00000-0000-4000-8000-000000000001''::uuid) as r') -> 0 -> 'r' ->> 'canSeeHistory'),
+  'true', 'the Senior Councilor reads the basis and the history from the term (20260101940100)');
+select is(pg_temp.why('r-act1', 'select public.office_absence_flags(''c0a00000-0000-4000-8000-000000000001''::uuid)'), 'ok',
+  'and the absence flags');
+select is((tests.rows_as('r-act2', 'select public.chapter_officers(''c0a00000-0000-4000-8000-000000000001''::uuid) as r') -> 0 -> 'r' ->> 'canSeeHistory'),
+  'false', 'the Orator does not');
+select is(pg_temp.why('r-act2', 'select public.office_absence_flags(''c0a00000-0000-4000-8000-000000000001''::uuid)'), 'permission_denied',
+  'nor the absence flags');
 select is(pg_temp.why('u-s01', pg_temp.rec('scribe', tests.uid('r-adult'), tests.uid('rm-ok'))), 'ok',
   'the MC records the Scribe from approved minutes');
 select is((select source from public.role_assignments where user_id = tests.uid('r-adult') and role = 'ch_sec' and ended_at is null),

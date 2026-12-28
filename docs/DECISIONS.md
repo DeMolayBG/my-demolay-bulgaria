@@ -797,3 +797,11 @@ Choices made while building the membership applications; open to correction by t
 5. **The mock has no fill-time check.** Its form token is a plain start time; it keeps the honeypot and every SQL rule and key. The 20-second check is the edge function's (Deno tests).
 6. **What the Chairman sees of the confidential part.** The Chairman sees whether the belief question is answered, the sponsors, the sponsor's lodge, the parents' status and the number of Masonic relatives. Only `person.restricted.read` opens the belief text and the relatives' names, and each read is audited (`application.restricted_viewed`, `full` true or false).
 7. **Comments on parents' posts are not wired:** M2g's `public.parent_posts` is not on main yet.
+
+## 2026-12-28: recorders read what they record, and the Offices page reads terms (coordinator, for the owner)
+
+Follow-ups to "2026-12-28: M2e owner follow-ups (owner)", decided by the coordinator; the owner has the final say.
+
+1. **Whoever may record an office at a chapter also reads its basis, its history and the 317.9 absence flags.** These are the office.record grant there, a recording capacity there (the MC, the Chairman, the Scribe, the SC or the JC, by role or by an open, started term), and the governance admins. The new migration `20260101940100_governance_recorder_reads` adds `internal.office_may_see_full`. It replaces `list_office_terms`, `chapter_officers` and `office_absence_flags` so that each uses this rule. The mock (`maySeeOfficeRecord`) matches it. The applied migrations 940040 and 940060 are not edited.
+2. **The Offices page offers Record and End from an open office term too, not only from a role**, as the server does. `useRecordSubject` takes the offices the user holds by a started, open term from the chapter's Offices panel data. The chapter's panel and its Record and End dialogs use it.
+3. Still with the owner, built as described in the entry above: the five recorders end elected offices without minutes, and the Chairman's view of an application's confidential part (see "2026-12-28: M2h applications, build choices", point 6).
