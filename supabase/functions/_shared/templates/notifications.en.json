@@ -351,6 +351,10 @@
     "title": "A moderator hid your comment",
     "body": "One of your comments was hidden by a moderator."
   },
+  "commentsDb.notifications.newParentComment": {
+    "title": "A new comment on your post",
+    "body": "Someone commented on your post in the parents’ section. Open it to read the comment."
+  },
   "applyDb.notifications.applicationReceived": {
     "title": "New membership application",
     "body": "A new application for your chapter is waiting for your review."

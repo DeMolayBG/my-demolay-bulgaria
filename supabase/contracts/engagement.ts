@@ -94,10 +94,38 @@ export const pushUnsubscribeSchema = z.strictObject({
   removed: z.boolean(),
   devices: z.number().int().min(0),
 });
+/** The categories with a phone switch (chat has none). */
+export const PUSH_SWITCH_CATEGORIES = [
+  'announcements',
+  'events',
+  'resources',
+  'chapter',
+  'approvals',
+  'account',
+  'system',
+] as const;
+const pushCategory = z.enum(PUSH_SWITCH_CATEGORIES);
+
+/** What a linked parent turned off for a minor (20260101990500); null when nothing is off or the member is adult. */
+export const minorPushOffSchema = z.strictObject({
+  allOff: z.boolean(),
+  categories: z.array(pushCategory),
+});
 export const pushStatusSchema = z.strictObject({
   subscribed: z.boolean(),
   devices: z.number().int().min(0),
+  parentOff: minorPushOffSchema.nullable(),
 });
+
+/** `parent_minor_push_list()` (one row per linked minor) and `parent_minor_push_set(...)` (the changed row). */
+export const minorPushControlSchema = z.strictObject({
+  childId: id,
+  displayName: localized,
+  allOff: z.boolean(),
+  offCategories: z.array(pushCategory),
+  updatedAt: isoDateTime.nullable(),
+});
+export const minorPushControlListSchema = z.array(minorPushControlSchema);
 export const pushTestSchema = z.strictObject({ queued: z.number().int().min(0) });
 
 /** One row of `push_claim` (service role, push-send). */

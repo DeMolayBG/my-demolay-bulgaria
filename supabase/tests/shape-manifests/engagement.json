@@ -127,6 +127,22 @@
       "sql": "select public.push_test()",
       "contract": "engagement",
       "schema": "pushTestSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "parent_minor_push_list",
+      "persona": "u-parent",
+      "sql": "select public.parent_minor_push_list()",
+      "contract": "engagement",
+      "schema": "minorPushControlListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "parent_minor_push_set",
+      "persona": "u-parent",
+      "sql": "select public.parent_minor_push_set(md5('dm:u-member')::uuid, false, array['events'])",
+      "contract": "engagement",
+      "schema": "minorPushControlSchema"
     }
   ]
 }
