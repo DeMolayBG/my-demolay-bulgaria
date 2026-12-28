@@ -21,6 +21,7 @@ const subject = (overrides: Partial<OfficeRecordSubject> = {}): OfficeRecordSubj
   canRecordHere: true,
   canRecordAnywhere: true,
   isSysadmin: false,
+  mayEndElected: false,
   capacities: [],
   ...overrides,
 });

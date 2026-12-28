@@ -177,6 +177,8 @@ export interface OfficeRecordSubject {
   canRecordAnywhere: boolean;
   /** `office.record` at system scope. */
   isSysadmin: boolean;
+  /** A sysadmin or the Executive Officer: may end an elected chapter office early (owner 2026-12-28). */
+  mayEndElected: boolean;
   /** The capacities held at the target chapter: mc, chairman, scribe_from_minutes. */
   capacities: readonly OfficeRecorder[];
 }
