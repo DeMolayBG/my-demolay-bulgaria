@@ -20,6 +20,7 @@ import { createMockResourceRepository } from './repositories/resourceRepository'
 import { createMockRoleRepository } from './repositories/roleRepository';
 import { createMockSignupRepository } from './repositories/signupRepository';
 import { createMockSyncRepository } from './repositories/syncRepository';
+import { createMockParentRepository } from './repositories/parentRepository';
 import { createMockTourRepository } from './repositories/tourRepository';
 import { createMockUsageRepository } from './repositories/usageRepository';
 import { createMockTranslationRepository } from './repositories/translationRepository';
@@ -53,6 +54,7 @@ export function createMockRepositories(): Repositories {
     legal: createMockLegalRepository(),
     dues: createMockDuesRepository(),
     tours: createMockTourRepository(),
+    parents: createMockParentRepository(),
     usage: createMockUsageRepository(),
   };
 }

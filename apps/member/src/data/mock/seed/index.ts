@@ -15,6 +15,7 @@ import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
 import { seedOnboarding } from './onboarding';
+import { seedParentPosts } from './parents';
 import { seedPersonRegistry } from './personRegistry';
 import { seedUsage } from './usage';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
@@ -165,6 +166,9 @@ export function buildSeedState(now: Date): DatabaseState {
   const usage = seedUsage(ctx, collections.members, collections.users);
   put('usageSessions', usage.sessions);
   put('usageEvents', usage.events);
+
+  // The parents' feed (M2g.9): fictional posts of the fictional parent personas.
+  put('parentPosts', seedParentPosts(ctx));
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

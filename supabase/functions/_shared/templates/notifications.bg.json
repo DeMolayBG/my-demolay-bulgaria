@@ -217,7 +217,7 @@
   },
   "messages.notifications.parentPostPending": {
     "title": "Публикация на родител чака одобрение",
-    "body": "Нова {{kind}} от родител чака преглед в раздела за родители."
+    "body": "Нова публикация от родител ({{kind}}) чака преглед в раздела за родители."
   },
   "messages.notifications.parentPostApproved": {
     "title": "Публикацията ви е публикувана",

@@ -186,6 +186,12 @@ export const queryKeys = {
     all: [...root, 'legal'] as const,
     status: () => [...root, 'legal', 'status'] as const,
   },
+  parents: {
+    all: [...root, 'parents'] as const,
+    feed: () => [...root, 'parents', 'feed'] as const,
+    mine: () => [...root, 'parents', 'mine'] as const,
+    pending: () => [...root, 'parents', 'pending'] as const,
+  },
   tours: {
     all: [...root, 'tours'] as const,
     seen: () => [...root, 'tours', 'seen'] as const,

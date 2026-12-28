@@ -22,5 +22,6 @@ export * from './types/invitations';
 export * from './types/onboarding';
 export * from './types/chapterQuestionnaire';
 export * from './types/tours';
+export * from './types/parents';
 export * from './types/helpdesk';
 export * from './rules/obligatoryDays';

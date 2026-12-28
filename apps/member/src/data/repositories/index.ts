@@ -12,6 +12,7 @@ import type { ChapterQuestionnaireRepository } from './chapterQuestionnaireRepos
 import type { OnboardingRepository } from './onboardingRepository';
 import type { ClaimRepository } from './claimRepository';
 import type { MinorRepository } from './minorRepository';
+import type { ParentRepository } from './parentRepository';
 import type { PersonRepository } from './personRepository';
 import type { PostRepository } from './postRepository';
 import type { ResourceRepository } from './resourceRepository';
@@ -38,6 +39,7 @@ export type {
   MemberRepository,
   MinorRepository,
   NotificationRepository,
+  ParentRepository,
   OnboardingRepository,
   PersonRepository,
   PostRepository,
@@ -82,6 +84,7 @@ export interface Repositories {
   dues: DuesRepository;
   /** Role tips after the first sign-in (M2g.10). */
   tours: TourRepository;
+  parents: ParentRepository;
   /** Usage analytics (M2g.1, M2g.4). */
   usage: UsageRepository;
 }

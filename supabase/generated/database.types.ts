@@ -2237,6 +2237,64 @@ export type Database = {
           },
         ];
       };
+      parent_posts: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          id: string;
+          kind: string;
+          published_at: string | null;
+          reject_reason: string | null;
+          status: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          body: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          kind: string;
+          published_at?: string | null;
+          reject_reason?: string | null;
+          status: string;
+          title: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          kind?: string;
+          published_at?: string | null;
+          reject_reason?: string | null;
+          status?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'parent_posts_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'parent_posts_decided_by_fkey';
+            columns: ['decided_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       person_records: {
         Row: {
           address_line: string | null;
@@ -4732,6 +4790,7 @@ export type Database = {
         Args: { p_body: string; p_event_id: string; p_request_id?: string };
         Returns: Json;
       };
+      approve_parent_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       approve_post_public: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       approve_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       archive_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
@@ -4925,6 +4984,7 @@ export type Database = {
       enrichment_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       enrichment_skip: { Args: Record<PropertyKey, never>; Returns: Json };
       enrichment_submit: { Args: { p: Json }; Returns: Json };
+      europe_coordinator_email: { Args: Record<PropertyKey, never>; Returns: string };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
       fill_event_details: {
@@ -4971,7 +5031,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      list_my_parent_posts: { Args: Record<PropertyKey, never>; Returns: Json };
       list_my_submissions: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_parent_posts: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
+      list_pending_parent_posts: { Args: Record<PropertyKey, never>; Returns: Json };
       list_pending_resources: { Args: { p_chapter_id?: string }; Returns: Json };
       list_posts: { Args: { p_query?: Json }; Returns: Json };
       list_registry_exceptions: { Args: { p_kind?: string; p_status?: string }; Returns: Json };
@@ -5131,6 +5194,10 @@ export type Database = {
         Returns: Json;
       };
       registry_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      reject_parent_post: {
+        Args: { p_id: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
       reject_resource: {
         Args: { p_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -5265,6 +5332,10 @@ export type Database = {
         Args: { p_actor: string; p_filter?: Json; p_request_id?: string; p_wave: number };
         Returns: Json;
       };
+      set_europe_coordinator_email: {
+        Args: { p_email: string; p_request_id?: string };
+        Returns: string;
+      };
       set_event_capacity: {
         Args: { p_capacity: number; p_event_id: string; p_request_id?: string };
         Returns: Json;
@@ -5310,6 +5381,7 @@ export type Database = {
         Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
         Returns: string[];
       };
+      submit_parent_post: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       submit_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       submit_resource: {
         Args: { p_consent: boolean; p_input: Json; p_request_id?: string; p_upload_id: string };
@@ -5380,6 +5452,7 @@ export type Database = {
       wave_close: { Args: { p_request_id?: string; p_wave: number }; Returns: Json };
       wave_preview: { Args: { p_filter?: Json; p_wave: number }; Returns: Json };
       waves_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      withdraw_parent_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       withdraw_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       withdraw_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
     };

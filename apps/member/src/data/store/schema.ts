@@ -96,6 +96,21 @@ export interface ResourceReviewRow {
   decidedAt: ISODateTime;
 }
 
+/** A parents' post (the mock's `parent_posts`, M2g.8): plain text, the author's id, the decision. */
+export interface ParentPostRow {
+  id: ID;
+  authorId: ID;
+  kind: 'idea' | 'request' | 'proposal';
+  title: string;
+  body: string;
+  status: 'pending' | 'published' | 'rejected' | 'withdrawn';
+  createdAt: ISODateTime;
+  publishedAt: ISODateTime | null;
+  decidedBy: ID | null;
+  decidedAt: ISODateTime | null;
+  rejectReason: string | null;
+}
+
 /** One feature event (the mock's `usage_events`): a route id code, never a URL or free text. */
 export interface UsageEventRow {
   id: ID;
@@ -468,6 +483,7 @@ export interface DatabaseCollections {
   /** Usage analytics raw rows (M2g.1/M2g.4); the mock computes the roll-up on read. */
   usageSessions: Record<ID, UsageSessionRow>;
   resourceReviews: Record<ID, ResourceReviewRow>;
+  parentPosts: Record<ID, ParentPostRow>;
   usageEvents: Record<ID, UsageEventRow>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
@@ -511,6 +527,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'toursSeen',
   'usageSessions',
   'resourceReviews',
+  'parentPosts',
   'usageEvents',
   'questionnaireResponses',
   'questionnaireReviews',
@@ -623,6 +640,7 @@ export function emptyCollections(): DatabaseCollections {
     toursSeen: {},
     usageSessions: {},
     resourceReviews: {},
+    parentPosts: {},
     usageEvents: {},
     questionnaireResponses: {},
     questionnaireReviews: {},
