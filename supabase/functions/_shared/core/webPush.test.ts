@@ -14,11 +14,11 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 async function p256Pair(usage: 'ECDH' | 'ECDSA') {
-  return (await crypto.subtle.generateKey(
+  return await crypto.subtle.generateKey(
     { name: usage, namedCurve: 'P-256' },
     true,
     usage === 'ECDH' ? ['deriveBits'] : ['sign', 'verify'],
-  )) as CryptoKeyPair;
+  );
 }
 
 async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, length: number) {
@@ -109,7 +109,7 @@ describe('web push (M2j.5)', () => {
     expect(match).not.toBeNull();
     const [, head, body, signature, k] = match as unknown as string[];
     expect(k).toBe(keys.publicKey);
-    const claims = JSON.parse(decoder.decode(base64UrlDecode(body ?? '')));
+    const claims: unknown = JSON.parse(decoder.decode(base64UrlDecode(body ?? '')));
     expect(claims).toEqual({
       aud: 'https://push.example.org',
       exp: 1_000 + 43_200,
@@ -118,7 +118,7 @@ describe('web push (M2j.5)', () => {
     const ok = await crypto.subtle.verify(
       { name: 'ECDSA', hash: 'SHA-256' },
       pair.publicKey,
-      base64UrlDecode(signature ?? ''),
+      new Uint8Array(base64UrlDecode(signature ?? '')),
       encoder.encode(`${head}.${body}`),
     );
     expect(ok).toBe(true);
@@ -139,25 +139,24 @@ describe('web push (M2j.5)', () => {
   it('posts only the encrypted title and link, and treats a network failure as transient', async () => {
     const { ua, auth, target } = await subscriber();
     const { keys } = await vapidKeys();
-    const fetch = vi.fn(
-      async (_url: string | URL | Request, _init?: RequestInit) =>
-        new Response(null, { status: 201 }),
+    const fetch = vi.fn((_url: string | URL | Request, _init?: RequestInit) =>
+      Promise.resolve(new Response(null, { status: 201 })),
     );
     const result = await sendPush(target, { title: 'Important post', link: '/news/1' }, keys, {
-      fetch: fetch as unknown as typeof globalThis.fetch,
+      fetch: fetch,
       nowSeconds: 1_000,
     });
     expect(result).toEqual({ outcome: 'sent', status: 201 });
     const init = fetch.mock.calls[0]?.[1] as RequestInit;
     expect((init.headers as Record<string, string>)['Content-Encoding']).toBe('aes128gcm');
-    const sent = JSON.parse(await decrypt(new Uint8Array(init.body as ArrayBuffer), ua, auth));
+    const sent: unknown = JSON.parse(
+      await decrypt(new Uint8Array(init.body as ArrayBuffer), ua, auth),
+    );
     expect(sent).toEqual({ title: 'Important post', link: '/news/1' });
 
-    const failing = vi.fn(async () => {
-      throw new Error('offline');
-    });
+    const failing = vi.fn(() => Promise.reject(new Error('offline')));
     const failed = await sendPush(target, { title: 't', link: '/' }, keys, {
-      fetch: failing as unknown as typeof globalThis.fetch,
+      fetch: failing,
       nowSeconds: 1_000,
     });
     expect(failed).toEqual({ outcome: 'transient', status: null });

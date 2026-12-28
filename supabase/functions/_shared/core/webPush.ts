@@ -32,7 +32,7 @@ function concat(...parts: Uint8Array[]): Uint8Array {
 }
 
 /** Web Crypto wants an ArrayBuffer-backed view; copying settles the typing across runtimes. */
-const buf = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer as ArrayBuffer;
+const buf = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer;
 
 async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, length: number) {
   const key = await crypto.subtle.importKey('raw', buf(ikm), 'HKDF', false, ['deriveBits']);
@@ -114,9 +114,7 @@ export async function encryptPayload(
   const authSecret = base64UrlDecode(target.auth);
   const serverKeys =
     options.serverKeys ??
-    ((await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, [
-      'deriveBits',
-    ])) as CryptoKeyPair);
+    (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']));
   const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', serverKeys.publicKey));
   const uaKey = await crypto.subtle.importKey(
     'raw',
