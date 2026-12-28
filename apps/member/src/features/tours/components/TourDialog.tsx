@@ -21,20 +21,33 @@ export interface TourDialogProps {
   onDismiss: () => void;
   /** A card is shown: the caller opens its screen behind the panel. */
   onShow: (card: TourCardDefinition) => void;
+  /**
+   * Open the first card's screen when the panel opens. Read once, at opening: the caller says no when the
+   * tour opens by itself over a page the person went to (a link from an email, a reload), so the tour
+   * never takes them away from it; Напред and Назад always open their card's screen.
+   */
+  showFirstScreen?: boolean;
 }
 
 /**
  * The role tour as a side panel (owner, 2026-12-28): a card at the bottom right on a wide screen and a
  * low sheet above the bottom navigation on a phone, with no overlay, so the real screen of each card
- * stays visible behind it. Showing a card opens its screen; Напред and Назад move between cards (and
- * their screens), Готово on the last card ends the tour. There is no Skip and no separate Open.
+ * stays visible behind it. Showing a card opens its screen (the first one only when `showFirstScreen`);
+ * Напред and Назад move between cards (and their screens), Готово on the last card ends the tour. There is no Skip and no separate Open.
  *
  * It is a non-modal dialog: focus moves to it when it opens and goes back when it closes, but it is not
  * trapped, so the page behind can be used with the keyboard. Escape (inside the panel) and the close
  * button mark nothing; the arrow keys go back and forward while focus is in the panel. A polite live
  * region announces each card and its place ("2 / 7").
  */
-export function TourDialog({ cards, formal, onFinish, onDismiss, onShow }: TourDialogProps) {
+export function TourDialog({
+  cards,
+  formal,
+  onFinish,
+  onDismiss,
+  onShow,
+  showFirstScreen = true,
+}: TourDialogProps) {
   const { t } = useTranslation();
   const pwa = usePwaInstall();
   const [index, setIndex] = useState(0);
@@ -55,12 +68,20 @@ export function TourDialog({ cards, formal, onFinish, onDismiss, onShow }: TourD
     headingRef.current?.focus({ preventScroll: true });
     if (!shownFirst.current && cards[0]) {
       shownFirst.current = true;
-      onShowRef.current(cards[0].card);
+      if (showFirstScreen) onShowRef.current(cards[0].card);
     }
     return () => {
-      // Back to the opener if it is still on the page and focus went down with the panel.
+      // Focus went down with the panel: back to the opener if it is still on the page, else the page heading.
       const lost = !document.activeElement || document.activeElement === document.body;
-      if (lost && returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+      if (!lost) return;
+      if (returnTo?.isConnected) {
+        returnTo.focus({ preventScroll: true });
+        return;
+      }
+      const heading = document.querySelector<HTMLElement>('main [data-page-heading]');
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
     };
     // Once per opening: the cards do not change while the panel is open.
     // eslint-disable-next-line react-hooks/exhaustive-deps

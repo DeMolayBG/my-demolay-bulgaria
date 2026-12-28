@@ -71,6 +71,17 @@ describe('TourProvider', () => {
     expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual([]);
   });
 
+  it('opening by itself over another page (an email link, a reload) keeps that page until Next', async () => {
+    const user = userEvent.setup();
+    renderTour('active_member', '/events/ev-1');
+    await screen.findByRole('dialog');
+    expect(title()).toBe('News');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByText('at /events/ev-1')).toBeInTheDocument();
+    await user.click(within(panel()).getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('at /events')).toBeInTheDocument();
+  });
+
   it('the arrow keys go forward and back while focus is in the panel', async () => {
     const user = userEvent.setup();
     renderTour('active_member');

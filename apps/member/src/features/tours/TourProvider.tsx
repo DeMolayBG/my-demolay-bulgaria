@@ -109,6 +109,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
           onFinish={finish}
           onDismiss={close}
           onShow={show}
+          // From home (the landing after sign-in) or a replay, the tour opens its first screen; over any
+          // other page (an email's link, a reload) it stays there until Напред.
+          showFirstScreen={replayOpen || location.pathname === ROUTE_PATTERNS.home}
         />
       ) : null}
     </TourContext.Provider>
