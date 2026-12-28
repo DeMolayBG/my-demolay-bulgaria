@@ -45,7 +45,9 @@ const EVENTS = card({
 const EVENTS_ADD = card({
   id: 'eventsAdd',
   route: 'eventAdd',
-  to: () => paths.eventAdd(),
+  // The card is about the calendar first: the tour opens each card's screen (owner, 2026-12-28), and the
+  // calendar is where "add your own event" starts.
+  to: () => paths.events(),
   needs: 'event.add',
 });
 const RESOURCES = card({ id: 'resources', route: 'resources', to: () => paths.resources() });

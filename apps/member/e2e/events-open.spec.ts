@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Open events (M2i.5): a member adds an event and the chapter officers are told; the creator edits

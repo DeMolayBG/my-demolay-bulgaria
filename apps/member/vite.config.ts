@@ -69,7 +69,7 @@ export default defineConfig({
         short_name: 'My DeMolay',
         description:
           'The member area of DeMolay Bulgaria: news, events, the library and your chapter, in Bulgarian and English.',
-        lang: 'en',
+        lang: 'bg',
         dir: 'ltr',
         start_url: '/',
         scope: '/',

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Mobile pass: every route of the member area on the phone project at 390 and 320 px. Each one must

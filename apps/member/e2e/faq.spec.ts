@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * The help center (M2h.9): read, search and open answers by keyboard; the administrator edits and

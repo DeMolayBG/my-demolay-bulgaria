@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 /**
  * Helpdesk (M2b.2): raise a ticket, answer it from the queue, follow the notifications, keep the

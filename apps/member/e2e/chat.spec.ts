@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 /**
  * Messages (M2h.6) and the reports queue (M2h.7): the demo member and his Chairman write to each

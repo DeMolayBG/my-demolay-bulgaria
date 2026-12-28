@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * M2g.5: a member sends a file to the library for review; the Chairman (`advisor.demo`) finds it in

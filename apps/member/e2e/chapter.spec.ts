@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * My Chapter: details, leaders, the privacy-safe directory and the national chapter switcher.

@@ -81,11 +81,11 @@ describe('AbroadPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('makes every country on the map a named link, with a legend and the illustrative note', () => {
+  it('makes every country on the map a named link, with a legend and the source note', () => {
     renderAbroad();
     const map = screen.getByRole('group', { name: 'Map of DeMolay jurisdictions in Europe' });
     expect(map).toHaveAccessibleDescription(
-      'Simplified, illustrative map, not geodetically accurate.',
+      "Map data from Natural Earth (public domain). The borders are the source's de facto lines and state no position of DeMolay Bulgaria.",
     );
     const links = within(map).getAllByRole('link');
     expect(links).toHaveLength(JURISDICTIONS.length);
@@ -159,7 +159,7 @@ describe('AbroadPage', () => {
     );
   });
 
-  it('renders in Bulgarian with the English country names marked as English', async () => {
+  it('renders in Bulgarian, the country names included', async () => {
     renderAbroad('bg');
     expect(
       screen.getByRole('heading', { level: 1, name: 'Дьо Моле по света' }),
@@ -168,8 +168,16 @@ describe('AbroadPage', () => {
       await screen.findByRole('link', { name: 'Свържи се с координатора на Дьо Моле за Европа' }),
     ).toBeInTheDocument();
     expect(screen.getAllByText('Регион IX (Европа)').length).toBeGreaterThan(0);
-    const name = screen.getAllByText('Portugal').find((el) => el.tagName === 'SPAN');
-    expect(name).toHaveAttribute('lang', 'en');
+    expect(screen.getByRole('link', { name: /^Португалия\s*\(/ })).toHaveAttribute(
+      'target',
+      '_blank',
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'България: Дьо Моле България, сайт на юрисдикцията (отваря се в нов раздел)',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Portugal')).not.toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {

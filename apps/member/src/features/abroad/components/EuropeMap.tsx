@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
-import { COUNTRY_SHAPES, LAND_PATH, MAP_HEIGHT, MAP_WIDTH } from '../europeOutline';
+import { COUNTRY_SHAPES, LAND_PATHS, MAP_HEIGHT, MAP_WIDTH } from '../europeOutline';
 import { JURISDICTIONS, groupPatternId, groupsInUse } from '../jurisdictions';
 import { GroupSwatch } from './GroupPatterns';
 
 /**
- * The bundled, hand-simplified outline of Europe (Decision 15): no tiles, no third-party request.
- * Each listed country is a link to its jurisdiction's site (new tab); the name sits on the map in
- * English, and the group is shown by colour, pattern and the legend below.
+ * The bundled map of Europe from Natural Earth (owner, 2026-12-28; Decision 15: no tiles, no third-party
+ * request). Every country of the frame is drawn with its borders; each listed country is a link to its
+ * jurisdiction's site (new tab), named on the map in the interface language, and its group is shown by
+ * colour, pattern and the legend below.
  */
 export function EuropeMap({ patternPrefix }: { patternPrefix: string }) {
   const { t } = useTranslation();
@@ -24,14 +25,14 @@ export function EuropeMap({ patternPrefix }: { patternPrefix: string }) {
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           className="block h-auto w-full"
         >
-          <path
-            d={LAND_PATH}
-            aria-hidden="true"
-            className="fill-card stroke-border"
-            strokeWidth="1"
-          />
+          <g aria-hidden="true" className="fill-card stroke-muted-foreground/40" strokeWidth="0.8">
+            {LAND_PATHS.map((country) => (
+              <path key={country.code} d={country.path} strokeLinejoin="round" />
+            ))}
+          </g>
           {JURISDICTIONS.map((jurisdiction) => {
             const shape = COUNTRY_SHAPES[jurisdiction.code];
+            const name = t(`abroad.countries.${jurisdiction.code}`);
             return (
               <a
                 key={jurisdiction.code}
@@ -39,7 +40,7 @@ export function EuropeMap({ patternPrefix }: { patternPrefix: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t('abroad.map.countryLink', {
-                  name: jurisdiction.name,
+                  name,
                   group: t(`abroad.groups.${jurisdiction.group}`),
                 })}
                 className="group/country outline-none"
@@ -47,25 +48,34 @@ export function EuropeMap({ patternPrefix }: { patternPrefix: string }) {
                 <path
                   d={shape.path}
                   fill={`url(#${groupPatternId(patternPrefix, jurisdiction.group)})`}
-                  strokeWidth="1.5"
+                  strokeWidth="1.2"
                   strokeLinejoin="round"
                   className="stroke-foreground transition-[stroke-width] group-hover/country:stroke-[3] group-focus-visible/country:stroke-ring group-focus-visible/country:stroke-[5]"
                 />
-                <text
-                  x={shape.labelX}
-                  y={shape.labelY}
-                  lang="en"
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  aria-hidden="true"
-                  className="pointer-events-none fill-foreground stroke-card text-[15px] font-semibold [paint-order:stroke] group-focus-visible/country:underline"
-                  strokeWidth="4"
-                >
-                  {jurisdiction.name}
-                </text>
               </a>
             );
           })}
+          {/* The names on top of every shape, so a neighbour drawn later never hides one (Albania). */}
+          <g
+            aria-hidden="true"
+            className="pointer-events-none fill-foreground stroke-card text-[21px] font-semibold [paint-order:stroke] md:text-[17px]"
+            strokeWidth="4"
+          >
+            {JURISDICTIONS.map((jurisdiction) => {
+              const shape = COUNTRY_SHAPES[jurisdiction.code];
+              return (
+                <text
+                  key={jurisdiction.code}
+                  x={shape.labelX}
+                  y={shape.labelY}
+                  textAnchor={shape.labelAnchor}
+                  dominantBaseline="middle"
+                >
+                  {t(`abroad.countries.${jurisdiction.code}`)}
+                </text>
+              );
+            })}
+          </g>
         </svg>
       </div>
       <figcaption id={noteId} className="text-sm text-muted-foreground">

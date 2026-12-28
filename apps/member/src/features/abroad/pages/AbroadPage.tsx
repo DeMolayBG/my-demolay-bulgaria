@@ -63,7 +63,7 @@ export default function AbroadPage() {
                 className="flex flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <ExternalLink href={jurisdiction.url}>
-                  <span lang="en">{jurisdiction.name}</span>
+                  {t(`abroad.countries.${jurisdiction.code}`)}
                 </ExternalLink>
                 <span className="flex items-center gap-2 text-sm text-muted-foreground">
                   <GroupSwatch prefix={PATTERNS} group={jurisdiction.group} />

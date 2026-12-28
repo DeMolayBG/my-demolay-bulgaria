@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
-import { LAND_PATH, MAP_HEIGHT, MAP_WIDTH } from '@/features/abroad/europeOutline';
+import { LAND_PATHS, MAP_HEIGHT, MAP_WIDTH, projectLonLat } from '@/features/abroad/europeOutline';
 import { formatNumber, useLocale } from '@/i18n/public';
 
 import { countryLabel } from './featureLabel';
 
 /**
- * Rough centres of the countries inside the bundled outline (longitude -10..30, latitude 35..56).
+ * Rough centres of the countries on the bundled map of Europe (longitude -11..36, latitude 34.5..60).
  * The daily totals keep no coordinates (only the country and city), so the dots sit on the country.
  */
 const COUNTRY_CENTRES: Record<string, readonly [number, number]> = {
@@ -42,16 +42,12 @@ const COUNTRY_CENTRES: Record<string, readonly [number, number]> = {
   UA: [29.0, 49.0],
 };
 
-function project([lon, lat]: readonly [number, number]): [number, number] {
-  return [(lon + 10) * 20, (56 - lat) * 20];
-}
-
 export interface UsageMapProps {
   countries: Array<{ countryCode: string | null; sessions: number }>;
 }
 
 /**
- * Sessions by country on the bundled outline of Europe (no tiles, no third-party request). Circles
+ * Sessions by country on the bundled map of Europe (no tiles, no third-party request). Circles
  * are sized by sessions; the same numbers are listed in text under the map.
  */
 export function UsageMap({ countries }: UsageMapProps) {
@@ -69,10 +65,14 @@ export function UsageMap({ countries }: UsageMapProps) {
           aria-hidden="true"
           focusable="false"
         >
-          <path d={LAND_PATH} className="fill-card stroke-border" strokeWidth="1" />
+          <g className="fill-card stroke-muted-foreground/40" strokeWidth="0.8">
+            {LAND_PATHS.map((country) => (
+              <path key={country.code} d={country.path} strokeLinejoin="round" />
+            ))}
+          </g>
           {placed.map((row) => {
-            const [x, y] = project(COUNTRY_CENTRES[row.countryCode as string]!);
-            const r = 6 + Math.sqrt(row.sessions / max) * 24;
+            const [x, y] = projectLonLat(COUNTRY_CENTRES[row.countryCode as string]!);
+            const r = 7 + Math.sqrt(row.sessions / max) * 30;
             return (
               <circle
                 key={row.countryCode}
