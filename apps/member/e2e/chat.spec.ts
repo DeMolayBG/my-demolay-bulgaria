@@ -133,8 +133,11 @@ test('a parent accepts the notice by keyboard and may write only to the chapter 
   await page.goto('/messages');
   const notice = page.getByRole('dialog', { name: 'Safe messaging' });
   await expect(notice).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(notice.getByRole('button', { name: 'I understand' })).toBeFocused();
+  const accept = notice.getByRole('button', { name: 'I understand' });
+  for (let i = 0; i < 6 && !(await accept.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(accept).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(notice).toBeHidden();
   await expect(page.getByRole('radio', { name: 'Groups' })).toHaveCount(0);

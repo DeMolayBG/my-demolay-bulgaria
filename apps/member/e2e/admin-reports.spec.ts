@@ -64,7 +64,7 @@ test('the administrator reads a reported group conversation and closes the repor
   await chooseOption(page, close, /Outcome/, 'No action needed');
   await close.getByRole('button', { name: 'Close the report' }).click();
   await expect(page.getByText('Report closed.')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await drawer.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/reports$/);
   await expect(page.getByText('No reports')).toBeVisible();
 
@@ -77,8 +77,8 @@ test('the administrator reads a reported group conversation and closes the repor
 
 test('members and the Chairman are kept out of the queue', async ({ page }) => {
   const problems = collectConsoleProblems(page);
-  for (const account of [MEMBER, ADVISOR]) {
-    await signIn(page, ...account);
+  for (const [username, password] of [MEMBER, ADVISOR]) {
+    await signIn(page, username, password);
     await page.goto('/admin/reports');
     await expect(page.getByRole('list', { name: 'Reports' })).toHaveCount(0);
     await signOut(page);

@@ -65,7 +65,7 @@ export default function MessagesPage() {
         }
       />
       <div className="grid min-h-[60dvh] gap-4 md:grid-cols-[minmax(16rem,22rem)_1fr]">
-        <div className={cn('flex flex-col gap-3', state.conversation && 'hidden md:flex')}>
+        <div className={cn('flex min-w-0 flex-col gap-3', state.conversation && 'hidden md:flex')}>
           {hasGroups ? (
             <SegmentedFilter<ChatListView>
               label={t('chat.list.filter')}
@@ -92,7 +92,7 @@ export default function MessagesPage() {
         </div>
         <div
           className={cn(
-            'flex max-h-[calc(100dvh-10rem)] min-h-[60dvh] flex-col overflow-hidden rounded-lg border bg-background',
+            'flex max-h-[calc(100dvh-10rem)] min-h-[60dvh] min-w-0 flex-col overflow-hidden rounded-lg border bg-background',
             !state.conversation && 'hidden md:flex',
           )}
         >
