@@ -495,7 +495,8 @@
       "analytics": "Usage analytics",
       "parents": "Parents",
       "governance": "Chapter governance",
-      "communication": "Messages and comments"
+      "communication": "Messages and comments",
+      "points": "Brothers' points"
     },
     "items": {
       "feed": {
@@ -884,6 +885,20 @@
         "review": {
           "label": "Review membership applications",
           "description": "Work an application through the readings, the interview, the ballot and initiation."
+        }
+      },
+      "points": {
+        "read": {
+          "label": "Read chapter points",
+          "description": "See the points of every brother of the chapter and how they were earned."
+        },
+        "manage": {
+          "label": "Manage points",
+          "description": "Record activities, propose and vote on exceptional credits, reverse mistakes and close months (the Master, Senior and Junior Councilor and the Scribe)."
+        },
+        "admin": {
+          "label": "Administer points",
+          "description": "Change the activity catalogue, vote for a vacant office and apply a change to a closed month."
         }
       }
     },
