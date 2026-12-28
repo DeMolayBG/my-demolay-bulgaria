@@ -195,7 +195,7 @@ export function StatusBadge({ className, ...input }: StatusBadgeProps) {
 }
 
 /**
- * Application role (translated full title, e.g. „Председател на обителта“). Without a role, shows
+ * Application role (translated full title, e.g. „Представител на Обителта“). Without a role, shows
  * the member type instead (e.g. "Active member", "Parent").
  */
 export function RoleBadge({

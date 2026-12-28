@@ -84,12 +84,14 @@ describe('ChapterOfficesPage', () => {
     expect(await screen.findByRole('dialog', { name: 'History of Scribe' })).toBeVisible();
   });
 
-  it('gives the Scribe Record only for elected offices', async () => {
+  it('gives the Scribe Record for every chapter office, not the Chairman (owner, 2026-12-28)', async () => {
     renderOffices('chapter_secretary');
     await table();
     expect(await screen.findByRole('button', { name: 'Record Master Councillor' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Record Treasurer' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Record Sentinel' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Record Sentinel' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Record Chapter Chairman' }),
+    ).not.toBeInTheDocument();
   });
 
   it('ends an office with a reason', async () => {

@@ -85,13 +85,15 @@ describe('mock officeRepository: the recorder rule (rule 1, SQL order)', () => {
     );
   });
 
-  it('refuses the Chairman his own office and the Scribe an appointed office (office_not_recordable)', async () => {
+  it('refuses the Chairman office to the chapter recorders (office_not_recordable)', async () => {
     signInAs('chapter_chairman');
     expect(
       await refusal(offices.recordOffice(input({ officeCode: 'chairman', userId: 'u-advisor' }))),
     ).toBe('office_not_recordable');
     signInAs('chapter_secretary');
-    expect(await refusal(offices.recordOffice(input()))).toBe('office_not_recordable');
+    expect(
+      await refusal(offices.recordOffice(input({ officeCode: 'chairman', userId: 'u-s04' }))),
+    ).toBe('office_not_recordable');
   });
 
   it('refuses recording oneself in an office with access (self_action)', async () => {
@@ -125,9 +127,15 @@ describe('mock officeRepository: the recorder rule (rule 1, SQL order)', () => {
     });
   });
 
-  it('lets the MC and the Chairman record every chapter office (owner, 2026-12-28)', async () => {
-    // the Chairman persona, then u-s01, the seeded Master Councilor of ch-1
-    for (const signIn of [() => signInAs('chapter_chairman'), () => signInAsUser('u-s01')]) {
+  it('lets the five chapter recorders record every chapter office (owner, 2026-12-28)', async () => {
+    // the Chairman and the Scribe personas, u-s01 the seeded Master Councilor and u-s03 the seeded
+    // Junior Councilor of ch-1
+    for (const signIn of [
+      () => signInAs('chapter_chairman'),
+      () => signInAs('chapter_secretary'),
+      () => signInAsUser('u-s01'),
+      () => signInAsUser('u-s03'),
+    ]) {
       signIn();
       // the minutes min-ch1-3 appoint u-s04 Treasurer
       expect(await offices.checkRecord(input())).toEqual({ allowed: true, reason: null });

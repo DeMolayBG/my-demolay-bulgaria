@@ -49,16 +49,32 @@ describe('office catalogue', () => {
   });
 
   it('names the recorders per office', () => {
-    expect(recordersOf('mc')).toEqual(['scribe_from_minutes', 'mc', 'chairman', 'sysadmin']);
-    expect(recordersOf('scribe')).toEqual(['mc', 'chairman', 'sysadmin']);
-    expect(recordersOf('sentinel')).toEqual(['mc', 'chairman', 'sysadmin']);
+    const five = ['mc', 'chairman', 'scribe', 'sc', 'jc', 'sysadmin'];
+    expect(recordersOf('mc')).toEqual(['scribe_from_minutes', ...five]);
+    expect(recordersOf('scribe')).toEqual(five);
+    expect(recordersOf('sentinel')).toEqual(five);
     expect(recordersOf('nat_mc')).toEqual(['sysadmin']);
     expect(recordersOf('chairman')).toEqual(['sysadmin']);
   });
 
   it('maps roles to capacities', () => {
-    expect(capacitiesFromRoles(['ch_mc', 'ch_sec'])).toEqual(['mc', 'scribe_from_minutes']);
+    expect(capacitiesFromRoles(['ch_mc', 'ch_sec'])).toEqual([
+      'mc',
+      'scribe_from_minutes',
+      'scribe',
+    ]);
+    expect(capacitiesFromRoles(['ch_sc', 'ch_jc'])).toEqual(['sc', 'jc']);
     expect(capacitiesFromRoles(['ch_treas'])).toEqual([]);
+  });
+
+  it('maps open office terms to capacities, without the role', () => {
+    expect(capacitiesFromRoles([], ['sc'])).toEqual(['sc']);
+    expect(capacitiesFromRoles([], ['scribe', 'jc'])).toEqual([
+      'scribe_from_minutes',
+      'scribe',
+      'jc',
+    ]);
+    expect(capacitiesFromRoles([], ['orator', 'treasurer'])).toEqual([]);
   });
 });
 
@@ -111,8 +127,8 @@ describe('recorder rule (rule 1) in the SQL order', () => {
     );
   });
 
-  it('lets the MC and the Chairman record every chapter office (owner, 2026-12-28)', () => {
-    for (const capacity of ['mc', 'chairman'] as const) {
+  it('lets the five chapter recorders record every chapter office (owner, 2026-12-28)', () => {
+    for (const capacity of ['mc', 'chairman', 'scribe', 'sc', 'jc'] as const) {
       const leader = subject({ capacities: [capacity] });
       for (const officeCode of STATION_OFFICES) {
         expect(canRecordOffice(leader, request({ officeCode })).allowed).toBe(true);

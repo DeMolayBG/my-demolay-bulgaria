@@ -53,14 +53,16 @@ export function recordSubjectOf(
               (r.scope.chapterIds ?? []).includes(chapterId),
           )
           .map((r) => r.role);
+  const capacities = capacitiesFromRoles(roles);
   return {
     userId: subject.userId,
-    canRecordHere: can(subject, 'office.record', target(chapterId)),
+    // the SC and the JC record from their office, without the office.record grant (20260101940090)
+    canRecordHere: can(subject, 'office.record', target(chapterId)) || capacities.length > 0,
     canRecordAnywhere: can(subject, 'office.record'),
     isSysadmin: effectivePermissions(subject).some(
       (g) => g.permission === 'office.record' && g.scope.level === 'system',
     ),
-    capacities: capacitiesFromRoles(roles),
+    capacities,
   };
 }
 
