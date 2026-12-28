@@ -24,6 +24,7 @@ export const EDGE_ERROR_NAMES = [
   'notFound',
   'originNotAllowed',
   'humanCheckFailed',
+  'videoUnverifiable',
 ] as const;
 
 export const EDGE_ERROR_KEYS: readonly string[] = EDGE_ERROR_NAMES.map(

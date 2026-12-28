@@ -23,12 +23,14 @@ import { createMockResourceRepository } from './repositories/resourceRepository'
 import { createMockRoleRepository } from './repositories/roleRepository';
 import { createMockSignupRepository } from './repositories/signupRepository';
 import { createMockSyncRepository } from './repositories/syncRepository';
+import { createMockParentRepository } from './repositories/parentRepository';
 import { createMockChatRepository } from './repositories/chatRepository';
 import { createMockCommentRepository } from './repositories/commentRepository';
 import { createMockEngagementRepository } from './repositories/engagementRepository';
 import { createMockFaqRepository } from './repositories/faqRepository';
 import { createMockApplicationRepository } from './repositories/applicationRepository';
 import { createMockTourRepository } from './repositories/tourRepository';
+import { createMockUsageRepository } from './repositories/usageRepository';
 import { createMockTranslationRepository } from './repositories/translationRepository';
 import { createMockVerificationRepository } from './repositories/verificationRepository';
 import { createMockWaveRepository } from './repositories/waveRepository';
@@ -60,6 +62,8 @@ export function createMockRepositories(): Repositories {
     legal: createMockLegalRepository(),
     dues: createMockDuesRepository(),
     tours: createMockTourRepository(),
+    parents: createMockParentRepository(),
+    usage: createMockUsageRepository(),
     offices: createMockOfficeRepository(),
     minutes: createMockMinutesRepository(),
     chapterSetup: createMockChapterSetupRepository(),

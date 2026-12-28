@@ -29,6 +29,7 @@ function world(options: Options) {
   const lines: string[] = [];
   const uploads = new Map<string, { bytes: Uint8Array; contentType: string }>();
   const takes: Record<string, unknown>[] = [];
+  const marks: Record<string, unknown>[] = [];
   let decodes = 0;
   const codecs: Codecs = {
     decode(format, bytes) {
@@ -60,7 +61,11 @@ function world(options: Options) {
   const handler = avatarResizeHandler(ENV, {
     service: () => ({
       storage: { from: () => bucket('service') },
-      rpc(_fn, args) {
+      rpc(fn, args) {
+        if (fn === 'service_image_scrub_mark') {
+          marks.push(args);
+          return Promise.resolve({ data: null, error: null });
+        }
         takes.push(args);
         const data = { allowed: !options.refused, resetsAt: '2027-01-05T11:00:00Z' };
         return Promise.resolve({ data, error: null });
@@ -81,7 +86,7 @@ function world(options: Options) {
     );
     return { status: response.status, body: await response.json() };
   };
-  return { call, order, uploads, lines, takes, decodes: () => decodes };
+  return { call, order, uploads, lines, takes, marks, decodes: () => decodes };
 }
 
 const contains = (bytes: Uint8Array, text: string) =>
@@ -104,6 +109,8 @@ for (const [name, side] of [
     assertEquals([copy.contentType, sniff(copy.bytes)], ['image/webp', 'webp']);
     assertEquals(answer.bytes, copy.bytes.byteLength);
     assertEquals(imageSize(copy.bytes, 'webp'), { width: side, height: side });
+    // M2g.7: the clean copy is marked, so the image-scrub sweep leaves it alone.
+    assertEquals(w.marks, [{ p_bucket: 'avatars', p_name: answer.path }]);
     // Read with the caller's own rights; written and removed only afterwards, in that order.
     assertEquals(w.order, [
       `download:user:${PATH}`,
@@ -273,6 +280,8 @@ for (const [bucket, path, folder] of [
         `remove:user:${path}`,
       ]);
       assertEquals([w.takes[0]!.p_kind, w.takes[0]!.p_unit], ['photo', 'hour']);
+      // The mark is a service call on the scrub table only; no object is touched with the service key.
+      assertEquals(w.marks, [{ p_bucket: bucket, p_name: answer.path }]);
     },
   );
 

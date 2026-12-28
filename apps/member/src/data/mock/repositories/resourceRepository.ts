@@ -38,6 +38,7 @@ import { isLocalTo } from '../services/audience';
 import { notifyUsers } from '../services/notify';
 import { activeUserSubjects } from '../services/subjects';
 import { toResourceView } from '../services/views';
+import { createMockSubmissionMethods } from './librarySubmissions';
 
 /**
  * Resource library (metadata only) — emulated FastAPI endpoints. Upload/update/archive are scoped
@@ -124,6 +125,7 @@ function notifyNewResource(subject: Subject, resource: Resource): void {
 
 export function createMockResourceRepository(): ResourceRepository {
   const repository: ResourceRepository = {
+    ...createMockSubmissionMethods(),
     list: (query = {}) =>
       mockCall((): ResourceView[] => {
         const subject = requireSubject();

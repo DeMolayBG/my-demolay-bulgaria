@@ -1,4 +1,12 @@
-import type { DownloadTicket, ID, ResourceInput, ResourceListQuery, ResourceView } from '@/domain';
+import type {
+  DownloadTicket,
+  ID,
+  LibrarySubmission,
+  ResourceInput,
+  ResourceListQuery,
+  ResourceSubmitInput,
+  ResourceView,
+} from '@/domain';
 
 /** A file read in the app: the ticket the download flow answered, and the bytes it points at. */
 export interface ResourceFile {
@@ -50,4 +58,27 @@ export interface ResourceRepository {
    * generated demo document.
    */
   readFile(resourceId: ID): Promise<ResourceFile>;
+
+  /**
+   * A member submission (M2g.3, `resource.submit`): the file goes to the library as `pending` until
+   * an approver decides. The server picks the chapter (the caller's own; the parents' section for a
+   * parent). Refusals: `libraryDb.errors.typeNotAllowed`, `tooLarge`, `categoryNotAllowed`,
+   * `consentRequired`, `tooManyPending`. The caller scrubs an image or a video before passing it.
+   */
+  submit(input: ResourceSubmitInput, file: File): Promise<ResourceView>;
+
+  /** The uploader takes a pending submission back (`libraryDb.errors.invalidState` otherwise). */
+  withdraw(resourceId: ID): Promise<ResourceView>;
+
+  /** An approver of the scope activates a pending item (never their own; images need the scrub mark). */
+  approve(resourceId: ID): Promise<ResourceView>;
+
+  /** An approver refuses a pending item with a reason of 5 to 300 characters (the uploader reads it). */
+  reject(resourceId: ID, reason: string): Promise<ResourceView>;
+
+  /** The caller's own submissions in every state, newest first, at most 100. */
+  listMine(): Promise<LibrarySubmission[]>;
+
+  /** The approver's queue: pending items of their scope, oldest first, at most 100. */
+  listPending(chapterId?: ID | null): Promise<{ items: LibrarySubmission[]; total: number }>;
 }

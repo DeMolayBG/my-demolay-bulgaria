@@ -26,6 +26,17 @@
       "title": "Travelling or moving abroad?",
       "description": "Write to the DeMolay Europe coordinator, who can put you in touch with a chapter in the country you are going to.",
       "button": "Contact the DeMolay Europe coordinator"
+    },
+    "audit": {
+      "coordinatorSet": "Changed the DeMolay Europe coordinator address"
+    },
+    "coordinator": {
+      "title": "Coordinator address",
+      "description": "Shown as the contact button above. Leave it empty to hide the button. Only system administrators see this.",
+      "label": "DeMolay Europe coordinator e-mail",
+      "save": "Save address",
+      "saved": "Address saved",
+      "cleared": "Address removed; the contact button is hidden"
     }
   }
 }

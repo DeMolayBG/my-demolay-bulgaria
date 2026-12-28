@@ -1,0 +1,78 @@
+{
+  "parents": {
+    "description": "Ideas, requests and proposals from parents, and files for families. An administrator approves each post before it shows.",
+    "views": {
+      "label": "Show",
+      "feed": "Posts",
+      "mine": "My posts",
+      "library": "Files",
+      "review": "To review"
+    },
+    "kinds": {
+      "idea": "Idea",
+      "request": "Request",
+      "proposal": "Proposal"
+    },
+    "statuses": {
+      "pending": "Waiting for review",
+      "published": "Published",
+      "rejected": "Not published",
+      "withdrawn": "Withdrawn"
+    },
+    "feed": {
+      "title": "Posts from parents",
+      "empty": "No posts yet.",
+      "by": "{{name}} · {{date}}",
+      "loadMore": "Load more",
+      "count_one": "{{count}} post shown",
+      "count_other": "{{count}} posts shown"
+    },
+    "form": {
+      "open": "New post",
+      "title": "Write a post",
+      "description": "An administrator reviews each post before it shows. Do not write about a child's health or family, and do not write a child's full name.",
+      "kind": "Kind",
+      "titleField": "Title",
+      "body": "Text",
+      "counter": "{{count}} of {{max}} characters",
+      "send": "Send for review",
+      "sending": "Sending…",
+      "sent": "Sent. Your post is waiting for review.",
+      "titleLength": "Write a title of 3 to 120 characters.",
+      "bodyLength": "Write a text of 10 to 4000 characters."
+    },
+    "mine": {
+      "title": "My posts",
+      "empty": "You have not written any posts yet.",
+      "reason": "Reason: {{reason}}",
+      "withdraw": "Withdraw",
+      "withdrawn": "Your post was withdrawn.",
+      "sentOn": "Sent {{date}}"
+    },
+    "library": {
+      "title": "Files for parents",
+      "empty": "No files yet.",
+      "add": "Add a file",
+      "download": "Download",
+      "notice": "A file you add waits until a system administrator approves it."
+    },
+    "review": {
+      "title": "Waiting for review",
+      "empty": "Nothing is waiting for review.",
+      "from": "From {{name}} · sent {{date}}",
+      "approve": "Approve",
+      "approved": "Approved. Everyone can read the post.",
+      "reject": "Reject",
+      "rejected": "Rejected. The parent can read your reason.",
+      "filesNotice": "Files for parents are reviewed under Resources, in the view To review.",
+      "count_one": "{{count}} post waiting",
+      "count_other": "{{count}} posts waiting"
+    },
+    "reject": {
+      "title": "Reject this post",
+      "description": "The parent reads your reason in My posts. Do not mention health, family or other personal details, and do not name any child.",
+      "reason": "Reason",
+      "confirm": "Reject"
+    }
+  }
+}

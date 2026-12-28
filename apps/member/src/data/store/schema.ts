@@ -92,7 +92,67 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 22;
+export const SCHEMA_VERSION = 23;
+
+/**
+ * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
+ * ranges only in the seed), the approximate city and snapshots taken at sign-in.
+ */
+export interface UsageSessionRow {
+  id: ID;
+  userId: ID;
+  chapterId: ID | null;
+  memberType: 'active' | 'senior' | 'advisor' | 'parent' | null;
+  isMinor: boolean;
+  startedAt: ISODateTime;
+  lastSeenAt: ISODateTime;
+  ip: string | null;
+  countryCode: string | null;
+  region: string | null;
+  city: string | null;
+  lat: number | null;
+  lon: number | null;
+  uaFamily: string | null;
+  deviceClass: 'phone' | 'tablet' | 'desktop' | 'other' | null;
+}
+
+/** One decision on a library submission (the mock's `resource_reviews`, M2g.3). */
+export interface ResourceReviewRow {
+  id: ID;
+  resourceId: ID;
+  /** `submitted` marks a resource as a member submission; the others are the decisions. */
+  decision: 'submitted' | 'approved' | 'rejected' | 'withdrawn';
+  reason: string | null;
+  reviewerId: ID;
+  decidedAt: ISODateTime;
+}
+
+/** A parents' post (the mock's `parent_posts`, M2g.8): plain text, the author's id, the decision. */
+export interface ParentPostRow {
+  id: ID;
+  authorId: ID;
+  kind: 'idea' | 'request' | 'proposal';
+  title: string;
+  body: string;
+  status: 'pending' | 'published' | 'rejected' | 'withdrawn';
+  createdAt: ISODateTime;
+  publishedAt: ISODateTime | null;
+  decidedBy: ID | null;
+  decidedAt: ISODateTime | null;
+  rejectReason: string | null;
+}
+
+/** One feature event (the mock's `usage_events`): a route id code, never a URL or free text. */
+export interface UsageEventRow {
+  id: ID;
+  sessionId: ID;
+  userId: ID;
+  chapterId: ID | null;
+  isMinor: boolean;
+  occurredAt: ISODateTime;
+  kind: 'page' | 'feature';
+  featureKey: string;
+}
 
 /** The role tours one person has seen (M2g.10); `id` = userId. */
 export interface TourSeenRecord {
@@ -583,6 +643,11 @@ export interface DatabaseCollections {
   questionnaireReviews: Record<ID, QuestionnaireReviewRecord>;
   /** Role tours seen, one record per person (M2g.10). */
   toursSeen: Record<ID, TourSeenRecord>;
+  /** Usage analytics raw rows (M2g.1/M2g.4); the mock computes the roll-up on read. */
+  usageSessions: Record<ID, UsageSessionRow>;
+  resourceReviews: Record<ID, ResourceReviewRow>;
+  parentPosts: Record<ID, ParentPostRow>;
+  usageEvents: Record<ID, UsageEventRow>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
   personRecords: Record<ID, PersonRecordRow>;
@@ -647,6 +712,10 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'invitations',
   'onboarding',
   'toursSeen',
+  'usageSessions',
+  'resourceReviews',
+  'parentPosts',
+  'usageEvents',
   'questionnaireResponses',
   'questionnaireReviews',
   'tickets',
@@ -898,6 +967,10 @@ export function emptyCollections(): DatabaseCollections {
     invitations: {},
     onboarding: {},
     toursSeen: {},
+    usageSessions: {},
+    resourceReviews: {},
+    parentPosts: {},
+    usageEvents: {},
     questionnaireResponses: {},
     questionnaireReviews: {},
     tickets: {},

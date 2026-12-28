@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
 import type { AppRouteDefinition } from '@/app/routes';
-import { RequirePermission } from '@/auth';
+import { RequirePermission, useAuth } from '@/auth';
 import { ErrorState, OfflineState } from '@/components/common/ErrorState';
 import { PageSkeleton } from '@/components/common/LoadingSkeletons';
 import { PermissionDenied } from '@/components/common/PermissionDenied';
+import { useTrackPage } from '@/data/hooks';
 import { reportError } from '@/lib/monitoring';
 
 /** Lazy chunk failed to download (offline, or a new deployment replaced the hashed file). */
@@ -50,7 +51,9 @@ export function RouteErrorFallback({ error, resetErrorBoundary }: FallbackProps)
 
 /**
  * Wraps every routed page: permission guard (core RequirePermission → designed PermissionDenied),
- * error boundary (reset on navigation) and Suspense with a layout-shaped skeleton.
+ * error boundary (reset on navigation) and Suspense with a layout-shaped skeleton. It also records the
+ * page view by route id for the usage analytics (M2g.7); the Administration frame is left out, so an
+ * admin section counts once.
  */
 export function RouteView({
   route,
@@ -63,6 +66,8 @@ export function RouteView({
   fallback?: ReactNode;
 }) {
   const location = useLocation();
+  const { user } = useAuth();
+  useTrackPage(route.id === 'admin' ? null : route.id, user?.id);
   const content = (
     <ErrorBoundary
       FallbackComponent={RouteErrorFallback}

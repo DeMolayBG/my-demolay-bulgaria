@@ -1,18 +1,23 @@
 /**
- * Structured logs with no personal data: fields are redacted by name, and addresses, phone numbers
- * and six-digit codes are removed from any remaining text.
+ * Structured logs with no personal data: fields are redacted by name, and addresses, phone numbers,
+ * six-digit codes and IP addresses (M2g.7) are removed from any remaining text.
  */
 import { hmacHex, hmacSha256 } from './hmac.ts';
 import { normalizeRecipient } from './providers/recipient.ts';
 
 const SECRET_NAMES =
-  /email|phone|code|token|password|authorization|apikey|otp|hash|secret|recipient|cookie|^to$|^body$|^text$/i;
+  /email|phone|code|token|password|authorization|apikey|otp|hash|secret|recipient|cookie|^to$|^body$|^text$|^ip$|address|city|agent/i;
 
 function scrub(value: string): string {
-  return value
-    .replace(/[^\s@"']+@[^\s@"']+\.[^\s@"']+/g, '[redacted]')
-    .replace(/(?<![\w-])\+?\d{9,15}(?![\w-])/g, '[redacted]')
-    .replace(/(?<![\w-])\d{6}(?![\w-])/g, '[redacted]');
+  return (
+    value
+      .replace(/[^\s@"']+@[^\s@"']+\.[^\s@"']+/g, '[redacted]')
+      .replace(/(?<![\w-])\+?\d{9,15}(?![\w-])/g, '[redacted]')
+      .replace(/(?<![\w-])\d{6}(?![\w-])/g, '[redacted]')
+      // IPv4, and IPv6 with at least three colons (a time of day has two).
+      .replace(/(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])/g, '[redacted]')
+      .replace(/(?<![\w:])(?:[0-9a-fA-F]{0,4}:){3,7}[0-9a-fA-F]{0,4}(?![\w:])/g, '[redacted]')
+  );
 }
 
 export function redact(value: unknown, depth = 0): unknown {

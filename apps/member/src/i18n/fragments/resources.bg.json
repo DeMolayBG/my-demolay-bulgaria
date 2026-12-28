@@ -92,7 +92,7 @@
       "saving": "Запазване…"
     },
     "errors": {
-      "unknownExtension": "Този вид файл не се приема. Използвай PDF, Word, Excel, PowerPoint, изображение, ZIP, MP4 или текст.",
+      "unknownExtension": "Този вид файл не се приема. Използвай PDF, Word, Excel, PowerPoint, изображение, ZIP, MP4, MOV или текст.",
       "fileName": "Името на файла не трябва да съдържа наклонени черти или управляващи знаци.",
       "fileRequired": "Избери файл.",
       "tooLarge": "Файлът е твърде голям. Избери файл до {{max}} MB."

@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 29 repositories', () => {
+describe('all 34 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 29 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(267);
+    expect(count).toBe(287);
   });
 
   const implemented = new Set([
@@ -118,6 +118,13 @@ describe('all 29 repositories', () => {
     'resources.restore',
     'resources.download',
     'resources.readFile',
+    // M2g.5: member submissions
+    'resources.submit',
+    'resources.withdraw',
+    'resources.approve',
+    'resources.reject',
+    'resources.listMine',
+    'resources.listPending',
     'notifications.unreadCount',
     'notifications.list',
     'notifications.markRead',
@@ -242,8 +249,17 @@ describe('all 29 repositories', () => {
     'minors.decide',
     'minors.linkParent',
     'minors.giveParentConsent',
-    // M2g.6: answers "not set" until the database has the setting (a stub, not a refusal)
+    // M2g.6: the Europe coordinator setting (migration 20260101960400)
     'helpdesk.europeCoordinatorEmail',
+    'helpdesk.setEuropeCoordinatorEmail',
+    // M2g.9: the parents' feed (band 96)
+    'parents.listPosts',
+    'parents.listMine',
+    'parents.listPending',
+    'parents.submit',
+    'parents.withdraw',
+    'parents.approve',
+    'parents.reject',
     // M2i.4: accept the current legal documents again
     'legal.consentStatus',
     'legal.acceptCurrent',
@@ -268,6 +284,12 @@ describe('all 29 repositories', () => {
     'tours.seen',
     'tours.markSeen',
     'tours.reset',
+    'usage.overview',
+    'usage.breakdown',
+    'usage.userDetail',
+    'usage.recentSessions',
+    'usage.startSession',
+    'usage.track',
     // M2e.2: chapter offices
     'offices.listOfficers',
     'offices.listTerms',

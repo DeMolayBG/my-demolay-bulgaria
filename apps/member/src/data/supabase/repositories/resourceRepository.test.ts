@@ -1,11 +1,11 @@
-import { StorageApiError } from '@supabase/supabase-js';
+import { FunctionsHttpError, StorageApiError } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { resourceViewSchema } from '@db/contracts/resources';
 
 import { ApiUnavailableError, ConflictError, NotFoundError, ValidationError } from '@/data/errors';
 import { deriveRequestId, idempotent, withRequestId } from '@/data/requestId';
-import type { ResourceInput } from '@/domain';
+import type { ResourceInput, ResourceSubmitInput } from '@/domain';
 
 import { createFakeSupabase, fail } from '../testing/fakeClient';
 import { CHAPTER_ID, NOW_ISO, USER_ID, contractFixture, uuid } from '../testing/fixtures';
@@ -374,5 +374,103 @@ describe('resources.readFile', () => {
       createSupabaseResourceRepository(fakeWithFunction().deps).readFile(RESOURCE_ID),
     ).rejects.toMatchObject({ code: 'network' });
     vi.unstubAllGlobals();
+  });
+});
+
+describe('resources.submit and the server scrub (M2g.7)', () => {
+  const SUBMIT: ResourceSubmitInput = {
+    translations: { en: { title: 'Trip', description: 'Fictional trip photo' } },
+    category: 'forms',
+    language: 'both',
+    version: '1.0',
+    consent: true,
+  };
+  const imagePath = PATH.replace(/\.pdf$/, '.jpg');
+  const scrubbed = { path: imagePath, width: 4, height: 3, bytes: 99, scrubbed: true };
+  const jpg = () =>
+    new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'trip.jpg', { type: 'image/jpeg' });
+  const steps = (fake: ReturnType<typeof createFakeSupabase>) =>
+    fake.calls
+      .filter(
+        (c) => c.kind !== 'auth' && !(c.kind === 'storage' && c.method === 'createSignedUrls'),
+      )
+      .map((c) =>
+        c.kind === 'rpc' ? `rpc:${c.name}` : c.kind === 'function' ? `fn:${c.name}` : c.kind,
+      );
+
+  it('asks image-scrub to clean an image between the upload and the submission', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        begin_resource_submission: { ...reservation(), path: imagePath },
+        submit_resource: resourceFixture({ status: 'pending', fileType: 'jpg' }),
+      },
+      functions: { 'image-scrub': () => scrubbed },
+    });
+    await createSupabaseResourceRepository(fake.deps).submit(SUBMIT, jpg());
+    expect(steps(fake)).toEqual([
+      'rpc:begin_resource_submission',
+      'storage',
+      'fn:image-scrub',
+      'rpc:submit_resource',
+    ]);
+    expect(fake.calls.find((c) => c.kind === 'function')).toMatchObject({
+      body: { bucket: 'resources', path: imagePath },
+    });
+    // The clean object is smaller: the size hint is the scrubbed size.
+    expect(fake.rpcCalls('submit_resource')[0]?.args.p_input).toMatchObject({ fileSize: 99 });
+  });
+
+  it('does not call it for a document, and goes on without it when it is unavailable', async () => {
+    const doc = createFakeSupabase({
+      rpc: {
+        begin_resource_submission: reservation(),
+        submit_resource: resourceFixture({ status: 'pending' }),
+      },
+      functions: { 'image-scrub': () => scrubbed },
+    });
+    await createSupabaseResourceRepository(doc.deps).submit(SUBMIT, pdf());
+    expect(steps(doc)).not.toContain('fn:image-scrub');
+
+    const off = createFakeSupabase({
+      env: { functionsEnabled: false },
+      rpc: {
+        begin_resource_submission: { ...reservation(), path: imagePath },
+        submit_resource: resourceFixture({ status: 'pending', fileType: 'jpg' }),
+      },
+    });
+    const view = await createSupabaseResourceRepository(off.deps).submit(SUBMIT, jpg());
+    // The sweep scrubs it later; until then approval waits for the mark.
+    expect(view.status).toBe('pending');
+  });
+
+  it('stops when the server cannot prove a video clean', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        begin_resource_submission: { ...reservation(), path: PATH.replace(/\.pdf$/, '.mp4') },
+        submit_resource: resourceFixture({ status: 'pending' }),
+      },
+      functions: {
+        'image-scrub': () =>
+          fail(
+            new FunctionsHttpError(
+              new Response(
+                JSON.stringify({
+                  error: { status: 422, key: 'edgeErrors.errors.videoUnverifiable' },
+                }),
+                { status: 422 },
+              ),
+            ),
+          ),
+      },
+    });
+    const video = new File([new Uint8Array(16)], 'clip.mp4', { type: 'video/mp4' });
+    const error = await createSupabaseResourceRepository(fake.deps)
+      .submit(SUBMIT, video)
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as ValidationError).fieldErrors).toEqual({
+      file: 'imageScrub.videoCannotVerify',
+    });
+    expect(fake.rpcCalls('submit_resource')).toHaveLength(0);
   });
 });

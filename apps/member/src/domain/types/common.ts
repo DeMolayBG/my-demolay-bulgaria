@@ -55,9 +55,11 @@ export const FILE_TYPES = [
   'pptx',
   'png',
   'jpg',
+  'webp',
   'svg',
   'zip',
   'mp4',
+  'mov',
   'txt',
 ] as const;
 export type FileType = (typeof FILE_TYPES)[number];
@@ -98,6 +100,7 @@ export const ENTITY_TYPES = [
   'dues_setting',
   'dues_receipt',
   'setting',
+  'parent_post',
   'office_term',
   'minutes',
   'chapter_setup',

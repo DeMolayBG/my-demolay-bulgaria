@@ -35,6 +35,13 @@ export const DB_LIMITS = {
   EVENT_ADD_MAX_DAYS_BACK: 1,
   /** Most rows one page of the dues member list returns (M2f). */
   DUES_PAGE_MAX: 50,
+  /**
+   * Member submissions to the library (M2g Decision 4), in MiB. They follow the Free Supabase plan
+   * until the owner confirms another; never above the plan's per-file cap (50 MiB, M4a decision 37).
+   */
+  LIBRARY_DOC_MAX_MIB: 25,
+  LIBRARY_IMAGE_MAX_MIB: 10,
+  LIBRARY_VIDEO_MAX_MIB: 50,
   /** Messages, comments and closed reports are kept this many months, then purged (M2h). */
   MESSAGE_RETENTION_MONTHS: 48,
   /** Longest message body, in characters (M2h). */

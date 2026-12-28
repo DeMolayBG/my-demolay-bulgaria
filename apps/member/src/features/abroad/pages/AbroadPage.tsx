@@ -2,12 +2,14 @@ import { ExternalLinkIcon, MailIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Can } from '@/auth';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PageStack, Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { useEuropeCoordinatorEmail } from '@/data/hooks';
 import { useFormatters } from '@/i18n/hooks';
 
+import { CoordinatorEmailField } from '../components/CoordinatorEmailField';
 import { EuropeMap } from '../components/EuropeMap';
 import { GroupPatterns, GroupSwatch } from '../components/GroupPatterns';
 import { FIND_A_JURISDICTION_URL, JURISDICTIONS, JURISDICTIONS_CHECKED_ON } from '../jurisdictions';
@@ -33,7 +35,8 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 /**
  * "DeMolay around the world" (M2g.6): the jurisdictions in Europe as a map and a list, links to
  * DeMolay International's directory, and a contact button for the DeMolay Europe coordinator
- * (hidden while the setting is empty). Static links only; nothing is stored.
+ * (hidden while the setting is empty). Static links only; a system administrator sets the coordinator's
+ * address in the last section.
  */
 export default function AbroadPage() {
   const { t } = useTranslation();
@@ -94,6 +97,12 @@ export default function AbroadPage() {
             </Button>
           </Section>
         ) : null}
+
+        <Can permission="system.manage">
+          <Section title={t('abroad.coordinator.title')}>
+            <CoordinatorEmailField />
+          </Section>
+        </Can>
       </PageStack>
     </>
   );

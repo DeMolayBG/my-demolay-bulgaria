@@ -609,7 +609,7 @@ export function canViewEventNotes(
 // ---------------------------------------------------------------------------------------------
 
 type ResourceLike = Pick<Resource, 'chapterId' | 'status' | 'visibility'> &
-  Partial<Pick<Resource, 'category'>>;
+  Partial<Pick<Resource, 'category' | 'uploadedBy'>>;
 
 export function canViewResource(
   subject: Subject | null | undefined,
@@ -619,6 +619,10 @@ export function canViewResource(
   if (!subject) return false;
   const target = resourceTarget(resource);
   if (resource.status === 'archived') return can(subject, 'resource.archive', target, now);
+  // A submission under review (M2g.3): its uploader and the approvers of its scope only.
+  if (resource.status === 'pending' || resource.status === 'rejected') {
+    return resource.uploadedBy === subject.userId || can(subject, 'resource.approve', target, now);
+  }
   const scope = resource.chapterId === null ? 'national' : 'chapter';
   const chapterIds = resource.chapterId === null ? [] : [resource.chapterId];
   if (!canReadAddressed(subject, 'resource.read', scope, chapterIds, now)) return false;
@@ -630,6 +634,27 @@ export function canViewResource(
     return false;
   }
   return resource.visibility === 'all_members' || isLeadershipFor(subject, scope, chapterIds, now);
+}
+
+/** Whether the subject may send files to the library for review (`resource.submit`, M2g.3). */
+export function canSubmitResource(
+  subject: Subject | null | undefined,
+  now: Date = clock.now(),
+): boolean {
+  return can(subject, 'resource.submit', undefined, now);
+}
+
+/**
+ * Whether the subject may approve or reject a submission: `resource.approve` for its scope (the
+ * Chairman for the chapter's items, a system administrator for every item), never one's own.
+ */
+export function canReviewResource(
+  subject: Subject | null | undefined,
+  resource: Pick<Resource, 'chapterId' | 'uploadedBy'>,
+  now: Date = clock.now(),
+): boolean {
+  if (!subject || resource.uploadedBy === subject.userId) return false;
+  return can(subject, 'resource.approve', resourceTarget(resource), now);
 }
 
 export function canUploadResource(

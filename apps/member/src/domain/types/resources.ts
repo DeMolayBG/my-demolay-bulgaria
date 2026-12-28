@@ -18,6 +18,8 @@ export const RESOURCE_CATEGORIES = [
   'rituals',
   'forms',
   'branding',
+  /** The parents' section of the library (M2g.3): parents submit here only. */
+  'parents',
 ] as const;
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
 
@@ -25,10 +27,12 @@ export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
 export const RESOURCE_LANGUAGES = ['en', 'bg', 'both'] as const;
 export type ResourceLanguage = (typeof RESOURCE_LANGUAGES)[number];
 
-export const RESOURCE_STATUSES = ['active', 'archived'] as const;
+/** `pending` and `rejected` are member submissions under review (M2g.3). */
+export const RESOURCE_STATUSES = ['active', 'archived', 'pending', 'rejected'] as const;
 export type ResourceStatus = (typeof RESOURCE_STATUSES)[number];
 
-export const RESOURCE_VISIBILITIES = ['all_members', 'leadership'] as const;
+/** `parents`: the parents' section, read by every holder of parents.read (M2g.3). */
+export const RESOURCE_VISIBILITIES = ['all_members', 'leadership', 'parents'] as const;
 export type ResourceVisibility = (typeof RESOURCE_VISIBILITIES)[number];
 
 export interface ResourceTranslation {
@@ -101,4 +105,46 @@ export interface DownloadTicket {
   requestedAt: ISODateTime;
   /** Rituals only: the reader the file is watermarked for; null otherwise. */
   watermarkedFor: LocalizedText | null;
+}
+
+/** The review state of a member submission (M2g.3): a withdrawn item is `rejected` in `status`. */
+export const REVIEW_STATES = ['pending', 'approved', 'rejected', 'withdrawn'] as const;
+export type ReviewState = (typeof REVIEW_STATES)[number];
+
+/** Categories a member may submit into (Decision 5); a parent submits into `parents` only. */
+export const LIBRARY_MEMBER_CATEGORIES = ['events', 'forms', 'new_members', 'meetings'] as const;
+
+/** File types a member may submit (Decision 5): no svg and no zip. */
+export const LIBRARY_FILE_TYPES = [
+  'pdf',
+  'docx',
+  'xlsx',
+  'pptx',
+  'txt',
+  'png',
+  'jpg',
+  'webp',
+  'mp4',
+  'mov',
+] as const;
+export type LibraryFileType = (typeof LIBRARY_FILE_TYPES)[number];
+
+/** A member submission: what the uploader sends (the file comes with it, the chapter is the server's). */
+export interface ResourceSubmitInput {
+  translations: Translations<ResourceTranslation>;
+  category: ResourceCategory;
+  language: ResourceLanguage;
+  version: string;
+  /** The consent tick for an image or a video (Decision 8). */
+  consent: boolean;
+}
+
+/** One submission as its uploader and its approvers read it (`list_my_submissions`). */
+export interface LibrarySubmission {
+  resource: ResourceView;
+  state: ReviewState;
+  /** The reason of a rejection; only the uploader and the approvers read it. */
+  reason: string | null;
+  submittedAt: ISODateTime;
+  decidedAt: ISODateTime | null;
 }

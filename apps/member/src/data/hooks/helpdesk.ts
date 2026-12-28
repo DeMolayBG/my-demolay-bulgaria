@@ -110,3 +110,13 @@ export function useEuropeCoordinatorEmail(options?: QueryOptions<string | null>)
     ...options,
   });
 }
+
+/** Sets or clears the coordinator's address (system.manage); the page reads the stored value at once. */
+export function useSetEuropeCoordinatorEmail() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (email: string) =>
+      idempotent(() => repositories.helpdesk.setEuropeCoordinatorEmail(email)),
+    onSuccess: (stored) => client.setQueryData(queryKeys.helpdesk.europeCoordinator(), stored),
+  });
+}
