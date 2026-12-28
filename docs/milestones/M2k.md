@@ -47,7 +47,26 @@ It never touches `apps/web`. M2k.0 re-verifies every fact it names against `main
   The officers get an "inactive for 6 weeks" list so that someone can phone the brother. Only the officers see it.
 - **Elections are parked.** The National Councilor election and the new national bylaws are not part of M2k and are not specified here.
 
-**Superseded advice.** The intake review (B.0 and B.2) advised that a brother never sees another brother's total. The owner decided the opposite: open scoring. The document's "collected without the brothers' knowledge" is therefore not followed. Scoring is open, so each brother sees his own entries and those of his brothers, and the privacy notice must describe it (Q1).
+## Owner answers to the questions (binding, 2026-12-28)
+
+The owner answered the questions at the end of this spec on 2026-12-28. They override the defaults wherever the text below still shows a default; where a section says otherwise, this list wins.
+
+1. **Q1, privacy notice: build it now, switched off in production.** Every points object exists, but nothing is collected or shown until a system administrator turns on the setting `points_enabled` (`app.settings`, off by default). It goes on only after the privacy notice carries a paragraph on the open scoring of minors. The draft of that paragraph (bg and en) is in the PR description for the owner and counsel; it is not a legal version.
+2. **Q2, who is scored: only active members.** Senior DeMolays, advisors and parents are never scored.
+3. **Q4, donations are never scored, in any form: money, time or resources.** The category `time_resources` is removed. The catalogue has 17 activities plus the hidden `exceptional` row. Posts, comments, read confirmations and dues are never scored either.
+4. **Q6, exceptional credits need unanimous approval of the four** (MC, SC, Scribe, JC).
+   - When the credit is for one of the four, the Chapter Chairman (Представител на Обителта) votes in that person's place.
+   - When an office is vacant, a system administrator votes in its place.
+   - Separately, the MC may award alone at his discretion, 1 to 30 points, with a required reason.
+5. **Q10, fully open.** Every member of the chapter sees all points of all members and how they got them, **reasons included**. The narrower reason visibility of the default is overruled. Parents see their own child's.
+   - The safety of minors still holds: no bottom or "worst" lists, no negative points, and the "inactive for 6 weeks" list is for the officers only.
+   - Because reasons are open, the reason dialog warns, more firmly, against health or family details and against naming other minors.
+6. **Q5, Q8, Q11 and the period:** exceptional credits 1 to 50; MC discretion 1 to 30; the MC closes each month; entries are kept for the term plus 2 years; the period is the MC's one-year term, with 12-week cycles and the MC's weekly plan score as below.
+7. **Unchanged defaults:** Q3 (no MC term: automatic awards wait as held sources), Q7 (one of the four records a catalogue activity alone), Q9 (the MC alone writes the weekly plan), Q12 (the Chairman reads what the four read and votes only in place of a conflicted, doubled or self-concerned officer).
+
+**Build notes (M2k.0).** Database slot 5 for this build, not 8. `SCHEMA_VERSION` 23 to 25 (main is at 23). The authz reference is regenerated after `20260101000910`. PR #106 (the event `kind`) is not on `main` at M2k.0: M2k adds `events.points_activity` and derives nothing from `kind` except, once #106 has merged, `rehearsal`.
+
+**Superseded advice.** The intake review (B.0 and B.2) advised that a brother never sees another brother's total. The owner decided the opposite: open scoring. The document's "collected without the brothers' knowledge" is therefore not followed. Scoring is open, so each brother sees his own entries and those of his brothers, reasons included, and the privacy notice must describe it (Q1, answered: off until the notice is published).
 
 ## Shared names (binding)
 
@@ -142,7 +161,7 @@ Every subagent and workflow agent runs on Sonnet (`model: 'sonnet'`), as `CLAUDE
   - `sort_order`, `active boolean default true`.
 
   `version int`, together with `app.points_catalogue_versions (version, effective_from date, changed_by, reason)`, makes the catalogue versioned. A change takes effect from the start of the next 12-week cycle. Only `points.admin` (sysadmin) changes it, through `points_catalogue_set(...)`, which is audited.
-- **Seed: the 18 activities of the board document.** "О" marks official; official points count ×2.
+- **Seed: the activities of the board document, 17 after the owner removed donations (Q4).** "О" marks official; official points count ×2.
 
   | Code | Activity (bg / en) | Base | О | Source | How it is scored |
   |---|---|---|---|---|---|
@@ -156,8 +175,7 @@ Every subagent and workflow agent runs on Sonnet (`model: 'sonnet'`), as `CLAUDE
   | `organise_event` | Организиране на събитие / Organising an event | 20 | | recorded | Recorded by one of the four; the app suggests the organiser of each held event |
   | `project` | Разработване на проект или инициатива / Developing a project or initiative | 25 | | recorded | |
   | `logistics` | Логистична помощ (подготовка на залата, материали) / Logistics help (preparing the hall, materials) | 10 | | recorded | |
-  | `time_resources` | Даряване на време или ресурси (не пари) / Giving time or resources (never money) | 20 | | recorded | Money is never scored (owner rule); see Q4 |
-  | `presentation` | Презентация или лекция / Giving a presentation or lecture | 15 | | recorded | |
+    | `presentation` | Презентация или лекция / Giving a presentation or lecture | 15 | | recorded | |
   | `training` | Участие в обучения / Taking part in training courses or events | 10 | | auto | Present on the sheet of an event with this activity; otherwise recorded |
   | `training_material` | Подготовка на обучителни материали или символична презентация / Preparing training materials or a symbolic presentation | 15 | | recorded | The app suggests it when the brother's library item is approved (M2g) |
   | `mentoring` | Наставничество на нов брат / Mentoring a new brother | 20 | | recorded | |
@@ -170,7 +188,7 @@ Every subagent and workflow agent runs on Sonnet (`model: 'sonnet'`), as `CLAUDE
   - no M2k function or trigger reads `posts`, `post_comments`, `post_acks`, `messages`, any `dues_*` table or any donation table;
   - the `code` check refuses the reserved codes `post`, `comment`, `ack`, `dues` and `donation`.
 
-**Who is scored.** Default (Q2): active members (`member_type = 'active'`) of the chapter, officers included, from the person registry. A brother is identified by `person_id` (`public.person_records.id`), so a brother who has not claimed his account still earns points. `user_id` is filled once he claims. Seniors, advisors and parents are never scored.
+**Who is scored.** Owner answer (Q2): only active members (`member_type = 'active'`) of the chapter, officers included, from the person registry. A brother is identified by `person_id` (`public.person_records.id`), so a brother who has not claimed his account still earns points. `user_id` is filled once he claims. Seniors, advisors and parents are never scored.
 
 **Term.**
 - **The period is the MC's office term:** the open `office_terms` row with `office_code = 'mc'` for the chapter. Its `starts_on` and `ends_on` define it, one year less a day.
@@ -283,7 +301,7 @@ Recording a catalogue activity is a statement of fact, like attendance, so one o
   - a brother of the same chapter with `points.read`;
   - the four, the Chairman and system administrators.
 
-  It returns the entries: date, booked month, category, base × multiplier, source label, and the giver's office (not his name) for manual rows. **The free-text `reason` is returned only to the brother, his linked parents, the four, the Chairman and system administrators** (Q10).
+  It returns the entries: date, booked month, category, base × multiplier, source label, the giver's office (not his name) for manual rows, and **the free-text `reason`, to every reader of the page** (owner answer Q10: fully open).
 - **`points_chapter_terms(p_chapter)`**, for `points.read`: per MC term, the MC's display name, the term dates, the chapter total, the number of scored brothers, the average per brother, the official attendance rate (present ÷ eligible on official events), and the cycle totals.
 - **`points_national_overview()`**, for the national `points.read` roles and system administrators: per chapter, the current term's total, average per brother, official attendance rate and weekly execution average. **No brother's name.**
 - **Locked accounts** (pending, suspended, expelled) read nothing (`PT403 account_inactive`). Anonymous callers get no execute privilege.
@@ -305,7 +323,7 @@ Recording a catalogue activity is a statement of fact, like attendance, so one o
   - after a close, a manual row is refused, an after-close proposal passes with four approvals, and the sysadmin applies one alone;
   - a reversal cancels exactly one row once, and a total never goes below 0;
   - the ledger refuses update and delete;
-  - reasons are hidden from a brother of the same chapter and shown to the brother and his parent;
+  - reasons are shown to a brother of the same chapter, to the brother and to his parent (owner answer Q10), and never to another chapter's member or an unlinked parent;
   - the inactive list is unreadable for members and parents;
   - the chapter table has no ordering by ascending points;
   - the never-scored guarantees above;
@@ -372,7 +390,7 @@ Recording a catalogue activity is a statement of fact, like attendance, so one o
 - **Tests:**
   - a page test with axe for each persona;
   - parents see their child only and get no chapter table;
-  - a brother sees another brother's total but not his reasons;
+  - a brother sees another brother's total and his reasons (owner answer Q10);
   - there is no ascending sort control.
 
 ## M2k.4 Officers' console (`points-officers`)
@@ -465,7 +483,7 @@ It also passes the review lenses above. The `sql-quality` lens adds these checks
 7. The officers see the inactive list and the lead/lag panel. A member or parent gets 403 on both, in SQL and in the mock.
 8. Every award, discretionary award, vote, reversal, close and plan change has an audit row or a ledger row. No row is ever updated or deleted.
 
-## Questions for the owner (defaults apply until answered)
+## Questions for the owner (answered 2026-12-28; see "Owner answers to the questions" above)
 
 1. **Privacy notice.** Open scoring of minors needs one paragraph in the privacy notice: what is scored, who sees it, how long it is kept. That is a new legal version, and the owner said "keep the current texts for now". Default: M2k is built and tested, and is switched on in production only after that paragraph is published. Counsel to confirm.
 2. **Who is scored.** Default: active members only, officers included. Should seniors (21+) be scored too?
