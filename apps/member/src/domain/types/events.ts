@@ -47,6 +47,22 @@ export const OBLIGATORY_DAY_IDS = [
 ] as const;
 export type ObligatoryDayId = (typeof OBLIGATORY_DAY_IDS)[number];
 
+/**
+ * Guidance for one obligatory day (20260101985100): the usual date window, the office that usually
+ * leads it (an `app.offices` code: a chapter office or the Chairman) and a few ideas. Editable by
+ * system administrators; the shipped text is generic.
+ */
+export interface ObligatoryDayGuide {
+  day: ObligatoryDayId;
+  officeCode: string;
+  window: { bg: string; en: string };
+  ideas: { bg: string[]; en: string[] };
+  updatedAt: string;
+}
+export type ObligatoryDayGuideInput = Pick<ObligatoryDayGuide, 'officeCode' | 'window' | 'ideas'>;
+/** At most this many ideas per language, each up to `OBLIGATORY_GUIDE_LIMITS.idea` characters. */
+export const OBLIGATORY_GUIDE_LIMITS = { ideas: 8, idea: 200, window: 160 } as const;
+
 export const RSVP_STATUSES = ['going', 'maybe', 'not_going'] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 

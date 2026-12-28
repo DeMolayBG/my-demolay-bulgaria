@@ -5,6 +5,8 @@ import type {
   LocalizedText,
   PollKind,
   PollResults,
+  PushSwitchCategory,
+  ObligatoryDayId,
   MuteReason,
   ReportOutcome,
   ReportReason,
@@ -92,7 +94,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 25;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -235,10 +237,14 @@ export interface FaqItemRow {
   updatedAt: ISODateTime;
   updatedBy: ID | null;
 }
-/** A comment on a news post (M2h.8). A deleted one keeps the row with an empty body. */
+/**
+ * A comment on a news post (M2h.8) or a parents' post (follow-up, 20260101985010): exactly one of
+ * `postId` and `parentPostId` is set. A deleted one keeps the row with an empty body.
+ */
 export interface CommentRow {
   id: ID;
-  postId: ID;
+  postId: ID | null;
+  parentPostId: ID | null;
   authorId: ID | null;
   body: string;
   createdAt: ISODateTime;
@@ -282,6 +288,23 @@ export interface PushDeviceRow {
   id: string;
   userId: ID;
   createdAt: ISODateTime;
+}
+/** Guidance for one obligatory day (`public.obligatory_day_guides`); `id` = the day. */
+export interface ObligatoryDayGuideRow {
+  id: ObligatoryDayId;
+  officeCode: string;
+  window: { bg: string; en: string };
+  ideas: { bg: string[]; en: string[] };
+  updatedAt: ISODateTime;
+  updatedBy: ID | null;
+}
+/** A parent's phone-notification switches for a minor (`public.minor_push_controls`); `id` = child id. */
+export interface MinorPushControlRow {
+  id: ID;
+  allOff: boolean;
+  offCategories: PushSwitchCategory[];
+  updatedBy: ID | null;
+  updatedAt: ISODateTime;
 }
 /** `id` = the setting key (app.settings). */
 export interface SettingRow {
@@ -678,6 +701,8 @@ export interface DatabaseCollections {
   polls: Record<ID, PollRow>;
   pollVotes: Record<string, PollVoteRow>;
   pushDevices: Record<string, PushDeviceRow>;
+  minorPushControls: Record<ID, MinorPushControlRow>;
+  obligatoryDayGuides: Record<string, ObligatoryDayGuideRow>;
   /** Membership applications with their restricted part (M2h, `public.membership_applications`). */
   applications: Record<ID, ApplicationRecord>;
 }
@@ -744,6 +769,8 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'polls',
   'pollVotes',
   'pushDevices',
+  'minorPushControls',
+  'obligatoryDayGuides',
   'applications',
 ];
 
@@ -999,6 +1026,8 @@ export function emptyCollections(): DatabaseCollections {
     polls: {},
     pollVotes: {},
     pushDevices: {},
+    minorPushControls: {},
+    obligatoryDayGuides: {},
     applications: {},
   };
 }

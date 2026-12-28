@@ -54,6 +54,23 @@
         "purpose": "A visit to a state or municipal institution.",
         "description": "On My Government Day the members visit a state or municipal institution, such as a town hall or a court. They see how it works and meet the people who work there. The chapter arranges the visit in advance."
       }
+    },
+    "guide": {
+      "title": "Guidance",
+      "when": "When",
+      "leads": "Led by",
+      "ideas": "Ideas",
+      "edit": "Edit the guidance",
+      "editTitle": "Edit the guidance for the day",
+      "office": "Who leads the day",
+      "window_bg": "When (Bulgarian)",
+      "window_en": "When (English)",
+      "ideas_bg": "Ideas (Bulgarian)",
+      "ideas_en": "Ideas (English)",
+      "ideasHint": "One idea per line, up to {{max}} ideas of up to {{chars}} characters each.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "The guidance is saved."
     }
   }
 }

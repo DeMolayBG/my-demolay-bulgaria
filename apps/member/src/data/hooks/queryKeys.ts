@@ -75,6 +75,7 @@ export const queryKeys = {
     prompts: () => [...root, 'events', 'prompts'] as const,
     obligatoryDayEvents: (year: number) =>
       [...root, 'events', 'obligatoryDayEvents', year] as const,
+    obligatoryDayGuides: () => [...root, 'events', 'obligatoryDayGuides'] as const,
   },
   resources: {
     all: [...root, 'resources'] as const,
@@ -194,6 +195,8 @@ export const queryKeys = {
     feed: () => [...root, 'parents', 'feed'] as const,
     mine: () => [...root, 'parents', 'mine'] as const,
     pending: () => [...root, 'parents', 'pending'] as const,
+    post: (id: string) => [...root, 'parents', 'post', id] as const,
+    minorPush: () => [...root, 'parents', 'minorPush'] as const,
   },
   tours: {
     all: [...root, 'tours'] as const,

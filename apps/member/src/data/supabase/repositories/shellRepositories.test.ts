@@ -62,7 +62,7 @@ describe('all 34 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(289);
+    expect(count).toBe(294);
   });
 
   const implemented = new Set([
@@ -177,6 +177,8 @@ describe('all 34 repositories', () => {
     'events.cancel',
     'events.setImage',
     'events.obligatoryDayEvents',
+    'events.obligatoryDayGuides',
+    'events.setObligatoryDayGuide',
     // M2i.5: open events and placeholders
     'events.addEvent',
     'events.fillEventDetails',
@@ -260,6 +262,9 @@ describe('all 34 repositories', () => {
     'parents.withdraw',
     'parents.approve',
     'parents.reject',
+    'parents.get',
+    'parents.minorPushList',
+    'parents.setMinorPush',
     // M2i.4: accept the current legal documents again
     'legal.consentStatus',
     'legal.acceptCurrent',

@@ -3,6 +3,7 @@ import { announcementTarget, can, canViewAnnouncement } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { CommentRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject, type CommentRow } from '@/data/store';
+import type { ParentPostRow } from '@/data/store/schema';
 import {
   COMMENT_PAGE_SIZE,
   HIDE_REASONS,
@@ -21,11 +22,13 @@ import { paths } from '@/lib/routes';
 import { msg, personRef } from '../helpers';
 import { notifyUsers } from '../services/notify';
 import { activeUserSubjects } from '../services/subjects';
+import { parentPostVisible } from './parentRepository';
 
 /**
  * Comments, emulating `add_comment`, `list_comments`, `comment_counts`, `delete_comment`,
- * `hide_comment` and `unhide_comment` (20260101970120): same read rule, moderators, caps, tombstones
- * and error keys. Hide and show-again are audited with ids and the reason only, never the text.
+ * `hide_comment` and `unhide_comment` (20260101970120, with the parents' post subject of
+ * 20260101985010): same read rule, moderators, caps, tombstones and error keys. Hide and show-again
+ * are audited with ids and the reason only, never the text.
  */
 // eslint-disable-next-line no-control-regex -- the SQL rejects the same control characters
 const CONTROL = /[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
@@ -44,15 +47,56 @@ const notReadable = () =>
 const forbidden = () =>
   new ForbiddenError('permission_denied', undefined, 'commentsDb.errors.forbidden');
 
+const notPublished = () =>
+  new ForbiddenError('permission_denied', undefined, 'commentsDb.errors.postNotPublished');
+
 /** As internal.comment_post: unknown and unreadable answer alike; only a published post. */
-function readablePost(subject: Subject, subjectType: CommentSubjectType, id: ID): Announcement {
-  if (subjectType !== 'post') throw notReadable();
+function readablePost(subject: Subject, id: ID): Announcement {
   const post = db.get('announcements', id);
   if (!post || !canViewAnnouncement(subject, post)) throw notReadable();
-  if (post.status !== 'published') {
-    throw new ForbiddenError('permission_denied', undefined, 'commentsDb.errors.postNotPublished');
-  }
+  if (post.status !== 'published') throw notPublished();
   return post;
+}
+
+/** As internal.comment_parent_post: the parents' post's own read rule; only a published post. */
+function readableParentPost(subject: Subject, id: ID): ParentPostRow {
+  const post = db.get('parentPosts', id);
+  if (!post || !parentPostVisible(subject, post)) throw notReadable();
+  if (post.status !== 'published') throw notPublished();
+  return post;
+}
+
+/** What a comment is about: a news post or a parents' post. */
+type Target =
+  | { type: 'post'; id: ID; post: Announcement; authorId: ID; chapterId: ID | null }
+  | { type: 'parent_post'; id: ID; post: ParentPostRow; authorId: ID; chapterId: null };
+
+function readableTarget(subject: Subject, subjectType: CommentSubjectType, id: ID): Target {
+  if (subjectType === 'parent_post') {
+    const post = readableParentPost(subject, id);
+    return { type: 'parent_post', id: post.id, post, authorId: post.authorId, chapterId: null };
+  }
+  if (subjectType !== 'post') {
+    throw new ValidationError(
+      { subjectType: 'commentsDb.errors.invalidInput' },
+      'commentsDb.errors.invalidInput',
+    );
+  }
+  const post = readablePost(subject, id);
+  return { type: 'post', id: post.id, post, authorId: post.authorId, chapterId: post.chapterId };
+}
+
+const ofTarget = (row: CommentRow, target: Target) =>
+  target.type === 'post' ? row.postId === target.id : row.parentPostId === target.id;
+
+function targetLink(target: Target) {
+  return target.type === 'post'
+    ? { to: paths.newsDetail(target.id), entityType: 'announcement' as const, entityId: target.id }
+    : {
+        to: paths.parents({ post: target.id }),
+        entityType: 'parent_post' as const,
+        entityId: target.id,
+      };
 }
 
 /** As internal.post_reviewers: approvers in scope, chapter-level first for a chapter post. */
@@ -70,8 +114,12 @@ function reviewers(post: Announcement): ID[] {
   return approvers.map((u) => u.userId);
 }
 
-function moderates(subject: Subject, post: Announcement): boolean {
-  return can(subject, 'system.manage') || reviewers(post).includes(subject.userId);
+/** News: the post's reviewers; parents' posts: holders of parents.moderate; sysadmins for both. */
+function moderates(subject: Subject, target: Target): boolean {
+  if (can(subject, 'system.manage')) return true;
+  return target.type === 'post'
+    ? reviewers(target.post).includes(subject.userId)
+    : can(subject, 'parents.moderate');
 }
 
 /** As internal.comment_json. */
@@ -93,30 +141,39 @@ export function toComment(row: CommentRow, viewer: ID, moderator: boolean): Comm
 const byTime = (a: CommentRow, b: CommentRow) =>
   a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
 
-function commentFor(subject: Subject, id: ID): { row: CommentRow; post: Announcement } {
+function commentFor(subject: Subject, id: ID): { row: CommentRow; target: Target } {
   const row = db.get('comments', id);
-  if (!row) throw new NotFoundError('comment', id);
-  return { row, post: readablePost(subject, 'post', row.postId) };
+  if (!row || (row.postId === null && row.parentPostId === null)) {
+    throw new NotFoundError('comment', id);
+  }
+  const target =
+    row.parentPostId !== null
+      ? readableTarget(subject, 'parent_post', row.parentPostId)
+      : readableTarget(subject, 'post', row.postId ?? '');
+  return { row, target };
 }
 
 function auditComment(
   subject: Subject,
   action: AuditActionCode,
   row: CommentRow,
-  post: Announcement,
+  target: Target,
   metadata: Record<string, string>,
 ): void {
   appendAudit(subject, {
     action,
     entityType: 'comment',
     entityId: row.id,
-    chapterId: post.chapterId,
+    chapterId: target.chapterId,
     summary: msg(
       action === 'comment.hidden'
         ? 'messages.audit.commentHidden'
         : 'messages.audit.commentUnhidden',
     ),
-    metadata: { postId: post.id, ...metadata },
+    metadata: {
+      ...(target.type === 'post' ? { postId: target.id } : { parentPostId: target.id }),
+      ...metadata,
+    },
   });
 }
 type AuditActionCode = 'comment.hidden' | 'comment.unhidden';
@@ -126,10 +183,10 @@ export function createMockCommentRepository(): CommentRepository {
     list: (subjectType, subjectId, before) =>
       mockCall(() => {
         const subject = caller();
-        const post = readablePost(subject, subjectType, subjectId);
-        const moderator = moderates(subject, post);
+        const target = readableTarget(subject, subjectType, subjectId);
+        const moderator = moderates(subject, target);
         const older = db
-          .find('comments', (c) => c.postId === post.id && (!before || c.createdAt < before))
+          .find('comments', (c) => ofTarget(c, target) && (!before || c.createdAt < before))
           .sort(byTime);
         const page = older.slice(-COMMENT_PAGE_SIZE);
         return {
@@ -149,14 +206,26 @@ export function createMockCommentRepository(): CommentRepository {
             'commentsDb.errors.invalidInput',
           );
         }
-        if (subjectType !== 'post') return {};
+        if (subjectType !== 'post' && subjectType !== 'parent_post') {
+          throw new ValidationError(
+            { ids: 'commentsDb.errors.invalidInput' },
+            'commentsDb.errors.invalidInput',
+          );
+        }
         const result: Record<ID, number> = {};
         for (const id of ids) {
-          const post = db.get('announcements', id);
-          if (!post || post.status !== 'published' || !canViewAnnouncement(subject, post)) continue;
+          if (subjectType === 'parent_post') {
+            const post = db.get('parentPosts', id);
+            if (!post || post.status !== 'published' || !parentPostVisible(subject, post)) continue;
+          } else {
+            const post = db.get('announcements', id);
+            if (!post || post.status !== 'published' || !canViewAnnouncement(subject, post))
+              continue;
+          }
+          const key = subjectType === 'post' ? 'postId' : 'parentPostId';
           result[id] = db.count(
             'comments',
-            (c) => c.postId === id && c.hiddenAt === null && c.deletedAt === null,
+            (c) => c[key] === id && c.hiddenAt === null && c.deletedAt === null,
           );
         }
         return result;
@@ -166,7 +235,7 @@ export function createMockCommentRepository(): CommentRepository {
       mockCall(() => {
         const subject = caller();
         if (!can(subject, 'comment.create')) throw forbidden();
-        const post = readablePost(subject, subjectType, subjectId);
+        const target = readableTarget(subject, subjectType, subjectId);
         const text = body.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '');
         if (text.length < 1 || text.length > DB_LIMITS.COMMENT_MAX_CHARS || CONTROL.test(text)) {
           throw new ValidationError(
@@ -182,7 +251,8 @@ export function createMockCommentRepository(): CommentRepository {
         }
         const row: CommentRow = {
           id: createId('cmt'),
-          postId: post.id,
+          postId: target.type === 'post' ? target.id : null,
+          parentPostId: target.type === 'parent_post' ? target.id : null,
           authorId: subject.userId,
           body: text,
           createdAt: clock.nowIso(),
@@ -193,44 +263,49 @@ export function createMockCommentRepository(): CommentRepository {
         };
         db.transaction(() => {
           db.upsert('comments', row);
-          const link = paths.newsDetail(post.id);
+          const link = targetLink(target);
+          // parents (the authors of parents' posts) are addressed with "вие": their own keys
+          const key =
+            target.type === 'post'
+              ? 'commentsDb.notifications.newComment'
+              : 'commentsDb.notifications.newParentComment';
           const unread = db.count(
             'notifications',
             (n) =>
-              n.userId === post.authorId &&
+              n.userId === target.authorId &&
               n.readAt === null &&
-              n.link?.to === link &&
+              n.link?.to === link.to &&
               n.title.kind === 'key' &&
-              n.title.key === 'commentsDb.notifications.newComment.title',
+              n.title.key === `${key}.title`,
           );
           if (unread === 0) {
-            notifyUsers([post.authorId], {
+            notifyUsers([target.authorId], {
               category: 'chat',
-              title: msg('commentsDb.notifications.newComment.title'),
-              body: msg('commentsDb.notifications.newComment.body'),
-              link: { to: link, entityType: 'announcement', entityId: post.id },
+              title: msg(`${key}.title`),
+              body: msg(`${key}.body`),
+              link,
               actorId: subject.userId,
             });
           }
         });
-        return toComment(row, subject.userId, moderates(subject, post));
+        return toComment(row, subject.userId, moderates(subject, target));
       }),
 
     remove: (id) =>
       mockCall(() => {
         const subject = caller();
-        const { row, post } = commentFor(subject, id);
+        const { row, target } = commentFor(subject, id);
         if (row.authorId !== subject.userId) throw forbidden();
         const next = row.deletedAt === null ? { ...row, deletedAt: clock.nowIso(), body: '' } : row;
         db.upsert('comments', next);
-        return toComment(next, subject.userId, moderates(subject, post));
+        return toComment(next, subject.userId, moderates(subject, target));
       }),
 
     hide: (id, reason) =>
       mockCall(() => {
         const subject = caller();
-        const { row, post } = commentFor(subject, id);
-        if (!moderates(subject, post)) throw forbidden();
+        const { row, target } = commentFor(subject, id);
+        if (!moderates(subject, target)) throw forbidden();
         if (!HIDE_REASONS.includes(reason)) {
           throw new ValidationError(
             { reason: 'commentsDb.errors.invalidInput' },
@@ -248,17 +323,13 @@ export function createMockCommentRepository(): CommentRepository {
         };
         db.transaction(() => {
           db.upsert('comments', next);
-          auditComment(subject, 'comment.hidden', next, post, { reason });
+          auditComment(subject, 'comment.hidden', next, target, { reason });
           if (next.authorId) {
             notifyUsers([next.authorId], {
               category: 'chat',
               title: msg('commentsDb.notifications.commentHidden.title'),
               body: msg('commentsDb.notifications.commentHidden.body'),
-              link: {
-                to: paths.newsDetail(post.id),
-                entityType: 'announcement',
-                entityId: post.id,
-              },
+              link: targetLink(target),
               actorId: subject.userId,
             });
           }
@@ -269,13 +340,13 @@ export function createMockCommentRepository(): CommentRepository {
     unhide: (id) =>
       mockCall(() => {
         const subject = caller();
-        const { row, post } = commentFor(subject, id);
-        if (!moderates(subject, post)) throw forbidden();
+        const { row, target } = commentFor(subject, id);
+        if (!moderates(subject, target)) throw forbidden();
         if (row.hiddenAt === null) return toComment(row, subject.userId, true);
         const next: CommentRow = { ...row, hiddenAt: null, hiddenBy: null, hiddenReason: null };
         db.transaction(() => {
           db.upsert('comments', next);
-          auditComment(subject, 'comment.unhidden', next, post, {});
+          auditComment(subject, 'comment.unhidden', next, target, {});
         });
         return toComment(next, subject.userId, true);
       }),

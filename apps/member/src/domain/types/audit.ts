@@ -170,6 +170,8 @@ export const AUDIT_ACTIONS = [
   'poll.created',
   'poll.closed',
   'event.guests_changed',
+  'parent.minor_push_changed',
+  'obligatory_day.guide_changed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

@@ -113,7 +113,8 @@
       "office": "All: Chapter officers",
       "minutes": "All: Minutes",
       "chapter_setup": "All: About your chapter",
-      "poll": "All: Polls"
+      "poll": "All: Polls",
+      "obligatory_day": "Obligatory days"
     },
     "metadata": {
       "role": "Role",

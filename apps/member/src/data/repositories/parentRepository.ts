@@ -1,6 +1,8 @@
 import type {
   ID,
   ISODateTime,
+  MinorPushControl,
+  PushSwitchCategory,
   ParentFeedPage,
   ParentPost,
   ParentPostInput,
@@ -14,6 +16,13 @@ import type {
 export interface ParentRepository {
   /** `list_parent_posts` — published, newest first; `limit` at most 50; pages by `before`. */
   listPosts(before?: ISODateTime | null, limit?: number): Promise<ParentFeedPage>;
+
+  /**
+   * `get_parent_post` — one post the caller may read (published for everyone signed in; any own post;
+   * pending or rejected for moderators). The author's own post carries the reject reason.
+   * @throws NotFoundError when unknown or not readable.
+   */
+  get(id: ID): Promise<ParentPost>;
 
   /** `list_my_parent_posts` — the author's own posts in every state, with the reject reason. */
   listMine(): Promise<ParentPost[]>;
@@ -41,4 +50,22 @@ export interface ParentRepository {
    * characters) is shown only to the author and never copied into the notification.
    */
   reject(id: ID, reason: string): Promise<ParentPost>;
+
+  /**
+   * `parent_minor_push_list` — the caller's linked minor children with the phone-notification
+   * switches a parent set for them (M2j decision 7). Empty for anyone who is not a parent.
+   */
+  minorPushList(): Promise<MinorPushControl[]>;
+
+  /**
+   * `parent_minor_push_set` — turns a linked minor's phone notifications off, everything or per
+   * category (in-app and e-mail are not touched). Audited with the switches only.
+   * @throws ForbiddenError for a caller who is not a parent; NotFoundError for a child who is not
+   *   linked or not a minor; ValidationError for a category without a phone switch.
+   */
+  setMinorPush(
+    childId: ID,
+    allOff: boolean,
+    offCategories: readonly PushSwitchCategory[],
+  ): Promise<MinorPushControl>;
 }
