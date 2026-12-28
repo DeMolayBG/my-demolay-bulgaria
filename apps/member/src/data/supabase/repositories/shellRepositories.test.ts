@@ -62,7 +62,7 @@ describe('all 34 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(316);
+    expect(count).toBe(317);
   });
 
   const implemented = new Set([
@@ -343,6 +343,7 @@ describe('all 34 repositories', () => {
     'points.person',
     'points.chapterTerms',
     'points.nationalOverview',
+    'points.myRole',
     'points.console',
     'points.suggestions',
     'points.record',
