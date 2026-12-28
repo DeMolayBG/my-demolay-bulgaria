@@ -5845,6 +5845,10 @@ export type Database = {
         Args: { p: Json; p_actor: string; p_request_id?: string };
         Returns: Json;
       };
+      service_resource_upload_scrubbable: {
+        Args: { p_path: string; p_user: string };
+        Returns: Json;
+      };
       service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
       service_usage_geo_attribution_set: {
         Args: { p_source: string; p_version: string };

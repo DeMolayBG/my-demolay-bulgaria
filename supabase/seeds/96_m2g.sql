@@ -6,7 +6,8 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.service_usage_record_session', 'usage', 'Called by the usage-session edge function with the verified user id and the client address.'),
   ('service_function', 'public.service_usage_geo_attribution_set', 'usage', 'Called by scripts/build-geo-db.mjs after loading the geo database.'),
   ('service_function', 'public.service_image_scrub_mark', 'library', 'Called by the image-scrub edge function after it scrubbed an image or verified a video.'),
-  ('service_function', 'public.service_images_unscrubbed', 'library', 'Called by the scrub sweep of the scheduled function.'),
+  ('service_function', 'public.service_images_unscrubbed', 'library', 'Called by the sweep of the image-scrub edge function.'),
+  ('service_function', 'public.service_resource_upload_scrubbable', 'library', 'Called by the image-scrub edge function before it cleans a library object a member named.'),
   ('service_function', 'public.service_library_expired_objects', 'library', 'Called by the scrub sweep to delete the files of rejected and withdrawn submissions.');
 
 insert into tests.audited_rpcs (rpc, action, persona, args) values

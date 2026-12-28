@@ -62,7 +62,7 @@ describe('all 29 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(239);
+    expect(count).toBe(240);
   });
 
   const implemented = new Set([
@@ -250,6 +250,7 @@ describe('all 29 repositories', () => {
     'minors.giveParentConsent',
     // M2g.6: the Europe coordinator setting (migration 20260101960400)
     'helpdesk.europeCoordinatorEmail',
+    'helpdesk.setEuropeCoordinatorEmail',
     // M2g.9: the parents' feed (band 96)
     'parents.listPosts',
     'parents.listMine',

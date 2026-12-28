@@ -1,6 +1,7 @@
 -- M2g.3: the scrub marks, written and read by the image-scrub function and its sweep (M2g.7).
 --
---   service_image_scrub_mark(bucket, name)              marks one object as scrubbed (idempotent)
+--   service_image_scrub_mark(bucket, name)              marks one object as scrubbed (idempotent); an open library
+--                                                       reservation takes the clean object's size (M2g.7)
 --   service_images_unscrubbed(bucket, min_age, limit)   the sweep's list: image objects (and mp4 in resources)
 --                                                       older than min_age that have no mark, oldest first
 --   service_library_expired_objects(limit)              rejected and withdrawn submissions 30 days after the
@@ -18,6 +19,17 @@ begin
   end if;
   insert into public.image_scrub_marks (bucket, object_name, scrubbed_at) values (p_bucket, p_name, internal.now())
   on conflict (bucket, object_name) do update set scrubbed_at = excluded.scrubbed_at;
+  -- M2g.7: a re-encoded library image is smaller than the file the member reserved. An open reservation takes
+  -- the clean object's size, so submit_resource's size check compares against what is stored now.
+  if p_bucket = 'resources' then
+    update public.resource_uploads u
+       set declared_size = (o.metadata ->> 'size')::bigint
+      from storage.objects o
+     where o.bucket_id = 'resources' and o.name = p_name
+       and u.storage_path = p_name and u.consumed_at is null
+       and (o.metadata ->> 'size') ~ '^\d{1,12}$'
+       and u.declared_size <> (o.metadata ->> 'size')::bigint;
+  end if;
 end $$;
 
 create function public.service_images_unscrubbed(p_bucket text, p_min_age interval default '15 minutes', p_limit int default 100)

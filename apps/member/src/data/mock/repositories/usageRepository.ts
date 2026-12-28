@@ -164,7 +164,12 @@ export function createMockUsageRepository(): UsageRepository {
         const recent = db
           .list('usageSessions')
           .filter((s) => s.userId === subject.userId && Date.parse(s.startedAt) > hourAgo);
-        if (recent.length >= 10) throw new ConflictError('usageDb.errors.rateLimited');
+        if (recent.length >= 10) {
+          // As the SQL: a further sign-in within the hour continues the newest session.
+          const newest = [...recent].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]!;
+          db.upsert('usageSessions', { ...newest, lastSeenAt: now });
+          return { sessionId: newest.id };
+        }
         const birth = member?.private.birthDate ?? null;
         const adultFrom = birth
           ? Date.UTC(

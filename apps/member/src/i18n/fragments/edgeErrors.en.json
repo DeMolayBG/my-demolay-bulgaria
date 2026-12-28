@@ -21,7 +21,8 @@
       "payloadTooLarge": "The request is too large.",
       "notFound": "We could not find what you were looking for.",
       "originNotAllowed": "This page may not use the service.",
-      "humanCheckFailed": "The security check did not pass. Please try again."
+      "humanCheckFailed": "The security check did not pass. Please try again.",
+      "videoUnverifiable": "We could not remove the location from this video. Export it again as MP4 from your phone's share menu and try again."
     }
   }
 }

@@ -3,7 +3,11 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { scheduledRequestSchema, sendOutboxRequestSchema } from '../contracts/functions.ts';
+import {
+  imageScrubRequestSchema,
+  scheduledRequestSchema,
+  sendOutboxRequestSchema,
+} from '../contracts/functions.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const sql = readFileSync(path.join(import.meta.dirname, 'schedules.sql'), 'utf8');
@@ -12,6 +16,9 @@ const script = readFileSync(path.join(root, 'scripts/apply-schedules.sh'), 'utf8
 const jobs = [
   ...sql.matchAll(/cron\.schedule\('([^']+)', '([^']+)', \$job\$([\s\S]*?)\$job\$\)/g),
 ].map(([, name = '', cron = '', command = '']) => ({ name, cron, command }));
+/** The usage roll-up and purge (M2g.7) are pure SQL; every other job calls a function. */
+const SQL_JOBS = new Set(['dm-usage-rollup', 'dm-usage-purge']);
+const httpJobs = jobs.filter((job) => !SQL_JOBS.has(job.name));
 
 describe('schedules.sql', () => {
   it('schedules every job once, at its time', () => {
@@ -27,18 +34,32 @@ describe('schedules.sql', () => {
       'dm-audit-checkpoint': '30 2 * * *',
       'dm-senior-transition': '10 1 * * *',
       'dm-dues-daily': '0 5 * * *',
+      'dm-image-scrub': '*/15 * * * *',
+      'dm-usage-rollup': '*/30 * * * *',
+      'dm-usage-purge': '20 3 * * *',
     });
     expect(new Set(jobs.map((job) => job.name)).size).toBe(jobs.length);
     expect(sql.match(/cron\.schedule\(/g)).toHaveLength(jobs.length);
   });
 
   it('sends each function a body its contract accepts', () => {
-    for (const { command } of jobs) {
-      const target = /\/functions\/v1\/([a-z-]+)'/.exec(command)?.[1];
+    const schemas = {
+      scheduled: scheduledRequestSchema,
+      'send-outbox': sendOutboxRequestSchema,
+      'image-scrub': imageScrubRequestSchema,
+    } as const;
+    for (const { command } of httpJobs) {
+      const target = /\/functions\/v1\/([a-z-]+)'/.exec(command)?.[1] as keyof typeof schemas;
       const body: unknown = JSON.parse(/body := '([^']+)'::jsonb/.exec(command)?.[1] ?? '');
-      const schema = target === 'scheduled' ? scheduledRequestSchema : sendOutboxRequestSchema;
-      expect(['scheduled', 'send-outbox']).toContain(target);
-      expect(schema.safeParse(body).success, command).toBe(true);
+      expect(Object.keys(schemas)).toContain(target);
+      expect(schemas[target].safeParse(body).success, command).toBe(true);
+    }
+  });
+
+  it('runs the usage roll-up and purge as SQL, with no key and no address', () => {
+    for (const name of SQL_JOBS) {
+      const command = jobs.find((job) => job.name === name)?.command ?? '';
+      expect(command.trim()).toMatch(/^select internal\.usage_(rollup\(2\)|purge\(\))$/);
     }
   });
 
@@ -73,14 +94,14 @@ describe('schedules.sql', () => {
     expect(sql).not.toMatch(/cron_key|CRON_SECRET/);
     const header =
       "'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key'))";
-    for (const { command } of jobs) {
+    for (const { command } of httpJobs) {
       expect(command).toContain(header);
       expect(command).toContain(
         "(select decrypted_secret from vault.decrypted_secrets where name = 'project_url')",
       );
       expect(command).not.toContain(":'");
     }
-    expect(sql.match(/'x-dm-cron-key',/g)).toHaveLength(jobs.length);
+    expect(sql.match(/'x-dm-cron-key',/g)).toHaveLength(httpJobs.length);
   });
 
   it('gets the key from SCHEDULER_KEY', () => {

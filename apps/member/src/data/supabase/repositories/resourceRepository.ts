@@ -24,7 +24,7 @@ import { isUuid } from '../dto';
 import { fetchAllPages } from '../paging';
 import { callRpc, type SupabaseDeps } from '../rpc';
 import { effectiveUploadLimit } from '../storage';
-import { invokeFunction } from '../functions';
+import { invokeFunction, scrubLibraryUpload } from '../functions';
 import { fileTooLargeError, toSupabaseError } from '../errors';
 import type { AppError } from '@/data/errors';
 
@@ -43,6 +43,26 @@ const uploadReservationSchema = z.strictObject({
   path: z.string(),
   expiresAt: z.string(),
 });
+
+/** Library files the server scrubs again (M2g.7) before an approver may accept them. */
+const SCRUBBED_TYPES: ReadonlySet<FileType> = new Set(['png', 'jpg', 'webp', 'mp4']);
+const VIDEO_UNVERIFIABLE = 'edgeErrors.errors.videoUnverifiable';
+
+/**
+ * Asks `image-scrub` to clean the object now. Only a video the server cannot prove clean stops the
+ * submission (the member is asked to export it again); any other failure is left to the sweep, which
+ * scrubs the object within 15 minutes, and until then approval waits for the mark.
+ */
+async function scrubOnServer(deps: SupabaseDeps, path: string): Promise<number | null> {
+  try {
+    return (await scrubLibraryUpload(deps, path)).bytes;
+  } catch (caught) {
+    if (caught instanceof ValidationError && caught.formErrorKey === VIDEO_UNVERIFIABLE) {
+      throw new ValidationError({ file: 'imageScrub.videoCannotVerify' }, VIDEO_UNVERIFIABLE);
+    }
+    return null;
+  }
+}
 
 /** The content type Storage and SQL accept for each file type (`internal.resource_mime_ok`). */
 const CONTENT_TYPES: Readonly<Record<FileType, string>> = {
@@ -262,6 +282,10 @@ export function createSupabaseResourceRepository(deps: SupabaseDeps): ResourceRe
         .from('resources')
         .upload(reservation.path, file, { upsert: false, contentType: CONTENT_TYPES[fileType] });
       if (error) throw storageUploadError(error, reservation.path, Math.floor(limit / MIB));
+      // A re-encoded image is smaller: the size hint is the clean object's (the reservation took it too).
+      const size = SCRUBBED_TYPES.has(fileType)
+        ? ((await scrubOnServer(deps, reservation.path)) ?? file.size)
+        : file.size;
       const write = () =>
         callRpc(
           deps,
@@ -276,7 +300,7 @@ export function createSupabaseResourceRepository(deps: SupabaseDeps): ResourceRe
               visibility: 'all_members',
               fileName,
               fileType,
-              fileSize: file.size,
+              fileSize: size,
             },
             p_consent: input.consent,
           },

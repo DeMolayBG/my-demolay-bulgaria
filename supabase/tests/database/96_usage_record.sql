@@ -2,7 +2,7 @@
 -- must be active; ten sessions an hour; the snapshot survives a chapter move; events need the caller's own young
 -- session, at most 20 a call, and unknown codes are dropped.
 begin;
-select plan(19);
+select plan(20);
 select tests.set_now('2026-06-01T10:00:00Z');
 
 create function pg_temp.rec(p text, ip text) returns uuid language sql as $$
@@ -40,7 +40,9 @@ select is((select lat from public.usage_sessions where id = (select id from s wh
 
 -- refusals
 select is(pg_temp.err('select pg_temp.rec(''u-s10'', ''192.0.2.1'')'), 'PT403:usageDb.errors.forbidden', 'a suspended member is refused');
-select is(pg_temp.err('select pg_temp.rec(''u-s05'', ''192.0.2.1'') from generate_series(1, 10)'), 'PT409:usageDb.errors.rateLimited', 'the eleventh session in an hour is refused');
+create temp table lim on commit drop as select g, pg_temp.rec('u-s05', '192.0.2.1') as id from generate_series(1, 11) g;
+select is((select count(*)::int from public.usage_sessions where user_id = tests.uid('u-s05')), 10, 'no more than ten sessions an hour are stored');
+select is((select id from lim where g = 11), (select id from lim where g = 10), 'the eleventh sign-in in an hour continues the newest session');
 
 -- the snapshot survives a chapter move
 update public.members set chapter_id = (select chapter_id from public.members where user_id = tests.uid('u-p01'))

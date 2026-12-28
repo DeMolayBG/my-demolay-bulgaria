@@ -32,6 +32,8 @@ export const FUNCTION_NAMES = [
   'dev-sink',
   'payment-checkout',
   'payment-webhook',
+  'usage-session',
+  'image-scrub',
 ] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
@@ -235,6 +237,45 @@ export const avatarResizeResponseSchema = z.strictObject({
 export type AvatarResizeRequest = z.infer<typeof avatarResizeRequestSchema>;
 export type AvatarResizeResponse = z.infer<typeof avatarResizeResponseSchema>;
 
+// ---- usage-session and image-scrub (M2g.7) ------------------------------------------------------
+
+/**
+ * `usage-session` (signed-in member, once per sign-in): no body field is read. The client address comes
+ * from the platform header (`clientIp`), never from the browser; the city and country from the
+ * self-hosted geo database. The answer is the session id the app keeps in memory for its event posts.
+ */
+export const usageSessionRequestSchema = z.strictObject({});
+export const usageSessionResponseSchema = z.strictObject({ sessionId: uuid });
+export type UsageSessionResponse = z.infer<typeof usageSessionResponseSchema>;
+
+/**
+ * `image-scrub`: removes every metadata block from an uploaded library image, and the filming location
+ * from an uploaded library MP4, in place (same object name), then writes the scrub mark that approval needs.
+ * A member names `{ bucket: 'resources', path }` of their own reservation; the scheduler sends
+ * `{ sweep: true }` with `x-dm-cron-key` and every unmarked image older than 15 minutes in the four buckets is
+ * scrubbed (avatars, event and post photos are re-encoded by `avatar-resize` and only marked there).
+ */
+export const SCRUB_BUCKETS = ['avatars', 'post-photos', 'event-images', 'resources'] as const;
+export const imageScrubRequestSchema = z.union([
+  z.strictObject({ bucket: z.literal('resources'), path: z.string().min(1).max(1024) }),
+  z.strictObject({ sweep: z.literal(true) }),
+]);
+/** The answer to a member's call: the clean object (`width` and `height` are 0 for a video). */
+export const imageScrubResultSchema = z.strictObject({
+  path: z.string().min(1),
+  width: z.number().int().nonnegative(),
+  height: z.number().int().nonnegative(),
+  bytes: z.number().int().positive(),
+  scrubbed: z.literal(true),
+});
+export const imageScrubResponseSchema = z.union([
+  imageScrubResultSchema,
+  z.strictObject({ swept: z.number().int().nonnegative(), failed: z.number().int().nonnegative() }),
+]);
+export type ImageScrubResult = z.infer<typeof imageScrubResultSchema>;
+export type ImageScrubRequest = z.infer<typeof imageScrubRequestSchema>;
+export type ImageScrubResponse = z.infer<typeof imageScrubResponseSchema>;
+
 // ---- send-email and send-sms (GoTrue auth hooks, Standard Webhooks signature) -----------------
 
 /**
@@ -420,4 +461,6 @@ export const FUNCTION_CONTRACTS = {
     response: paymentCheckoutResponseSchema,
   },
   'payment-webhook': { response: paymentWebhookResponseSchema },
+  'usage-session': { request: usageSessionRequestSchema, response: usageSessionResponseSchema },
+  'image-scrub': { request: imageScrubRequestSchema, response: imageScrubResponseSchema },
 } as const satisfies Record<FunctionName, { request?: z.ZodType; response?: z.ZodType }>;

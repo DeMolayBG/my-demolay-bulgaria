@@ -3,7 +3,8 @@
 -- Neither writes an audit row (operational records, like the accounts purge, M3 decision 17).
 
 -- Stores one sign-in. The member must be active. A member under 18, or with no known date of birth, is a minor
--- (a roll-up dimension only: the full IP is stored for everyone). At most 10 sessions per user per hour.
+-- (a roll-up dimension only: the full IP is stored for everyone). At most 10 sessions per user per hour; a further
+-- sign-in within the hour continues the newest session.
 -- members.last_login_at is left alone: the foundation exposes no write path for it (M2g.0).
 create function internal.usage_record_session(
   p_user uuid, p_ip inet, p_country text, p_region text, p_city text, p_lat numeric, p_lon numeric,
@@ -21,9 +22,15 @@ begin
     perform internal.raise_forbidden('usageDb.errors.forbidden', 'account_inactive');
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('usage_session:' || p_user::text, 0));
+  -- At most 10 sessions per user and hour: a further sign-in continues the newest one instead of failing, so
+  -- the app never sees an error for it (M2g.7) and the table still grows by at most 10 rows an hour.
   if (select count(*) from public.usage_sessions s
        where s.user_id = p_user and s.started_at > v_at - interval '1 hour') >= 10 then
-    perform internal.raise_conflict('usageDb.errors.rateLimited');
+    update public.usage_sessions s set last_seen_at = v_at
+     where s.id = (select s2.id from public.usage_sessions s2 where s2.user_id = p_user
+                    order by s2.started_at desc, s2.id desc limit 1)
+    returning s.id into v_id;
+    return v_id;
   end if;
   select p.birth_date into v_birth from public.member_private p where p.user_id = p_user;
   v_minor := v_birth is null

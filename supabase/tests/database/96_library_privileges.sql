@@ -9,10 +9,10 @@ select p.oid, n.nspname as schema, p.proname as name
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where (n.nspname = 'public' and p.proname in ('begin_resource_submission', 'submit_resource', 'withdraw_resource', 'approve_resource',
           'reject_resource', 'list_my_submissions', 'list_pending_resources', 'service_image_scrub_mark', 'service_images_unscrubbed',
-          'service_library_expired_objects'))
+          'service_library_expired_objects', 'service_resource_upload_scrubbable'))
     or (n.nspname = 'internal' and p.proname like 'library\_%');
 
-select is((select count(*)::int from lib_fns), 10 + 7, 'the library adds 10 public functions and 7 internal helpers');
+select is((select count(*)::int from lib_fns), 11 + 7, 'the library adds 11 public functions and 7 internal helpers');
 select is_empty($$ select schema || '.' || name from lib_fns where not coalesce(array_to_string((select proconfig from pg_proc where oid = lib_fns.oid), ',') like '%search_path=""%', false) $$,
   'every library function sets an empty search_path');
 select is_empty($$ select schema || '.' || name from lib_fns where has_function_privilege('anon', oid, 'execute') or has_function_privilege('public'::name, oid, 'execute') $$,
@@ -22,7 +22,7 @@ select is_empty($$ select name from lib_fns where schema = 'public' and name not
 select is_empty($$ select name from lib_fns where (schema = 'internal' or name like 'service\_%') and has_function_privilege('authenticated', oid, 'execute') $$,
   'no internal helper and no service function is executable by authenticated');
 select is_empty($$ select name from lib_fns where name like 'service\_%' and not has_function_privilege('service_role', oid, 'execute') $$,
-  'the three service functions are executable by service_role');
+  'the four service functions are executable by service_role');
 select is_empty($$ select b.name from lib_fns b join pg_proc p on p.oid = b.oid where b.schema = 'public' and not p.prosecdef $$,
   'every public library function is SECURITY DEFINER');
 select is_empty($$ select b.name from lib_fns b join pg_proc p on p.oid = b.oid where p.prosrc ~* '(^|[^._a-z0-9])(now\(\)|current_date)' $$,
