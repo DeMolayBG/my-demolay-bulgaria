@@ -85,7 +85,8 @@ export const pollSchema = z.strictObject({
     }),
   ),
 });
-export const pollOrNullSchema = pollSchema.nullable();
+/** `poll_get`: null without a poll, which the adapter receives as undefined (callRpc maps null data). */
+export const pollOrNullSchema = pollSchema.nullish();
 
 /** `push_subscribe`, `push_unsubscribe`, `push_status`, `push_test`. */
 export const pushSubscribeSchema = z.strictObject({ id, devices: z.number().int().min(0) });

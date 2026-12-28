@@ -51,6 +51,8 @@ test('an important post with a confirmation and a poll, from the Chairman to a m
   await page.getByRole('switch', { name: /Ask readers to confirm/ }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Changes saved.').first()).toBeVisible();
+  // On a phone the toast sits over the bottom of the page: wait until it has gone.
+  await expect(page.getByText('Changes saved.')).toHaveCount(0, { timeout: 15_000 });
 
   await page.getByRole('button', { name: 'Add a poll' }).click();
   await page.getByLabel('Question (English)').fill('Which evening suits you?');
@@ -76,6 +78,9 @@ test('an important post with a confirmation and a poll, from the Chairman to a m
   await page.goto(`/news/${POST}`);
   await page.getByRole('button', { name: 'I have read this' }).click();
   await expect(page.getByText(/^Confirmed on /)).toBeVisible();
+  await expect(page.getByText('Thank you, your confirmation is saved.')).toHaveCount(0, {
+    timeout: 15_000,
+  });
   await page.getByRole('radio', { name: 'Saturday' }).check();
   await page.getByRole('button', { name: 'Vote' }).click();
   await expect(page.getByText('1 vote · 100%')).toBeVisible();

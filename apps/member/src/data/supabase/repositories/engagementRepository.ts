@@ -92,12 +92,14 @@ export function createSupabaseEngagementRepository(deps: SupabaseDeps): Engageme
     async getPoll(target, targetId) {
       if (!isUuid(targetId))
         throw new NotFoundError(target === 'post' ? 'announcement' : 'event', targetId);
-      return callRpc(
+      const poll = await callRpc(
         deps,
         'poll_get',
         { p_target_type: target, p_target_id: targetId },
         { contract: pollOrNullSchema },
       );
+      // No poll: PostgREST answers null, which callRpc hands on as undefined.
+      return poll ?? null;
     },
 
     async savePoll(target, targetId, input) {
