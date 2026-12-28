@@ -378,6 +378,7 @@
     "verification": "Account verification",
     "invitations": "Invitations",
     "dues": "Dues",
+    "donate": "Donate",
     "treasury": "Treasury",
     "parents": "Parents",
     "minutes": "Minutes",
@@ -1255,6 +1256,13 @@
       "provider_event_applied": "Applied a card payment",
       "provider_event_rejected": "Rejected a card payment event",
       "exported": "Exported dues data"
+    },
+    "donation": {
+      "checkout_started": "Started a card donation",
+      "payment_received": "Received a donation",
+      "subscription_started": "Started a monthly donation",
+      "subscription_cancelled": "Stopped a monthly donation",
+      "provider_event_rejected": "Rejected a donation payment event"
     },
     "usage": {
       "user_viewed": "Viewed usage per person"

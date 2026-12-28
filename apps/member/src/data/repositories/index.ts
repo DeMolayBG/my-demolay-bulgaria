@@ -2,6 +2,7 @@ import type { AuditRepository } from './auditRepository';
 import type { AuthRepository } from './authRepository';
 import type { ChapterRepository } from './chapterRepository';
 import type { ChapterSetupRepository } from './chapterSetupRepository';
+import type { DonationRepository } from './donationRepository';
 import type { DuesRepository } from './duesRepository';
 import type { EventRepository } from './eventRepository';
 import type { HelpdeskRepository } from './helpdeskRepository';
@@ -42,6 +43,7 @@ export type {
   ChapterRepository,
   ChapterSetupRepository,
   ClaimRepository,
+  DonationRepository,
   DuesRepository,
   EventRepository,
   HelpdeskRepository,
@@ -123,4 +125,6 @@ export interface Repositories {
   applications: ApplicationRepository;
   /** The brothers' points (M2k). */
   points: PointsRepository;
+  /** In-app donations, one-off and monthly (owner, 2026-12-29). */
+  donations: DonationRepository;
 }

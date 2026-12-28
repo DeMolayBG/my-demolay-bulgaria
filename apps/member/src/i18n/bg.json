@@ -378,6 +378,7 @@
     "verification": "Проверка на профили",
     "invitations": "Покани",
     "dues": "Вноски",
+    "donate": "Дарение",
     "treasury": "Каса",
     "parents": "Родители",
     "minutes": "Протоколи",
@@ -1255,6 +1256,13 @@
       "provider_event_applied": "Отчете плащане с карта",
       "provider_event_rejected": "Отхвърли събитие за плащане с карта",
       "exported": "Изнесе данни за вноските"
+    },
+    "donation": {
+      "checkout_started": "Започнато дарение с карта",
+      "payment_received": "Получено дарение",
+      "subscription_started": "Започнато месечно дарение",
+      "subscription_cancelled": "Спряно месечно дарение",
+      "provider_event_rejected": "Отхвърлено събитие за плащане на дарение"
     },
     "usage": {
       "user_viewed": "Преглед на статистика по човек"

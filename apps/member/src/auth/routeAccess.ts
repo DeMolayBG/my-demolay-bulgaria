@@ -139,6 +139,10 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminWaves: { allOf: ['wave.manage'] },
   dues: { allOf: ['payment.pay'] },
   duesOld: { allOf: ['payment.pay'] },
+  /** Every signed-in account may donate (owner, 2026-12-29); the database checks the active account. */
+  donate: AUTHENTICATED,
+  /** The donation totals: the national readers of payments only (aggregates, no names). */
+  donationsReport: { allOf: ['payment.read.all'], atNational: true },
   /** Opens with the national or the chapter reading right, at any scope. */
   treasury: { anyOf: ['payment.read.all', 'payment.read.chapter'] },
   /** The repository decides which receipts the person may open. */
@@ -327,6 +331,13 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'dues',
     path: ROUTE_PATTERNS.dues,
     labelKey: 'nav.dues',
+    group: 'account',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'donate',
+    path: ROUTE_PATTERNS.donate,
+    labelKey: 'nav.donate',
     group: 'account',
     placements: ['sidebar', 'mobileMore'],
   },

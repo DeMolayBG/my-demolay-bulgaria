@@ -1,0 +1,85 @@
+{
+  "donate": {
+    "description": "Support the Foundation with a one-off or a monthly donation.",
+    "description_parent": "Support the Foundation with a one-off or a monthly donation.",
+    "privacy": "Giving is voluntary. No other member sees whether or how much you give; a donation earns no points and is never compared with anyone's.",
+    "privacy_parent": "Giving is voluntary. No other member sees whether or how much you give; a donation earns no points and is never compared with anyone's.",
+    "form": {
+      "title": "Make a donation",
+      "kindLegend": "How often",
+      "kind": {
+        "one_off": "Once",
+        "monthly": "Every month"
+      },
+      "amountLegend": "Amount",
+      "other": "Other amount in euro",
+      "hint": "From {{min}} to {{max}}, in whole euros.",
+      "invalid": "Enter {{min}} to {{max}} in whole euros.",
+      "invalid_parent": "Enter {{min}} to {{max}} in whole euros.",
+      "giveOnce": "Donate {{amount}}",
+      "giveOnce_parent": "Donate {{amount}}",
+      "giveMonthly": "Donate {{amount}} every month",
+      "giveMonthly_parent": "Donate {{amount}} every month",
+      "starting": "Opening the payment…",
+      "cardNote": "You pay on Stripe's secure page; the app never sees the card details. A monthly donation can be stopped at any time here.",
+      "cardNote_parent": "You pay on Stripe's secure page; the app never sees the card details. A monthly donation can be stopped at any time here.",
+      "unavailable": "Card payment is not available yet. You can donate by bank transfer.",
+      "unavailable_parent": "Card payment is not available yet. You can donate by bank transfer.",
+      "monthlyTaken": "You already give every month. To change the amount, stop it and start a new one.",
+      "monthlyTaken_parent": "You already give every month. To change the amount, stop it and start a new one."
+    },
+    "bank": {
+      "intro": "By bank transfer, write “Дарение” (donation) as the payment reason. A transfer does not appear in the history here.",
+      "intro_parent": "By bank transfer, write “Дарение” (donation) as the payment reason. A transfer does not appear in the history here.",
+      "reference": "Дарение",
+      "title": "Donate by bank transfer"
+    },
+    "monthly": {
+      "title": "Monthly donation",
+      "active": "{{amount}} every month since {{date}}",
+      "stop": "Stop the monthly donation",
+      "confirmTitle": "Stop the monthly donation?",
+      "confirmBody": "No further month is charged. The donations already made stay in the history.",
+      "confirm": "Stop it",
+      "keep": "Keep it",
+      "stopped": "The monthly donation is stopped."
+    },
+    "history": {
+      "title": "Your donations",
+      "title_parent": "Your donations",
+      "empty": "No donations yet.",
+      "total": "In all: {{amount}}",
+      "date": "Date",
+      "kind": "Kind",
+      "amount": "Amount",
+      "kinds": {
+        "one_off": "One-off",
+        "monthly": "Monthly"
+      },
+      "caption": "Your donations, newest first"
+    },
+    "checkout": {
+      "success": "Thank you! The payment is being confirmed; the donation appears in the history in a moment.",
+      "success_parent": "Thank you! The payment is being confirmed; the donation appears in the history in a moment.",
+      "cancelled": "The payment was not completed. Nothing was charged."
+    },
+    "reportLink": "Donation totals",
+    "report": {
+      "title": "Donation totals",
+      "description": "Amounts per month, one-off and monthly apart. No donor is named.",
+      "month": "Month",
+      "oneOff": "One-off",
+      "monthly": "Monthly",
+      "total": "Total",
+      "count_one": "{{count}} donation",
+      "count_other": "{{count}} donations",
+      "totalsTitle": "The last 12 months",
+      "donors_one": "{{count}} donor",
+      "donors_other": "{{count}} donors",
+      "active_one": "{{count}} monthly donation active now, {{amount}} a month",
+      "active_other": "{{count}} monthly donations active now, {{amount}} a month",
+      "empty": "No donations in this period.",
+      "caption": "Donations per month, newest first"
+    }
+  }
+}
