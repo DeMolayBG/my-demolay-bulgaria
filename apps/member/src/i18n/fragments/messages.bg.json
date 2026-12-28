@@ -329,7 +329,16 @@
       "faqUpdated": "Редактира въпрос в помощния център",
       "faqDeleted": "Изтри въпрос от помощния център",
       "faqReordered": "Пренареди въпросите в помощния център",
-      "settingChanged": "Промени настройка на приложението"
+      "settingChanged": "Промени настройка на приложението",
+      "applicationSubmitted": "Получи кандидатура за членство",
+      "applicationUpdated": "Поправи кандидатура за членство",
+      "applicationReviewStarted": "Започна прегледа на кандидатура",
+      "applicationStepRecorded": "Записа стъпка от кандидатура",
+      "applicationMarkedReady": "Отбеляза кандидатура като готова за гласуване",
+      "applicationBallotRecorded": "Свърза кандидатура с гласуването в протокола",
+      "applicationInitiated": "Посвети кандидат и го вписа в регистъра",
+      "applicationWithdrawn": "Оттегли кандидатура за членство",
+      "applicationRestrictedViewed": "Отвори поверителната част на кандидатура"
     }
   }
 }

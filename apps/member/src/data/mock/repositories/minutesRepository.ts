@@ -30,7 +30,7 @@ import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
 import { msg } from '../helpers';
-import { holdsAtSystem, isGovernanceAdmin, personUserOf } from '../services/governance';
+import { holdsAtSystem, maySeeOfficeRecord, personUserOf } from '../services/governance';
 import {
   absenceStreaks,
   ballotChapterReader,
@@ -646,7 +646,7 @@ export function createMockMinutesRepository(): MinutesRepository {
       mockCall((): AbsenceFlag[] => {
         const subject = requireSubject();
         if (!chapterExists(chapterId)) throw new NotFoundError('chapter', chapterId);
-        if (!(can(subject, 'office.record', { chapterId }) || isGovernanceAdmin(subject))) {
+        if (!maySeeOfficeRecord(subject, chapterId)) {
           throw new ForbiddenError('permission_denied', 'office.record');
         }
         return absenceStreaks(chapterId)

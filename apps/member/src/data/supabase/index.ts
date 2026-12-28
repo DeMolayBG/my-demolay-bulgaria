@@ -29,6 +29,7 @@ import { createSupabaseParentRepository } from './repositories/parentRepository'
 import { createSupabaseChatRepository } from './repositories/chatRepository';
 import { createSupabaseCommentRepository } from './repositories/commentRepository';
 import { createSupabaseFaqRepository } from './repositories/faqRepository';
+import { createSupabaseApplicationRepository } from './repositories/applicationRepository';
 import { createSupabaseTourRepository } from './repositories/tourRepository';
 import { createSupabaseUsageRepository } from './repositories/usageRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
@@ -87,5 +88,6 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     chat: createSupabaseChatRepository(deps),
     faq: createSupabaseFaqRepository(deps),
     comments: createSupabaseCommentRepository(deps),
+    applications: createSupabaseApplicationRepository(deps),
   };
 }

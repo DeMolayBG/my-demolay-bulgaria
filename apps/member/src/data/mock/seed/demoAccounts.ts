@@ -159,7 +159,7 @@ const ACCOUNTS: DemoAccount[] = [
     lastName: lt('Dimitrov', 'Димитров'),
     position: {
       code: 'CH_CHAIRMAN',
-      title: lt('Chapter Chairman', 'Председател на обителта'),
+      title: lt('Chapter Chairman', 'Представител на Обителта'),
       level: 'chapter',
       externalId: 'REG-10107',
       role: 'ch_chairman',

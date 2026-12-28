@@ -553,8 +553,7 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     section: 'applications',
     owner: 'apply',
     file: 'src/features/apply/pages/ApplicationsPage.tsx',
-    // PLACEHOLDER until M2h.10 builds the page.
-    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    load: () => import('@/features/apply/pages/ApplicationsPage'),
     skeleton: 'list',
     access: { routeId: 'applications' },
   },
@@ -565,8 +564,7 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     section: 'applications',
     owner: 'apply',
     file: 'src/features/apply/pages/ApplicationDetailPage.tsx',
-    // PLACEHOLDER until M2h.10 builds the page.
-    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    load: () => import('@/features/apply/pages/ApplicationDetailPage'),
     skeleton: 'detail',
     access: { routeId: 'applicationDetail' },
   },
@@ -753,8 +751,7 @@ export const OPEN_ROUTES: readonly AppRouteDefinition[] = [
     section: null,
     owner: 'apply',
     file: 'src/features/apply/pages/ApplyPage.tsx',
-    // PLACEHOLDER until M2h.10 builds the page.
-    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    load: () => import('@/features/apply/pages/ApplyPage'),
     skeleton: 'form',
   },
 ];

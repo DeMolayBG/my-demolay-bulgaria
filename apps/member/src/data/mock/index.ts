@@ -27,6 +27,7 @@ import { createMockParentRepository } from './repositories/parentRepository';
 import { createMockChatRepository } from './repositories/chatRepository';
 import { createMockCommentRepository } from './repositories/commentRepository';
 import { createMockFaqRepository } from './repositories/faqRepository';
+import { createMockApplicationRepository } from './repositories/applicationRepository';
 import { createMockTourRepository } from './repositories/tourRepository';
 import { createMockUsageRepository } from './repositories/usageRepository';
 import { createMockTranslationRepository } from './repositories/translationRepository';
@@ -68,5 +69,6 @@ export function createMockRepositories(): Repositories {
     chat: createMockChatRepository(),
     faq: createMockFaqRepository(),
     comments: createMockCommentRepository(),
+    applications: createMockApplicationRepository(),
   };
 }

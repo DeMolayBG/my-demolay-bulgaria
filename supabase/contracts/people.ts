@@ -115,7 +115,7 @@ export const personViewSchema = z.strictObject({
   corrections: z.string().nullable(),
   isMinor: z.boolean(),
   ageBand: z.string().nullable(),
-  source: z.enum(['di_csv', 'ledger', 'manual']),
+  source: z.enum(['di_csv', 'ledger', 'manual', 'application']),
   ledgerMatched: z.boolean(),
   confirmFields: z.array(confirmFieldSchema),
   createdAt: iso,

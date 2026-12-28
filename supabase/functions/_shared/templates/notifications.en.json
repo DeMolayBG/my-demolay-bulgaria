@@ -342,5 +342,13 @@
   "commentsDb.notifications.commentHidden": {
     "title": "A moderator hid your comment",
     "body": "One of your comments was hidden by a moderator."
+  },
+  "applyDb.notifications.applicationReceived": {
+    "title": "New membership application",
+    "body": "A new application for your chapter is waiting for your review."
+  },
+  "applyDb.notifications.initiated": {
+    "title": "A new member was initiated",
+    "body": "A chapter initiated a new member. Their record waits in People for a DeM ID and a sign-in link."
   }
 }

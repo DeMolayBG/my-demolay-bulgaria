@@ -1,5 +1,6 @@
 import type {
   AnnouncementFeedQuery,
+  ApplicationFilter,
   AudienceInsightsQuery,
   AuditQuery,
   EntityType,
@@ -229,6 +230,13 @@ export const queryKeys = {
       [...root, 'comments', 'list', subjectType, subjectId] as const,
     counts: (subjectType: string, ids: readonly string[]) =>
       [...root, 'comments', 'counts', subjectType, [...ids].sort().join(',')] as const,
+  },
+  applications: {
+    all: [...root, 'applications'] as const,
+    chapters: () => [...root, 'applications', 'chapters'] as const,
+    list: (filter: ApplicationFilter = {}) => [...root, 'applications', 'list', filter] as const,
+    detail: (id: ID) => [...root, 'applications', 'detail', id] as const,
+    restricted: (id: ID) => [...root, 'applications', 'restricted', id] as const,
   },
   faq: {
     all: [...root, 'faq'] as const,

@@ -17,13 +17,17 @@ export interface TourDialogProps {
   onFinish: (action: 'skip' | 'done' | 'open', card: TourCardDefinition) => void;
   /** Escape, the close button or a swipe: nothing is marked, so the tour comes back next time. */
   onDismiss: () => void;
+  /** Open: show the card's screen behind the tour, which goes on to the next card. */
+  onOpen: (card: TourCardDefinition) => void;
 }
 
 /**
  * The role tour: a progress line ("2 / 5"), one card at a time, Back and Next, Done on the last card,
- * "Skip" and "Open" (the card's screen). Closing any other way marks nothing.
+ * "Skip" and "Open". Open shows the card's screen and moves on to the next card (owner, 2026-12-28: it used to
+ * end the tour, so the remaining cards were never seen); on the last card it ends the tour like Done.
+ * Closing any other way marks nothing.
  */
-export function TourDialog({ cards, formal, onFinish, onDismiss }: TourDialogProps) {
+export function TourDialog({ cards, formal, onFinish, onDismiss, onOpen }: TourDialogProps) {
   const { t } = useTranslation();
   const pwa = usePwaInstall();
   const [index, setIndex] = useState(0);
@@ -61,7 +65,18 @@ export function TourDialog({ cards, formal, onFinish, onDismiss }: TourDialogPro
             </Button>
           ) : null}
           {card.to ? (
-            <Button type="button" variant="outline" onClick={() => finish('open')}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (last) {
+                  finish('open');
+                  return;
+                }
+                onOpen(card);
+                setIndex(index + 1);
+              }}
+            >
               {t('tours.dialog.open')}
             </Button>
           ) : null}

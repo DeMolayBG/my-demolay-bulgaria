@@ -4,6 +4,7 @@ import {
   OFFICE_ACCESS,
   canRecordOffice,
   capacitiesFromRoles,
+  officeDecisionKind,
   officeDefinition,
   type OfficeRecordSubject,
 } from '@/domain/offices';
@@ -32,6 +33,8 @@ function target(chapterId: ID | null) {
 export function recordSubjectOf(
   subject: Subject | null,
   chapterId: ID | null,
+  /** The offices the subject holds at the chapter by an open, started term (20260101940090). */
+  heldOffices: readonly OfficeCode[] = [],
 ): OfficeRecordSubject {
   if (!subject) {
     return {
@@ -52,14 +55,16 @@ export function recordSubjectOf(
               (r.scope.chapterIds ?? []).includes(chapterId),
           )
           .map((r) => r.role);
+  const capacities = capacitiesFromRoles(roles, chapterId === null ? [] : heldOffices);
   return {
     userId: subject.userId,
-    canRecordHere: can(subject, 'office.record', target(chapterId)),
+    // the SC and the JC record from their office, without the office.record grant (20260101940090)
+    canRecordHere: can(subject, 'office.record', target(chapterId)) || capacities.length > 0,
     canRecordAnywhere: can(subject, 'office.record'),
     isSysadmin: effectivePermissions(subject).some(
       (g) => g.permission === 'office.record' && g.scope.level === 'system',
     ),
-    capacities: capacitiesFromRoles(roles),
+    capacities,
   };
 }
 
@@ -83,20 +88,8 @@ export function decisionKindsFor(
   officeCode: OfficeCode,
 ): Array<'elected' | 'appointed'> {
   const office = officeDefinition(officeCode);
-  const kinds: Array<'elected' | 'appointed'> = [];
-  if (
-    who.capacities.includes('scribe_from_minutes') &&
-    office.recordedBy.includes('scribe_from_minutes')
-  ) {
-    kinds.push('elected');
-  }
-  if (
-    (who.capacities.includes('mc') && office.recordedBy.includes('mc')) ||
-    (who.capacities.includes('chairman') && office.recordedBy.includes('chairman'))
-  ) {
-    kinds.push('appointed');
-  }
-  return kinds;
+  if (!who.capacities.some((c) => office.recordedBy.includes(c))) return [];
+  return [officeDecisionKind(officeCode)];
 }
 
 /**
@@ -200,4 +193,19 @@ export function checkLine(check: OfficeCheck | undefined): string | null {
   return check.allowed
     ? 'offices.record.allowed'
     : `offices.check.${check.reason ?? 'missing_permission'}`;
+}
+
+/**
+ * The offices the user holds by an open term in the chapter's Offices panel data (`chapter_officers`
+ * lists only open terms), started by today: their capacities record like the role does.
+ */
+export function heldOfficesOf(
+  officers: ChapterOfficers | undefined,
+  userId: ID | null | undefined,
+  today: string,
+): OfficeCode[] {
+  if (!officers || !userId) return [];
+  return officers.slots
+    .filter((slot) => slot.term?.holder.userId === userId && slot.term.startsOn <= today)
+    .map((slot) => slot.officeCode);
 }

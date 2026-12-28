@@ -25,6 +25,7 @@ import type { SyncRepository } from './syncRepository';
 import type { ChatRepository } from './chatRepository';
 import type { CommentRepository } from './commentRepository';
 import type { FaqRepository } from './faqRepository';
+import type { ApplicationRepository } from './applicationRepository';
 import type { TourRepository } from './tourRepository';
 import type { UsageRepository } from './usageRepository';
 import type { TranslationRepository } from './translationRepository';
@@ -32,6 +33,7 @@ import type { VerificationRepository } from './verificationRepository';
 import type { WaveRepository } from './waveRepository';
 
 export type {
+  ApplicationRepository,
   AuditRepository,
   AuthRepository,
   ChapterQuestionnaireRepository,
@@ -111,4 +113,6 @@ export interface Repositories {
   faq: FaqRepository;
   /** Comments on news posts (M2h.8). */
   comments: CommentRepository;
+  /** Membership applications and the Chairman's review (M2h.10). */
+  applications: ApplicationRepository;
 }

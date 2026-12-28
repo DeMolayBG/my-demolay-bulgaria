@@ -422,23 +422,23 @@
     },
     "ch_chairman": {
       "name": "Chapter Chairman",
-      "description": "The single advisor point of contact: approves chapter posts and events, manages the roster, sees chapter dues and records the Scribe and the Treasurer."
+      "description": "The single advisor point of contact: approves chapter posts and events, manages the roster, sees chapter dues and records the chapter's officers."
     },
     "ch_mc": {
       "name": "Master Councillor",
-      "description": "Publishes chapter posts, creates chapter events, approves the minutes and records the officers the Master Councillor appoints."
+      "description": "Publishes chapter posts, creates chapter events, approves the minutes and records the chapter's officers."
     },
     "ch_sc": {
       "name": "Senior Councillor",
-      "description": "Drafts chapter posts and submits them for approval."
+      "description": "Drafts chapter posts, submits them for approval and records the chapter's officers."
     },
     "ch_jc": {
       "name": "Junior Councillor",
-      "description": "Drafts chapter posts and submits them for approval."
+      "description": "Drafts chapter posts, submits them for approval and records the chapter's officers."
     },
     "ch_sec": {
       "name": "Chapter Scribe",
-      "description": "Submits posts for approval, drafts the meeting minutes, uploads minutes, keeps attendance, manages the roster and records election results."
+      "description": "Submits posts for approval, drafts the meeting minutes, uploads minutes, keeps attendance, manages the roster and records the chapter's officers."
     },
     "ch_treas": {
       "name": "Chapter Treasurer",
