@@ -94,4 +94,41 @@ describe('mock FAQ repository', () => {
     signInAs('active_member');
     expect(await repo.supportEmail()).toBe('help@example.org');
   });
+
+  describe('welcome page texts', () => {
+    const TEXTS = { whatsNew: '  New things.  ', rules: '', advice: '', requests: '' };
+
+    it('reads nothing stored by default, for every reader', async () => {
+      signInAs('parent');
+      const texts = await repo.welcomeTexts();
+      expect(texts.member.bg).toEqual({ whatsNew: '', rules: '', advice: '', requests: '' });
+      expect(Object.keys(texts)).toEqual(['member', 'parent']);
+    });
+
+    it('is written by help.manage only, trimmed, audited with the variant and not the text', async () => {
+      await expect(repo.setWelcomeTexts('member', 'bg', TEXTS)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
+      signInAs('sysadmin');
+      const saved = await repo.setWelcomeTexts('member', 'bg', TEXTS);
+      expect(saved.member.bg.whatsNew).toBe('New things.');
+      expect(saved.member.en.whatsNew).toBe('');
+      expect(db.get('appSettings', 'welcome_whats_new_member_bg')?.value).toBe('New things.');
+      const entry = auditEntries('setting.changed').at(-1);
+      expect(entry?.metadata).toEqual({ key: 'welcome', audience: 'member', lang: 'bg' });
+
+      await repo.setWelcomeTexts('member', 'bg', { ...TEXTS, whatsNew: '' });
+      expect(db.get('appSettings', 'welcome_whats_new_member_bg')).toBeUndefined();
+    });
+
+    it('refuses an unknown variant and an overlong section', async () => {
+      signInAs('sysadmin');
+      await expect(repo.setWelcomeTexts('guest' as 'member', 'bg', TEXTS)).rejects.toBeInstanceOf(
+        ValidationError,
+      );
+      await expect(
+        repo.setWelcomeTexts('member', 'bg', { ...TEXTS, rules: 'x'.repeat(2001) }),
+      ).rejects.toBeInstanceOf(ValidationError);
+    });
+  });
 });

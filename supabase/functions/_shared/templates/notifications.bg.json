@@ -203,6 +203,14 @@
     "title": "В публичния сайт: {{title}}",
     "body": "{{approver}} одобри публикацията ти за публичните новини."
   },
+  "messages.notifications.postImportant": {
+    "title": "Важно: {{title}}",
+    "body": "{{summary}}"
+  },
+  "messages.notifications.ackReminder": {
+    "title": "Потвърди, че си прочел: {{title}}",
+    "body": "Отвори публикацията и натисни „Прочетох“."
+  },
   "messages.notifications.resourcePending": {
     "title": "Файл чака одобрение",
     "body": "Нов {{type}} за {{chapter}} чака преглед в библиотеката."

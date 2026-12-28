@@ -1,9 +1,9 @@
 -- Chapter governance, owner follow-up of 2026-12-28 (20260101940090): the Chapter Chairman, the Master Councilor, the
 -- Scribe, the Senior Councilor and the Junior Councilor record every chapter office from approved minutes, from their
 -- role or their open office term, the decision kind following the office (elected for the MC, SC and JC, appointed
--- otherwise), and end any chapter office. Fictional subjects only; everything rolls back.
+-- otherwise), and end any appointed chapter office; an elected one only a sysadmin or the EO ends early (20260101940110). Fictional subjects only; everything rolls back.
 begin;
-select plan(20);
+select plan(22);
 
 select tests.set_now('2026-12-24 10:00:00+00');
 
@@ -56,6 +56,10 @@ select pg_temp.mk('r-act4', 'active', '2008-07-07');
 select pg_temp.mk('r-jc', 'active', '2009-08-08');
 insert into public.role_assignments (user_id, role, scope_level, chapter_ids, source)
 values (tests.uid('r-jc'), 'ch_jc', 'chapter', array['c0a00000-0000-4000-8000-000000000001'::uuid], 'manual');
+-- the Executive Officer (exec_director), without the sysadmin role (owner decision 2026-12-28, 20260101940110)
+select pg_temp.mk('r-eo', 'advisor', '1975-02-02');
+insert into public.role_assignments (user_id, role, scope_level, chapter_ids, source, reason)
+values (tests.uid('r-eo'), 'exec_director', 'national', null, 'manual', 'test reader');
 
 insert into public.chapter_minutes (id, chapter_id, number, year, meeting_date, drafted_by, status, approved_by, approved_at) values
   (tests.uid('rm-ok'), 'c0a00000-0000-4000-8000-000000000001', 77, 2026, '2026-11-25', tests.uid('u-officer'), 'approved', tests.uid('u-s01'), now());
@@ -106,9 +110,16 @@ select is(pg_temp.why('u-officer', format('select public.end_office(%L::uuid, ''
 select is(pg_temp.why('u-s01', format('select public.end_office(%L::uuid, ''resigned'')',
   (select id from public.office_terms where office_code = 'scribe' and user_id = tests.uid('r-adult') and closed_on is null))), 'ok',
   'the MC ends the Scribe');
+-- owner decision 2026-12-28 (20260101940110): an elected office is ended early only by a sysadmin or the EO
 select is(pg_temp.why('u-advisor', format('select public.end_office(%L::uuid, ''resigned'')',
+  (select id from public.office_terms where office_code = 'sc' and user_id = tests.uid('r-act1') and closed_on is null))), 'office_not_recordable',
+  'the Chairman no longer ends an elected office');
+select is(pg_temp.why('r-jc', format('select public.end_office(%L::uuid, ''resigned'')',
+  (select id from public.office_terms where office_code = 'sc' and user_id = tests.uid('r-act1') and closed_on is null))), 'office_not_recordable',
+  'nor does the Junior Councilor');
+select is(pg_temp.why('r-eo', format('select public.end_office(%L::uuid, ''resigned'')',
   (select id from public.office_terms where office_code = 'sc' and user_id = tests.uid('r-act1') and closed_on is null))), 'ok',
-  'the Chairman ends an elected office without minutes');
+  'the Executive Officer ends the elected Senior Councilor');
 select is((select count(*)::int from public.role_assignments where user_id = tests.uid('r-adult') and role = 'ch_sec' and ended_at is null), 0,
   'ending the Scribe ends ch_sec');
 select is(pg_temp.why('r-act1', pg_temp.rec('orator', tests.uid('r-act2'), tests.uid('rm-ok'))), 'missing_permission',

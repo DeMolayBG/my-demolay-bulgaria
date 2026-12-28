@@ -112,7 +112,8 @@
       "calendar": "All: Calendar import",
       "office": "All: Chapter officers",
       "minutes": "All: Minutes",
-      "chapter_setup": "All: About your chapter"
+      "chapter_setup": "All: About your chapter",
+      "poll": "All: Polls"
     },
     "metadata": {
       "role": "Role",

@@ -4,6 +4,7 @@ import { RequireAuth, useAuth } from '@/auth';
 import { FullPageLoader } from '@/components/common/LoadingSkeletons';
 import { useSessionEnded } from '@/data/hooks';
 import { RequireCurrentConsent } from '@/features/legal/components/RequireCurrentConsent';
+import { IntroProvider } from '@/features/intro/IntroProvider';
 import { TourProvider } from '@/features/tours/TourProvider';
 import { paths } from '@/lib/routes';
 
@@ -39,7 +40,9 @@ export function ProtectedLayout() {
           <RequireCurrentConsent>
             <OnboardingGate>
               <TourProvider>
-                <AppLayout />
+                <IntroProvider>
+                  <AppLayout />
+                </IntroProvider>
               </TourProvider>
             </OnboardingGate>
           </RequireCurrentConsent>

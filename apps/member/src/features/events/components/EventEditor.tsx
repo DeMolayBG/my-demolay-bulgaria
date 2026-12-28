@@ -29,7 +29,13 @@ import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ValidationError, errorMessageKey, isValidationError } from '@/data/errors';
-import { useCreateEvent, usePublishEvent, useSetEventImage, useUpdateEvent } from '@/data/hooks';
+import {
+  useCreateEvent,
+  usePublishEvent,
+  useSetEventImage,
+  useSetGuestsAllowed,
+  useUpdateEvent,
+} from '@/data/hooks';
 import {
   EVENT_CATEGORIES,
   OBLIGATORY_DAY_IDS,
@@ -65,6 +71,7 @@ import { EventImagePicker } from './EventImagePicker';
 import { EventLocationFields, EventPlaceFields } from './EventLocationFields';
 import { EventRadioField } from './EventRadioField';
 import { EventScheduleFields } from './EventScheduleFields';
+import { EventKindField } from './EventKindField';
 
 const LOCALES: Locale[] = ['en', 'bg'];
 
@@ -162,6 +169,7 @@ export function EventEditor({
   const update = useUpdateEvent();
   const publish = usePublishEvent();
   const setImage = useSetEventImage();
+  const setGuests = useSetGuestsAllowed();
 
   // Leave through an effect so the unsaved-changes guard is already off when we navigate.
   useEffect(() => {
@@ -238,11 +246,11 @@ export function EventEditor({
 
   /**
    * Saves the text (create or update), then the image. Returns the stored event, or null when the
-   * text could not be saved. `imageFailed` says the text was saved but the image step was not.
+   * text could not be saved. `stepFailed` says the text was saved but the image or guests step was not.
    */
   const persist = async (
     publishNew: boolean,
-  ): Promise<{ saved: EventView; imageFailed: boolean } | null> => {
+  ): Promise<{ saved: EventView; stepFailed: boolean } | null> => {
     const current = form.getValues();
     const input = toEventInput(current);
     let saved: EventView;
@@ -254,7 +262,7 @@ export function EventEditor({
       showErrors(caught);
       return null;
     }
-    let imageFailed = false;
+    let stepFailed = false;
     if (current.image !== (event?.imageUrl ?? null)) {
       try {
         saved = await setImage.mutateAsync({
@@ -262,7 +270,7 @@ export function EventEditor({
           image: current.image ? { src: current.image } : null,
         });
       } catch (caught) {
-        imageFailed = true;
+        stepFailed = true;
         const { key, params } = errorMessageKey(caught);
         form.setError('root', {
           type: 'server',
@@ -271,7 +279,23 @@ export function EventEditor({
         toast.error(t('eventEditor.errors.imageStep'));
       }
     }
-    return { saved, imageFailed };
+    // M2j.4: the guests per member are stored by their own call (set_event_guests). Only a public
+    // ceremony has guests (owner 2026-12-28): saving a closed kind already cleared the limit.
+    const guestsAllowed = current.kind === 'public_ceremony' ? Number(current.guestsAllowed) : 0;
+    if (guestsAllowed !== (saved.guestsAllowed ?? 0)) {
+      try {
+        saved = await setGuests.mutateAsync({ eventId: saved.id, guestsAllowed });
+      } catch (caught) {
+        stepFailed = true;
+        const { key, params } = errorMessageKey(caught);
+        form.setError('root', {
+          type: 'server',
+          message: `${t('guests.editor.saveFailed')} ${t(key, params)}`,
+        });
+        toast.error(t('guests.editor.saveFailed'));
+      }
+    }
+    return { saved, stepFailed };
   };
 
   /** Where a freshly created draft goes: the editor when allowed, else the detail or the list. */
@@ -291,7 +315,7 @@ export function EventEditor({
     try {
       const result = await persist(false);
       if (!result) return;
-      const { saved, imageFailed } = result;
+      const { saved, stepFailed } = result;
       if (!event) {
         toast.success(
           policy.canPublishNewEvent({ scope: saved.scope, chapterId: saved.chapterId })
@@ -302,7 +326,7 @@ export function EventEditor({
         afterCreate(saved);
         return;
       }
-      if (!imageFailed) {
+      if (!stepFailed) {
         toast.success(t('eventEditor.toasts.saved'));
         form.reset(eventToForm(saved));
       }
@@ -318,7 +342,7 @@ export function EventEditor({
       const result = await persist(true);
       if (!result) return;
       let { saved } = result;
-      if (result.imageFailed && !event) {
+      if (result.stepFailed && !event) {
         // The event exists now; continue in the editor so the image can be tried again.
         afterCreate(saved);
         return;
@@ -484,6 +508,7 @@ export function EventEditor({
                 label: t(labelKeys.eventCategory(value)),
               }))}
             />
+            <EventKindField control={form.control} />
             <SelectField
               control={form.control}
               name="obligatoryDay"

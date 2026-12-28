@@ -18,6 +18,7 @@ export const EVENT_VIEW_FIELDS = [
   'scope',
   'chapterId',
   'category',
+  'kind',
   'translations',
   'translationStatus',
   'startsAt',
@@ -46,6 +47,11 @@ export const EVENT_VIEW_FIELDS = [
   'needsDetails',
   'revision',
   'addedByMember',
+  'guestsAllowed',
+  'myGuests',
+  'goingCount',
+  'guestCount',
+  'pollId',
 ] as const;
 export const EVENT_TOTALS_FIELDS = [
   'going',
@@ -54,9 +60,22 @@ export const EVENT_TOTALS_FIELDS = [
   'capacity',
   'spotsLeft',
   'isFull',
+  'guests',
 ] as const;
-export const EVENT_PARTICIPANT_FIELDS = ['person', 'chapterId', 'status', 'respondedAt'] as const;
-export const EVENT_ATTENDANCE_SHEET_FIELDS = ['person', 'chapterId', 'rsvp', 'record'] as const;
+export const EVENT_PARTICIPANT_FIELDS = [
+  'person',
+  'chapterId',
+  'status',
+  'respondedAt',
+  'guests',
+] as const;
+export const EVENT_ATTENDANCE_SHEET_FIELDS = [
+  'person',
+  'chapterId',
+  'rsvp',
+  'record',
+  'guests',
+] as const;
 export const OBLIGATORY_DAY_EVENT_FIELDS = [
   'eventId',
   'chapterId',
@@ -106,6 +125,8 @@ export const eventTotalsSchema = z.strictObject({
   capacity: z.number().int().nullable(),
   spotsLeft: z.number().int().nullable(),
   isFull: z.boolean(),
+  /** M2j: the guests of the going replies (they take places too). */
+  guests: z.number().int().min(0),
 });
 
 export const eventNoteSchema = z.strictObject({
@@ -137,6 +158,8 @@ export const eventViewSchema = z.strictObject({
     'conference',
     'sports',
   ]),
+  // owner follow-ups 2026-12-28: public ceremony (guests welcome), closed work or rehearsal (members only)
+  kind: z.enum(['public_ceremony', 'closed_work', 'rehearsal']),
   translations: z.strictObject({
     en: translationText.optional(),
     bg: translationText.optional(),
@@ -174,6 +197,12 @@ export const eventViewSchema = z.strictObject({
   needsDetails: z.boolean(),
   revision: z.number().int().min(1),
   addedByMember: z.boolean(),
+  // M2j
+  guestsAllowed: z.number().int().min(0).max(10),
+  myGuests: z.number().int().min(0),
+  goingCount: z.number().int().min(0),
+  guestCount: z.number().int().min(0),
+  pollId: id.nullable(),
 });
 
 export const eventPromptListSchema = z.strictObject({
@@ -196,13 +225,18 @@ export const eventListSchema = z.strictObject({
   total: z.number().int(),
 });
 
-export const rsvpResultSchema = z.strictObject({ status: rsvpStatus, totals: eventTotalsSchema });
+export const rsvpResultSchema = z.strictObject({
+  status: rsvpStatus,
+  totals: eventTotalsSchema,
+  guests: z.number().int().min(0),
+});
 
 export const eventParticipantSchema = z.strictObject({
   person: personRefSchema,
   chapterId: id,
   status: rsvpStatus,
   respondedAt: isoDateTime,
+  guests: z.number().int().min(0),
 });
 
 export const eventAttendanceRowSchema = z.strictObject({
@@ -219,6 +253,7 @@ export const eventAttendanceRowSchema = z.strictObject({
       recordedAt: isoDateTime,
     })
     .nullable(),
+  guests: z.number().int().min(0),
 });
 
 /** `obligatory_day_events(p_year)`: `{ items }` of the app's `ObligatoryDayEvent` (the adapter unwraps it). */

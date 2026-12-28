@@ -27,6 +27,7 @@ function filled(overrides: Partial<EventFormValues> = {}): EventFormValues {
     endDate: '2027-04-10',
     endTime: '12:00',
     locationName: { en: 'Vitosha', bg: 'Витоша' },
+    kind: 'public_ceremony',
     ...overrides,
   };
 }
@@ -58,7 +59,20 @@ function viewOf(values: EventFormValues): EventView {
     organizer: { id: 'u', displayName: { en: 'U', bg: 'У' }, avatarUrl: null },
     chapterName: null,
     myRsvp: null,
-    totals: { going: 0, maybe: 0, notGoing: 0, capacity: null, spotsLeft: null, isFull: false },
+    totals: {
+      going: 0,
+      maybe: 0,
+      notGoing: 0,
+      capacity: null,
+      spotsLeft: null,
+      isFull: false,
+      guests: 0,
+    },
+    guestsAllowed: 0,
+    myGuests: 0,
+    goingCount: 0,
+    guestCount: 0,
+    pollId: null,
   };
 }
 
@@ -159,6 +173,7 @@ describe('materialChange', () => {
     ['deadline', { registrationDeadline: '2027-04-09T07:00:00.000Z' }],
     ['scope', { scope: 'national' as const }],
     ['chapter', { chapterId: 'ch-2' }],
+    ['kind', { kind: 'closed_work' as const }],
   ])('is true when the %s changes', (_name, change) => {
     expect(materialChange(base, { ...base, ...change })).toBe(true);
   });
@@ -201,6 +216,20 @@ describe('validateEventForm', () => {
       startDate: 'validation.required',
       endTime: 'validation.required',
     });
+  });
+
+  it('asks for the kind of event and still reports the other fields while none is chosen', () => {
+    expect(emptyEventForm('ch-1').kind).toBe('');
+    expect(validateEventForm(filled({ kind: '' }), false)).toEqual({
+      kind: 'validation.selectOption',
+    });
+    expect(validateEventForm(filled({ kind: '', endDate: '2027-04-09' }), false)).toMatchObject({
+      kind: 'validation.selectOption',
+      endDate: 'validation.endBeforeStart',
+    });
+    for (const kind of ['public_ceremony', 'closed_work', 'rehearsal'] as const) {
+      expect(toEventInput(filled({ kind })).kind).toBe(kind);
+    }
   });
 
   it('puts schema errors on the form fields', () => {

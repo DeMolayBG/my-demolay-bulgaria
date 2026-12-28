@@ -11,12 +11,17 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { PlainTextBody, TranslationFallbackNote } from '@/components/common/PlainTextBody';
 import { PageStack, Section } from '@/components/common/Section';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { useSubject } from '@/auth';
 import { useMarkPostRead, usePost, useRelatedPosts } from '@/data/hooks';
 import type { AnnouncementView } from '@/domain';
 import { useFormatters, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 import { CommentSection } from '@/features/comments/components/CommentSection';
+import { PollView } from '@/features/polls/components/PollView';
 
+import { AckButton } from '../components/AckButton';
+import { AckStatusPanel } from '../components/AckStatusPanel';
+import { ImportantMarker } from '../components/ImportantMarker';
 import { PostCard } from '../components/PostCard';
 import { PostPhotos } from '../components/PostPhotos';
 
@@ -67,6 +72,7 @@ export default function NewsDetailPage() {
   const { t } = useTranslation();
   const { postId = '' } = useParams();
   const { pick, text } = useLocalized();
+  const subject = useSubject();
   const query = usePost(postId);
   const markRead = useMarkPostRead();
   const markedRef = useRef<string | null>(null);
@@ -130,6 +136,7 @@ export default function NewsDetailPage() {
               </span>
             ) : null}
             <AudienceBadge audience={post.audience} />
+            {post.important ? <ImportantMarker /> : null}
             {post.pinned ? (
               <span className="inline-flex items-center gap-1 font-bold">
                 <PinIcon aria-hidden="true" className="size-3.5" />
@@ -149,7 +156,17 @@ export default function NewsDetailPage() {
           ) : null}
           <PostPhotos photos={post.photos} />
           <PlainTextBody text={content.value?.body} lang={content.lang} />
+          {post.ackRequired &&
+          post.status === 'published' &&
+          post.authorId !== subject?.userId &&
+          subject?.memberType !== 'parent' ? (
+            <AckButton post={post} />
+          ) : null}
         </article>
+        {post.pollId && post.status === 'published' ? (
+          <PollView target="post" targetId={post.id} />
+        ) : null}
+        {post.status === 'published' ? <AckStatusPanel post={post} /> : null}
         <Attachments post={post} />
         <RelatedPosts postId={post.id} />
         {post.status === 'published' ? (

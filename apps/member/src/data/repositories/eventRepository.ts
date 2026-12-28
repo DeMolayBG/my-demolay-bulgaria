@@ -95,7 +95,13 @@ export interface EventRepository {
    * PUT /api/v1/events/{event_id}/rsvp { status } — for the subject only.
    * @throws ConflictError('events.errors.full' | 'events.errors.deadlinePassed' …) per domain rules.
    */
-  rsvp(eventId: ID, status: RsvpStatus): Promise<EventView>;
+  rsvp(eventId: ID, status: RsvpStatus, guests?: number): Promise<EventView>;
+
+  /**
+   * POST rpc/set_event_guests — the most guests one member may bring (0 to 10, M2j). Audited.
+   * Replies already made keep their guests when the number goes down.
+   */
+  setGuestsAllowed(eventId: ID, guestsAllowed: number): Promise<EventView>;
 
   /** GET /api/v1/events/{event_id}/rsvp — the subject's RSVP or null. */
   myRsvp(eventId: ID): Promise<RSVP | null>;

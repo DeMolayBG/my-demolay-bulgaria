@@ -162,6 +162,7 @@ export const TOUR_SET_CARDS: Record<TourKey, readonly TourCard[]> = {
     }),
   ],
   install: [],
+  welcome: [],
 };
 
 /** The order sets are shown in: the member-type set, then the office sets (as in the spec table). */

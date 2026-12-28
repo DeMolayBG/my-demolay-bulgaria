@@ -10,6 +10,11 @@ import {
 } from './installPrompt';
 
 export type PwaPlatform = 'ios' | 'android' | 'desktop';
+/**
+ * The way to the home screen on iPhone and iPad (no install button exists there): Safari's Share sheet, Chrome's own
+ * Share button (Chrome on iOS 16.4 and later), or another browser, which first has to open the page in Safari.
+ */
+export type IosRoute = 'safari' | 'chrome' | 'other';
 export type InstallOutcome = 'accepted' | 'dismissed' | 'unavailable';
 
 export interface PwaInstallState {
@@ -20,6 +25,8 @@ export interface PwaInstallState {
   /** iOS/iPadOS Safari: no prompt API — show "Share → Add to Home Screen" guidance instead. */
   showIosInstructions: boolean;
   platform: PwaPlatform;
+  /** iPhone and iPad only (null elsewhere): which steps lead to the home screen in this browser. */
+  iosRoute: IosRoute | null;
   /** Opens the native install dialog (only when `canPrompt`). Resolves with the user's choice. */
   promptInstall: () => Promise<InstallOutcome>;
 }
@@ -41,7 +48,23 @@ function isIosStandalone(): boolean {
   );
 }
 
+/** The iOS route from a user agent: CriOS on iOS 16.4+ is Chrome with Share, FxiOS/EdgiOS/others go through Safari. */
+export function detectIosRoute(ua: string): IosRoute {
+  if (/CriOS\//.test(ua)) {
+    const m = /OS (\d+)[._](\d+)/.exec(ua);
+    const major = m ? Number(m[1]) : 0;
+    const minor = m ? Number(m[2]) : 0;
+    return major > 16 || (major === 16 && minor >= 4) ? 'chrome' : 'other';
+  }
+  if (/FxiOS\/|EdgiOS\/|OPiOS\/|GSA\/|FBAN|FBAV|Instagram|YaBrowser/.test(ua)) return 'other';
+  return 'safari';
+}
+
 const PLATFORM = detectPlatform();
+const IOS_ROUTE: IosRoute | null =
+  PLATFORM === 'ios' && typeof navigator !== 'undefined'
+    ? detectIosRoute(navigator.userAgent)
+    : null;
 
 /**
  * PWA install helper for the profile/settings page (never prompts on its own):
@@ -72,6 +95,7 @@ export function usePwaInstall(): PwaInstallState {
     canPrompt: !isInstalled && install.deferredPrompt !== null,
     showIosInstructions: !isInstalled && PLATFORM === 'ios',
     platform: PLATFORM,
+    iosRoute: IOS_ROUTE,
     promptInstall,
   };
 }

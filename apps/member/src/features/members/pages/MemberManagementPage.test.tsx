@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { queryKeys } from '@/data/hooks/queryKeys';
@@ -188,6 +189,20 @@ describe('MemberManagementPage: status actions', () => {
     ).toBeVisible();
     expect(within(drawer).getByRole('button', { name: 'Expel Simeon Atanasov' })).toBeVisible();
     expect(within(drawer).queryByRole('button', { name: /^Suspend/ })).not.toBeInTheDocument();
+  });
+
+  it('the reactivate dialog says that roles are not restored', async () => {
+    const user = userEvent.setup();
+    renderRoster('chapter_chairman', '/members?member=u-s10');
+    const drawer = await screen.findByRole('dialog', { name: 'Simeon Atanasov' });
+    await user.click(
+      await within(drawer).findByRole('button', { name: 'Reactivate Simeon Atanasov' }),
+    );
+    expect(
+      await screen.findByText(
+        'The member can sign in again. Roles are not restored; grant them again.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('shows chapter staff no action for an expelled member', async () => {

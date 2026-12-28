@@ -7,6 +7,7 @@ import { useCan, usePolicy } from '@/auth';
 import { InfoNotice, PageHeader, PageStack, PermissionDenied } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { useTickets } from '@/data/hooks';
+import { GettingStartedLinks } from '@/features/intro/components/GettingStartedLinks';
 import { paths } from '@/lib/routes';
 
 import { NewTicketDialog } from '../components/NewTicketDialog';
@@ -97,6 +98,7 @@ export default function HelpdeskPage() {
             onManage={managesFaq ? () => updateFaq({ admin: true }) : undefined}
           />
         )}
+        <GettingStartedLinks />
         <InfoNotice tone="info" title={t('helpdesk.notice.title')}>
           <p>{t('helpdesk.notice.safety')}</p>
           <p className="mt-1">{t('helpdesk.notice.privacy')}</p>

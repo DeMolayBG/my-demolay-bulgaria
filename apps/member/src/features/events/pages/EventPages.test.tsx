@@ -36,6 +36,11 @@ describe('EventsPage', () => {
     expect(within(hike as HTMLElement).getByText('Cancelled')).toBeInTheDocument();
     const bowling = screen.getByRole('link', { name: 'Bowling night' }).closest('article');
     expect(within(bowling as HTMLElement).getByText('Full')).toBeInTheDocument();
+    // the kind of event on the cards
+    expect(within(bowling as HTMLElement).getByText('Public ceremony')).toBeInTheDocument();
+    expect(
+      within(meeting.closest('article') as HTMLElement).getByText('Closed work'),
+    ).toBeInTheDocument();
   });
 
   it('shows past events on the Past tab', async () => {
@@ -91,6 +96,58 @@ describe('EventDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Maybe' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('lets a member going bring guests within the limit, and says so (M2j.4)', async () => {
+    const event = db.get('events', 'ev-ch1-meeting-next');
+    if (!event) throw new Error('seed event missing');
+    // the seed meeting is a closed work: only a public ceremony has guests (owner 2026-12-28)
+    db.upsert('events', { ...event, kind: 'public_ceremony', guestsAllowed: 2 });
+    const { user } = renderDetail('ev-ch1-meeting-next');
+    const group = await screen.findByRole('group', { name: 'Guests coming with me' });
+    expect(within(group).getByRole('button', { name: 'One guest fewer' })).toBeDisabled();
+    await user.click(within(group).getByRole('button', { name: 'One guest more' }));
+    expect(await screen.findByText('You are bringing 1 guest.')).toBeInTheDocument();
+    await user.click(within(group).getByRole('button', { name: 'One guest more' }));
+    expect(await screen.findByText('Going, plus 2 guests')).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: 'One guest more' })).toBeDisabled();
+    const stored = db.find('rsvps', (r) => r.eventId === event.id && r.userId === MEMBER)[0];
+    expect(stored?.guests).toBe(2);
+  });
+
+  it('offers no guests on an event that allows none (M2j.4)', async () => {
+    renderDetail('ev-ch1-meeting-next');
+    await screen.findByRole('button', { name: 'Going' });
+    expect(screen.queryByRole('group', { name: 'Guests coming with me' })).not.toBeInTheDocument();
+  });
+
+  it('offers no guests at a closed work or a rehearsal, whatever an old limit says (owner 2026-12-28)', async () => {
+    const event = db.get('events', 'ev-ch1-meeting-next');
+    if (!event) throw new Error('seed event missing');
+    db.upsert('events', { ...event, kind: 'rehearsal', guestsAllowed: 2 });
+    renderDetail('ev-ch1-meeting-next');
+    await screen.findByRole('button', { name: 'Going' });
+    expect(screen.queryByRole('group', { name: 'Guests coming with me' })).not.toBeInTheDocument();
+  });
+
+  it('shows organisers going, guests and the places they take (M2j.4)', async () => {
+    const event = db.get('events', 'ev-ch1-meeting-next');
+    const mine = db.find(
+      'rsvps',
+      (r) => r.eventId === 'ev-ch1-meeting-next' && r.userId === MEMBER,
+    )[0];
+    if (!event || !mine) throw new Error('seed missing');
+    db.upsert('events', { ...event, kind: 'public_ceremony', guestsAllowed: 3 });
+    db.upsert('rsvps', { ...mine, guests: 2 });
+    const going = db.find('rsvps', (r) => r.eventId === event.id && r.status === 'going').length;
+    renderWithProviders(<EventDetailPage />, {
+      route: `/events/${event.id}`,
+      path: '/events/:eventId',
+      persona: 'chapter_chairman',
+    });
+    expect(
+      await screen.findByText(`${going} going, 2 guests: ${going + 2} places`),
+    ).toBeInTheDocument();
+  });
+
   it('lists who is coming when the event shares participants', async () => {
     renderDetail('ev-ch1-meeting-next');
     expect(
@@ -124,6 +181,14 @@ describe('EventDetailPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Working meeting: public speaking' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Will you attend?' })).not.toBeInTheDocument();
+  });
+
+  it('says the kind of event and who may come (owner follow-ups 2026-12-28)', async () => {
+    renderDetail('ev-ch1-meeting-next');
+    expect(await screen.findByText('Closed work')).toBeInTheDocument();
+    expect(
+      screen.getByText('A degree or ritual work: members only, no guests.'),
+    ).toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {

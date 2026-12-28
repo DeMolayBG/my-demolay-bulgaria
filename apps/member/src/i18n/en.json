@@ -1084,7 +1084,10 @@
       "returned": "Returned announcement to draft",
       "archived": "Archived announcement",
       "restored": "Restored announcement",
-      "public_approved": "Approved announcement for the public site"
+      "public_approved": "Approved announcement for the public site",
+      "engagement_set": "Changed an important flag or read confirmation",
+      "acks_exported": "Exported read confirmations",
+      "ack_reminders_sent": "Sent read-confirmation reminders"
     },
     "event": {
       "created": "Created event",
@@ -1097,7 +1100,8 @@
       "imported": "Imported past events",
       "added": "Added event",
       "details_filled": "Filled in a placeholder event",
-      "placeholder_dismissed": "Dismissed a placeholder event"
+      "placeholder_dismissed": "Dismissed a placeholder event",
+      "guests_changed": "Changed the guests per member"
     },
     "attendance": {
       "recorded": "Recorded attendance"
@@ -1299,6 +1303,10 @@
     },
     "calendar": {
       "imported": "Imported the chapter calendar"
+    },
+    "poll": {
+      "created": "Added a poll",
+      "closed": "Closed a poll early"
     }
   },
   "languages": {

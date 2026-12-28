@@ -219,6 +219,14 @@
         "title": "В публичния сайт: {{title}}",
         "body": "{{approver}} одобри публикацията ти за публичните новини."
       },
+      "postImportant": {
+        "title": "Важно: {{title}}",
+        "body": "{{summary}}"
+      },
+      "ackReminder": {
+        "title": "Потвърди, че си прочел: {{title}}",
+        "body": "Отвори публикацията и натисни „Прочетох“."
+      },
       "resourcePending": {
         "title": "Файл чака одобрение",
         "body": "Нов {{type}} за {{chapter}} чака преглед в библиотеката."
@@ -330,6 +338,12 @@
       "faqDeleted": "Изтри въпрос от помощния център",
       "faqReordered": "Пренареди въпросите в помощния център",
       "settingChanged": "Промени настройка на приложението",
+      "postEngagementSet": "Промени отбелязването като важно или потвърждението за прочитане на „{{title}}“",
+      "postAcksExported": "Изтегли потвържденията за прочитане на „{{title}}“",
+      "postAckRemindersSent": "Изпрати напомнянето за потвърждение на „{{title}}“",
+      "pollCreated": "Добави анкетата „{{question}}“",
+      "pollClosed": "Затвори предсрочно анкетата „{{question}}“",
+      "eventGuestsChanged": "Промени гостите на член за „{{title}}“ на {{guests}}",
       "applicationSubmitted": "Получи кандидатура за членство",
       "applicationUpdated": "Поправи кандидатура за членство",
       "applicationReviewStarted": "Започна прегледа на кандидатура",

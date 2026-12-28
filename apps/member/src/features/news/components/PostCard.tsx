@@ -11,6 +11,8 @@ import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { CommentCount } from '@/features/comments/components/CommentCount';
 
+import { ImportantMarker } from './ImportantMarker';
+import { PollMarker } from './PollMarker';
 import { usePhotoAlt } from './photoAlt';
 
 /**
@@ -61,6 +63,7 @@ export function PostCard({
         />
       ) : null}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        {post.important ? <ImportantMarker /> : null}
         {post.pinned ? (
           <span className="inline-flex items-center gap-1 font-bold text-foreground">
             <PinIcon aria-hidden="true" className="size-3.5" />
@@ -110,6 +113,7 @@ export function PostCard({
           </span>
         ) : null}
         {!compact ? <CommentCount count={commentCount} /> : null}
+        {post.pollClosesAt ? <PollMarker closesAt={post.pollClosesAt} /> : null}
       </div>
     </article>
   );

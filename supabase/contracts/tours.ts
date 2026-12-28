@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 /**
- * Tours contracts (M2g.10, written against `20260101960310_tours_rpcs.sql`): the set keys and the
+ * Tours contracts (M2g.10, written against `20260101960310_tours_rpcs.sql`; `welcome` from
+ * `20260101980500_welcome_texts.sql`): the set keys and the
  * zod schema the shape check parses `tours_seen_mine()` and `tours_mark_seen()` with. The keys repeat
  * `internal.tour_keys()` and `TOUR_KEYS` in the app.
  */
@@ -17,6 +18,7 @@ export const TOUR_KEY_VALUES = [
   'nat_treas',
   'sysadmin',
   'install',
+  'welcome',
 ] as const;
 
 /** The caller's seen keys, in alphabetical order. */

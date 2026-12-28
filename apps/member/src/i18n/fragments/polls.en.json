@@ -1,0 +1,62 @@
+{
+  "polls": {
+    "card": {
+      "open": "Poll, closes {{date}}",
+      "closed": "Poll, closed"
+    },
+    "editor": {
+      "title": "Poll",
+      "saveFirst": "Save the post first, then add a poll to it.",
+      "add": "Add a poll",
+      "question": "Question",
+      "kind": "Answers",
+      "single": "One answer",
+      "multiple": "Several answers",
+      "maxChoices": "Most answers one person may choose",
+      "options": "Options",
+      "option": "Option {{number}}",
+      "addOption": "Add an option",
+      "removeOption": "Remove option {{number}}",
+      "moveUp": "Move option {{number}} up",
+      "moveDown": "Move option {{number}} down",
+      "closesDate": "Closing date",
+      "closesTime": "Closing time",
+      "closesHintEvent": "An event poll must close before the event starts.",
+      "results": "Results",
+      "named": "Named",
+      "namedHint": "Organisers see who chose what. Everyone else sees only the counts.",
+      "anonymous": "Anonymous",
+      "anonymousHint": "Nobody sees who chose what, administrators included.",
+      "locked": "Someone has already voted, so only the closing time can change.",
+      "save": "Save the poll",
+      "saved": "Poll saved.",
+      "close": "Close the poll now",
+      "closeTitle": "Close this poll now?",
+      "closeDescription": "Voting stops and everyone sees the results.",
+      "closedToast": "Poll closed."
+    },
+    "vote": {
+      "closesAt": "Closes {{date}}",
+      "closedAt": "Closed {{date}}",
+      "chooseOne": "Choose one answer.",
+      "chooseUpTo_one": "Choose up to {{count}} answer.",
+      "chooseUpTo_other": "Choose up to {{count}} answers.",
+      "submit": "Vote",
+      "change": "Change my vote",
+      "saved": "Your vote is saved.",
+      "anonymousNote": "This poll is anonymous: nobody sees who chose what.",
+      "namedNote": "Organisers see who chose what.",
+      "resultsAfter": "The results appear after you vote, and for everyone when the poll closes."
+    },
+    "results": {
+      "votes_one": "{{count}} vote",
+      "votes_other": "{{count}} votes",
+      "voters_one": "{{count}} person voted",
+      "voters_other": "{{count}} people voted",
+      "mine": "your choice",
+      "names": "See who voted",
+      "namesTitle": "Who chose what",
+      "nobody": "Nobody"
+    }
+  }
+}

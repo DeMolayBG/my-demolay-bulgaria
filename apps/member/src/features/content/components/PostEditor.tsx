@@ -43,6 +43,7 @@ import {
   usePublishPost,
   useRestorePost,
   useReturnPostToDraft,
+  useSetPostEngagement,
   useSubmitPost,
   useUpdatePost,
   useWithdrawPost,
@@ -58,12 +59,15 @@ import { cn } from '@/lib/utils';
 import {
   defaultAudience,
   emptyPostForm,
+  engagementChanged,
   postToForm,
   scopeChoices,
+  toEngagementInput,
   toInput,
   type PostFormValues,
 } from '../postForm';
 import { AudienceFields, type ChapterChoice } from './AudienceFields';
+import { EngagementFields } from './EngagementFields';
 import { PhotoPicker } from './PhotoPicker';
 import { PostPreviewDialog } from './PostPreviewDialog';
 import { PublicMirrorStatus } from './PublicMirrorStatus';
@@ -80,6 +84,15 @@ type Busy =
   | 'restore'
   | 'approvePublic'
   | null;
+
+/** The engagement switches as typed, kept when their own call fails after the post was saved. */
+function pickEngagement(values: PostFormValues) {
+  return {
+    important: values.important,
+    ackRequired: values.ackRequired,
+    ackReminderDays: values.ackReminderDays,
+  };
+}
 
 /** Locale of the first error path ("translations.bg.title", "photos.0.alt.en"), if any. */
 function localeOfError(path: string): Locale | null {
@@ -155,6 +168,7 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const archive = useArchivePost();
   const restore = useRestorePost();
   const approvePublic = useApprovePublicPost();
+  const setEngagement = useSetPostEngagement();
 
   // What the post would be with the audience chosen in the form (decides buttons before saving).
   const normalized = normalizeAudience(audience);
@@ -210,7 +224,8 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const save = async (): Promise<AnnouncementView | null> => {
     form.clearErrors();
     if (!(await form.trigger())) return null;
-    const input = toInput(form.getValues());
+    const values = form.getValues();
+    const input = toInput(values);
     try {
       let saved: AnnouncementView;
       if (post) {
@@ -224,6 +239,20 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
             unfinishedDraft.current = postId;
           },
         });
+      }
+      // M2j: the important flag and the confirmation request are stored by their own call.
+      if (engagementChanged(saved, values)) {
+        try {
+          saved = await setEngagement.mutateAsync({
+            postId: saved.id,
+            input: toEngagementInput(values),
+          });
+        } catch (caught) {
+          if (!post) unfinishedDraft.current = saved.id;
+          form.reset({ ...postToForm(saved), ...pickEngagement(values) }, { keepDirty: true });
+          showErrors(caught);
+          return null;
+        }
       }
       form.reset(postToForm(saved));
       return saved;
@@ -370,6 +399,13 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
             form={form}
             scopes={scopeChoices(scopes, post?.audience.scope ?? null)}
             chapters={chapterChoices}
+            disabled={!editable}
+          />
+          <EngagementFields
+            form={form}
+            scope={normalized.scope}
+            chapterIds={normalized.chapterIds}
+            canMarkImportant={canPin}
             disabled={!editable}
           />
         </Section>

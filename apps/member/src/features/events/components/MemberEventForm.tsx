@@ -31,6 +31,7 @@ import {
   type EventFormValues,
 } from '../eventForm';
 import { EventLocationFields, EventPlaceFields } from './EventLocationFields';
+import { EventKindField } from './EventKindField';
 
 const LOCALES: Locale[] = ['en', 'bg'];
 
@@ -248,6 +249,7 @@ export function MemberEventForm({
             label: t(labelKeys.eventCategory(value)),
           }))}
         />
+        <EventKindField control={form.control} />
 
         <div
           role="group"

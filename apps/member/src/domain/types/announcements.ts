@@ -95,6 +95,12 @@ export interface Announcement {
   relatedIds: ID[];
   photos: PostPhoto[];
   publicMirror: PublicMirror;
+  /** M2j: reaches every reader by every channel; capped per audience and week. Absent = false. */
+  important?: boolean;
+  /** M2j: readers are asked to confirm they have read it. Absent = false. */
+  ackRequired?: boolean;
+  /** M2j: days after publication of the one reminder; null or absent = none. */
+  ackReminderDays?: 1 | 3 | 7 | null;
 }
 
 /** Announcement as returned to the UI (joined author info + per-viewer read state). */
@@ -111,6 +117,16 @@ export interface AnnouncementView extends Announcement {
    * Computed by the server, because ages are private.
    */
   canApprovePublic: boolean;
+  /** M2j: read in full on the view. */
+  important: boolean;
+  ackRequired: boolean;
+  ackReminderDays: 1 | 3 | 7 | null;
+  /** When the viewer confirmed reading it, or null. */
+  ackedAt: ISODateTime | null;
+  /** The post's poll, if it has one. */
+  pollId: ID | null;
+  /** When the post's poll closes (or closed early); null without a poll. */
+  pollClosesAt: ISODateTime | null;
 }
 
 export const ANNOUNCEMENT_FEEDS = ['all', 'national', 'europe', 'chapter'] as const;

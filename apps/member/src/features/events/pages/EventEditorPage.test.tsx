@@ -97,6 +97,8 @@ const BG = {
 function fillSchedule() {
   setValue('Start date', '2027-04-10');
   setValue('Start time', '09:00');
+  // the kind of event is required (owner follow-ups 2026-12-28)
+  fireEvent.click(screen.getByRole('radio', { name: /^Closed work/ }));
 }
 
 async function openActions() {
@@ -120,6 +122,24 @@ describe('EventEditorPage: create', () => {
     );
     const stored = db.list('events').find((e) => e.translations.en?.title === EN.title);
     expect(stored).toMatchObject({ status: 'draft', chapterId: 'ch-1', obligatoryDay: null });
+  });
+
+  it('asks for the kind of event before it saves, and stores the one chosen', async () => {
+    const create = vi.spyOn(repositories.events, 'create');
+    const { user } = renderCreate();
+    await openActions();
+    await fill(user, screen.getByRole('textbox', { name: /^Title/ }), EN.title);
+    setValue('Start date', '2027-04-10');
+    setValue('Start time', '09:00');
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save draft' }));
+    const kind = await screen.findByRole('radiogroup', { name: 'Kind of event' });
+    expect(kind).toHaveAttribute('aria-invalid', 'true');
+    expect(await screen.findByText('Select an option.')).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('radio', { name: /^Rehearsal/ }));
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save draft' }));
+    expect(await screen.findByText('EDIT PAGE')).toBeInTheDocument();
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ kind: 'rehearsal' }));
   });
 
   it('publishes a new event after the confirmation, in both languages', async () => {
@@ -429,6 +449,42 @@ describe('EventEditorPage: edit', () => {
     await user.click(within(await openActions()).getByRole('button', { name: 'Save changes' }));
     expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
     expect(db.get('events', 'ev-ch1-installation')?.capacity).toBe(25);
+  });
+
+  it('sets the guests one member may bring (M2j.4)', async () => {
+    const { user } = renderEdit('ev-ch1-installation');
+    await openActions();
+    const select = screen.getByRole('combobox', { name: /Guests per member/ });
+    expect(select).toHaveTextContent('No guests');
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'Up to 2 guests' }));
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
+    expect(db.get('events', 'ev-ch1-installation')?.guestsAllowed).toBe(2);
+  });
+
+  it('offers no guest setting for a closed work, and shows it for a public ceremony (owner 2026-12-28)', async () => {
+    const { user } = renderEdit('ev-ch1-meeting-next');
+    await openActions();
+    expect(screen.queryByRole('combobox', { name: /Guests per member/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
+    expect(await screen.findByRole('combobox', { name: /Guests per member/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /^Rehearsal/ }));
+    expect(screen.queryByRole('combobox', { name: /Guests per member/ })).not.toBeInTheDocument();
+  });
+
+  it('relabels a closed work a public ceremony and allows guests in one save (owner 2026-12-28)', async () => {
+    const { user } = renderEdit('ev-ch1-meeting-next');
+    await openActions();
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
+    await user.click(await screen.findByRole('combobox', { name: /Guests per member/ }));
+    await user.click(await screen.findByRole('option', { name: 'Up to 2 guests' }));
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
+    expect(db.get('events', 'ev-ch1-meeting-next')).toMatchObject({
+      kind: 'public_ceremony',
+      guestsAllowed: 2,
+    });
   });
 });
 

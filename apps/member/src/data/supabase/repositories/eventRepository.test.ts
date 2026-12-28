@@ -32,6 +32,7 @@ const totals = {
   capacity: 2,
   spotsLeft: 1,
   isFull: false,
+  guests: 0,
 };
 
 function eventFixture(overrides: Record<string, unknown> = {}) {
@@ -41,6 +42,7 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     scope: 'chapter',
     chapterId: CHAPTER_ID,
     category: 'meeting',
+    kind: 'closed_work',
     translations: {
       en: { title: 'Meeting', summary: 'Sum', description: 'Desc' },
       bg: { title: 'Среща', summary: 'Рез', description: 'Опис' },
@@ -72,6 +74,11 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     needsDetails: false,
     revision: 1,
     addedByMember: false,
+    guestsAllowed: 0,
+    myGuests: 0,
+    goingCount: 1,
+    guestCount: 0,
+    pollId: null,
     ...overrides,
   });
 }
@@ -83,6 +90,7 @@ const INPUT: EventInput = {
   scope: 'chapter',
   chapterId: CHAPTER_ID,
   category: 'meeting',
+  kind: 'public_ceremony',
   startsAt: '2027-03-10T15:00:00.000Z',
   endsAt: '2027-03-10T17:00:00.000Z',
   location: { name: text('Hall'), address: text('1 St'), online: false, url: null },
@@ -544,7 +552,7 @@ describe('events.rsvp and reads of the own reply', () => {
   it('rsvp_set is followed by get_event and returns the view, not { status, totals }', async () => {
     const fake = createFakeSupabase({
       rpc: {
-        rsvp_set: contractFixture(rsvpResultSchema, { status: 'going', totals }),
+        rsvp_set: contractFixture(rsvpResultSchema, { status: 'going', totals, guests: 0 }),
         get_event: eventFixture({ myRsvp: 'going' }),
       },
     });
@@ -552,7 +560,11 @@ describe('events.rsvp and reads of the own reply', () => {
     expect(view.myRsvp).toBe('going');
     expect(view.id).toBe(EVENT_ID);
     expect(fake.rpcCalls().map((c) => c.name)).toEqual(['rsvp_set', 'get_event']);
-    expect(fake.rpcCalls('rsvp_set')[0]?.args).toEqual({ p_event_id: EVENT_ID, p_status: 'going' });
+    expect(fake.rpcCalls('rsvp_set')[0]?.args).toEqual({
+      p_event_id: EVENT_ID,
+      p_status: 'going',
+      p_guests: 0,
+    });
   });
 
   it.each([
@@ -623,6 +635,7 @@ describe('events participants, attendance, notes, obligatory days', () => {
       chapterId: CHAPTER_ID,
       status: 'going',
       respondedAt: NOW_ISO,
+      guests: 0,
     });
     const fake = createFakeSupabase({ rpc: { event_participants: [row] } });
     const people = await createSupabaseEventRepository(fake.deps).listParticipants(EVENT_ID);
@@ -653,6 +666,7 @@ describe('events participants, attendance, notes, obligatory days', () => {
     chapterId: CHAPTER_ID,
     rsvp: 'going',
     record: null,
+    guests: 0,
   });
 
   it('listAttendance maps the sheet', async () => {

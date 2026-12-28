@@ -224,6 +224,16 @@ export const queryKeys = {
     all: [...root, 'chapterSetup'] as const,
     gaps: (chapterId: ID) => [...root, 'chapterSetup', 'gaps', chapterId] as const,
   },
+  engagement: {
+    all: [...root, 'engagement'] as const,
+    cap: (scope: string, chapterIds: readonly string[]) =>
+      [...root, 'engagement', 'cap', scope, [...chapterIds].sort().join(',')] as const,
+    ackStatus: (postId: string) => [...root, 'engagement', 'ackStatus', postId] as const,
+    pendingAcks: () => [...root, 'engagement', 'pendingAcks'] as const,
+    poll: (target: string, targetId: string) =>
+      [...root, 'engagement', 'poll', target, targetId] as const,
+    push: (endpoint: string | null) => [...root, 'engagement', 'push', endpoint ?? ''] as const,
+  },
   comments: {
     all: [...root, 'comments'] as const,
     list: (subjectType: string, subjectId: string) =>
@@ -243,6 +253,7 @@ export const queryKeys = {
     list: () => [...root, 'faq', 'list'] as const,
     listAll: () => [...root, 'faq', 'all'] as const,
     supportEmail: () => [...root, 'faq', 'supportEmail'] as const,
+    welcome: () => [...root, 'faq', 'welcome'] as const,
   },
   chat: {
     all: [...root, 'chat'] as const,

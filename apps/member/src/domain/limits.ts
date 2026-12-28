@@ -52,6 +52,8 @@ export const DB_LIMITS = {
   APPLICATION_RETENTION_MONTHS: 12,
   /** New one-to-one conversations one member may start per day (M2h). */
   CHAT_NEW_DIRECT_PER_DAY: 20,
+  /** Important posts one chapter audience (and, separately, the national audience) may get per rolling 7 days (M2j; owner 2026-12-28: 5). */
+  IMPORTANT_PER_AUDIENCE_PER_WEEK: 5,
 } as const;
 
 export type DbLimitKey = keyof typeof DB_LIMITS;
