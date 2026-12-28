@@ -62,7 +62,7 @@ describe('all 27 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(239);
+    expect(count).toBe(241);
   });
 
   const implemented = new Set([
@@ -296,6 +296,8 @@ describe('all 27 repositories', () => {
     'faq.reorder',
     'faq.supportEmail',
     'faq.setSupportEmail',
+    'faq.welcomeTexts',
+    'faq.setWelcomeTexts',
     'comments.list',
     'comments.counts',
     'comments.add',

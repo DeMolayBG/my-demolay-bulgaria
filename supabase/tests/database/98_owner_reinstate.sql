@@ -14,7 +14,7 @@ $$;
 alter table public.special_assignments disable trigger require_audit;
 insert into public.special_assignments (user_id, permission, scope_level, chapter_ids, starts_at, ends_at, reason)
 values (tests.uid('u-treasurer'), 'event.create', 'chapter', array['c0a00000-0000-4000-8000-000000000001']::uuid[],
-        '2026-12-01T00:00:00Z', '2027-06-01T00:00:00Z', 'Test grant');
+        '2026-12-27T00:00:00Z', '2027-01-10T00:00:00Z', 'Test grant');
 alter table public.special_assignments enable trigger require_audit;
 create temp table mark as select coalesce(max(seq), 0) as seq from public.audit_log;
 
