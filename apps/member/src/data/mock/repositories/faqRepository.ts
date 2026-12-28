@@ -6,9 +6,12 @@ import {
   FAQ_ANSWER_MAX,
   FAQ_MAX_ITEMS,
   FAQ_QUESTION_MAX,
+  WELCOME_SECTIONS,
+  WELCOME_TEXT_MAX,
   type AuditAction,
   type FaqItem,
   type Subject,
+  type WelcomeTexts,
 } from '@/domain';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
@@ -17,7 +20,8 @@ import { msg } from '../helpers';
 
 /**
  * The help center, emulating `list_faq`, `faq_list_all`, `faq_upsert`, `faq_delete`, `faq_reorder`,
- * `get_support_email` and `set_setting` (20260101970205, 970230): same rules, order and error keys.
+ * `get_support_email`, `set_setting`, `welcome_texts` and `set_welcome_texts` (20260101970205, 970230,
+ * 980500): same rules, order and error keys.
  * Each write is audited once with ids only (never a text or the address).
  */
 const TOKEN = '{support_email}';
@@ -48,6 +52,29 @@ function manager(): Subject {
 }
 
 const supportEmail = (): string => db.get('appSettings', 'support_email')?.value ?? '';
+
+/** As welcome_texts_json: `welcome_<section>_<audience>_<lang>` keys, '' where nothing is stored. */
+const SECTION_KEY: Record<(typeof WELCOME_SECTIONS)[number], string> = {
+  whatsNew: 'whats_new',
+  rules: 'rules',
+  advice: 'advice',
+  requests: 'requests',
+};
+const welcomeKey = (section: (typeof WELCOME_SECTIONS)[number], audience: string, lang: string) =>
+  `welcome_${SECTION_KEY[section]}_${audience}_${lang}`;
+function welcomeTexts(): WelcomeTexts {
+  const read = (audience: string, lang: string) =>
+    Object.fromEntries(
+      WELCOME_SECTIONS.map((section) => [
+        section,
+        db.get('appSettings', welcomeKey(section, audience, lang))?.value ?? '',
+      ]),
+    ) as WelcomeTexts['member']['en'];
+  return {
+    member: { en: read('member', 'en'), bg: read('member', 'bg') },
+    parent: { en: read('parent', 'en'), bg: read('parent', 'bg') },
+  };
+}
 const ordered = (): FaqItemRow[] => db.list('faqItems').sort((a, b) => a.position - b.position);
 
 function toItem(row: FaqItemRow, email: string | null): FaqItem {
@@ -218,6 +245,59 @@ export function createMockFaqRepository(): FaqRepository {
           key: 'support_email',
         });
         return next;
+      }),
+
+    welcomeTexts: () =>
+      mockCall(() => {
+        member();
+        return welcomeTexts();
+      }),
+
+    setWelcomeTexts: (audience, language, texts) =>
+      mockCall(() => {
+        const subject = manager();
+        if (!['member', 'parent'].includes(audience)) {
+          throw new ValidationError(
+            { audience: 'faqDb.errors.invalidInput' },
+            'faqDb.errors.invalidInput',
+          );
+        }
+        if (!['en', 'bg'].includes(language)) {
+          throw new ValidationError(
+            { lang: 'faqDb.errors.invalidInput' },
+            'faqDb.errors.invalidInput',
+          );
+        }
+        for (const section of WELCOME_SECTIONS) {
+          if (
+            typeof texts[section] !== 'string' ||
+            texts[section].trim().length > WELCOME_TEXT_MAX
+          ) {
+            throw new ValidationError(
+              { [section]: 'faqDb.errors.invalidInput' },
+              'faqDb.errors.invalidInput',
+            );
+          }
+        }
+        for (const section of WELCOME_SECTIONS) {
+          const key = welcomeKey(section, audience, language);
+          const value = texts[section].trim();
+          if (value === '') db.remove('appSettings', key);
+          else db.upsert('appSettings', { id: key, value });
+        }
+        audit(
+          subject,
+          'setting.changed',
+          'setting',
+          `welcome_${audience}_${language}`,
+          'settingChanged',
+          {
+            key: 'welcome',
+            audience,
+            lang: language,
+          },
+        );
+        return welcomeTexts();
       }),
   };
 }

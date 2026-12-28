@@ -173,7 +173,8 @@ function detailJson(
     personId: a.personId,
     updatedAt: a.updatedAt,
     canAct: mayReview(subject, a.chapterId),
-    canReadRestricted: mayReadRestricted(subject, a.chapterId),
+    // the Chapter Chairman (a reviewer of the chapter) reads the full part too (owner 2026-12-28, 20260101980700)
+    canReadRestricted: mayReadRestricted(subject, a.chapterId) || mayReview(subject, a.chapterId),
     restricted:
       restricted && r
         ? {
@@ -487,7 +488,7 @@ export function createMockApplicationRepository(): ApplicationRepository {
     restrictedGet: (id) =>
       mockCall(() => {
         const subject = requireSubject();
-        if (!can(subject, 'person.restricted.read')) {
+        if (!can(subject, 'person.restricted.read') && !can(subject, 'application.review')) {
           throw new ForbiddenError(
             'missing_permission',
             'person.restricted.read',
@@ -496,7 +497,7 @@ export function createMockApplicationRepository(): ApplicationRepository {
         }
         const a = db.get('applications', id);
         if (!a) throw new NotFoundError('application', id);
-        if (!mayReadRestricted(subject, a.chapterId)) {
+        if (!mayReadRestricted(subject, a.chapterId) && !mayReview(subject, a.chapterId)) {
           throw new ForbiddenError(
             'scope_not_covered',
             'person.restricted.read',

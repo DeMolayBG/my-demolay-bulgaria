@@ -67,6 +67,7 @@ test('the Chairman creates, saves, publishes, edits and cancels an event', async
   await fillBulgarian(page, 'Пролетен поход');
   await page.getByLabel('Start date').fill('2027-04-10');
   await page.getByLabel('Start time').fill('09:00');
+  await page.getByRole('radio', { name: /^Closed work/ }).click();
   await expect(page.getByLabel('End time')).toHaveValue('11:00');
   await page.getByRole('radio', { name: 'Limit the number of places' }).click();
   await page.getByLabel(/Number of places/).fill('20');

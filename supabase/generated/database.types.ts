@@ -1815,6 +1815,7 @@ export type Database = {
           image_path: string | null;
           import_key: string | null;
           imported_at: string | null;
+          kind: string;
           location_name_bg: string;
           location_name_en: string;
           location_url: string | null;
@@ -1859,6 +1860,7 @@ export type Database = {
           image_path?: string | null;
           import_key?: string | null;
           imported_at?: string | null;
+          kind?: string;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -1902,6 +1904,7 @@ export type Database = {
           image_path?: string | null;
           import_key?: string | null;
           imported_at?: string | null;
+          kind?: string;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -7208,6 +7211,10 @@ export type Database = {
         Args: { p_key: string; p_request_id?: string; p_value: string };
         Returns: Json;
       };
+      set_welcome_texts: {
+        Args: { p_audience: string; p_lang: string; p_request_id?: string; p_texts: Json };
+        Returns: Json;
+      };
       signup_finalize: { Args: { p_auth_user_id: string; p_signup_id: string }; Returns: Json };
       signup_options: { Args: Record<PropertyKey, never>; Returns: Json };
       signup_resend: {
@@ -7306,6 +7313,7 @@ export type Database = {
       wave_close: { Args: { p_request_id?: string; p_wave: number }; Returns: Json };
       wave_preview: { Args: { p_filter?: Json; p_wave: number }; Returns: Json };
       waves_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      welcome_texts: { Args: Record<PropertyKey, never>; Returns: Json };
       withdraw_parent_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       withdraw_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       withdraw_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };

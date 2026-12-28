@@ -33,6 +33,7 @@ async function fillAsOtherOfficer(eventId: string) {
       scope: 'chapter',
       chapterId: 'ch-1',
       category: view.category,
+      kind: view.kind,
       startsAt: view.startsAt,
       endsAt: view.endsAt,
       location: view.location,
@@ -84,6 +85,7 @@ describe('PlaceholderFillForm: the three outcomes', () => {
     await user.paste('Spring gathering');
     await user.click(screen.getByLabelText(/^Place name/));
     await user.paste('The hall');
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     await waitFor(() => expect(db.require('events', SPRING, 'event').needsDetails).toBe(false));
     expect(db.require('events', SPRING, 'event').translations.en?.title).toBe('Spring gathering');
@@ -103,6 +105,7 @@ describe('PlaceholderFillForm: the three outcomes', () => {
     await user.click(screen.getByRole('tab', { name: 'English' }));
     await user.click(screen.getByLabelText(/^Title/));
     await user.paste('Too late');
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     const notice = await screen.findByRole('status');
     expect(notice).toHaveTextContent(
@@ -132,6 +135,7 @@ describe('PlaceholderFillForm: the three outcomes', () => {
     await user.click(screen.getByRole('tab', { name: 'English' }));
     await user.click(screen.getByLabelText(/^Title/));
     await user.paste('My title');
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     expect(
       await screen.findByText(/This event was changed while you were editing it/),
@@ -143,6 +147,7 @@ describe('PlaceholderFillForm: the three outcomes', () => {
     await user.click(screen.getByRole('tab', { name: 'English' }));
     await user.click(screen.getByLabelText(/^Title/));
     await user.paste('My title');
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     await waitFor(() => expect(db.require('events', SPRING, 'event').needsDetails).toBe(false));
   });

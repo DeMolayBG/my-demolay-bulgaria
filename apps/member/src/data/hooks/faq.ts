@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
-import type { FaqInput, ID } from '@/domain';
+import type { FaqInput, ID, WelcomeAudience, WelcomeLanguage, WelcomeSectionTexts } from '@/domain';
 
 import { queryKeys } from './queryKeys';
 
@@ -42,3 +42,19 @@ export const useDeleteFaq = () => useFaqMutation((id: ID) => repositories.faq.re
 export const useReorderFaq = () => useFaqMutation((ids: ID[]) => repositories.faq.reorder(ids));
 export const useSetSupportEmail = () =>
   useFaqMutation((value: string) => repositories.faq.setSupportEmail(value));
+
+/** The stored welcome page texts ('' = the default text of the app). */
+export function useWelcomeTexts(options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: queryKeys.faq.welcome(),
+    queryFn: () => repositories.faq.welcomeTexts(),
+    enabled: options.enabled ?? true,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export const useSetWelcomeTexts = () =>
+  useFaqMutation(
+    (vars: { audience: WelcomeAudience; language: WelcomeLanguage; texts: WelcomeSectionTexts }) =>
+      repositories.faq.setWelcomeTexts(vars.audience, vars.language, vars.texts),
+  );

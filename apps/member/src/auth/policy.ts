@@ -141,6 +141,23 @@ export function permissionSet(subject: Subject, now: Date = clock.now()): Set<Pe
 }
 
 /**
+ * May the subject end an ELECTED chapter office (MC, SC, JC) early? Only a system administrator (office.record at
+ * system scope) or the Executive Officer (an active exec_director assignment). Owner decision 2026-12-28; the server
+ * rule is internal.office_may_end_elected (20260101940110).
+ */
+export function canEndElectedOffice(
+  subject: Subject | null | undefined,
+  now: Date = clock.now(),
+): boolean {
+  if (!subject || subject.accountStatus !== 'active') return false;
+  return (
+    effectivePermissions(subject, now).some(
+      (g) => g.permission === 'office.record' && g.scope.level === 'system',
+    ) || subject.roles.some((r) => r.role === 'exec_director')
+  );
+}
+
+/**
  * Core check. Without a target: "does the subject hold this permission anywhere?"
  * With a target: does any grant's scope cover the object (see scopeCovers for the rules).
  */

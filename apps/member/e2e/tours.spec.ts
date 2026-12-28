@@ -27,6 +27,20 @@ async function signIn(page: Page, username: string, password: string) {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
+/**
+ * After the tour (owner follow-ups 2026-12-28): the welcome page, then the install guide. Continue and Done mark them,
+ * so neither comes back after a reload.
+ */
+async function finishIntro(page: Page) {
+  const welcome = page.getByRole('dialog', { name: 'Welcome to My DeMolay' });
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole('button', { name: 'Continue' }).click();
+  const install = page.getByRole('dialog', { name: 'Add My DeMolay to your phone' });
+  await expect(install).toBeVisible();
+  await install.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
 /** Steps through the tour with Next and returns every card title in order (Next is Done on the last card). */
 async function walk(page: Page): Promise<string[]> {
   const dialog = page.getByRole('dialog');
@@ -68,9 +82,9 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
     titles.filter((title) => ['News', 'Calendar and your own events'].includes(title)),
   ).toHaveLength(2);
 
-  // Done marks the sets seen: a reload does not bring the tour back.
+  // Done marks the sets seen; the welcome page and the install guide follow. A reload brings none of them back.
   await dialog.getByRole('button', { name: 'Done' }).click();
-  await expect(dialog).toBeHidden();
+  await finishIntro(page);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -131,7 +145,7 @@ test('a member gets the member tour as a side panel: Next and Back open each scr
   // Done on the last card marks the tour seen.
   await walk(page);
   await dialog.getByRole('button', { name: 'Done' }).click();
-  await expect(dialog).toBeHidden();
+  await finishIntro(page);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();

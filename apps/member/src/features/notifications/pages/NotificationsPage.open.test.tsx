@@ -24,6 +24,7 @@ async function memberAddsAnEvent() {
     scope: 'chapter',
     chapterId: 'ch-1',
     category: 'social',
+    kind: 'public_ceremony',
     startsAt: start,
     endsAt: new Date(Date.parse(start) + 7_200_000).toISOString(),
     location: { name: { en: '', bg: '' }, address: { en: '', bg: '' }, online: false, url: null },

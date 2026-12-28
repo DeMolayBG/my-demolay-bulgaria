@@ -91,9 +91,8 @@ describe('phone notifications (M2j.5)', () => {
     expect(
       await screen.findByRole('switch', { name: 'Phone notifications for Announcements' }),
     ).toBeChecked();
-    expect(
-      screen.getByRole('switch', { name: 'Phone notifications for Resources' }),
-    ).not.toBeChecked();
+    // owner 2026-12-28: on by default in every category with a phone switch
+    expect(screen.getByRole('switch', { name: 'Phone notifications for Resources' })).toBeChecked();
     expect(
       screen.queryByRole('switch', { name: /Phone notifications for Chat/ }),
     ).not.toBeInTheDocument();

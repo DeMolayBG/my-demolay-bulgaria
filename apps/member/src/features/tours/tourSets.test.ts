@@ -55,18 +55,19 @@ describe('card text', () => {
     });
   }
 
-  it('has the three install texts and the dialog strings in both languages', () => {
+  it('has the install steps (shared with the install guide) and the dialog strings in both languages', () => {
     const resources2 = buildResources();
     for (const locale of ['en', 'bg'] as const) {
       const have = new Set(flattenKeys(resources2[locale]));
       for (const key of [
         'tours.cards.install.title',
-        'tours.cards.install.ios',
-        'tours.cards.install.android',
-        'tours.cards.install.desktop',
-        'tours.cards.install.iosFormal',
-        'tours.cards.install.androidFormal',
-        'tours.cards.install.desktopFormal',
+        'intro.install.now',
+        'intro.install.steps.iosSafari.4',
+        'intro.install.steps.iosChrome.1',
+        'intro.install.steps.android.4',
+        'intro.install.steps.desktop.3',
+        'intro.install.stepsFormal.iosSafari.1',
+        'intro.install.openInSafari',
         'tours.dialog.progress',
         'tours.dialog.back',
         'tours.dialog.next',

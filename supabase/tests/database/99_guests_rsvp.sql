@@ -12,6 +12,9 @@ create function pg_temp.rsvp(p text, p_status text, p_guests int) returns jsonb 
 create function pg_temp.rsvp_sql(p_status text, p_guests int) returns text language sql as $$
   select format('select public.rsvp_set(%L::uuid, %L, %s)', pg_temp.ev(), p_status, p_guests) $$;
 
+-- Guests come only to a public ceremony (owner 2026-12-28); the fixture is a closed work by the safe default.
+update public.events set kind = 'public_ceremony' where id = pg_temp.ev()::uuid;
+
 -- ---- the organiser's setting -----------------------------------------------------------------------------------
 select is((select guests_allowed from public.events where id = pg_temp.ev()::uuid), 0, 'events allow no guests by default');
 select ok(tests.throws_code('u-member', pg_temp.rsvp_sql('going', 1), 'PT422', 'engagementDb.errors.guestsNotAllowed'), 'so a guest is refused');

@@ -1,4 +1,4 @@
-import type { Event, EventCategory, EventDatePrecision, EventPhoto, ID } from '@/domain';
+import type { Event, EventCategory, EventDatePrecision, EventKind, EventPhoto, ID } from '@/domain';
 import { sofiaWallTimeToIso } from '@/i18n/format';
 
 import { lt } from './context';
@@ -9,6 +9,11 @@ import { lt } from './context';
  * dates are fixed calendar dates, so they stay in the past however late the demo is opened. The pictures are generated
  * here (small SVG gradients with a label); no real photo is used.
  */
+
+/** The demo's kind of event: a chapter meeting is a closed work; ceremonies and the rest are open to guests. */
+export function seedKind(category: EventCategory): EventKind {
+  return category === 'meeting' ? 'closed_work' : 'public_ceremony';
+}
 
 const PALETTES: ReadonlyArray<readonly [string, string, string]> = [
   ['#1d4e89', '#5aa9e6', '#f2f6fa'],
@@ -298,6 +303,7 @@ export function seedPastEvents(): Event[] {
       scope: s.chapterId ? 'chapter' : 'national',
       chapterId: s.chapterId,
       category: s.category,
+      kind: seedKind(s.category),
       translations: { en: s.en, bg: s.bg },
       translationStatus: { en: 'reviewed', bg: 'reviewed' },
       startsAt,

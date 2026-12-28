@@ -253,6 +253,7 @@ export const queryKeys = {
     list: () => [...root, 'faq', 'list'] as const,
     listAll: () => [...root, 'faq', 'all'] as const,
     supportEmail: () => [...root, 'faq', 'supportEmail'] as const,
+    welcome: () => [...root, 'faq', 'welcome'] as const,
   },
   chat: {
     all: [...root, 'chat'] as const,

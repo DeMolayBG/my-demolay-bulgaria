@@ -160,6 +160,7 @@
     "guestsAllowed",
     "id",
     "imageUrl",
+    "kind",
     "location",
     "myGuests",
     "myRsvp",

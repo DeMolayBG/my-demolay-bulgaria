@@ -39,6 +39,22 @@
       "sql": "select public.set_setting('support_email', 'help@example.org')",
       "contract": "help",
       "schema": "settingResultSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "welcome_texts",
+      "persona": "u-member",
+      "sql": "select public.welcome_texts()",
+      "contract": "help",
+      "schema": "welcomeTextsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "set_welcome_texts",
+      "persona": "u-admin",
+      "sql": "select public.set_welcome_texts('member', 'bg', '{\"whatsNew\":\"Ново.\",\"rules\":\"\",\"advice\":\"\",\"requests\":\"\"}')",
+      "contract": "help",
+      "schema": "welcomeTextsSchema"
     }
   ]
 }

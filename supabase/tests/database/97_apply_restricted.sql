@@ -1,7 +1,7 @@
 -- M2h.4: the restricted part: the Chairman sees the sponsors and that the belief answer was given, never its text;
 -- the full part only for person.restricted.read; every read audited without a value. Fictional data; rolls back.
 begin;
-select plan(10);
+select plan(13);
 select tests.set_now('2026-12-24 10:00:00+00');
 
 -- A valid application (an adult of chapter 1), merged with the overrides.
@@ -83,20 +83,26 @@ create temp table mark as select coalesce(max(seq), 0) as seq from public.audit_
 create temp table got as select tests.rows_as('u-advisor', format('select public.application_get(%L::uuid) as r', (select id from app))) -> 0 -> 'r' as r;
 select is((select r -> 'restricted' -> 'sponsorNames' from got), '["Sponsor Exampleov"]'::jsonb, 'the Chairman sees the sponsors');
 select is((select (r -> 'restricted' ->> 'beliefGiven')::boolean from got), true, 'and that the belief answer was given');
-select ok((select r::text not like '%distinctive belief%' and r::text not like '%Uncle Exampleov%' from got), 'never the belief text or the relatives');
+select ok((select r::text not like '%distinctive belief%' and r::text not like '%Uncle Exampleov%' from got), 'the detail itself carries neither the belief text nor the relatives (the full part is its own audited read)');
 select is((select count(*)::int from public.audit_log l where l.seq > (select seq from mark) and l.action = 'application.restricted_viewed'), 1,
   'the Chairman''s read writes one restricted_viewed row');
 select ok((select bool_and(l.metadata::text not like '%belief%' and l.metadata::text not like '%Sponsor%') from public.audit_log l
             where l.seq > (select seq from mark)), 'with no value in it');
 
-select is(pg_temp.why('u-advisor', format('select public.application_restricted_get(%L::uuid)', (select id from app))), 'PT403 missing_permission',
-  'the Chairman cannot read the full part');
+-- owner decision 2026-12-28 (20260101980700): the Chapter Chairman reads the full application
+select is((select (r ->> 'canReadRestricted')::boolean from got), true, 'the Chairman is offered the full part');
+select is((tests.rows_as('u-advisor', format('select public.application_restricted_get(%L::uuid) as r', (select id from app))) -> 0 -> 'r' ->> 'beliefAnswer'),
+  'A distinctive belief text', 'the Chairman reads the belief text');
+select ok((tests.rows_as('u-advisor', format('select public.application_restricted_get(%L::uuid) as r', (select id from app))) -> 0 -> 'r' -> 'masonicRelatives')::text like '%Uncle Exampleov%',
+  'and the names of the Masonic relatives');
+select is(pg_temp.why('u-officer', format('select public.application_restricted_get(%L::uuid)', (select id from app))), 'PT403 missing_permission',
+  'the Scribe cannot read the full part');
 select is((tests.rows_as('a-eo', format('select public.application_restricted_get(%L::uuid) as r', (select id from app))) -> 0 -> 'r' ->> 'beliefAnswer'),
   'A distinctive belief text', 'the Executive Officer reads it');
 select is(pg_temp.why('a-nr', format('select public.application_restricted_get(%L::uuid)', (select id from app))), 'ok', 'so does the National Representative');
 select is(pg_temp.why('u-admin', format('select public.application_restricted_get(%L::uuid)', (select id from app))), 'ok', 'and the system administrator');
 select is((select count(*)::int from public.audit_log l where l.seq > (select seq from mark) and l.action = 'application.restricted_viewed'
-             and (l.metadata ->> 'full')::boolean), 3, 'every full read is audited');
+             and (l.metadata ->> 'full')::boolean), 5, 'every full read is audited');
 
 select * from finish();
 rollback;
