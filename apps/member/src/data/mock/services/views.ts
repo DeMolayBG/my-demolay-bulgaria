@@ -87,6 +87,12 @@ export function toAnnouncementView(
     isRead: !!db.get('announcementReads', `${post.id}:${subject.userId}`),
     ...publicMirrorFor(post, subject, now),
     canApprovePublic: canApprovePublicMirror(subject, post, isAdultUser(subject.userId, now), now),
+    // M2j
+    important: post.important ?? false,
+    ackRequired: post.ackRequired ?? false,
+    ackReminderDays: post.ackRequired ? (post.ackReminderDays ?? null) : null,
+    ackedAt: db.get('postAcks', `${post.id}:${subject.userId}`)?.ackedAt ?? null,
+    pollId: db.find('polls', (p) => p.postId === post.id)[0]?.id ?? null,
   };
 }
 
@@ -105,7 +111,9 @@ function mayReadEventUrl(event: Event, subject: Subject, myRsvp: EventView['myRs
 }
 
 export function toEventView(event: Event, subject: Subject, now: Date = clock.now()): EventView {
-  const myRsvp = db.get('rsvps', `${event.id}:${subject.userId}`)?.status ?? null;
+  const own = db.get('rsvps', `${event.id}:${subject.userId}`);
+  const myRsvp = own?.status ?? null;
+  const totals = totalsForEvent(event);
   // A member-added event shows its creator (the organizer) only to that creator and to the managers (M2i).
   const hidden =
     event.addedByMember &&
@@ -122,7 +130,13 @@ export function toEventView(event: Event, subject: Subject, now: Date = clock.no
     organizer: hidden ? null : personRef(event.organizerId),
     chapterName: chapterName(event.chapterId),
     myRsvp,
-    totals: totalsForEvent(event),
+    totals,
+    // M2j
+    guestsAllowed: event.guestsAllowed ?? 0,
+    myGuests: own?.guests ?? 0,
+    goingCount: totals.going,
+    guestCount: totals.guests,
+    pollId: db.find('polls', (p) => p.eventId === event.id)[0]?.id ?? null,
   };
 }
 

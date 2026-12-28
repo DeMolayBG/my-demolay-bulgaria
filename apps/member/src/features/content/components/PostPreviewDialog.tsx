@@ -66,6 +66,11 @@ export function PostPreviewDialog({
     publicState: 'off',
     publicApprover: null,
     canApprovePublic: false,
+    important: values.important,
+    ackRequired: values.ackRequired,
+    ackReminderDays: values.ackRequired ? values.ackReminderDays : null,
+    ackedAt: null,
+    pollId: null,
   };
   const content = pick(preview.translations);
 

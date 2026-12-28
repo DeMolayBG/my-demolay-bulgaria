@@ -25,4 +25,5 @@ export * from './types/helpdesk';
 export * from './rules/obligatoryDays';
 export * from './types/chat';
 export * from './types/comments';
+export * from './types/engagement';
 export * from './types/faq';

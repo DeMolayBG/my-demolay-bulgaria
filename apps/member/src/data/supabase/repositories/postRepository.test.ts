@@ -46,6 +46,11 @@ function postFixture(overrides: Record<string, unknown> = {}) {
     publicState: 'off',
     publicApprover: null,
     canApprovePublic: false,
+    important: false,
+    ackRequired: false,
+    ackReminderDays: null,
+    ackedAt: null,
+    pollId: null,
     ...overrides,
   });
 }
