@@ -4,16 +4,14 @@ import { setPointsEnabled, subjectOfUser } from '@/data/mock/services/points';
 import { signInAsUser } from '@/data/mock/testing';
 import { db } from '@/data/store';
 import type { ID } from '@/domain';
-import { toSofiaDateKey } from '@/i18n/format';
-import { clock } from '@/lib/clock';
+
+import { dayOffset } from './dates';
 
 /** Test helpers of the points screens (tests only; mock store, chapter ch-1). Never imported by a page. */
 export const POINTS_CH = 'ch-1';
 export const pointsRepo = createMockPointsRepository();
 
-export function dayOffset(offset = 0): string {
-  return toSofiaDateKey(new Date(clock.now().getTime() + offset * 86_400_000));
-}
+export { dayOffset };
 
 export function officeHolder(office: 'mc' | 'sc' | 'jc' | 'scribe'): ID {
   const term = db.get('officeTerms', `term-${POINTS_CH}-${office}`);

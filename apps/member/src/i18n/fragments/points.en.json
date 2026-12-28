@@ -296,6 +296,7 @@
     "eventField": {
       "label": "Points for attendance",
       "default": "From the category: {{activity}}",
+      "defaultPlain": "From the category",
       "none": "No points",
       "hint": "{{points}} points for each brother present.",
       "locked": "The attendance sheet has entries, so this no longer changes.",
