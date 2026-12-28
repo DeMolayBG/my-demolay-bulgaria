@@ -106,7 +106,7 @@ begin
     from pg_catalog.jsonb_array_elements(p_events) e
    where pg_catalog.jsonb_typeof(e) = 'object'
      and (e ->> 'kind') in ('page', 'feature')
-     and exists (select 1 from app.usage_features f where f.key = (e ->> 'key'));
+     and exists (select 1 from app.usage_features f where f.route_id = (e ->> 'key'));
   get diagnostics v_n = row_count;
   update public.usage_sessions set last_seen_at = v_at where id = v_session.id;
   return v_n;

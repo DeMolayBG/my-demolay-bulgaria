@@ -1848,6 +1848,25 @@ export type Database = {
           },
         ];
       };
+      image_scrub_marks: {
+        Row: {
+          bucket: string;
+          object_name: string;
+          scrubbed_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          object_name: string;
+          scrubbed_at?: string;
+        };
+        Update: {
+          bucket?: string;
+          object_name?: string;
+          scrubbed_at?: string;
+        };
+        Relationships: [];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -2639,6 +2658,64 @@ export type Database = {
           {
             foreignKeyName: 'parent_child_links_parent_id_fkey';
             columns: ['parent_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      parent_posts: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          id: string;
+          kind: string;
+          published_at: string | null;
+          reject_reason: string | null;
+          status: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          body: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          kind: string;
+          published_at?: string | null;
+          reject_reason?: string | null;
+          status: string;
+          title: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          kind?: string;
+          published_at?: string | null;
+          reject_reason?: string | null;
+          status?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'parent_posts_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'parent_posts_decided_by_fkey';
+            columns: ['decided_by'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
@@ -3821,6 +3898,49 @@ export type Database = {
           },
         ];
       };
+      resource_reviews: {
+        Row: {
+          decided_at: string;
+          decision: string;
+          id: number;
+          reason: string | null;
+          resource_id: string;
+          reviewer_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          decided_at?: string;
+          decision: string;
+          id?: never;
+          reason?: string | null;
+          resource_id: string;
+          reviewer_id: string;
+        };
+        Update: {
+          decided_at?: string;
+          decision?: string;
+          id?: never;
+          reason?: string | null;
+          resource_id?: string;
+          reviewer_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'resource_reviews_resource_id_fkey';
+            columns: ['resource_id'];
+            isOneToOne: false;
+            referencedRelation: 'resources';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'resource_reviews_reviewer_id_fkey';
+            columns: ['reviewer_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       resource_uploads: {
         Row: {
           chapter_id: string | null;
@@ -3913,6 +4033,7 @@ export type Database = {
           status: string;
           storage_bucket: string;
           storage_path: string;
+          submitted_at: string | null;
           title_bg: string;
           title_en: string;
           translation_status_bg: string;
@@ -3942,6 +4063,7 @@ export type Database = {
           status?: string;
           storage_bucket?: string;
           storage_path: string;
+          submitted_at?: string | null;
           title_bg?: string;
           title_en?: string;
           translation_status_bg?: string;
@@ -3970,6 +4092,7 @@ export type Database = {
           status?: string;
           storage_bucket?: string;
           storage_path?: string;
+          submitted_at?: string | null;
           title_bg?: string;
           title_en?: string;
           translation_status_bg?: string;
@@ -4532,6 +4655,232 @@ export type Database = {
           },
         ];
       };
+      usage_daily: {
+        Row: {
+          chapter_id: string | null;
+          city: string | null;
+          country_code: string | null;
+          day: string;
+          device_class: string | null;
+          events: number;
+          feature_key: string;
+          id: number;
+          is_minor: boolean;
+          kind: string;
+          sessions: number;
+          users: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          day: string;
+          device_class?: string | null;
+          events: number;
+          feature_key: string;
+          id?: never;
+          is_minor: boolean;
+          kind: string;
+          sessions: number;
+          users: number;
+        };
+        Update: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          day?: string;
+          device_class?: string | null;
+          events?: number;
+          feature_key?: string;
+          id?: never;
+          is_minor?: boolean;
+          kind?: string;
+          sessions?: number;
+          users?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'usage_daily_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_daily_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      usage_events: {
+        Row: {
+          chapter_id: string | null;
+          feature_key: string;
+          id: number;
+          is_minor: boolean;
+          kind: string;
+          occurred_at: string;
+          session_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          feature_key: string;
+          id?: never;
+          is_minor: boolean;
+          kind: string;
+          occurred_at?: string;
+          session_id: string;
+          user_id: string;
+        };
+        Update: {
+          chapter_id?: string | null;
+          feature_key?: string;
+          id?: never;
+          is_minor?: boolean;
+          kind?: string;
+          occurred_at?: string;
+          session_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'usage_events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_events_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'usage_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_events_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      usage_geo_attribution: {
+        Row: {
+          id: number;
+          loaded_at: string;
+          source: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: number;
+          loaded_at?: string;
+          source: string;
+          version: string;
+        };
+        Update: {
+          id?: number;
+          loaded_at?: string;
+          source?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
+      usage_sessions: {
+        Row: {
+          chapter_id: string | null;
+          city: string | null;
+          country_code: string | null;
+          device_class: string | null;
+          id: string;
+          ip: unknown;
+          ip_truncated: boolean;
+          is_minor: boolean;
+          last_seen_at: string;
+          lat: number | null;
+          lon: number | null;
+          member_type: string | null;
+          region: string | null;
+          started_at: string;
+          ua_family: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          device_class?: string | null;
+          id?: string;
+          ip?: unknown;
+          ip_truncated?: boolean;
+          is_minor: boolean;
+          last_seen_at: string;
+          lat?: number | null;
+          lon?: number | null;
+          member_type?: string | null;
+          region?: string | null;
+          started_at?: string;
+          ua_family?: string | null;
+          user_id: string;
+        };
+        Update: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          device_class?: string | null;
+          id?: string;
+          ip?: unknown;
+          ip_truncated?: boolean;
+          is_minor?: boolean;
+          last_seen_at?: string;
+          lat?: number | null;
+          lon?: number | null;
+          member_type?: string | null;
+          region?: string | null;
+          started_at?: string;
+          ua_family?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'usage_sessions_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_sessions_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       user_blocks: {
         Row: {
           blocked_id: string;
@@ -4911,7 +5260,9 @@ export type Database = {
         Args: { p_body: string; p_event_id: string; p_request_id?: string };
         Returns: Json;
       };
+      approve_parent_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       approve_post_public: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      approve_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       archive_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       archive_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       assign_role: {
@@ -4930,6 +5281,10 @@ export type Database = {
       audit_for_entity: { Args: { p_entity_id: string; p_entity_type: string }; Returns: Json };
       audit_for_member: { Args: { p_user_id: string }; Returns: Json };
       audit_list: { Args: { p_query?: Json }; Returns: Json };
+      begin_resource_submission: {
+        Args: { p_file_name: string; p_file_size: number; p_file_type: string };
+        Returns: Json;
+      };
       begin_resource_upload: {
         Args: {
           p_chapter_id: string;
@@ -5105,6 +5460,7 @@ export type Database = {
       enrichment_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       enrichment_skip: { Args: Record<PropertyKey, never>; Returns: Json };
       enrichment_submit: { Args: { p: Json }; Returns: Json };
+      europe_coordinator_email: { Args: Record<PropertyKey, never>; Returns: string };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
       faq_delete: { Args: { p_id: string; p_request_id?: string }; Returns: undefined };
@@ -5176,6 +5532,11 @@ export type Database = {
         };
         Returns: Json;
       };
+      list_my_parent_posts: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_my_submissions: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_parent_posts: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
+      list_pending_parent_posts: { Args: Record<PropertyKey, never>; Returns: Json };
+      list_pending_resources: { Args: { p_chapter_id?: string }; Returns: Json };
       list_posts: { Args: { p_query?: Json }; Returns: Json };
       list_registry_exceptions: { Args: { p_kind?: string; p_status?: string }; Returns: Json };
       list_registry_imports: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -5326,6 +5687,7 @@ export type Database = {
         Args: { p_event_id: string; p_records: Json; p_request_id?: string };
         Returns: Json;
       };
+      record_usage_events: { Args: { p_events: Json; p_session_id: string }; Returns: number };
       registry_import_apply: {
         Args: { p_import_id: string; p_plan_hash: string; p_request_id?: string };
         Returns: Json;
@@ -5344,6 +5706,14 @@ export type Database = {
         Returns: Json;
       };
       registry_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      reject_parent_post: {
+        Args: { p_id: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
+      reject_resource: {
+        Args: { p_id: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
       reopen_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
       reply_ticket: {
         Args: { p_body: string; p_request_id?: string; p_ticket_id: string };
@@ -5451,8 +5821,14 @@ export type Database = {
         Returns: Json;
       };
       service_gate_probe: { Args: { p_user_id: string }; Returns: Json };
+      service_image_scrub_mark: { Args: { p_bucket: string; p_name: string }; Returns: undefined };
+      service_images_unscrubbed: {
+        Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
+        Returns: Json;
+      };
       service_invitation_email: { Args: { p_token: string }; Returns: string };
       service_invitation_get: { Args: { p_id: string; p_token: string }; Returns: Json };
+      service_library_expired_objects: { Args: { p_limit?: number }; Returns: Json };
       service_member_exists: { Args: { p_user_id: string }; Returns: boolean };
       service_member_language: { Args: { p_user_id: string }; Returns: string };
       service_orphan_auth_user_ids: {
@@ -5470,9 +5846,31 @@ export type Database = {
         Returns: Json;
       };
       service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
+      service_usage_geo_attribution_set: {
+        Args: { p_source: string; p_version: string };
+        Returns: Json;
+      };
+      service_usage_record_session: {
+        Args: {
+          p_city?: string;
+          p_country?: string;
+          p_device?: string;
+          p_ip: unknown;
+          p_lat?: number;
+          p_lon?: number;
+          p_region?: string;
+          p_ua_family?: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       service_wave_claim_batch: {
         Args: { p_actor: string; p_filter?: Json; p_request_id?: string; p_wave: number };
         Returns: Json;
+      };
+      set_europe_coordinator_email: {
+        Args: { p_email: string; p_request_id?: string };
+        Returns: string;
       };
       set_event_capacity: {
         Args: { p_capacity: number; p_event_id: string; p_request_id?: string };
@@ -5524,7 +5922,12 @@ export type Database = {
         Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
         Returns: string[];
       };
+      submit_parent_post: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       submit_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      submit_resource: {
+        Args: { p_consent: boolean; p_input: Json; p_request_id?: string; p_upload_id: string };
+        Returns: Json;
+      };
       tours_mark_seen: { Args: { p_keys: string[] }; Returns: string[] };
       tours_reset_mine: { Args: Record<PropertyKey, never>; Returns: undefined };
       tours_seen_mine: { Args: Record<PropertyKey, never>; Returns: string[] };
@@ -5572,6 +5975,22 @@ export type Database = {
         };
         Returns: Json;
       };
+      usage_breakdown: {
+        Args: {
+          p_dimension: string;
+          p_feature?: string;
+          p_from: string;
+          p_include_minors?: boolean;
+          p_to: string;
+        };
+        Returns: Json;
+      };
+      usage_overview: {
+        Args: { p_from: string; p_include_minors?: boolean; p_to: string };
+        Returns: Json;
+      };
+      usage_recent_sessions: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
+      usage_user_detail: { Args: { p_from: string; p_to: string; p_user: string }; Returns: Json };
       verification_decide: {
         Args: { p_decision: string; p_reason: string; p_request_id?: string; p_user_id: string };
         Returns: Json;
@@ -5581,7 +6000,9 @@ export type Database = {
       wave_close: { Args: { p_request_id?: string; p_wave: number }; Returns: Json };
       wave_preview: { Args: { p_filter?: Json; p_wave: number }; Returns: Json };
       waves_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      withdraw_parent_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       withdraw_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      withdraw_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

@@ -7,10 +7,10 @@
 
 -- The allowlist of feature codes an event may carry: the route ids of the app and named actions.
 create table app.usage_features (
-  key text primary key check (key ~ '^[a-zA-Z][a-zA-Z0-9]{1,39}$')
+  route_id text primary key check (route_id ~ '^[a-zA-Z][a-zA-Z0-9]{1,39}$')
 );
 comment on table app.usage_features is 'Reference data: the feature codes a usage event may carry (route ids and named actions). A code outside the list is dropped, never stored.';
-insert into app.usage_features (key) values
+insert into app.usage_features (route_id) values
   ('home'), ('news'), ('newsDetail'), ('events'), ('eventCreate'), ('eventAdd'), ('eventsFill'), ('eventDetail'),
   ('eventEdit'), ('eventAttendance'), ('calendar'), ('chapter'), ('chapterQuestionnaire'), ('legalIndex'),
   ('legalDocument'), ('resources'), ('resourceDownload'), ('resourceSubmit'), ('notifications'), ('profile'),
@@ -18,7 +18,10 @@ insert into app.usage_features (key) values
   ('search'), ('officerWorkspace'), ('content'), ('contentCreate'), ('contentEdit'), ('members'), ('verification'),
   ('invitations'), ('admin'), ('adminMembers'), ('adminChapters'), ('adminContent'), ('adminEvents'), ('adminRoles'),
   ('adminPermissions'), ('adminMappings'), ('adminTranslations'), ('adminAudit'), ('adminSync'), ('adminPeople'),
-  ('adminWaves'), ('adminChapterQuestionnaire'), ('adminUsage'), ('dues'), ('duesOld'), ('treasury'), ('duesReceipt')
+  ('adminWaves'), ('adminChapterQuestionnaire'), ('adminUsage'), ('dues'), ('duesOld'), ('treasury'), ('duesReceipt'),
+  -- M2h's route ids (band 97 also inserts some of them when this table exists; listed here as well because a
+  -- database that got band 97 before band 96 skipped that insert).
+  ('messages'), ('adminReports'), ('apply'), ('applications'), ('applicationDetail')
 on conflict do nothing;
 alter table app.usage_features enable row level security;
 alter table app.usage_features force row level security;
@@ -58,7 +61,7 @@ create table public.usage_events (
   is_minor    boolean not null,
   occurred_at timestamptz not null default internal.now(),
   kind        text not null check (kind in ('page', 'feature')),
-  feature_key text not null references app.usage_features (key)
+  feature_key text not null references app.usage_features (route_id)
 );
 comment on table public.usage_events is 'PII+MINORS: feature use per session (route id codes only). Kept 12 months; read only through the usage RPCs.';
 create index usage_events_session_idx on public.usage_events (session_id);
