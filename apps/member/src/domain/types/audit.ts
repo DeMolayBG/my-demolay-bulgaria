@@ -140,6 +140,12 @@ export const AUDIT_ACTIONS = [
   'application.withdrawn',
   'application.restricted_viewed',
   'calendar.imported',
+  'post.engagement_set',
+  'post.acks_exported',
+  'post.ack_reminders_sent',
+  'poll.created',
+  'poll.closed',
+  'event.guests_changed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

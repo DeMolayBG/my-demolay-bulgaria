@@ -36,6 +36,7 @@ const NAMESPACES = [
   'faqDb',
   'applyDb',
   'calendarDb',
+  'engagementDb',
   'messages',
   'events',
   'signup',

@@ -2498,13 +2498,13 @@ select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), 'a21d52d4184e21dfa154a4c3fe61616289e91e0fd1fa10067a8670283496796d', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select value from app.authz_meta where key = 'grants_sha256'), 'dd55b3074bfdeb8f0158f629f58f13ade2b7ec18e8cbea0eb08b1747a5b17d71', 'authz_meta.grants_sha256 equals the committed hash');
 select is((select count(*)::int from app.permissions), 62, 'app.permissions holds 62 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
 select is((select count(*)::int from app.role_grants), 310, 'app.role_grants holds 310 rows');
 select is((select count(*)::int from app.member_type_grants), 64, 'app.member_type_grants holds 64 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
-select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1,"DUES_PAGE_MAX":50,"MESSAGE_RETENTION_MONTHS":48,"MESSAGE_MAX_CHARS":2000,"COMMENT_MAX_CHARS":1000,"APPLICATION_RETENTION_MONTHS":12,"CHAT_NEW_DIRECT_PER_DAY":20}'::jsonb, 'app.limits equals DB_LIMITS');
+select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1,"DUES_PAGE_MAX":50,"MESSAGE_RETENTION_MONTHS":48,"MESSAGE_MAX_CHARS":2000,"COMMENT_MAX_CHARS":1000,"APPLICATION_RETENTION_MONTHS":12,"CHAT_NEW_DIRECT_PER_DAY":20,"IMPORTANT_PER_AUDIENCE_PER_WEEK":2}'::jsonb, 'app.limits equals DB_LIMITS');
 -- Shape parity: exact key sets of the foundation RPC outputs (supabase/generated/shapes.json).
 select set_config('request.jwt.claim.sub', tests.uid('u-officer')::text, true);
 select is(tests.keys(internal.person_ref(tests.uid('u-s03'))), array['avatarUrl', 'displayName', 'id']::text[], 'person_ref keys equal PERSON_REF_FIELDS');

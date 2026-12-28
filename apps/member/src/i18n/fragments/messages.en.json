@@ -218,6 +218,14 @@
       "postPublicApproved": {
         "title": "On the public site: {{title}}",
         "body": "{{approver}} approved your post for the public news page."
+      },
+      "postImportant": {
+        "title": "Important: {{title}}",
+        "body": "{{summary}}"
+      },
+      "ackReminder": {
+        "title": "Please confirm you have read: {{title}}",
+        "body": "Open the post and tap “I have read this”."
       }
     },
     "audit": {
@@ -295,7 +303,13 @@
       "faqUpdated": "Edited a help center question",
       "faqDeleted": "Deleted a help center question",
       "faqReordered": "Reordered the help center questions",
-      "settingChanged": "Changed an application setting"
+      "settingChanged": "Changed an application setting",
+      "postEngagementSet": "Changed the important flag or read confirmation of “{{title}}”",
+      "postAcksExported": "Exported the read confirmations of “{{title}}”",
+      "postAckRemindersSent": "Sent the read-confirmation reminder for “{{title}}”",
+      "pollCreated": "Added the poll “{{question}}”",
+      "pollClosed": "Closed the poll “{{question}}” early",
+      "eventGuestsChanged": "Changed the guests per member of “{{title}}” to {{guests}}"
     }
   }
 }

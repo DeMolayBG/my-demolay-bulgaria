@@ -107,7 +107,8 @@
       "faq": "All: Help center",
       "setting": "All: Settings",
       "application": "All: Applications",
-      "calendar": "All: Calendar import"
+      "calendar": "All: Calendar import",
+      "poll": "All: Polls"
     },
     "metadata": {
       "role": "Role",
