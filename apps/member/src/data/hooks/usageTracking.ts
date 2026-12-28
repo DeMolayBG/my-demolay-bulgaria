@@ -8,7 +8,8 @@ import { env } from '@/lib/env';
  * The browser side of the usage analytics (M2g.7). After sign-in it asks `usage-session` for a session id
  * (the server reads the address, the browser never sends one) and keeps it in memory for the life of the
  * page; each navigation adds one page event with the route **id** (never the path or the query). Events are
- * posted in batches of at most 20: when 20 are waiting, every 30 seconds, and when the page is hidden.
+ * posted in batches of at most 20: when 20 are waiting, every 30 seconds, and when the page is hidden. Events
+ * still waiting when the signed-in user changes are dropped (at most 30 seconds of page views).
  *
  * Nothing is stored on the device (no cookie, localStorage, sessionStorage or IndexedDB value), no device
  * identifier is read and no other address is contacted. A failure is dropped silently: usage is never worth
@@ -61,8 +62,8 @@ export function createUsageTracker(deps: UsageTrackerDeps): UsageTracker {
   return {
     setUser(userId) {
       if (userId === user) return;
-      // What the previous person did is sent with their own session before it ends.
-      void flush();
+      // The previous person's unsent events are dropped: by now their sign-in is gone, and a call with the
+      // next person's (or no) token would be refused or counted for the wrong person.
       user = userId;
       last = null;
       queue = [];

@@ -68,7 +68,7 @@ describe('the usage tracker (M2g.7)', () => {
     expect(sent.map((call) => call.events.length)).toEqual([USAGE_BATCH, 3]);
   });
 
-  it("sends the previous person's events with their session, then starts a new one", async () => {
+  it("drops the previous person's unsent events (their sign-in is gone), then starts a new session", async () => {
     const { tracker, sent, intervals, started } = setup();
     tracker.setUser('user-1');
     tracker.page('news');
@@ -77,15 +77,12 @@ describe('the usage tracker (M2g.7)', () => {
     await tracker.flush();
     await Promise.resolve();
     expect(started()).toBe(2);
-    expect(sent).toEqual([
-      { sessionId: 'session-1', events: [{ kind: 'page', key: 'news' }] },
-      { sessionId: 'session-2', events: [{ kind: 'page', key: 'profile' }] },
-    ]);
+    expect(sent).toEqual([{ sessionId: 'session-2', events: [{ kind: 'page', key: 'profile' }] }]);
     expect(intervals[0]?.cleared).toBe(true);
     tracker.setUser(null);
     tracker.page('home');
     await tracker.flush();
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(1);
   });
 
   it('drops events when the session could not start, and never throws', async () => {
