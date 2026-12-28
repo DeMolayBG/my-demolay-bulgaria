@@ -83,7 +83,7 @@ test('the administrator gets the admin tour at first sign-in and can replay it f
   expect(problems).toEqual([]);
 });
 
-test('a member gets the short member tour; Escape marks nothing, Open does', async ({ page }) => {
+test('a member gets the short member tour; Escape marks nothing, Open moves on', async ({ page }) => {
   const problems = collectConsoleProblems(page);
   await signIn(page, 'member.demo', 'Demo!Member2026');
 
@@ -108,9 +108,12 @@ test('a member gets the short member tour; Escape marks nothing, Open does', asy
   await page.reload();
   await expect(dialog).toBeVisible();
 
-  // Open follows the card's link and marks the tour seen.
+  // Open shows the card's screen and goes on to the next card; Skip then marks the tour seen.
   await dialog.getByRole('button', { name: 'Open' }).click();
   await expect(page).toHaveURL(/\/news$/);
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('tour-progress')).toHaveText(/^2 \/ \d+$/);
+  await dialog.getByRole('button', { name: 'Skip' }).click();
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();

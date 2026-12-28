@@ -51,6 +51,17 @@ describe('TourProvider', () => {
     );
   });
 
+  it('Open shows the card screen and goes on to the next card, marking nothing yet', async () => {
+    const user = userEvent.setup();
+    renderTour('active_member');
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    expect(await screen.findByText('at /news')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('tour-progress')).toHaveTextContent(/^2 \/ \d+$/);
+    expect(seenKeys(DEMO_USER_IDS.active_member)).toEqual([]);
+  });
+
   it('Escape closes the tour and marks nothing', async () => {
     const user = userEvent.setup();
     renderTour('active_member');
