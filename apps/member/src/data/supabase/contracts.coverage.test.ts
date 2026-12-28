@@ -31,6 +31,9 @@ const NOT_USED: Record<string, string> = {
   signup_finalize: 'service-only; the signup function calls it (M4b)',
   mfa_reset:
     'no screen yet: a system administrator resets a lost second step with the runbook call (audited RPC)',
+  begin_resource_submission: 'no adapter yet: the library uploads add it (M2g.5)',
+  list_my_submissions: 'no adapter yet: the library uploads add it (M2g.5)',
+  list_pending_resources: 'no adapter yet: the library uploads add it (M2g.5)',
   check_assign_role:
     'the role dialog shows the rule through the policy (checkAssignRole, display only); assign_role re-checks on the server',
 };

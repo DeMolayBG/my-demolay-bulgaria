@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "begin_resource_submission",
+      "persona": "u-member",
+      "sql": "select public.begin_resource_submission('minutes.pdf', 'pdf', 1000)",
+      "contract": "library",
+      "schema": "libraryUploadSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_my_submissions",
+      "persona": "u-member",
+      "sql": "select public.list_my_submissions()",
+      "contract": "library",
+      "schema": "myLibrarySubmissionsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_pending_resources",
+      "persona": "u-admin",
+      "sql": "select public.list_pending_resources()",
+      "contract": "library",
+      "schema": "pendingLibrarySchema"
+    }
+  ]
+}
