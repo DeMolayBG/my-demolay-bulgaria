@@ -150,11 +150,16 @@ test('a Secretary adds, edits, archives and restores a document; a member finds 
   expect(problems).toEqual([]);
 });
 
-test('a parent sees the rituals and no manage controls', async ({ page }) => {
+test('a parent sees the library without rituals and no manage controls', async ({ page }) => {
   const problems = collectConsoleProblems(page);
   await signIn(page, 'parent.demo', 'Demo!Parent2026');
   await page.goto('/resources');
-  await expect(page.getByRole('heading', { level: 2, name: 'Rituals' })).toBeVisible();
+  // Owner decision 2026-12-28: parents read every library item except ritual material.
+  await expect(page.getByRole('heading', { level: 3 }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Rituals' })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Initiatory Degree — ritual (placeholder)' }),
+  ).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'New resource' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Edit / })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Archive / })).toHaveCount(0);

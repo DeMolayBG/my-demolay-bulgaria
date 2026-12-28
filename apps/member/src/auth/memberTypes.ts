@@ -10,6 +10,12 @@ export { MEMBER_TYPES, type MemberType };
 
 const READ: Permission[] = ['feed.read', 'event.read', 'resource.read', 'ritual.read'];
 
+/**
+ * Parents read everything members read except ritual material (owner, 2026-12-28, docs/DECISIONS.md):
+ * books, general information and all-members items, never the Rituals category.
+ */
+const PARENT_READ: Permission[] = READ.filter((permission) => permission !== 'ritual.read');
+
 const PERSONAL: PermissionGrant[] = [
   { permission: 'member.profile.read', scope: 'self' },
   { permission: 'member.profile.update', scope: 'self' },
@@ -30,11 +36,12 @@ const MEMBER_BASE: PermissionGrant[] = [
 ];
 
 /**
- * Parents: feed, calendar, documents, rituals and library; payments for their linked children.
- * Never the directory. Posting only through submit-for-approval (M2i.6, `FEED_POST_GRANTS`).
+ * Parents: feed, calendar, documents and library, never rituals (owner, 2026-12-28); payments for
+ * their linked children. Never the directory. Posting only through submit-for-approval (M2i.6,
+ * `FEED_POST_GRANTS`).
  */
 const PARENT_BASE: PermissionGrant[] = [
-  ...READ.map((permission): PermissionGrant => ({ permission, scope: 'chapter' })),
+  ...PARENT_READ.map((permission): PermissionGrant => ({ permission, scope: 'chapter' })),
   { permission: 'payment.pay', scope: 'self', linked: true },
   ...PERSONAL,
 ];

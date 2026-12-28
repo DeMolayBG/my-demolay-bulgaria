@@ -205,6 +205,39 @@ describe('resource repository', () => {
     expect((await resources.update(ritual.id, edit, file)).category).toBe('rituals');
   });
 
+  it('a parent never reaches a ritual: not listed, searched, read or downloaded (owner, 2026-12-28)', async () => {
+    signInAs('parent');
+    const before = db.require('resources', 'res-ritual-initiatory').downloadCount;
+    const ids = (await resources.list()).map((r) => r.id);
+    expect(ids).not.toContain('res-ritual-initiatory');
+    expect(ids).toContain(R.chapterSpecific);
+    expect(await resources.list({ category: 'rituals' })).toEqual([]);
+    expect((await resources.list({ search: 'Initiatory' })).map((r) => r.id)).toEqual([]);
+    await expect(resources.get('res-ritual-initiatory')).rejects.toBeInstanceOf(NotFoundError);
+    await expect(resources.download('res-ritual-initiatory')).rejects.toBeInstanceOf(NotFoundError);
+    await expect(resources.readFile('res-ritual-initiatory')).rejects.toBeInstanceOf(NotFoundError);
+    expect(db.require('resources', 'res-ritual-initiatory').downloadCount).toBe(before);
+    expect(auditEntries('resource.downloaded', 'res-ritual-initiatory')).toHaveLength(0);
+    // Every other library item stays readable.
+    expect((await resources.get(R.chapterSpecific)).id).toBe(R.chapterSpecific);
+    expect((await resources.download(R.chapterSpecific)).watermarkedFor).toBeNull();
+  });
+
+  it('a member under 18 still lists and downloads rituals', async () => {
+    signInAs('active_member');
+    expect((await resources.list({ category: 'rituals' })).map((r) => r.id)).toContain(
+      'res-ritual-initiatory',
+    );
+    expect((await resources.download('res-ritual-initiatory')).watermarkedFor).not.toBeNull();
+  });
+
+  it('a new ritual notifies members and never a parent', async () => {
+    signInAs('sysadmin');
+    const view = await resources.create(input({ category: 'rituals', chapterId: null }));
+    expect(notificationsOf('u-member').some((n) => n.link?.entityId === view.id)).toBe(true);
+    expect(notificationsOf('u-parent').some((n) => n.link?.entityId === view.id)).toBe(false);
+  });
+
   it('a leadership resource is not found (not forbidden) for a member', async () => {
     signInAs('active_member');
     await expect(resources.get(R.leadershipOnly)).rejects.toBeInstanceOf(NotFoundError);

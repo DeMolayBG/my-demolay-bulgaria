@@ -1,7 +1,7 @@
 -- Resources: request_resource_download (the only download authorization point): atomic counter, ritual log
 -- and watermark, masking, archived rows, locked accounts, response shape, and who may read the log.
 begin;
-select plan(37);
+select plan(39);
 
 select tests.set_now('2026-06-01 12:30:00+00');
 
@@ -57,12 +57,15 @@ select ok(not exists (select 1 from jsonb_each_text((select j from d1)) e where 
 -- rituals: watermark and a log row per reader
 select is(pg_temp.dl('u-s03', 'res-ritual-initiatory') ->> 'watermark', 'true', 'a ritual download is watermarked (u-s03)');
 select is(pg_temp.dl('u-advisor', 'res-ritual-initiatory') ->> 'watermark', 'true', 'a ritual download is watermarked (u-advisor)');
-select is(pg_temp.dl('u-par1', 'res-ritual-initiatory') ->> 'watermark', 'true', 'a ritual download is watermarked (a parent)');
+select is(pg_temp.dl('u-member', 'res-ritual-initiatory') ->> 'watermark', 'true', 'a ritual download is watermarked (u-member, a minor)');
 select is((select count(*)::int from public.resource_download_log where resource_id = tests.uid('res-ritual-initiatory')), 3, 'three ritual downloads, three log rows');
-select is((select count(*)::int from public.resource_download_log where resource_id = tests.uid('res-ritual-initiatory') and user_id = tests.uid('u-par1') and chapter_id is null and watermarked), 1, 'the log row names the reader and a national ritual has no chapter');
+select is((select count(*)::int from public.resource_download_log where resource_id = tests.uid('res-ritual-initiatory') and user_id = tests.uid('u-member') and chapter_id is null and watermarked), 1, 'the log row names the reader and a national ritual has no chapter');
 select is(pg_temp.dl('u-s03', 'res-ch1-ritual-study') ->> 'watermark', 'true', 'a chapter ritual is watermarked');
 select is((select chapter_id from public.resource_download_log where resource_id = tests.uid('res-ch1-ritual-study')), 'c0a00000-0000-4000-8000-000000000001'::uuid, 'the log row of a chapter ritual carries the chapter');
 select is(pg_temp.cnt('res-ritual-initiatory'), 15::bigint, 'ritual downloads are counted too (12 + 3)');
+-- parents never download ritual material (owner, 2026-12-28): the same PT404 as a hidden row, no count, no log
+select is(pg_temp.err('u-par1', format('select public.request_resource_download(%L)', tests.uid('res-ritual-initiatory'))), 'PT404|dbCore.errors.notFound|', 'a parent gets PT404 for a ritual download');
+select ok(pg_temp.cnt('res-ritual-initiatory') = 15 and (select count(*)::int from public.resource_download_log where user_id = tests.uid('u-par1')) = 0, 'a refused parent leaves the counter and the ritual log alone');
 
 -- masking, archived rows, locked accounts
 select is(pg_temp.err('u-p01', format('select public.request_resource_download(%L)', tests.uid('res-ch1-welcome-pack'))), 'PT404|dbCore.errors.notFound|', 'a ch-2 member gets PT404 for a ch-1 row');

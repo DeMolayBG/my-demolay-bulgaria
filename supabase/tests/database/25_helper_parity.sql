@@ -1282,7 +1282,7 @@ insert into helper_expect values
   ('u-parent', 'resource.archive', array[]::uuid[], false, false, false),
   ('u-parent', 'resource.submit', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-parent', 'resource.approve', array[]::uuid[], false, false, false),
-  ('u-parent', 'ritual.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-parent', 'ritual.read', array[]::uuid[], false, false, false),
   ('u-parent', 'chapter.read', array[]::uuid[], false, false, false),
   ('u-parent', 'chapter.update', array[]::uuid[], false, false, false),
   ('u-parent', 'chapter.directory.read', array[]::uuid[], false, false, false),
@@ -1360,7 +1360,7 @@ insert into helper_expect values
   ('u-par1', 'resource.archive', array[]::uuid[], false, false, false),
   ('u-par1', 'resource.submit', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-par1', 'resource.approve', array[]::uuid[], false, false, false),
-  ('u-par1', 'ritual.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-par1', 'ritual.read', array[]::uuid[], false, false, false),
   ('u-par1', 'chapter.read', array[]::uuid[], false, false, false),
   ('u-par1', 'chapter.update', array[]::uuid[], false, false, false),
   ('u-par1', 'chapter.directory.read', array[]::uuid[], false, false, false),
@@ -1985,7 +1985,7 @@ insert into helper_expect values
   ('x-parent-unlinked', 'resource.archive', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'resource.submit', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-parent-unlinked', 'resource.approve', array[]::uuid[], false, false, false),
-  ('x-parent-unlinked', 'ritual.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('x-parent-unlinked', 'ritual.read', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'chapter.read', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'chapter.update', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'chapter.directory.read', array[]::uuid[], false, false, false),
@@ -3027,11 +3027,11 @@ select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), '7d0d086ad16f1a3e6ec0c10e961a6fae1f8f04131f1ece7dba9e6f5bd4c7c258', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select value from app.authz_meta where key = 'grants_sha256'), '1d99c648a7311618b7eeb7293bf10ac8ecc6915ed30bc307ff0f39c4a8b61de3', 'authz_meta.grants_sha256 equals the committed hash');
 select is((select count(*)::int from app.permissions), 78, 'app.permissions holds 78 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
 select is((select count(*)::int from app.role_grants), 373, 'app.role_grants holds 373 rows');
-select is((select count(*)::int from app.member_type_grants), 83, 'app.member_type_grants holds 83 rows');
+select is((select count(*)::int from app.member_type_grants), 82, 'app.member_type_grants holds 82 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
 select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1,"DUES_PAGE_MAX":50,"LIBRARY_DOC_MAX_MIB":25,"LIBRARY_IMAGE_MAX_MIB":10,"LIBRARY_VIDEO_MAX_MIB":50,"MESSAGE_RETENTION_MONTHS":48,"MESSAGE_MAX_CHARS":2000,"COMMENT_MAX_CHARS":1000,"APPLICATION_RETENTION_MONTHS":12,"CHAT_NEW_DIRECT_PER_DAY":20,"IMPORTANT_PER_AUDIENCE_PER_WEEK":5}'::jsonb, 'app.limits equals DB_LIMITS');
 -- Shape parity: exact key sets of the foundation RPC outputs (supabase/generated/shapes.json).
