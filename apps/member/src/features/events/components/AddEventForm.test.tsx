@@ -40,7 +40,7 @@ describe('AddEventForm', () => {
     expect(screen.getByText(/^Chapter:/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /the Master Councillor, the Chairman and the Secretary of your chapter are told/,
+        /the Master Councillor, the Chairman and the Scribe of your chapter are told/,
       ),
     ).toBeInTheDocument();
     expect(
@@ -89,7 +89,7 @@ describe('AddEventForm', () => {
     expect(await screen.findByText('DETAIL PAGE')).toBeInTheDocument();
     expect(
       await screen.findByText(
-        /The Master Councillor, the Chairman and the Secretary have been told/,
+        /The Master Councillor, the Chairman and the Scribe have been told/,
       ),
     ).toBeInTheDocument();
     const added = db

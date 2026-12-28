@@ -84,7 +84,7 @@ describe('audit.list', () => {
     const fake = createFakeSupabase({ rpc: { audit_list: { ...page, items } } });
     const result = await createSupabaseAuditRepository(fake.deps).list();
     expect(result.items[0]?.summary).toMatchObject({
-      params: { role: { en: 'Chapter Secretary' }, scope: { en: 'Chapter' } },
+      params: { role: { en: 'Chapter Scribe' }, scope: { en: 'Chapter' } },
     });
   });
 
