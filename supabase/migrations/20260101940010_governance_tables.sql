@@ -25,6 +25,7 @@ comment on table app.offices is 'Reference: the chapter offices of DI 317.1, the
 alter table app.offices enable row level security;
 alter table app.offices force row level security;
 revoke all on app.offices from public, anon, authenticated, service_role;
+create index offices_grants_role_idx on app.offices (grants_role);
 
 -- offices:begin
 insert into app.offices (code, station_no, level, grants_role, recorded_by, elected, age_rule, sort_order) values
@@ -133,6 +134,7 @@ create table public.minutes_stations (
 );
 create index minutes_stations_person_idx on public.minutes_stations (person_id);
 create index minutes_stations_user_idx on public.minutes_stations (user_id);
+create index minutes_stations_office_idx on public.minutes_stations (office_code);
 comment on table public.minutes_stations is 'PII+MINORS: who sat at each station of a meeting.';
 
 -- The attendance list (Присъствен списък): advisors, members, visitors.
@@ -176,6 +178,7 @@ create table public.minutes_office_decisions (
 create index minutes_office_decisions_minutes_idx on public.minutes_office_decisions (minutes_id);
 create index minutes_office_decisions_person_idx on public.minutes_office_decisions (person_id);
 create index minutes_office_decisions_user_idx on public.minutes_office_decisions (user_id);
+create index minutes_office_decisions_office_idx on public.minutes_office_decisions (office_code);
 comment on table public.minutes_office_decisions is 'PII+MINORS: the office decisions recorded in minutes.';
 
 -- The ballot on candidates (agenda item 5): in its own table, read only with minutes.ballot.read.
@@ -238,6 +241,7 @@ create index office_terms_person_idx on public.office_terms (person_id);
 create index office_terms_user_idx on public.office_terms (user_id);
 create index office_terms_minutes_idx on public.office_terms (minutes_id);
 create index office_terms_chapter_idx on public.office_terms (chapter_id, office_code, starts_on desc);
+create index office_terms_office_idx on public.office_terms (office_code);
 comment on table public.office_terms is 'PII+MINORS: who holds which office and when. Written and read only through the governance RPCs.';
 
 -- ---------------------------------------------------------------------------------------------
@@ -285,6 +289,7 @@ create index chapter_setup_answers_person_idx on public.chapter_setup_answers (p
 create index chapter_setup_answers_user_idx on public.chapter_setup_answers (user_id);
 create index chapter_setup_answers_reviewed_by_idx on public.chapter_setup_answers (reviewed_by);
 create index chapter_setup_answers_term_idx on public.chapter_setup_answers (term_id);
+create index chapter_setup_answers_office_idx on public.chapter_setup_answers (office_code);
 comment on table public.chapter_setup_answers is 'PII+MINORS: answers to the "About your chapter" questions. Read and written only through the governance RPCs.';
 
 alter table public.office_terms

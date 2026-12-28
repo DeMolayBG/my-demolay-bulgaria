@@ -221,6 +221,152 @@ export type Database = {
           },
         ];
       };
+      chapter_minutes: {
+        Row: {
+          agenda: NonNullable<Json>;
+          approved_at: string | null;
+          approved_by: string | null;
+          balance_cents: number | null;
+          balance_differs: boolean;
+          balance_on: string | null;
+          ballot_deferred: number;
+          ballot_elected: number;
+          ballot_rejected: number;
+          chapter_id: string;
+          closed_at: string | null;
+          created_at: string;
+          currency: string;
+          drafted_by: string;
+          event_id: string | null;
+          id: string;
+          meeting_date: string;
+          number: number;
+          opened_demolay_at: string | null;
+          opened_initiatory_at: string | null;
+          opening_balance_cents: number | null;
+          place: string;
+          received_cents: number | null;
+          resource_id: string | null;
+          return_note: string | null;
+          spent_cents: number | null;
+          status: string;
+          submitted_at: string | null;
+          updated_at: string;
+          visitors_welcomed_by: string | null;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          agenda?: NonNullable<Json>;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          balance_cents?: number | null;
+          balance_differs?: boolean;
+          balance_on?: string | null;
+          ballot_deferred?: number;
+          ballot_elected?: number;
+          ballot_rejected?: number;
+          chapter_id: string;
+          closed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          drafted_by: string;
+          event_id?: string | null;
+          id?: string;
+          meeting_date: string;
+          number: number;
+          opened_demolay_at?: string | null;
+          opened_initiatory_at?: string | null;
+          opening_balance_cents?: number | null;
+          place?: string;
+          received_cents?: number | null;
+          resource_id?: string | null;
+          return_note?: string | null;
+          spent_cents?: number | null;
+          status?: string;
+          submitted_at?: string | null;
+          updated_at?: string;
+          visitors_welcomed_by?: string | null;
+          year: number;
+        };
+        Update: {
+          agenda?: NonNullable<Json>;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          balance_cents?: number | null;
+          balance_differs?: boolean;
+          balance_on?: string | null;
+          ballot_deferred?: number;
+          ballot_elected?: number;
+          ballot_rejected?: number;
+          chapter_id?: string;
+          closed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          drafted_by?: string;
+          event_id?: string | null;
+          id?: string;
+          meeting_date?: string;
+          number?: number;
+          opened_demolay_at?: string | null;
+          opened_initiatory_at?: string | null;
+          opening_balance_cents?: number | null;
+          place?: string;
+          received_cents?: number | null;
+          resource_id?: string | null;
+          return_note?: string | null;
+          spent_cents?: number | null;
+          status?: string;
+          submitted_at?: string | null;
+          updated_at?: string;
+          visitors_welcomed_by?: string | null;
+          year?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chapter_minutes_approved_by_fkey';
+            columns: ['approved_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_drafted_by_fkey';
+            columns: ['drafted_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_resource_id_fkey';
+            columns: ['resource_id'];
+            isOneToOne: false;
+            referencedRelation: 'resources';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       chapter_questionnaire_responses: {
         Row: {
           chapter_id: string;
@@ -336,6 +482,155 @@ export type Database = {
           {
             foreignKeyName: 'chapter_questionnaire_reviews_reviewed_by_fkey';
             columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      chapter_setup_answers: {
+        Row: {
+          answer: string;
+          answered_by: string;
+          chapter_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          office_code: string | null;
+          person_id: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          starts_on: string | null;
+          status: string;
+          term_id: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          answered_by: string;
+          chapter_id: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          office_code?: string | null;
+          person_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          starts_on?: string | null;
+          status: string;
+          term_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          answer?: string;
+          answered_by?: string;
+          chapter_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          office_code?: string | null;
+          person_id?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          starts_on?: string | null;
+          status?: string;
+          term_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chapter_setup_answers_answered_by_fkey';
+            columns: ['answered_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_answers_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_answers_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_answers_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_answers_reviewed_by_fkey';
+            columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_answers_term_id_fkey';
+            columns: ['term_id'];
+            isOneToOne: false;
+            referencedRelation: 'office_terms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_answers_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      chapter_setup_progress: {
+        Row: {
+          chapter_id: string;
+          completed_at: string | null;
+          deferrals: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          completed_at?: string | null;
+          deferrals?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          chapter_id?: string;
+          completed_at?: string | null;
+          deferrals?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chapter_setup_progress_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_progress_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_setup_progress_user_id_fkey';
+            columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
@@ -1968,6 +2263,205 @@ export type Database = {
           },
         ];
       };
+      minutes_attendance: {
+        Row: {
+          excuse_approved_by: string | null;
+          excuse_note: string | null;
+          grp: string;
+          id: string;
+          jurisdiction: string | null;
+          minutes_id: string;
+          person_id: string | null;
+          status: string;
+          user_id: string | null;
+          visitor_chapter: string | null;
+          visitor_name: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          excuse_approved_by?: string | null;
+          excuse_note?: string | null;
+          grp: string;
+          id?: string;
+          jurisdiction?: string | null;
+          minutes_id: string;
+          person_id?: string | null;
+          status: string;
+          user_id?: string | null;
+          visitor_chapter?: string | null;
+          visitor_name?: string | null;
+        };
+        Update: {
+          excuse_approved_by?: string | null;
+          excuse_note?: string | null;
+          grp?: string;
+          id?: string;
+          jurisdiction?: string | null;
+          minutes_id?: string;
+          person_id?: string | null;
+          status?: string;
+          user_id?: string | null;
+          visitor_chapter?: string | null;
+          visitor_name?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'minutes_attendance_excuse_approved_by_fkey';
+            columns: ['excuse_approved_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'minutes_attendance_minutes_id_fkey';
+            columns: ['minutes_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_minutes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'minutes_attendance_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'minutes_attendance_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      minutes_ballot: {
+        Row: {
+          candidate_name: string;
+          id: string;
+          minutes_id: string;
+          reading: string;
+          result: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          candidate_name: string;
+          id?: string;
+          minutes_id: string;
+          reading: string;
+          result?: string | null;
+        };
+        Update: {
+          candidate_name?: string;
+          id?: string;
+          minutes_id?: string;
+          reading?: string;
+          result?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'minutes_ballot_minutes_id_fkey';
+            columns: ['minutes_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_minutes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      minutes_office_decisions: {
+        Row: {
+          id: string;
+          kind: string;
+          minutes_id: string;
+          office_code: string;
+          person_id: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          kind: string;
+          minutes_id: string;
+          office_code: string;
+          person_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          kind?: string;
+          minutes_id?: string;
+          office_code?: string;
+          person_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'minutes_office_decisions_minutes_id_fkey';
+            columns: ['minutes_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_minutes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'minutes_office_decisions_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'minutes_office_decisions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      minutes_stations: {
+        Row: {
+          minutes_id: string;
+          office_code: string;
+          person_id: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          minutes_id: string;
+          office_code: string;
+          person_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          minutes_id?: string;
+          office_code?: string;
+          person_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'minutes_stations_minutes_id_fkey';
+            columns: ['minutes_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_minutes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'minutes_stations_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'minutes_stations_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       notification_broadcasts: {
         Row: {
           body: NonNullable<Json>;
@@ -2103,6 +2597,113 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      office_terms: {
+        Row: {
+          basis: string;
+          change_id: string;
+          chapter_id: string | null;
+          close_note: string | null;
+          close_reason: string | null;
+          closed_by: string | null;
+          closed_on: string | null;
+          created_at: string;
+          ends_on: string;
+          gap_answer_id: string | null;
+          id: string;
+          minutes_id: string | null;
+          office_code: string;
+          person_id: string | null;
+          reason: string | null;
+          recorded_by: string;
+          starts_on: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          basis: string;
+          change_id: string;
+          chapter_id?: string | null;
+          close_note?: string | null;
+          close_reason?: string | null;
+          closed_by?: string | null;
+          closed_on?: string | null;
+          created_at?: string;
+          ends_on: string;
+          gap_answer_id?: string | null;
+          id?: string;
+          minutes_id?: string | null;
+          office_code: string;
+          person_id?: string | null;
+          reason?: string | null;
+          recorded_by: string;
+          starts_on: string;
+          user_id?: string | null;
+        };
+        Update: {
+          basis?: string;
+          change_id?: string;
+          chapter_id?: string | null;
+          close_note?: string | null;
+          close_reason?: string | null;
+          closed_by?: string | null;
+          closed_on?: string | null;
+          created_at?: string;
+          ends_on?: string;
+          gap_answer_id?: string | null;
+          id?: string;
+          minutes_id?: string | null;
+          office_code?: string;
+          person_id?: string | null;
+          reason?: string | null;
+          recorded_by?: string;
+          starts_on?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'office_terms_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'office_terms_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'office_terms_gap_answer_fkey';
+            columns: ['gap_answer_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_setup_answers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'office_terms_minutes_id_fkey';
+            columns: ['minutes_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapter_minutes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'office_terms_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'office_terms_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'members';
@@ -3588,6 +4189,7 @@ export type Database = {
           import_id: string | null;
           mapping_id: string | null;
           member_chapter_id: string | null;
+          office_term_id: string | null;
           reason: string | null;
           role: string;
           scope_level: string;
@@ -3607,6 +4209,7 @@ export type Database = {
           import_id?: string | null;
           mapping_id?: string | null;
           member_chapter_id?: string | null;
+          office_term_id?: string | null;
           reason?: string | null;
           role: string;
           scope_level: string;
@@ -3625,6 +4228,7 @@ export type Database = {
           import_id?: string | null;
           mapping_id?: string | null;
           member_chapter_id?: string | null;
+          office_term_id?: string | null;
           reason?: string | null;
           role?: string;
           scope_level?: string;
@@ -3659,6 +4263,13 @@ export type Database = {
             columns: ['member_chapter_id'];
             isOneToOne: false;
             referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'role_assignments_office_term_id_fkey';
+            columns: ['office_term_id'];
+            isOneToOne: false;
+            referencedRelation: 'office_terms';
             referencedColumns: ['id'];
           },
           {
@@ -4441,6 +5052,15 @@ export type Database = {
         Args: { p_body: string; p_event_id: string; p_request_id?: string };
         Returns: Json;
       };
+      answer_chapter_setup: {
+        Args: { p_answers: Json; p_chapter: string; p_request_id?: string };
+        Returns: Json;
+      };
+      approve_excuse: {
+        Args: { p_attendance: string; p_note?: string; p_request_id?: string };
+        Returns: Json;
+      };
+      approve_minutes: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       approve_post_public: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       archive_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       archive_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
@@ -4476,6 +5096,7 @@ export type Database = {
       };
       chapter_get: { Args: { p_chapter_id: string }; Returns: Json };
       chapter_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      chapter_officers: { Args: { p_chapter: string }; Returns: Json };
       chapter_people_list: { Args: { p_chapter: string; p_query?: Json }; Returns: Json };
       chapter_questionnaire_mark_reviewed: {
         Args: { p_chapter_id: string; p_request_id?: string; p_reviewed?: boolean };
@@ -4489,6 +5110,8 @@ export type Database = {
         Args: { p_enabled: boolean; p_request_id?: string };
         Returns: Json;
       };
+      chapter_setup_defer: { Args: { p_chapter: string }; Returns: Json };
+      chapter_setup_gaps: { Args: { p_chapter: string }; Returns: Json };
       chapter_summaries: { Args: Record<PropertyKey, never>; Returns: Json };
       check_assign_role: {
         Args: { p_role: string; p_scope: Json; p_target: string };
@@ -4513,6 +5136,16 @@ export type Database = {
         Returns: Json;
       };
       consent_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      correct_office_term: {
+        Args: {
+          p_closed_on?: string;
+          p_reason?: string;
+          p_request_id?: string;
+          p_starts_on?: string;
+          p_term: string;
+        };
+        Returns: Json;
+      };
       create_chapter: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       create_event: {
         Args: { p_event_id?: string; p_input: Json; p_publish?: boolean; p_request_id?: string };
@@ -4621,6 +5254,16 @@ export type Database = {
         Args: { p_payment: string; p_reason: string; p_request_id?: string };
         Returns: Json;
       };
+      end_office: {
+        Args: {
+          p_minutes?: string;
+          p_note?: string;
+          p_reason: string;
+          p_request_id?: string;
+          p_term: string;
+        };
+        Returns: Json;
+      };
       end_role: {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -4643,6 +5286,7 @@ export type Database = {
       get_event: { Args: { p_event_id: string }; Returns: Json };
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_member: { Args: { p_user_id: string }; Returns: Json };
+      get_minutes: { Args: { p_id: string }; Returns: Json };
       get_post: { Args: { p_id: string }; Returns: Json };
       get_registry_import: { Args: { p_id: string }; Returns: Json };
       get_related_posts: { Args: { p_id: string }; Returns: Json };
@@ -4673,6 +5317,11 @@ export type Database = {
           p_search?: string;
           p_status?: string;
         };
+        Returns: Json;
+      };
+      list_minutes: { Args: { p_chapter?: string; p_status?: string }; Returns: Json };
+      list_office_terms: {
+        Args: { p_chapter: string; p_include_ended?: boolean; p_office?: string };
         Returns: Json;
       };
       list_posts: { Args: { p_query?: Json }; Returns: Json };
@@ -4736,6 +5385,8 @@ export type Database = {
       notification_preferences_update: { Args: { p_prefs: Json }; Returns: Json };
       notification_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
       obligatory_day_events: { Args: { p_year: number }; Returns: Json };
+      office_absence_flags: { Args: { p_chapter: string }; Returns: Json };
+      office_sweep: { Args: Record<PropertyKey, never>; Returns: Json };
       onboarding_insights: { Args: { p_chapter_id?: string }; Returns: Json };
       onboarding_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       onboarding_skip: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -4814,6 +5465,20 @@ export type Database = {
         Args: { p_event_id: string; p_records: Json; p_request_id?: string };
         Returns: Json;
       };
+      record_office: {
+        Args: {
+          p_basis: string;
+          p_chapter: string;
+          p_minutes?: string;
+          p_office: string;
+          p_person: string;
+          p_reason?: string;
+          p_request_id?: string;
+          p_starts_on: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       registry_import_apply: {
         Args: { p_import_id: string; p_plan_hash: string; p_request_id?: string };
         Returns: Json;
@@ -4832,6 +5497,10 @@ export type Database = {
         Returns: Json;
       };
       registry_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      reopen_minutes: {
+        Args: { p_id: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
       reopen_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
       reply_ticket: {
         Args: { p_body: string; p_request_id?: string; p_ticket_id: string };
@@ -4859,7 +5528,15 @@ export type Database = {
       resource_uploads_forget: { Args: { p_ids: string[] }; Returns: number };
       restore_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       restore_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      return_minutes: {
+        Args: { p_id: string; p_note: string; p_request_id?: string };
+        Returns: Json;
+      };
       return_post: { Args: { p_id: string; p_note: string; p_request_id?: string }; Returns: Json };
+      review_chapter_setup: {
+        Args: { p_answer: string; p_decision: string; p_request_id?: string };
+        Returns: Json;
+      };
       review_post_translation: {
         Args: { p_locale: string; p_post_id: string; p_request_id?: string };
         Returns: Json;
@@ -4869,6 +5546,10 @@ export type Database = {
         Returns: Json;
       };
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
+      save_minutes: {
+        Args: { p_chapter: string; p_data: Json; p_id: string; p_request_id?: string };
+        Returns: Json;
+      };
       service_bootstrap_first_admin: {
         Args: {
           p_first_name: string;
@@ -4983,6 +5664,7 @@ export type Database = {
         Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
         Returns: string[];
       };
+      submit_minutes: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       submit_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       tours_mark_seen: { Args: { p_keys: string[] }; Returns: string[] };
       tours_reset_mine: { Args: Record<PropertyKey, never>; Returns: undefined };

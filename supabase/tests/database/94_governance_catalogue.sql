@@ -43,8 +43,9 @@ create temp table gov_fns as
           'chapter_chairmen', 'get_minutes', 'list_minutes', 'save_minutes', 'submit_minutes', 'return_minutes', 'approve_minutes',
           'reopen_minutes', 'approve_excuse', 'answer_chapter_setup', 'review_chapter_setup'));
 select ok((select count(*) from gov_fns) >= 40, 'the governance functions are found');
-select is_empty($$ select name from gov_fns where name <> 'internal.office_target' and name <> 'internal.minutes_agenda_ok'
-  and not prosecdef $$, 'every governance function is security definer (two pure helpers aside)');
+select is_empty($$ select name from gov_fns
+  where name not in ('internal.office_target', 'internal.minutes_agenda_ok', 'internal.office_term_end', 'internal.office_term_state')
+  and not prosecdef $$, 'every governance function is security definer (four immutable helpers aside)');
 select is_empty($$ select name from gov_fns where not coalesce(array_to_string(proconfig, ',') like '%search_path=""%', false) $$,
   'every governance function pins the empty search_path');
 select is_empty($$ select name from gov_fns where has_function_privilege('anon', oid, 'execute') $$, 'anon executes none');
