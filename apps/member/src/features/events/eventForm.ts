@@ -182,7 +182,7 @@ export function toEventInput(values: EventFormValues): EventInput {
 
 /**
  * True when the change would notify going and maybe participants: start, end, deadline, location
- * name, address, online, url, scope or chapter.
+ * name, address, online, url, scope, chapter, or the kind of event (who may come).
  */
 export function materialChange(before: EventInput, after: EventInput): boolean {
   return (
@@ -196,7 +196,8 @@ export function materialChange(before: EventInput, after: EventInput): boolean {
     before.location.online !== after.location.online ||
     (before.location.url ?? null) !== (after.location.url ?? null) ||
     before.scope !== after.scope ||
-    before.chapterId !== after.chapterId
+    before.chapterId !== after.chapterId ||
+    before.kind !== after.kind
   );
 }
 

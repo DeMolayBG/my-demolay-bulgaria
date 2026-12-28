@@ -62,12 +62,12 @@ select is((select revision from public.events where id = (select reh::uuid from 
 
 -- ---- visibility: closed works follow the ritual rule because the two permissions are granted alike ------
 select is((select count(*)::int from (
-            select role, scope_level, national_only from app.role_grants where permission = 'event.read'
-            except select role, scope_level, national_only from app.role_grants where permission = 'ritual.read') x), 0,
+            select role, scope_level, national_only, linked from app.role_grants where permission = 'event.read'
+            except select role, scope_level, national_only, linked from app.role_grants where permission = 'ritual.read') x), 0,
   'every role that reads events reads rituals at the same scope (closed works need no extra visibility rule)');
 select is((select count(*)::int from (
-            select member_type, scope_level from app.member_type_grants where permission = 'event.read'
-            except select member_type, scope_level from app.member_type_grants where permission = 'ritual.read') x), 0,
+            select member_type, scope_level, linked from app.member_type_grants where permission = 'event.read'
+            except select member_type, scope_level, linked from app.member_type_grants where permission = 'ritual.read') x), 0,
   'every member type that reads events reads rituals at the same scope');
 
 select * from finish();

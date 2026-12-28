@@ -160,6 +160,7 @@ describe('materialChange', () => {
     ['deadline', { registrationDeadline: '2027-04-09T07:00:00.000Z' }],
     ['scope', { scope: 'national' as const }],
     ['chapter', { chapterId: 'ch-2' }],
+    ['kind', { kind: 'closed_work' as const }],
   ])('is true when the %s changes', (_name, change) => {
     expect(materialChange(base, { ...base, ...change })).toBe(true);
   });
