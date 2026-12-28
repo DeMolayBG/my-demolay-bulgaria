@@ -2,6 +2,9 @@ import type {
   Announcement,
   ConversationKind,
   HideReason,
+  LocalizedText,
+  PollKind,
+  PollResults,
   MuteReason,
   ReportOutcome,
   ReportReason,
@@ -89,7 +92,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 22;
+export const SCHEMA_VERSION = 23;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -243,6 +246,42 @@ export interface CommentRow {
   hiddenAt: ISODateTime | null;
   hiddenBy: ID | null;
   hiddenReason: HideReason | null;
+}
+/** A read confirmation (M2j); `id` = `${postId}:${userId}`. */
+export interface PostAckRow {
+  id: string;
+  postId: ID;
+  userId: ID;
+  ackedAt: ISODateTime;
+}
+/** A poll on a post or an event (M2j). */
+export interface PollRow {
+  id: ID;
+  postId: ID | null;
+  eventId: ID | null;
+  question: LocalizedText;
+  kind: PollKind;
+  maxChoices: number | null;
+  results: PollResults;
+  closesAt: ISODateTime;
+  closedEarlyAt: ISODateTime | null;
+  createdBy: ID;
+  createdAt: ISODateTime;
+  options: Array<{ id: ID; label: LocalizedText }>;
+}
+/** One chosen option (M2j); `id` = `${pollId}:${optionId}:${userId}`. Never shown for an anonymous poll. */
+export interface PollVoteRow {
+  id: string;
+  pollId: ID;
+  optionId: ID;
+  userId: ID;
+  votedAt: ISODateTime;
+}
+/** A device registered for phone notifications (M2j); `id` = the endpoint. */
+export interface PushDeviceRow {
+  id: string;
+  userId: ID;
+  createdAt: ISODateTime;
 }
 /** `id` = the setting key (app.settings). */
 export interface SettingRow {
@@ -635,6 +674,10 @@ export interface DatabaseCollections {
   faqItems: Record<ID, FaqItemRow>;
   appSettings: Record<string, SettingRow>;
   comments: Record<ID, CommentRow>;
+  postAcks: Record<string, PostAckRow>;
+  polls: Record<ID, PollRow>;
+  pollVotes: Record<string, PollVoteRow>;
+  pushDevices: Record<string, PushDeviceRow>;
   /** Membership applications with their restricted part (M2h, `public.membership_applications`). */
   applications: Record<ID, ApplicationRecord>;
 }
@@ -697,6 +740,10 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'faqItems',
   'appSettings',
   'comments',
+  'postAcks',
+  'polls',
+  'pollVotes',
+  'pushDevices',
   'applications',
 ];
 
@@ -948,6 +995,10 @@ export function emptyCollections(): DatabaseCollections {
     faqItems: {},
     appSettings: {},
     comments: {},
+    postAcks: {},
+    polls: {},
+    pollVotes: {},
+    pushDevices: {},
     applications: {},
   };
 }

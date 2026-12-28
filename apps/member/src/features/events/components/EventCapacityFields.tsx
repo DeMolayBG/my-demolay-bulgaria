@@ -1,13 +1,17 @@
 import { useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { TextField } from '@/components/common/FormFields';
+import { SelectField, TextField } from '@/components/common/FormFields';
+import { MAX_GUESTS_PER_MEMBER } from '@/domain';
 import { LIMITS } from '@/domain/schemas/common';
 
 import type { EventFormValues } from '../eventForm';
 import { EventRadioField } from './EventRadioField';
 
-/** "No limit" or a limit of 1 to 10000. In edit mode a hint says how many people are going. */
+/**
+ * "No limit" or a limit of 1 to 10000; in edit mode a hint says how many people are going. Then the
+ * guests one member may bring (M2j.4), 0 to 10.
+ */
 export function EventCapacityFields({
   control,
   going,
@@ -41,6 +45,17 @@ export function EventCapacityFields({
           inputProps={{ type: 'number', inputMode: 'numeric', min: 1, max: LIMITS.capacity }}
         />
       ) : null}
+      <SelectField
+        control={control}
+        name="guestsAllowed"
+        label={t('guests.editor.label')}
+        description={t('guests.editor.description')}
+        className="max-w-sm"
+        options={Array.from({ length: MAX_GUESTS_PER_MEMBER + 1 }, (_, count) => ({
+          value: String(count),
+          label: count === 0 ? t('guests.editor.none') : t('guests.editor.count', { count }),
+        }))}
+      />
     </div>
   );
 }

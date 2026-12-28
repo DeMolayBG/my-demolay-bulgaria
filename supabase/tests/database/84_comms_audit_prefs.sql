@@ -13,7 +13,7 @@ $$;
 -- defaults and stored values
 select is(pg_temp.call('u-p01', 'select public.notification_preferences_get() as v'), internal.default_notification_prefs(), 'a user without a row gets the defaults');
 select is(tests.keys(pg_temp.call('u-p01', 'select public.notification_preferences_get() as v')), array['categories', 'digest'], 'preferences have exactly {categories, digest}');
-select is(pg_temp.call('u-s05', 'select public.notification_preferences_get() as v') -> 'categories' -> 'announcements', '{"inApp": false, "email": true}'::jsonb, 'a stored per-category value is returned');
+select is(pg_temp.call('u-s05', 'select public.notification_preferences_get() as v') -> 'categories' -> 'announcements', '{"inApp": false, "email": true, "push": true}'::jsonb, 'a stored per-category value is returned (M2j: with the default push switch)');
 select is(pg_temp.call('u-s09', 'select public.notification_preferences_get() as v') ->> 'digest', 'daily', 'a stored digest is returned');
 select is(pg_temp.call('u-s08', 'select public.notification_preferences_get() as v') -> 'categories' -> 'announcements' ->> 'email', 'false', 'u-s08 has announcements e-mail off');
 
@@ -43,12 +43,15 @@ begin
 end $$;
 select is(pg_temp.detail_of('u-p01', format('select public.notification_preferences_update(%L::jsonb)', pg_temp.prefs('monthly')))::jsonb ->> 'field', 'digest', 'the error detail names the digest field');
 select is(pg_temp.detail_of('u-p01', format('select public.notification_preferences_update(%L::jsonb)', pg_temp.prefs('off', 'events')))::jsonb ->> 'field', 'categories.events', 'the error detail names the missing category');
+-- M2j: every stored category also reads a push switch; the shape checks below compare without it
+create function pg_temp.nopush(v jsonb) returns jsonb language sql as $$
+  select jsonb_set(v, '{categories}', (select jsonb_object_agg(k, c - 'push') from jsonb_each(v -> 'categories') x(k, c))) $$;
 
 -- persistence, normalization and isolation
-select is(pg_temp.call('u-p01', format('select public.notification_preferences_update(%L::jsonb) as v', pg_temp.prefs('weekly'))), pg_temp.prefs('weekly'), 'update returns the stored value');
-select is(pg_temp.call('u-p01', 'select public.notification_preferences_get() as v'), pg_temp.prefs('weekly'), 'the update persisted');
+select is(pg_temp.nopush(pg_temp.call('u-p01', format('select public.notification_preferences_update(%L::jsonb) as v', pg_temp.prefs('weekly')))), pg_temp.prefs('weekly'), 'update returns the stored value');
+select is(pg_temp.nopush(pg_temp.call('u-p01', 'select public.notification_preferences_get() as v')), pg_temp.prefs('weekly'), 'the update persisted');
 select is((select count(*)::int from public.notification_prefs where user_id = tests.uid('u-p01')), 1, 'one row exists after the update');
-select is(pg_temp.call('u-p01', format('select public.notification_preferences_update(%L::jsonb) as v', (pg_temp.prefs('off') #- '{categories,events}') || jsonb_build_object('categories', (pg_temp.prefs('off') -> 'categories') || '{"events":{"inApp":true,"email":true,"x":1}}'))) -> 'categories' -> 'events', '{"inApp": true, "email": true}'::jsonb, 'unknown keys inside a channel are dropped');
+select is(pg_temp.call('u-p01', format('select public.notification_preferences_update(%L::jsonb) as v', (pg_temp.prefs('off') #- '{categories,events}') || jsonb_build_object('categories', (pg_temp.prefs('off') -> 'categories') || '{"events":{"inApp":true,"email":true,"x":1}}'))) -> 'categories' -> 'events' #- '{push}', '{"inApp": true, "email": true}'::jsonb, 'unknown keys inside a channel are dropped');
 select tests.set_prefs('u-s01', '{"digest":"daily"}');
 select is(pg_temp.call('u-s03', 'select public.notification_preferences_update(' || quote_literal(pg_temp.prefs('weekly')::text) || '::jsonb) -> ''digest'' as v'), '"weekly"'::jsonb, 'u-s03 updates its own preferences');
 select is((select digest from public.notification_prefs where user_id = tests.uid('u-s01')), 'daily', 'u-s03 did not change u-s01''s preferences');

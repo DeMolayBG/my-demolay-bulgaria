@@ -41,7 +41,7 @@ select is(
         'public.parent_child_links', 'public.parent_posts', 'public.position_role_mappings', 'public.position_role_mappings_v',
         'public.post_attachments', 'public.post_photos', 'public.post_reads', 'public.post_related',
         'public.post_translations', 'public.posts', 'public.public_chapters', 'public.public_posts',
-        'public.registry_chapter_codes', 'public.registry_exceptions', 'public.registry_import_changes',
+        'public.push_subscriptions', 'public.registry_chapter_codes', 'public.registry_exceptions', 'public.registry_import_changes',
         'public.registry_imports', 'public.registry_people', 'public.resource_download_counts',
         'public.resource_download_log', 'public.resource_uploads', 'public.resources',
         'public.role_assignments', 'public.role_assignments_v', 'public.rsvps', 'public.special_assignments',

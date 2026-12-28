@@ -15,6 +15,7 @@ function row(id: string, rsvp: RsvpStatus | null, saved?: AttendanceStatus): Att
     person: { id, displayName: { en: id, bg: id }, avatarUrl: null },
     chapterId: 'ch-1',
     rsvp,
+    guests: 0,
     record: saved
       ? {
           id: `e:${id}`,

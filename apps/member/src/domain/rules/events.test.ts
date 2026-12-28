@@ -118,6 +118,7 @@ describe('capacity and remaining seats', () => {
       capacity: 2,
       spotsLeft: 0,
       isFull: true,
+      guests: 0,
     });
     expect(computeParticipantTotals(null, rsvps)).toMatchObject({ spotsLeft: null, isFull: false });
     expect(computeParticipantTotals(5, rsvps)).toMatchObject({ spotsLeft: 3, isFull: false });

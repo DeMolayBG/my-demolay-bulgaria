@@ -236,6 +236,9 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
     setCapacity: (eventId, capacity) =>
       command('set_event_capacity', eventId, { p_capacity: capacity }),
 
+    setGuestsAllowed: (eventId, guestsAllowed) =>
+      command('set_event_guests', eventId, { p_guests_allowed: guestsAllowed }),
+
     setParticipantVisibility: (eventId, visibility) =>
       command('set_participant_visibility', eventId, { p_visibility: visibility }),
 
@@ -296,13 +299,13 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
       return unwrapItems(result);
     },
 
-    async rsvp(eventId, status) {
+    async rsvp(eventId, status, guests = 0) {
       if (!isUuid(eventId)) throw new NotFoundError('event', eventId);
       // `{ status, totals }` is not an `EventView`: the event is read again for the screen.
       await callRpc(
         deps,
         'rsvp_set',
-        { p_event_id: eventId, p_status: status },
+        { p_event_id: eventId, p_status: status, p_guests: guests },
         { entity: { type: 'event', id: eventId }, contract: rsvpResultSchema },
       );
       return toView(await rawEvent(eventId));
@@ -313,7 +316,7 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
       const userId = await currentUserId();
       const { data, error } = await deps.client
         .from('rsvps')
-        .select('event_id, user_id, status, responded_at')
+        .select('event_id, user_id, status, responded_at, guests')
         .eq('event_id', eventId)
         .eq('user_id', userId);
       if (error) throw toSupabaseError(error, { type: 'event', id: eventId });
@@ -325,6 +328,7 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         userId: row.user_id,
         status: row.status as RSVP['status'],
         respondedAt: toIsoDateTime(row.responded_at),
+        guests: row.guests,
       };
     },
 

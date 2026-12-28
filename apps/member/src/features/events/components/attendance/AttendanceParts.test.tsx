@@ -13,6 +13,7 @@ const entry = {
   chapterId: 'ch-1',
   rsvp: 'going',
   record: null,
+  guests: 0,
 } as AttendanceEntry;
 
 describe('attendance parts', () => {
@@ -28,6 +29,20 @@ describe('attendance parts', () => {
     await user.click(screen.getByRole('radio', { name: 'Excused' }));
     expect(onChange).toHaveBeenCalledWith('excused');
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
+  it('row: the guests of a going reply as a count, never named (M2j.4)', () => {
+    renderWithProviders(
+      <ul>
+        <AttendanceRow
+          entry={{ ...entry, guests: 2 }}
+          status={null}
+          disabled={false}
+          onChange={vi.fn()}
+        />
+      </ul>,
+    );
+    expect(screen.getByText(/Going · \+2 guests/)).toBeInTheDocument();
   });
 
   it('summary: a live region with the counts and the message', () => {

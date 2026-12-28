@@ -219,6 +219,14 @@
         "title": "On the public site: {{title}}",
         "body": "{{approver}} approved your post for the public news page."
       },
+      "postImportant": {
+        "title": "Important: {{title}}",
+        "body": "{{summary}}"
+      },
+      "ackReminder": {
+        "title": "Please confirm you have read: {{title}}",
+        "body": "Open the post and tap “I have read this”."
+      },
       "resourcePending": {
         "title": "A file is waiting for approval",
         "body": "A new {{type}} for {{chapter}} is waiting for review in the library."
@@ -330,6 +338,12 @@
       "faqDeleted": "Deleted a help center question",
       "faqReordered": "Reordered the help center questions",
       "settingChanged": "Changed an application setting",
+      "postEngagementSet": "Changed the important flag or read confirmation of “{{title}}”",
+      "postAcksExported": "Exported the read confirmations of “{{title}}”",
+      "postAckRemindersSent": "Sent the read-confirmation reminder for “{{title}}”",
+      "pollCreated": "Added the poll “{{question}}”",
+      "pollClosed": "Closed the poll “{{question}}” early",
+      "eventGuestsChanged": "Changed the guests per member of “{{title}}” to {{guests}}",
       "applicationSubmitted": "Received a membership application",
       "applicationUpdated": "Corrected a membership application",
       "applicationReviewStarted": "Started the review of an application",

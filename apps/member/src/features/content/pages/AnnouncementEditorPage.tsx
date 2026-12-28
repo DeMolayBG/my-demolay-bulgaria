@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
+import { usePolicy } from '@/auth';
 import { StatusBadge } from '@/components/common/Badges';
 import { ErrorState } from '@/components/common/ErrorState';
 import { DetailSkeleton } from '@/components/common/LoadingSkeletons';
@@ -11,6 +12,8 @@ import { useChapters, usePost } from '@/data/hooks';
 import type { AnnouncementStatus } from '@/domain';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
+
+import { PollEditor } from '@/features/polls/components/PollEditor';
 
 import { PostEditor } from '../components/PostEditor';
 
@@ -29,6 +32,7 @@ export default function AnnouncementEditorPage() {
   const { t } = useTranslation();
   const { postId } = useParams();
   const { pick } = useLocalized();
+  const policy = usePolicy();
   const query = usePost(postId);
   // The audience choices need the chapter list; load it before the form takes its defaults.
   const chapters = useChapters();
@@ -61,6 +65,8 @@ export default function AnnouncementEditorPage() {
   const post = postId ? (query.data ?? null) : null;
   const status: AnnouncementStatus = post?.status ?? 'draft';
   const title = post ? pick(post.translations).value?.title : null;
+  // M2j.3: the poll belongs to a saved post its editor may still change.
+  const canEdit = post ? policy.allowedAnnouncementTransitions(post).includes('edit') : false;
 
   return (
     <>
@@ -83,6 +89,11 @@ export default function AnnouncementEditorPage() {
       />
       <PageStack>
         <PostEditor key={`${post?.id ?? 'new'}:${status}`} post={post} />
+        {post && post.status !== 'archived' && canEdit ? (
+          <PollEditor target="post" targetId={post.id} />
+        ) : !post ? (
+          <p className="text-sm text-muted-foreground">{t('polls.editor.saveFirst')}</p>
+        ) : null}
       </PageStack>
     </>
   );

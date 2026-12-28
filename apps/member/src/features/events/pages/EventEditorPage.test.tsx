@@ -430,6 +430,18 @@ describe('EventEditorPage: edit', () => {
     expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
     expect(db.get('events', 'ev-ch1-installation')?.capacity).toBe(25);
   });
+
+  it('sets the guests one member may bring (M2j.4)', async () => {
+    const { user } = renderEdit('ev-ch1-installation');
+    await openActions();
+    const select = screen.getByRole('combobox', { name: /Guests per member/ });
+    expect(select).toHaveTextContent('No guests');
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'Up to 2 guests' }));
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
+    expect(db.get('events', 'ev-ch1-installation')?.guestsAllowed).toBe(2);
+  });
 });
 
 describe('EventEditorPage: Master Councillor', () => {

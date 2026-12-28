@@ -203,6 +203,14 @@
     "title": "On the public site: {{title}}",
     "body": "{{approver}} approved your post for the public news page."
   },
+  "messages.notifications.postImportant": {
+    "title": "Important: {{title}}",
+    "body": "{{summary}}"
+  },
+  "messages.notifications.ackReminder": {
+    "title": "Please confirm you have read: {{title}}",
+    "body": "Open the post and tap “I have read this”."
+  },
   "messages.notifications.resourcePending": {
     "title": "A file is waiting for approval",
     "body": "A new {{type}} for {{chapter}} is waiting for review in the library."
