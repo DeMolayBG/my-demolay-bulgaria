@@ -1,0 +1,184 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "points_status",
+      "persona": "u-member",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_status()",
+      "contract": "points",
+      "schema": "pointsStatusSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_catalogue",
+      "persona": "u-member",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_catalogue()",
+      "contract": "points",
+      "schema": "pointsCatalogueSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_chapter_table",
+      "persona": "u-s07",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_chapter_table('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsChapterTableSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_person (own)",
+      "persona": "u-member",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_person()",
+      "contract": "points",
+      "schema": "pointsPersonSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_person (parent)",
+      "persona": "u-parent",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_person(tests.uid('u-member'))",
+      "contract": "points",
+      "schema": "pointsPersonSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_chapter_terms",
+      "persona": "u-s07",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_chapter_terms('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsChapterTermsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_national_overview",
+      "persona": "u-national-officer",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_national_overview()",
+      "contract": "points",
+      "schema": "pointsNationalOverviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_my_role (plain brother)",
+      "persona": "u-member",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_my_role('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsMyRoleSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_console",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc')); select set_config('request.jwt.claims', json_build_object('sub', tests.uid('u-officer'), 'role', 'authenticated')::text, true); set local role authenticated; select public.points_record(tests.uid('u-member'), 'logistics', current_date - 1, 'Set up the hall'); reset role",
+      "sql": "select public.points_console('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsConsoleSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_suggestions",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_suggestions('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsSuggestionsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_record",
+      "persona": "u-officer",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_record(tests.uid('u-s07'), 'project', current_date - 1, 'Wrote the plan for the drive')",
+      "contract": "points",
+      "schema": "pointsEntrySchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_award_discretion",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_award_discretion(tests.uid('u-s07'), 12, 'Helped a younger brother', current_date - 1)",
+      "contract": "points",
+      "schema": "pointsEntrySchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_propose",
+      "persona": "u-s02",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_propose(jsonb_build_object('subjectId', tests.uid('u-s09'), 'points', 20, 'reason', 'Led the charity drive', 'activityDate', current_date - 1))",
+      "contract": "points",
+      "schema": "pointsProposalSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_proposals",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_proposals('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsProposalsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_inactive",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_inactive('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsInactiveSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_week_plan",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_week_plan('c0a00000-0000-4000-8000-000000000001'::uuid, date_trunc('week', current_date)::date)",
+      "contract": "points",
+      "schema": "pointsWeekPlanSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_plan_set",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_plan_set('c0a00000-0000-4000-8000-000000000001'::uuid, date_trunc('week', current_date)::date, '[{\"id\":\"a\",\"text\":\"Call two brothers\",\"done\":true}]'::jsonb)",
+      "contract": "points",
+      "schema": "pointsWeekPlanSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_cycles",
+      "persona": "u-s07",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_cycles('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsCyclesSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "points_lead_lag",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.points_lead_lag('c0a00000-0000-4000-8000-000000000001'::uuid)",
+      "contract": "points",
+      "schema": "pointsLeadLagSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "event_points_activity",
+      "persona": "u-s01",
+      "setup": "insert into app.settings (key, value) values ('points_enabled', 'true') on conflict (key) do update set value = 'true'; alter table public.office_terms disable trigger require_audit; insert into public.office_terms (id, chapter_id, office_code, user_id, starts_on, ends_on, basis, recorded_by, reason, change_id) values (tests.uid('t-mc'), 'c0a00000-0000-4000-8000-000000000001', 'mc', tests.uid('u-s01'), '2026-09-01', '2027-08-31', 'admin', tests.uid('u-admin'), 'Fictional test term', tests.uid('t-mc'))",
+      "sql": "select public.event_points_activity((select id from public.events where chapter_id = 'c0a00000-0000-4000-8000-000000000001' order by starts_at limit 1))",
+      "contract": "points",
+      "schema": "eventPointsActivitySchema"
+    }
+  ]
+}

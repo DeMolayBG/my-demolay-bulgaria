@@ -44,6 +44,14 @@ export const ROUTE_PATTERNS = {
   chapterQuestionnaire: '/chapter/questionnaire',
   /** The chapter's officers, terms and history (M2e.2); a sibling of My Chapter, linked as a tab. */
   chapterOffices: '/chapter/offices',
+  /** The brothers' points of the chapter (M2k.3): `?tab=table|terms`. */
+  chapterPoints: '/chapter/points',
+  /** The officers' points console (M2k.4): `?tab=record|proposals|close|inactive|plan`. */
+  chapterPointsManage: '/chapter/points/manage',
+  /** A brother's own points (M2k.3). */
+  points: '/points',
+  /** A brother's points, for a linked parent or a brother of the same chapter (M2k.3). */
+  pointsPerson: '/points/:personId',
   /** The chapter meeting minutes (Протокол) and their attendance list (M2e.3, M2e.4). */
   minutes: '/minutes',
   minutesNew: '/minutes/new',
@@ -141,6 +149,16 @@ export const paths = {
   /** `chapter` for an admin or a national officer; `office` highlights one office (317.9 flag). */
   chapterOffices: (query?: { chapter?: string; office?: string }) =>
     withQuery(ROUTE_PATTERNS.chapterOffices, query),
+  chapterPoints: (query?: { tab?: 'table' | 'terms'; chapter?: string; term?: string }) =>
+    withQuery(ROUTE_PATTERNS.chapterPoints, query),
+  chapterPointsManage: (query?: {
+    tab?: 'record' | 'proposals' | 'close' | 'inactive' | 'plan';
+    chapter?: string;
+  }) => withQuery(ROUTE_PATTERNS.chapterPointsManage, query),
+  points: () => ROUTE_PATTERNS.points,
+  /** `personId` is the brother's subject key: his registry record, or his account without one. */
+  pointsPerson: (personId: string, query?: { term?: string }) =>
+    withQuery(`/points/${enc(personId)}`, query),
   minutes: (query?: { chapter?: string }) => withQuery(ROUTE_PATTERNS.minutes, query),
   minutesNew: (query?: { chapter?: string }) => withQuery(ROUTE_PATTERNS.minutesNew, query),
   minutesDetail: (minutesId: string, query?: { tab?: string; chapter?: string }) =>

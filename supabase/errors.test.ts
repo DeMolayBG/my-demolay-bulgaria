@@ -85,6 +85,15 @@ describe('SQLSTATE to typed error table', () => {
     });
   });
 
+  it("keeps the points band's own refusal key (not one of the four, the feature off)", () => {
+    expect(
+      mapSqlError({ code: 'PT403', message: 'pointsDb.errors.disabled', hint: 'points_disabled' }),
+    ).toMatchObject({ reason: 'permission_denied', messageKey: 'pointsDb.errors.disabled' });
+    expect(
+      mapSqlError({ code: 'PT403', message: 'dbCore.errors.forbidden', hint: 'permission_denied' }),
+    ).toMatchObject({ messageKey: 'common.errors.forbidden' });
+  });
+
   it('never passes raw SQL text on as a message key', () => {
     const conflict = mapSqlError({
       code: '23505',

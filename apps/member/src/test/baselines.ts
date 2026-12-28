@@ -7,6 +7,7 @@
  * M2e, takes it to 20 (baseline 19) for the usage seed, the member submissions and the parents' posts. The test
  * in data/store/schemaVersion.test.ts asserts SCHEMA_VERSION >= BASELINE_SCHEMA_VERSION + 1, so nothing
  * can lower it. Merging main into M2g took it to 22; M2j, merged after M2g, takes it to 23 for the engagement
- * collections.
+ * collections. M2k takes it to 25 (baseline 23): M2k.0 to 24 for the points collections, M2k.3 to 25 for the
+ * points seed.
  */
-export const BASELINE_SCHEMA_VERSION = 19;
+export const BASELINE_SCHEMA_VERSION = 23;

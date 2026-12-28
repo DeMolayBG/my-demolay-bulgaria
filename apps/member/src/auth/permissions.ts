@@ -23,6 +23,7 @@ export const PERMISSION_GROUPS = [
   'parents',
   'governance',
   'communication',
+  'points',
   'system',
 ] as const;
 export type PermissionGroup = (typeof PERMISSION_GROUPS)[number];
@@ -141,6 +142,11 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'comment.create': meta('comment.create', 'communication', SELF_ONLY),
   'help.manage': meta('help.manage', 'helpdesk', SYSTEM_ONLY),
   'application.review': meta('application.review', 'people', CONTENT_SCOPES),
+  // Brothers' points (M2k): reading is chapter-wide for members and national (aggregates only) for
+  // the national readers; managing is the four officers'; the catalogue and after-close are sysadmin's.
+  'points.read': meta('points.read', 'points', CONTENT_SCOPES),
+  'points.manage': meta('points.manage', 'points', CONTENT_SCOPES),
+  'points.admin': meta('points.admin', 'points', SYSTEM_ONLY),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

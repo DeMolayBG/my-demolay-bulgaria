@@ -153,7 +153,9 @@ select ok(tests.throws_code('x-adult-member', format($$ select public.end_role(%
 -- ch_chairman (u-s12, rank 5, ch-1) and nat_coord (u-national-officer, rank 7) hold role.assign for the table.
 insert into app.role_grants (role, permission, scope_level) values ('ch_chairman', 'role.assign', 'chapter'), ('nat_coord', 'role.assign', 'national'),
   -- M2i: every chapter role holds event.add, so a role it fully covers needs the same grant at the assigner (synthetic, rolled back).
-  ('nat_coord', 'event.add', 'national');
+  ('nat_coord', 'event.add', 'national'),
+  -- M2k: the MC, the SC, the JC and the Secretary hold points.manage, so the assigners in these cases need it too (synthetic, rolled back).
+  ('ch_chairman', 'points.manage', 'chapter'), ('nat_coord', 'points.manage', 'national');
 create function pg_temp.chk(actor text, role text, level text, ids text, target text) returns text language sql as $$
   select coalesce(internal.check_assign_role(tests.uid(actor), role, level, case when ids is null then null else string_to_array(ids, ',')::uuid[] end, tests.uid(target)), 'ok')
 $$;

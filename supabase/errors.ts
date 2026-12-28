@@ -173,7 +173,12 @@ export function mapSqlError(
     case 'PT401':
       return new UnauthorizedError('not_authenticated');
     case 'PT403':
-      return new ForbiddenError(forbiddenReason(error.hint));
+      // The points band names its refusal (not one of the four, the feature off): the key is shown as is.
+      return new ForbiddenError(
+        forbiddenReason(error.hint),
+        undefined,
+        error.message?.startsWith('pointsDb.') ? error.message : undefined,
+      );
     case 'PT404':
       return new NotFoundError(entity.type, entity.id);
     case 'PT409':

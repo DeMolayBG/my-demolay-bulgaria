@@ -41,3 +41,4 @@ export * from './comments';
 export * from './engagement';
 export * from './faq';
 export * from './applications';
+export * from './points';

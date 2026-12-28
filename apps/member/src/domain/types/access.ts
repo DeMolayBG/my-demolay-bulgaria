@@ -90,6 +90,9 @@ export const PERMISSIONS = [
   'comment.create',
   'help.manage',
   'application.review',
+  'points.read',
+  'points.manage',
+  'points.admin',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

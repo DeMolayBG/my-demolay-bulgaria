@@ -1,7 +1,7 @@
 -- Resources: who sees which row (table RLS, list_resources, get_resource), parity between the RLS set and
 -- internal.resource_visible_to, locked accounts, and the uploader key set.
 begin;
-select plan(61);
+select plan(62);
 
 select tests.set_now('2026-06-01 12:30:00+00');
 
@@ -99,7 +99,8 @@ select ok(pg_temp.sees('u-national-officer', 'res-ritual-initiatory') and pg_tem
 select ok(pg_temp.sees('u-national-officer', 'res-ch1-welcome-pack') and pg_temp.sees('u-national-officer', 'res-ch2-welcome-pack'), 'the national coordinator reads all-members rows of every chapter (resource.read at national scope)');
 
 -- parents
-select ok(pg_temp.sees('u-par1', 'res-ritual-initiatory') and pg_temp.sees('u-par1', 'res-ch1-welcome-pack') and pg_temp.sees('u-par1', 'res-welcome-guide'), 'a linked parent sees all-members rows and rituals');
+select ok(pg_temp.sees('u-par1', 'res-ch1-welcome-pack') and pg_temp.sees('u-par1', 'res-welcome-guide') and pg_temp.sees('u-par1', 'res-parents-day-guide'), 'a linked parent sees all-members rows');
+select ok(not pg_temp.sees('u-par1', 'res-ritual-initiatory') and not pg_temp.sees('u-par1', 'res-ch1-ritual-study'), 'a linked parent sees no ritual, national or chapter (owner, 2026-12-28)');
 select ok(not pg_temp.sees('u-par1', 'res-minutes-template') and not pg_temp.sees('u-par1', 'res-ch1-officers-notes') and not pg_temp.sees('u-par1', 'res-ch1-old-calendar'), 'a linked parent sees no leadership and no archived rows');
 
 -- locked accounts: nothing, and every RPC refuses
