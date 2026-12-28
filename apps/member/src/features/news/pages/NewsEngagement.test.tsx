@@ -62,11 +62,32 @@ describe('important posts and read confirmations (M2j.2)', () => {
     expect(screen.getByRole('tab', { name: /^Not yet \(\d+\)$/ })).toBeInTheDocument();
   });
 
-  it('offers the CSV export to a publisher of the audience, and no status to a reader', async () => {
+  it('offers the CSV export to a publisher of the audience only', async () => {
     markPost();
     const first = renderDetail('chapter_chairman');
     expect(await screen.findByRole('button', { name: 'Download CSV' })).toBeInTheDocument();
     first.unmount();
+    renderDetail('active_member');
+    await screen.findByRole('button', { name: 'I have read this' });
+    expect(screen.queryByRole('button', { name: 'Download CSV' })).not.toBeInTheDocument();
+  });
+
+  it('shows every reader of an important post who confirmed (owner 2026-12-28)', async () => {
+    markPost();
+    renderDetail('active_member');
+    expect(await screen.findByRole('heading', { name: 'Read confirmations' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Not yet \(\d+\)$/ })).toBeInTheDocument();
+  });
+
+  it('keeps the names from a reader of a post that is not important', async () => {
+    const post = db.get('announcements', POST_ID);
+    if (!post) throw new Error('seed post missing');
+    db.upsert('announcements', {
+      ...post,
+      important: false,
+      ackRequired: true,
+      ackReminderDays: 3,
+    });
     renderDetail('active_member');
     await screen.findByRole('button', { name: 'I have read this' });
     expect(screen.queryByRole('heading', { name: 'Read confirmations' })).not.toBeInTheDocument();

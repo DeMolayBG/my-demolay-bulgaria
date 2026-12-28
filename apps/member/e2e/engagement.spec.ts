@@ -93,6 +93,9 @@ test('a member going to an event brings two guests, at 320 px', async ({ page })
   await page.setViewportSize({ width: 320, height: 800 });
   await signIn(page, ...ADVISOR);
   await page.goto('/events/ev-ch1-meeting-next/edit');
+  // A chapter meeting is a closed work: no guest setting until it is relabelled a public ceremony.
+  await expect(page.getByRole('combobox', { name: /Guests per member/ })).toHaveCount(0);
+  await page.getByRole('radio', { name: /^Public ceremony/ }).check();
   await page.getByRole('combobox', { name: /Guests per member/ }).click();
   await page.getByRole('option', { name: 'Up to 2 guests' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();

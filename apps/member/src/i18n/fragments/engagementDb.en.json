@@ -14,6 +14,7 @@
       "pollMaxChoices": "The most choices must be between 2 and the number of options.",
       "pollChoice": "Choose from the poll’s options, within the allowed number.",
       "guestsNotAllowed": "This event allows at most {{count}} guests per member.",
+      "guestsClosedKind": "Guests are not allowed at a closed work or a rehearsal.",
       "guestsOnlyGoing": "Guests can come only with a reply of “going”.",
       "guestsAllowed": "Guests per member must be between 0 and 10.",
       "pushEndpoint": "This device couldn’t be registered for notifications. Try again."

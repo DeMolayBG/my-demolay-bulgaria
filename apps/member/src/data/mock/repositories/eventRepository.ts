@@ -39,6 +39,7 @@ import {
 import {
   MAX_GUESTS_PER_MEMBER,
   PARTICIPANT_VISIBILITIES,
+  isClosedEventKind,
   type AttendanceEntry,
   type AttendanceRecord,
   type AuditAction,
@@ -87,6 +88,19 @@ function visibleEvent(subject: Subject, eventId: ID): Event {
 
 function rsvpsOf(eventId: ID): RSVP[] {
   return db.find('rsvps', (r) => r.eventId === eventId);
+}
+
+/**
+ * No guests at a closed work or a rehearsal (owner 2026-12-28; SQL: events_guests_kind and
+ * events_guests_clear): an event relabelled closed loses its guest limit and its replies their guests.
+ * Returns the event to store; call inside the transaction that stores it.
+ */
+function withoutGuestsIfClosed(updated: Event): Event {
+  if (!isClosedEventKind(updated.kind)) return updated;
+  for (const rsvp of rsvpsOf(updated.id)) {
+    if ((rsvp.guests ?? 0) > 0) db.upsert('rsvps', { ...rsvp, guests: 0 });
+  }
+  return (updated.guestsAllowed ?? 0) > 0 ? { ...updated, guestsAllowed: 0 } : updated;
 }
 
 /** `event.update` on the event's scope (the UI predicate `canManageEvent` also folds in "not cancelled"). */
@@ -531,8 +545,10 @@ export function createMockEventRepository(): EventRepository {
         };
         updated.revision = nextRevision(event, updated);
         const change = changedFields(event, updated);
+        let stored = updated;
         db.transaction(() => {
-          db.upsert('events', updated);
+          stored = withoutGuestsIfClosed(updated);
+          db.upsert('events', stored);
           auditEvent(
             subject,
             'event.updated',
@@ -568,7 +584,7 @@ export function createMockEventRepository(): EventRepository {
             });
           }
         });
-        return toEventView(updated, subject);
+        return toEventView(stored, subject);
       }),
 
     addEvent: (input) =>
@@ -707,12 +723,14 @@ export function createMockEventRepository(): EventRepository {
           revision: event.revision + 1,
           updatedAt: clock.nowIso(),
         };
+        let stored = updated;
         db.transaction(() => {
-          db.upsert('events', updated);
+          stored = withoutGuestsIfClosed(updated);
+          db.upsert('events', stored);
           // No notification: the event was published already, the other officers simply stop being asked.
           auditOpenEvent(subject, 'event.details_filled', 'eventDetailsFilled', updated);
         });
-        return toEventView(updated, subject);
+        return toEventView(stored, subject);
       }),
 
     dismissPlaceholder: (eventId, reason, expectedRevision) =>
@@ -948,6 +966,11 @@ export function createMockEventRepository(): EventRepository {
           guestsAllowed > MAX_GUESTS_PER_MEMBER
         ) {
           throw new ValidationError({ guestsAllowed: vmsg('engagementDb.errors.guestsAllowed') });
+        }
+        if (guestsAllowed > 0 && isClosedEventKind(event.kind)) {
+          throw new ValidationError({
+            guestsAllowed: vmsg('engagementDb.errors.guestsClosedKind'),
+          });
         }
         assertNotCancelled(event);
         if ((event.guestsAllowed ?? 0) === guestsAllowed) return toEventView(event, subject);

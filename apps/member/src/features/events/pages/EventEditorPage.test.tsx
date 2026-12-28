@@ -462,6 +462,30 @@ describe('EventEditorPage: edit', () => {
     expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
     expect(db.get('events', 'ev-ch1-installation')?.guestsAllowed).toBe(2);
   });
+
+  it('offers no guest setting for a closed work, and shows it for a public ceremony (owner 2026-12-28)', async () => {
+    const { user } = renderEdit('ev-ch1-meeting-next');
+    await openActions();
+    expect(screen.queryByRole('combobox', { name: /Guests per member/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
+    expect(await screen.findByRole('combobox', { name: /Guests per member/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /^Rehearsal/ }));
+    expect(screen.queryByRole('combobox', { name: /Guests per member/ })).not.toBeInTheDocument();
+  });
+
+  it('relabels a closed work a public ceremony and allows guests in one save (owner 2026-12-28)', async () => {
+    const { user } = renderEdit('ev-ch1-meeting-next');
+    await openActions();
+    await user.click(screen.getByRole('radio', { name: /^Public ceremony/ }));
+    await user.click(await screen.findByRole('combobox', { name: /Guests per member/ }));
+    await user.click(await screen.findByRole('option', { name: 'Up to 2 guests' }));
+    await user.click(within(await openActions()).getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findAllByText('Changes saved.')).not.toHaveLength(0);
+    expect(db.get('events', 'ev-ch1-meeting-next')).toMatchObject({
+      kind: 'public_ceremony',
+      guestsAllowed: 2,
+    });
+  });
 });
 
 describe('EventEditorPage: Master Councillor', () => {

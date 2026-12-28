@@ -61,7 +61,8 @@ function PeopleList({
 }
 
 /**
- * Who has confirmed a post (M2j.2), for its author and those who may publish to its audience: the
+ * Who has confirmed a post (M2j.2), for every reader of an important post (owner 2026-12-28) and
+ * otherwise for its author and those who may publish to its audience: the
  * count with a progress bar and its text, the two lists by tab, a chapter filter, and the audited
  * CSV export for publishers. Readers without the named lists never see the panel.
  */

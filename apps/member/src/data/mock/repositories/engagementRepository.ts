@@ -328,7 +328,9 @@ export function createMockEngagementRepository(): EngagementRepository {
           };
         }
         const audience = ackAudience(post);
-        const named = post.authorId === subject.userId || mayPublish(subject, post);
+        // owner 2026-12-28: every reader of an important post sees the names (SQL post_ack_status)
+        const named =
+          !!post.important || post.authorId === subject.userId || mayPublish(subject, post);
         const lists = named ? ackLists(post) : null;
         return {
           postId,

@@ -99,7 +99,8 @@ describe('EventDetailPage', () => {
   it('lets a member going bring guests within the limit, and says so (M2j.4)', async () => {
     const event = db.get('events', 'ev-ch1-meeting-next');
     if (!event) throw new Error('seed event missing');
-    db.upsert('events', { ...event, guestsAllowed: 2 });
+    // the seed meeting is a closed work: only a public ceremony has guests (owner 2026-12-28)
+    db.upsert('events', { ...event, kind: 'public_ceremony', guestsAllowed: 2 });
     const { user } = renderDetail('ev-ch1-meeting-next');
     const group = await screen.findByRole('group', { name: 'Guests coming with me' });
     expect(within(group).getByRole('button', { name: 'One guest fewer' })).toBeDisabled();
@@ -118,6 +119,15 @@ describe('EventDetailPage', () => {
     expect(screen.queryByRole('group', { name: 'Guests coming with me' })).not.toBeInTheDocument();
   });
 
+  it('offers no guests at a closed work or a rehearsal, whatever an old limit says (owner 2026-12-28)', async () => {
+    const event = db.get('events', 'ev-ch1-meeting-next');
+    if (!event) throw new Error('seed event missing');
+    db.upsert('events', { ...event, kind: 'rehearsal', guestsAllowed: 2 });
+    renderDetail('ev-ch1-meeting-next');
+    await screen.findByRole('button', { name: 'Going' });
+    expect(screen.queryByRole('group', { name: 'Guests coming with me' })).not.toBeInTheDocument();
+  });
+
   it('shows organisers going, guests and the places they take (M2j.4)', async () => {
     const event = db.get('events', 'ev-ch1-meeting-next');
     const mine = db.find(
@@ -125,7 +135,7 @@ describe('EventDetailPage', () => {
       (r) => r.eventId === 'ev-ch1-meeting-next' && r.userId === MEMBER,
     )[0];
     if (!event || !mine) throw new Error('seed missing');
-    db.upsert('events', { ...event, guestsAllowed: 3 });
+    db.upsert('events', { ...event, kind: 'public_ceremony', guestsAllowed: 3 });
     db.upsert('rsvps', { ...mine, guests: 2 });
     const going = db.find('rsvps', (r) => r.eventId === event.id && r.status === 'going').length;
     renderWithProviders(<EventDetailPage />, {
