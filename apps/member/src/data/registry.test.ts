@@ -12,7 +12,7 @@ describe('createRepositories', () => {
     const repositories = await createRepositories('mock');
     const session = await repositories.auth.getSession();
     expect(session === null || typeof session === 'object').toBe(true);
-    expect(Object.keys(repositories)).toHaveLength(27);
+    expect(Object.keys(repositories)).toHaveLength(30);
   });
 
   it('builds the Supabase adapter for the supabase source and wraps its errors', async () => {

@@ -259,6 +259,38 @@
     "title": "Dues settings need your confirmation",
     "body": "Confirm the data retention and receipt wording in the dues settings before real payments start."
   },
+  "governanceDb.notifications.minutesApproved": {
+    "title": "Minutes approved",
+    "body": "The minutes you wrote were approved. Attendance is now on record."
+  },
+  "governanceDb.notifications.minutesReturned": {
+    "title": "Minutes returned",
+    "body": "The minutes you submitted were returned. Open them to see what to change."
+  },
+  "governanceDb.notifications.minutesSubmitted": {
+    "title": "Minutes to approve",
+    "body": "New minutes for your chapter wait for your approval."
+  },
+  "governanceDb.notifications.officeEnded": {
+    "title": "Your office has ended",
+    "body": "Your term in a chapter office has ended. Thank you for your service."
+  },
+  "governanceDb.notifications.officeRecorded": {
+    "title": "You hold a chapter office",
+    "body": "You were recorded as an officer of your chapter. Open the officers page to see your term."
+  },
+  "governanceDb.notifications.officerAbsences": {
+    "title": "An officer with repeated absences",
+    "body": "An officer in your chapter missed {{count}} meetings in a row without an approved excuse. Open the officers page to review."
+  },
+  "governanceDb.notifications.officesSwept": {
+    "title": "Office terms ended",
+    "body": "Office terms in your chapter ended because the holders no longer fit the office: {{count}}. Open the officers page to record new holders."
+  },
+  "governanceDb.notifications.setupPending": {
+    "title": "Answers about the chapter to review",
+    "body": "Someone answered questions about your chapter's officers. Open the officers page to apply or reject the answers."
+  },
   "chatDb.notifications.newMessage": {
     "title": "New message",
     "body": "You have a new message. Open Messages to read it."

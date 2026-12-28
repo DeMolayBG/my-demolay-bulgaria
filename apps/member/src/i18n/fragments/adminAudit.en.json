@@ -107,7 +107,10 @@
       "faq": "All: Help center",
       "setting": "All: Settings",
       "application": "All: Applications",
-      "calendar": "All: Calendar import"
+      "calendar": "All: Calendar import",
+      "office": "All: Chapter officers",
+      "minutes": "All: Minutes",
+      "chapter_setup": "All: About your chapter"
     },
     "metadata": {
       "role": "Role",

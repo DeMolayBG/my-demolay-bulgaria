@@ -25,7 +25,7 @@ export { ROLES, type Role };
  * The people registry (person.*, wave.manage) is outside the matrix too (owner answers of
  * 2026-12-22): the Executive Officer (EO) reads, edits and reads restricted data, the National
  * Representative reads and reads restricted data, the National Secretary reads, only the sysadmin
- * opens waves, and the Chairman, Master Councillor and Secretary read their own chapter's people
+ * opens waves, and the Chairman, Master Councillor and Scribe read their own chapter's people
  * who have not signed up (person.chapter.read). src/auth/policy.test.ts pins every cell.
  */
 
@@ -118,6 +118,18 @@ const MASS_EMAIL: Permission[] = [
   'translation.publish',
 ];
 
+/**
+ * Chapter governance (M2e, owner answers of 2026-12-22 and 2026-12-24; docs/DECISIONS.md "M2e:
+ * chapter governance"). Recording an office is checked per office in SQL and in the mock
+ * (`internal.can_record_office`, `canRecordOffice`); the grant only opens the path.
+ * `minutes.draft` is the Scribe's: the Master, Senior and Junior Councillor draft from their recorded
+ * office term while the chapter has no Scribe (owner answer 2 of 2026-12-24), never from a role, so
+ * no role but the Scribe's carries it. `minutes.approve` on the Chairman is conditional (the MC
+ * drafted or the MC seat is vacant), checked by the server.
+ */
+const OFFICE_RECORDER: Permission[] = ['office.record'];
+const MINUTES_READ: Permission[] = ['minutes.read', 'minutes.ballot.read'];
+
 /** "View all payments and dues". */
 const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 
@@ -128,6 +140,7 @@ const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 /** Executive Officer (EO) and National Representative: identical columns in the matrix. */
 const NATIONAL_LEAD = compose(
   grants(READ_EVERYWHERE, 'national'),
+  grants(MINUTES_READ, 'national'),
   grants(PUBLISH, 'national'),
   grants(APPROVE_POSTS, 'national'),
   grants(CREATE_EVENTS, 'national'),
@@ -162,6 +175,7 @@ const NAT_REP = compose(
 
 const NAT_SEC = compose(
   grants(READ_EVERYWHERE, 'national'),
+  grants(MINUTES_READ, 'national'),
   grants(PUBLISH, 'national'),
   grants(APPROVE_POSTS, 'national'),
   grants(CREATE_EVENTS, 'national'),
@@ -180,6 +194,8 @@ const NAT_SEC = compose(
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
 const NAT_COORD = compose(
   grants(READ_EVERYWHERE, 'national'),
+  // Approved minutes of every chapter, never the ballot names (M2e decision 10).
+  [grant('minutes.read', 'national')],
   grants(PUBLISH, 'national'),
   grants(APPROVE_POSTS, 'national'),
   grants(CREATE_EVENTS, 'national'),
@@ -193,12 +209,16 @@ const NAT_COORD = compose(
 /** National Master Councillor: national posts only (no chapter posts, no approvals). */
 const NAT_MC = compose(
   grants(READ_EVERYWHERE, 'national'),
+  [grant('minutes.read', 'national')],
   grants(PUBLISH, 'national', { nationalOnly: true }),
 );
 
-const NAT_TREAS = compose(grants(READ_EVERYWHERE, 'national'), grants(ALL_PAYMENTS, 'national'), [
-  grant('payment.record', 'national'),
-]);
+const NAT_TREAS = compose(
+  grants(READ_EVERYWHERE, 'national'),
+  [grant('minutes.read', 'national')],
+  grants(ALL_PAYMENTS, 'national'),
+  [grant('payment.record', 'national')],
+);
 
 /** System administrator — every permission at system scope (personal ones stay personal). */
 const SELF_ONLY_PERMISSIONS: readonly Permission[] = [
@@ -229,6 +249,9 @@ const CH_CHAIRMAN = compose(
   grants(DOCUMENTS, 'chapter'),
   grants(ROSTER, 'chapter'),
   [grant('payment.read.chapter', 'chapter'), grant('person.chapter.read', 'chapter')],
+  grants(OFFICE_RECORDER, 'chapter'),
+  grants(MINUTES_READ, 'chapter'),
+  grants(['minutes.approve', 'chapter.setup.answer'], 'chapter'),
   // M2h (docs/DECISIONS.md, 2026-12-24 M2h): the Chairman moderates the own chapter's group chat
   // and reviews the chapter's membership applications.
   grants(['chat.moderate', 'application.review'], 'chapter'),
@@ -241,6 +264,9 @@ const CH_MC = compose(
   grants(CREATE_EVENTS, 'chapter'),
   grants(ADD_EVENT, 'chapter'),
   grants(FILL_EVENT_DETAILS, 'chapter'),
+  grants(OFFICE_RECORDER, 'chapter'),
+  grants(MINUTES_READ, 'chapter'),
+  grants(['minutes.approve', 'chapter.setup.answer'], 'chapter'),
 );
 
 /** Senior / Junior Councillor: submit posts for approval. */
@@ -250,7 +276,7 @@ const CH_COUNCILLOR = compose(
   grants(ADD_EVENT, 'chapter'),
 );
 
-/** Chapter Secretary: submits posts, uploads minutes, manages the roster and keeps attendance. */
+/** Chapter Scribe (code ch_sec): submits posts, uploads minutes, manages the roster and keeps attendance. */
 const CH_SEC = compose(
   [grant('chapter.directory.read', 'chapter'), grant('person.chapter.read', 'chapter')],
   grants(SUBMIT, 'chapter'),
@@ -259,12 +285,16 @@ const CH_SEC = compose(
   grants(['event.participants.read', 'attendance.read', 'attendance.manage'], 'chapter'),
   grants(ADD_EVENT, 'chapter'),
   grants(FILL_EVENT_DETAILS, 'chapter'),
+  grants(OFFICE_RECORDER, 'chapter'),
+  grants(MINUTES_READ, 'chapter'),
+  [grant('minutes.draft', 'chapter')],
 );
 
 const CH_TREAS = compose(
   [grant('chapter.directory.read', 'chapter')],
   grants(['payment.read.chapter', 'payment.record'], 'chapter'),
   grants(ADD_EVENT, 'chapter'),
+  grants(MINUTES_READ, 'chapter'),
 );
 
 function definition(

@@ -88,8 +88,10 @@ describe('welcomeStepsFor', () => {
     ).toEqual(['photo', 'questionnaire']);
   });
 
-  it('has no extra steps in M2d', () => {
-    expect(EXTRA_WELCOME_STEPS).toEqual([]);
+  it('has the M2e.5 step after the enrichment questions, under its own id', () => {
+    expect(EXTRA_WELCOME_STEPS.map(({ id, after }) => ({ id, after }))).toEqual([
+      { id: 'chapter_setup', after: 'enrichment' },
+    ]);
   });
 });
 
