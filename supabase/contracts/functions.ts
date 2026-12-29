@@ -32,6 +32,7 @@ export const FUNCTION_NAMES = [
   'dev-sink',
   'payment-checkout',
   'payment-webhook',
+  'donation-cancel',
   'usage-session',
   'image-scrub',
   'application-submit',
@@ -434,7 +435,14 @@ export type DevSinkResponse = z.infer<typeof devSinkResponseSchema>;
  * from the client. Errors: `dues.errors.providerDisabled` (409) while payments are off,
  * `dues.errors.sessionState` (409) for a session no longer waiting, `dbCore.errors.notFound` (404).
  */
-export const paymentCheckoutRequestSchema = z.strictObject({ sessionId: uuid });
+export const paymentCheckoutRequestSchema = z.strictObject({
+  sessionId: uuid,
+  /**
+   * Which prepared session: `dues` (the default, `dues_checkout_prepare`) or `donation`
+   * (`donation_checkout_prepare`, read back with `donation_checkout_session`; owner, 2026-12-29).
+   */
+  purpose: z.enum(['dues', 'donation']).optional(),
+});
 /** The provider's hosted page (Stripe Checkout), or the app's own return page for the sink. */
 export const paymentCheckoutResponseSchema = z.strictObject({
   url: z.url({ protocol: /^https?$/ }),
@@ -451,6 +459,21 @@ export type PaymentCheckoutResponse = z.infer<typeof paymentCheckoutResponseSche
  */
 export const paymentWebhookResponseSchema = z.strictObject({ received: z.boolean() });
 export type PaymentWebhookResponse = z.infer<typeof paymentWebhookResponseSchema>;
+
+/**
+ * `donation-cancel` (signed-in donor, owner 2026-12-29): stops the caller's own monthly donation. The
+ * function reads it with the caller's token (`donation_cancel_target`: own and active only, else 404),
+ * asks the provider to cancel the subscription at once and records the cancellation
+ * (`service_donation_subscription_cancel`). Errors: `dues.errors.providerDisabled` (409) while card
+ * payments are off, `dbCore.errors.notFound` (404).
+ */
+export const donationCancelRequestSchema = z.strictObject({ subscriptionId: uuid });
+export const donationCancelResponseSchema = z.strictObject({
+  subscriptionId: uuid,
+  state: z.literal('cancelled'),
+});
+export type DonationCancelRequest = z.infer<typeof donationCancelRequestSchema>;
+export type DonationCancelResponse = z.infer<typeof donationCancelResponseSchema>;
 
 // ---- application-submit (anonymous: the public membership application, M2h.11) -----------------
 
@@ -566,6 +589,10 @@ export const FUNCTION_CONTRACTS = {
     response: paymentCheckoutResponseSchema,
   },
   'payment-webhook': { response: paymentWebhookResponseSchema },
+  'donation-cancel': {
+    request: donationCancelRequestSchema,
+    response: donationCancelResponseSchema,
+  },
   'usage-session': { request: usageSessionRequestSchema, response: usageSessionResponseSchema },
   'image-scrub': { request: imageScrubRequestSchema, response: imageScrubResponseSchema },
 } as const satisfies Record<FunctionName, { request?: z.ZodType; response?: z.ZodType }>;

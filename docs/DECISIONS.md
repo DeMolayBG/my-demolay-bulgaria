@@ -966,6 +966,23 @@ Owner answers (2026-12-29):
 - (c) Superseded by a follow-up: the Executive Officer and the national staff may edit the guidance as well as system administrators. Item 3 above stays as built until that follow-up lands.
 - (d) Superseded by a follow-up: no day has a responsible office (every day can be run by all), and every member may propose ideas. Item 3 above stays as built until that follow-up lands.
 
+## 2026-12-29: in-app donations (owner)
+
+The owner: "each user can donate through their log in". Every signed-in account can donate from the new page "Дарение" (`/donate`, in the account group of the menu): members, seniors, advisors and parents. Parents read the page with вие.
+
+1. **Amounts.** A one-off donation is at least 5 EUR. A monthly donation is 5 to 50 EUR and can be stopped at any time from the same page. Both use whole euros. Claude: a one-off donation is capped at 5,000 EUR, so a typo cannot charge a large sum. An account has at most one active monthly donation; to change the amount, it stops the donation and starts a new one.
+2. **Privacy and points.** Giving is voluntary. No other member sees whether or how much anyone gives, and there is no list or ranking of donors. A donation is never scored by the points system (2026-12-28, point 3). Each account sees only its own history.
+3. **Totals report.** `/donate/report` and `donation_report` are open to holders of `payment.read.all` at national level (the national treasurer, the national secretary and system administrators). The report shows totals per month, with one-off and monthly donations apart, the number of distinct donors, and the monthly donations active now. It names no donor. No new permission was added.
+4. **Payments reuse the dues plumbing.** `payment-checkout` takes `purpose: 'donation'` and opens Stripe Checkout: payment mode for a one-off donation, subscription mode for a monthly one. `payment-webhook` asks `service_donation_provider_event` first and gives the event to the dues only when the answer is `not_donation`, so a donation session can never be refused as an unknown dues session. The months of a monthly donation are booked only on `invoice.paid`, keyed on the invoice id, so the first month is never counted twice. An invoice that arrives before the checkout event is matched through the session id in the subscription metadata. The new function `donation-cancel` stops a monthly donation with the provider, then records it; `customer.subscription.deleted` records a stop made at Stripe.
+5. **Bank transfer.** While card payments are off (the mock build, or `payments_provider` = disabled), the page shows the bank details with the payment reason „Дарение“. Claude: a transfer does not appear in the in-app history, because the treasury books it outside the donation tables.
+6. **Database.** Migrations `20260101985200`–`985220`. The tables use forced RLS and have no policies; only the RPCs touch them. Payments are append-only, and each payment and each start or stop of a monthly donation writes an audit row (`donation.*`). pgTAP: `98_owner_donations_flow.sql`. The member store `SCHEMA_VERSION` goes to 28.
+7. Claude: **mock mode.** The demo parent gives 10 EUR a month (two months paid) and the demo member gave 20 EUR once; the data is fictional. In mock mode, stopping a monthly donation works even with card payments off, so the demo can show it.
+8. Open questions for the owner, with the default applied:
+   - Is 5,000 EUR the right cap for a one-off donation? Default: yes.
+   - Should the treasurer see a list of donors, or should the app send receipts? Default: no to both, totals only.
+   - Should bank transfers be recorded in the history? Default: no.
+   - Should a donation send a thank-you notification? Default: no, the page thanks the donor on return from the payment.
+
 ## 2026-12-29: Hardening: chat tests, the generic setting writer, the scrub follow-ups and the chapter by-laws (Claude, open to correction by the product owner)
 
 1. **Chat pgTAP.** The four missing M2h.1 files are added: `97_chat_privileges`, `97_chat_moderation`, `97_chat_send_block` and `97_chat_purge` (`97_chat_groups` comes with the cross-chapter group work). They found no bug. Two notes:

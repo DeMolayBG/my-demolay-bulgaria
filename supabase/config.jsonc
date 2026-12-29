@@ -108,6 +108,7 @@
     "health": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "dev-sink": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "payment-checkout": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "donation-cancel": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "payment-webhook": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "usage-session": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "image-scrub": { "verify_jwt": false, "import_map": "./functions/deno.json" },

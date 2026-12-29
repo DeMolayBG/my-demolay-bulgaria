@@ -2,7 +2,11 @@ import { assert, assertEquals } from '@std/assert';
 
 import { paymentWebhookResponseSchema } from '../../contracts/functions.ts';
 import type { PostgrestLike } from '../_shared/core/errors.ts';
-import { createPaymentProvider, sinkCheckoutEvent } from '../_shared/core/providers/payments.ts';
+import {
+  createPaymentProvider,
+  sinkCheckoutEvent,
+  sinkInvoicePaidEvent,
+} from '../_shared/core/providers/payments.ts';
 import { signStripePayload } from '../_shared/core/providers/stripe.ts';
 import type { RpcClient } from '../_shared/core/signupCounters.ts';
 import { paymentWebhookHandler } from './handler.ts';
@@ -26,8 +30,34 @@ function ledger(options: { fail?: PostgrestLike } = {}) {
   const sessions = new Map([['cs_sink_1', { amount: 2400, state: 'pending' }]]);
   const payments: { session: string; amount: number }[] = [];
   const calls: Record<string, unknown>[] = [];
+  // A fake of `service_donation_provider_event`: a checkout session it does not know is `not_donation`.
+  const donationSessions = new Map([['cs_don_1', { amount: 2000, state: 'pending' }]]);
+  const donationCalls: Record<string, unknown>[] = [];
+  const donations: { ref: string; amount: number }[] = [];
   const service: RpcClient = {
     rpc(fn, args) {
+      if (fn === 'service_donation_provider_event') {
+        donationCalls.push(args);
+        if (options.fail) return Promise.resolve({ data: null, error: options.fail });
+        const type = String(args.p_type);
+        if (type.startsWith('checkout.session.')) {
+          const session = donationSessions.get(String(args.p_provider_session_id));
+          if (!session) {
+            return Promise.resolve({
+              data: { state: 'not_donation', reason: null, paymentId: null },
+              error: null,
+            });
+          }
+          session.state = 'paid';
+          donations.push({ ref: String(args.p_provider_ref), amount: session.amount });
+        } else if (type === 'invoice.paid') {
+          donations.push({ ref: String(args.p_provider_ref), amount: Number(args.p_amount_cents) });
+        }
+        return Promise.resolve({
+          data: { state: 'applied', reason: null, paymentId: null },
+          error: null,
+        });
+      }
       assertEquals(fn, 'service_dues_provider_event');
       calls.push(args);
       if (options.fail) return Promise.resolve({ data: null, error: options.fail });
@@ -57,7 +87,7 @@ function ledger(options: { fail?: PostgrestLike } = {}) {
       return Promise.resolve({ data: { state, reason, paymentId: null }, error: null });
     },
   };
-  return { service, payments, calls, sessions };
+  return { service, payments, calls, sessions, donationCalls, donations };
 }
 
 function world(options: { env?: Record<string, string>; fail?: PostgrestLike } = {}) {
@@ -227,4 +257,80 @@ Deno.test('a sink configuration in production cannot start', async () => {
   const answer = await w.send(paid('evt_p'));
   assertEquals(answer.status, 503);
   assertEquals(w.connected(), 0);
+});
+
+Deno.test('a donation checkout goes to the donations and never reaches the dues', async () => {
+  const w = world();
+  const body = sinkCheckoutEvent({
+    eventId: 'evt_don',
+    providerSessionId: 'cs_don_1',
+    amountCents: 2000,
+  });
+  assertEquals((await w.send(body)).status, 200);
+  assertEquals(w.donations, [{ ref: 'pi_sink_evt_don', amount: 2000 }]);
+  assertEquals(w.calls, []);
+  assertEquals(w.donationCalls[0], {
+    p_event_id: 'evt_don',
+    p_type: 'checkout.session.completed',
+    p_provider_session_id: 'cs_don_1',
+    p_provider_subscription_id: null,
+    p_session_hint: null,
+    p_amount_cents: 2000,
+    p_currency: 'EUR',
+    p_provider_ref: 'pi_sink_evt_don',
+  });
+});
+
+Deno.test('a dues checkout is asked of the donations first, then paid by the dues', async () => {
+  const w = world();
+  await w.send(paid('evt_dues'));
+  assertEquals(w.donationCalls.length, 1);
+  assertEquals(w.payments, [{ session: 'cs_sink_1', amount: 2400 }]);
+  assertEquals(w.donations, []);
+});
+
+Deno.test(
+  'a month of a monthly donation is an invoice: donations only, keyed on the invoice',
+  async () => {
+    const w = world();
+    const body = sinkInvoicePaidEvent({
+      eventId: 'evt_inv',
+      invoiceId: 'in_1',
+      subscriptionId: 'sub_1',
+      amountCents: 1500,
+      sessionId: '6f1c2d3e-4a5b-4c6d-8e7f-001122334455',
+    });
+    assertEquals((await w.send(body)).status, 200);
+    assertEquals(w.donationCalls[0], {
+      p_event_id: 'evt_inv',
+      p_type: 'invoice.paid',
+      p_provider_session_id: null,
+      p_provider_subscription_id: 'sub_1',
+      p_session_hint: '6f1c2d3e-4a5b-4c6d-8e7f-001122334455',
+      p_amount_cents: 1500,
+      p_currency: 'EUR',
+      p_provider_ref: 'in_1',
+    });
+    assertEquals(w.calls, []);
+    const ended = JSON.stringify({
+      id: 'evt_end',
+      type: 'customer.subscription.deleted',
+      data: { object: { id: 'sub_1', object: 'subscription' } },
+    });
+    assertEquals((await w.send(ended)).status, 200);
+    assertEquals(w.donationCalls.at(-1)?.p_provider_subscription_id, 'sub_1');
+    assertEquals(w.calls, []);
+  },
+);
+
+Deno.test('a refund stays with the dues', async () => {
+  const w = world();
+  const refund = JSON.stringify({
+    id: 'evt_r2',
+    type: 'charge.refunded',
+    data: { object: { id: 'ch_2', amount_refunded: 500, currency: 'eur', payment_intent: 'pi_2' } },
+  });
+  assertEquals((await w.send(refund)).status, 200);
+  assertEquals(w.donationCalls, []);
+  assertEquals(w.calls.length, 1);
 });

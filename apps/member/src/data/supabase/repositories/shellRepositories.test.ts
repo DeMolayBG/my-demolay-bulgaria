@@ -62,7 +62,7 @@ describe('all 34 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(322);
+    expect(count).toBe(327);
   });
 
   const implemented = new Set([
@@ -340,6 +340,11 @@ describe('all 34 repositories', () => {
     'engagement.pushUnsubscribe',
     'engagement.pushStatus',
     'engagement.pushTest',
+    'donations.my',
+    'donations.checkoutPrepare',
+    'donations.startCheckout',
+    'donations.cancelMonthly',
+    'donations.report',
     'points.status',
     'points.setEnabled',
     'points.catalogue',

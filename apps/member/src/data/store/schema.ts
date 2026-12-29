@@ -102,7 +102,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 28;
+export const SCHEMA_VERSION = 29;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -605,6 +605,41 @@ export interface DuesLedgerRow {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Donations (owner, 2026-12-29; `public.donation_sessions`, `donation_subscriptions`, `donation_payments`).
+// ---------------------------------------------------------------------------------------------
+
+export interface DonationSessionRow {
+  id: ID;
+  userId: ID;
+  kind: 'one_off' | 'monthly';
+  amountCents: number;
+  state: 'pending' | 'paid' | 'expired' | 'rejected';
+  createdAt: ISODateTime;
+}
+
+export interface DonationSubscriptionRow {
+  id: ID;
+  userId: ID;
+  sessionId: ID;
+  amountCents: number;
+  state: 'active' | 'cancelled';
+  startedAt: ISODateTime;
+  cancelledAt: ISODateTime | null;
+  cancelledBy: 'donor' | 'provider' | null;
+}
+
+export interface DonationPaymentRow {
+  id: ID;
+  userId: ID;
+  kind: 'one_off' | 'monthly';
+  amountCents: number;
+  receivedOn: ISODate;
+  sessionId: ID | null;
+  subscriptionId: ID | null;
+  createdAt: ISODateTime;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Brothers' points (M2k). One record holds the ledger, the proposals, the closes, the plans and the contacts: the engine
 // in `data/mock/services/points.ts` is a set of functions over it, the way the SQL band 99 is a set over its tables.
 // ---------------------------------------------------------------------------------------------
@@ -782,6 +817,10 @@ export interface DatabaseCollections {
   memberEnrichment: Record<ID, EnrichmentRecord>;
   mailOutbox: Record<ID, MailOutboxRecord>;
   duesLedger: Record<ID, DuesLedgerRow>;
+  /** Donations (owner, 2026-12-29): prepared card sessions, monthly donations, money received. */
+  donationSessions: Record<ID, DonationSessionRow>;
+  donationSubscriptions: Record<ID, DonationSubscriptionRow>;
+  donationPayments: Record<ID, DonationPaymentRow>;
   /** Brothers' points (M2k): one record, `id` = 'ledger'. */
   pointsLedger: Record<ID, PointsLedgerRow>;
   /** Chapter office terms (M2e, `public.office_terms`). */
@@ -856,6 +895,9 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'memberEnrichment',
   'mailOutbox',
   'duesLedger',
+  'donationSessions',
+  'donationSubscriptions',
+  'donationPayments',
   'pointsLedger',
   'officeTerms',
   'minutes',
@@ -1114,6 +1156,9 @@ export function emptyCollections(): DatabaseCollections {
     memberEnrichment: {},
     mailOutbox: {},
     duesLedger: {},
+    donationSessions: {},
+    donationSubscriptions: {},
+    donationPayments: {},
     pointsLedger: {},
     officeTerms: {},
     minutes: {},

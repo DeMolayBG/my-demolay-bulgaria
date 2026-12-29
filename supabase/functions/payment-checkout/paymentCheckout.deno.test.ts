@@ -13,7 +13,12 @@ import {
   type PaymentProvider,
 } from '../_shared/core/providers/payments.ts';
 import type { RpcClient } from '../_shared/core/signupCounters.ts';
-import { CHECKOUTS_PER_HOUR, paymentCheckoutHandler, returnUrls } from './flow.ts';
+import {
+  CHECKOUTS_PER_HOUR,
+  donationReturnUrls,
+  paymentCheckoutHandler,
+  returnUrls,
+} from './flow.ts';
 
 /** Fake values only; no network, no key. */
 const ENV = {
@@ -35,6 +40,15 @@ const session = {
   amountCents: 2400,
   currency: 'EUR',
   reference: 'DM-990102-2027-01',
+  expiresAt: '2027-01-11T09:00:00+00:00',
+  providerSessionId: null,
+};
+
+const donation = {
+  sessionId: SESSION,
+  kind: 'monthly',
+  amountCents: 1500,
+  currency: 'EUR',
   expiresAt: '2027-01-11T09:00:00+00:00',
   providerSessionId: null,
 };
@@ -70,6 +84,9 @@ function world(options: Options = {}) {
   const user: RpcClient = {
     rpc(fn, args) {
       calls.push({ fn, args, as: 'user' });
+      if (fn === 'donation_checkout_session') {
+        return Promise.resolve({ data: { ...donation, ...options.session }, error: null });
+      }
       return Promise.resolve(
         options.sqlError
           ? { data: null, error: options.sqlError }
@@ -156,6 +173,7 @@ Deno.test(
         });
       },
       verifyWebhook: () => Promise.resolve({ ok: false, reason: 'bad_signature' }),
+      cancelSubscription: () => Promise.resolve(),
     };
     const w = world({ provider: () => capture });
     const ok = await w.call();
@@ -246,4 +264,61 @@ Deno.test('the return pages are built from APP_ORIGINS only, old debts on /dues/
   assertEquals(new URL(urls.successUrl).pathname, '/dues/old');
   assertEquals(new URL(urls.cancelUrl).searchParams.get('checkout'), 'cancelled');
   assert(urls.successUrl.startsWith('https://app.example.org/'));
+});
+
+Deno.test(
+  'a donation: read with donation_checkout_session, a monthly one in subscription mode, back to /donate',
+  async () => {
+    const inputs: { mode?: string; amountCents: number; reference: string; successUrl: string }[] =
+      [];
+    const capture: PaymentProvider = {
+      name: 'stripe',
+      enabled: true,
+      createCheckout(input) {
+        inputs.push(input);
+        return Promise.resolve({
+          url: 'https://checkout.stripe.com/c/pay/cs_d',
+          providerSessionId: 'cs_d',
+        });
+      },
+      verifyWebhook: () => Promise.resolve({ ok: false, reason: 'bad_signature' }),
+      cancelSubscription: () => Promise.resolve(),
+    };
+    const w = world({ provider: () => capture });
+    const { status } = await w.call({ sessionId: SESSION, purpose: 'donation' });
+    assertEquals(status, 200);
+    assertEquals(w.called('dues_checkout_session'), []);
+    assertEquals(
+      w.called('donation_checkout_session').map((c) => c.as),
+      ['user'],
+    );
+    assertEquals(
+      w.called('service_donation_session_attach').map((c) => c.args),
+      [{ p_session: SESSION, p_provider_session_id: 'cs_d' }],
+    );
+    assertEquals(w.called('service_dues_session_attach'), []);
+    const [input] = inputs;
+    assertEquals(
+      [input?.mode, input?.amountCents, input?.reference],
+      ['subscription', 1500, 'DM-DON'],
+    );
+    assertEquals(new URL(input!.successUrl).pathname, '/donate');
+
+    const once = world({
+      provider: () => capture,
+      session: { kind: 'one_off', amountCents: 2000 },
+    });
+    assertEquals((await once.call({ sessionId: SESSION, purpose: 'donation' })).status, 200);
+    assertEquals(inputs[1]?.mode, 'payment');
+  },
+);
+
+Deno.test('the donation return pages are built from APP_ORIGINS only', () => {
+  const urls = donationReturnUrls(
+    { appBaseUrl: 'https://app.example.org' },
+    { sessionId: SESSION },
+  );
+  assertEquals(new URL(urls.successUrl).pathname, '/donate');
+  assertEquals(new URL(urls.successUrl).searchParams.get('session'), SESSION);
+  assertEquals(new URL(urls.cancelUrl).searchParams.get('checkout'), 'cancelled');
 });

@@ -18,6 +18,7 @@ export const SECTION_META: Record<NavSection, { labelKey: string; path: string }
   verification: { labelKey: 'nav.verification', path: ROUTE_PATTERNS.verification },
   helpdesk: { labelKey: 'nav.helpdesk', path: ROUTE_PATTERNS.helpdesk },
   dues: { labelKey: 'nav.dues', path: ROUTE_PATTERNS.dues },
+  donate: { labelKey: 'nav.donate', path: ROUTE_PATTERNS.donate },
   treasury: { labelKey: 'nav.treasury', path: ROUTE_PATTERNS.treasury },
   abroad: { labelKey: 'nav.abroad', path: ROUTE_PATTERNS.abroad },
   parents: { labelKey: 'nav.parents', path: ROUTE_PATTERNS.parents },

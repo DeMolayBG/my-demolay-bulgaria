@@ -32,6 +32,7 @@ const NAMESPACES = [
   'dues\\.audit',
   'dues\\.notifications',
   'toursDb',
+  'donationsDb',
   'usageDb',
   'libraryDb',
   'parentsDb',

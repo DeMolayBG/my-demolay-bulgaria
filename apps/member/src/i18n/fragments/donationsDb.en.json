@@ -1,0 +1,15 @@
+{
+  "donationsDb": {
+    "errors": {
+      "amount": "A one-off donation is 5 to 5000 euro and a monthly one 5 to 50 euro, in whole euros.",
+      "monthlyActive": "A monthly donation is already active. It has to be stopped before a new one starts."
+    },
+    "audit": {
+      "checkoutStarted": "A card donation was started.",
+      "paymentReceived": "A donation was received.",
+      "subscriptionStarted": "A monthly donation was started.",
+      "subscriptionCancelled": "A monthly donation was stopped.",
+      "providerEventRejected": "A donation payment event was rejected."
+    }
+  }
+}
