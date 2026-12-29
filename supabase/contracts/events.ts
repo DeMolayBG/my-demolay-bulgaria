@@ -271,9 +271,9 @@ export const obligatoryDayEventListSchema = z.strictObject({
 });
 
 /**
- * `obligatory_day_guides()` and `set_obligatory_day_guide(...)` (20260101985100): the guidance of the seven days in
- * their order, editable by system administrators. `officeCode` is an `app.offices` code (a chapter office or the
- * Chairman).
+ * `obligatory_day_guides()` and `set_obligatory_day_guide(...)` (20260101985100, 20260101985110): the guidance of the
+ * seven days in their order, editable by the holders of `obligatory_day.manage`. No day has a responsible office
+ * (owner, 2026-12-29); up to 12 ideas per language.
  */
 export const OBLIGATORY_DAY_IDS = [
   'frank_land',
@@ -286,12 +286,30 @@ export const OBLIGATORY_DAY_IDS = [
 ] as const;
 export const obligatoryDayGuideSchema = z.strictObject({
   day: z.enum(OBLIGATORY_DAY_IDS),
-  officeCode: z.string().min(1),
   window: localized,
   ideas: z.strictObject({
-    bg: z.array(z.string().min(1).max(200)).min(1).max(8),
-    en: z.array(z.string().min(1).max(200)).min(1).max(8),
+    bg: z.array(z.string().min(1).max(200)).min(1).max(12),
+    en: z.array(z.string().min(1).max(200)).min(1).max(12),
   }),
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
 });
 export const obligatoryDayGuideListSchema = z.array(obligatoryDayGuideSchema).max(7);
+
+const isoTimestamp = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+
+/**
+ * One idea proposal (20260101985110): `propose_obligatory_day_idea` and `my_obligatory_day_ideas` return the caller's
+ * own (newest first, at most 50, `proposer` null); `obligatory_day_idea_queue` and `decide_obligatory_day_idea` return
+ * the pending ones (oldest first, at most 200) with the proposer.
+ */
+export const obligatoryDayIdeaSchema = z.strictObject({
+  id: z.uuid(),
+  day: z.enum(OBLIGATORY_DAY_IDS),
+  body: z.string().min(1).max(200),
+  status: z.enum(['pending', 'approved', 'rejected']),
+  reason: z.string().min(1).max(300).nullable(),
+  proposer: personRefSchema.nullable(),
+  createdAt: isoTimestamp,
+  decidedAt: isoTimestamp.nullable(),
+});
+export const obligatoryDayIdeaListSchema = z.array(obligatoryDayIdeaSchema).max(200);
