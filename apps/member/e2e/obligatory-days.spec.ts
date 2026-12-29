@@ -215,19 +215,43 @@ test('keyboard: Enter opens the dialog, Tab stays inside, Escape returns focus',
   expect(problems).toEqual([]);
 });
 
-test('the day dialog shows its guidance; the system administrator edits it', async ({ page }) => {
+test('the day dialog shows its guidance; a national officer edits it and approves an idea', async ({
+  page,
+}) => {
   const problems = collectConsoleProblems(page);
-  await signIn(page, 'admin.demo', 'Demo!Admin2026');
+  await signIn(page, ...NATIONAL);
   await openEvents(page);
   await page.getByRole('button', { name: 'Day of Comfort' }).click();
   const dialog = page.getByRole('dialog', { name: 'Day of Comfort' });
   await expect(dialog.getByRole('heading', { name: 'Guidance' })).toBeVisible();
-  await expect(dialog.getByText('Almoner')).toBeVisible();
+  await expect(dialog.getByText('Led by')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Edit the guidance' }).click();
-  await dialog.getByLabel('Who leads the day').selectOption('chaplain');
+  await expect(dialog.getByLabel('Who leads the day')).toHaveCount(0);
+  await dialog.getByLabel('When (English)').fill('All of December');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await expect(dialog.getByText('Chaplain')).toBeVisible();
+  await expect(dialog.getByText('All of December')).toBeVisible();
+  // the seeded idea of the demo member waits for an editor
+  await expect(dialog.getByText('1 idea to review')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Approve' }).click();
+  await dialog.getByLabel('Wording (English)').fill('Carols at a care home');
+  await dialog.getByRole('button', { name: 'Approve and add' }).click();
+  await expect(dialog.getByText('Carols at a care home')).toBeVisible();
+  await expect(dialog.getByText('No ideas are waiting for this day.')).toBeVisible();
   await expectNoHorizontalScroll(page);
+  expect(problems).toEqual([]);
+});
+
+test('a member proposes an idea for a day', async ({ page }) => {
+  const problems = collectConsoleProblems(page);
+  await signIn(page, ...MEMBER);
+  await openEvents(page);
+  await page.getByRole('button', { name: "Patriots' Day" }).click();
+  const dialog = page.getByRole('dialog', { name: "Patriots' Day" });
+  await dialog.getByLabel('Propose an idea for this day').fill('A walk to the old fortress');
+  await dialog.getByRole('button', { name: 'Send the idea' }).click();
+  await expect(dialog.getByText('A walk to the old fortress')).toBeVisible();
+  await expect(dialog.getByText('(waiting for approval)')).toBeVisible();
+  await expect(dialog.getByText(/ideas? to review/)).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

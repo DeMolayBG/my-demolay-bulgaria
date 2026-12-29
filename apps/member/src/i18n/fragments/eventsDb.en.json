@@ -7,7 +7,10 @@
       "invalidImagePath": "This image location is not valid for this event.",
       "invalidTransition": "This event can't be changed in its current state.",
       "moveBlocked": "An event with organizer notes or recorded attendance can't be moved to another chapter.",
-      "notReady": "Complete the highlighted details in both languages before publishing this event."
+      "notReady": "Complete the highlighted details in both languages before publishing this event.",
+      "tooManyIdeas": "Five ideas are already waiting for approval. A new one can be sent once they are reviewed.",
+      "guideFull": "This day already has 12 ideas. Remove one in the guidance first.",
+      "ideaDecided": "This idea has already been reviewed."
     }
   }
 }

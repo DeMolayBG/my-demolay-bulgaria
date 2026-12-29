@@ -982,3 +982,19 @@ The owner: "each user can donate through their log in". Every signed-in account 
    - Should the treasurer see a list of donors, or should the app send receipts? Default: no to both, totals only.
    - Should bank transfers be recorded in the history? Default: no.
    - Should a donation send a thank-you notification? Default: no, the page thanks the donor on return from the payment.
+
+## 2026-12-29: obligatory-day guidance, editors and members' ideas (owner answers (c) and (d); Claude, open to correction by the product owner)
+
+This entry carries out the owner's answers (c) and (d) of 2026-12-29 to the previous entry's item 3. Migration `20260101985110_obligatory_day_guide_editors.sql`; pgTAP `98_owner_obligatory_ideas.sql`, with `98_owner_obligatory_guides.sql` updated.
+
+1. **Who edits (c).** A new permission `obligatory_day.manage` (group events, national and system scope) replaces `system.manage` for the guidance. It is held nationally by the Executive Officer (EO) and the national staff, and by the system administrator. Claude: "national staff" means the national roles that already see the chapters overview of the seven days, i.e. the National Representative, the National Secretary and the National Coordinator. The National Master Councillor and the National Treasurer do not hold it, and no chapter role or member type does. The permission is outside the imported matrix (like decision 21); `src/auth/policy.test.ts` pins the holders. The authz reference is regenerated after `20260101000913`.
+2. **No responsible office (d).** `obligatory_day_guides.office_code` is dropped, along with the office field in the editor, the "Led by" line and the office in the audit metadata. `guide_changed` now records only the day.
+3. **Everyone proposes ideas (d).** Every active signed-in person may propose an idea of up to 200 characters for any day. Parents can propose too: the guidance is not ritual material, and the code needed no exception. The form addresses parents with вие and members with ти. One person may have at most 5 proposals waiting at once. The proposer sees their own proposals, with the outcome and any rejection reason.
+4. **Editors decide.** The holders of `obligatory_day.manage` see every waiting proposal, with the proposer's name, in each day's dialog.
+   - **Approve:** the editor confirms a Bulgarian and an English wording, prefilled with the proposal's text. Both are appended to the day's ideas, so the guidance keeps one bilingual list, and editors can still reword or remove ideas through the guidance editor.
+   - **Reject:** the reason is optional (up to 300 characters) and the proposer sees it.
+   - Each decision is audited as `obligatory_day.idea_approved` or `obligatory_day.idea_rejected`, with the day and the proposal id and never the text.
+   - The proposer gets an in-app notification under the existing `approvals` category, which is worded without ти or вие because parents receive it too.
+5. **Cap.** A day may show up to **12** ideas per language (it was 8), with the approved ideas counted among them. An approval that would pass 12 is refused with "remove one first", so the dialog stays short on a phone.
+6. **Approved ideas carry no name.** Readers see only the text; the proposer's name is shown to editors only.
+7. **Also in this PR (owner, 2026-12-29: "a member of chapter A cannot read chapter B's group").** pgTAP `97_chat_group_isolation.sql` pins the rule as it already stands, with no change to behaviour. A chapter-A member cannot read, list, see the members of or write into chapter B's group. A member reads their own group. A parent reads neither group.

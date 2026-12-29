@@ -99,10 +99,45 @@
     {
       "kind": "rpc",
       "name": "set_obligatory_day_guide",
-      "persona": "u-admin",
-      "sql": "select public.set_obligatory_day_guide('comfort', '{\"officeCode\":\"almoner\",\"window\":{\"bg\":\"Декември\",\"en\":\"December\"},\"ideas\":{\"bg\":[\"Идея\"],\"en\":[\"Idea\"]}}'::jsonb)",
+      "persona": "u-national-officer",
+      "sql": "select public.set_obligatory_day_guide('comfort', '{\"window\":{\"bg\":\"Декември\",\"en\":\"December\"},\"ideas\":{\"bg\":[\"Идея\"],\"en\":[\"Idea\"]}}'::jsonb)",
       "contract": "events",
       "schema": "obligatoryDayGuideListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "propose_obligatory_day_idea",
+      "persona": "u-parent",
+      "sql": "select public.propose_obligatory_day_idea('parents', 'Fictional idea')",
+      "contract": "events",
+      "schema": "obligatoryDayIdeaListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "my_obligatory_day_ideas",
+      "persona": "u-member",
+      "setup": "insert into public.obligatory_day_idea_proposals (id, day, body, proposed_by) values ('0d1d0000-0000-4000-8000-000000000001', 'comfort', 'Fictional idea', tests.uid('u-member'))",
+      "sql": "select public.my_obligatory_day_ideas()",
+      "contract": "events",
+      "schema": "obligatoryDayIdeaListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "obligatory_day_idea_queue",
+      "persona": "x-nat-officer",
+      "setup": "insert into public.obligatory_day_idea_proposals (id, day, body, proposed_by) values ('0d1d0000-0000-4000-8000-000000000001', 'comfort', 'Fictional idea', tests.uid('u-member'))",
+      "sql": "select public.obligatory_day_idea_queue()",
+      "contract": "events",
+      "schema": "obligatoryDayIdeaListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "decide_obligatory_day_idea",
+      "persona": "u-admin",
+      "setup": "insert into public.obligatory_day_idea_proposals (id, day, body, proposed_by) values ('0d1d0000-0000-4000-8000-000000000001', 'comfort', 'Fictional idea', tests.uid('u-member')); insert into public.obligatory_day_idea_proposals (id, day, body, proposed_by) values ('0d1d0000-0000-4000-8000-000000000002', 'patriots', 'Another fictional idea', tests.uid('u-parent'))",
+      "sql": "select public.decide_obligatory_day_idea('0d1d0000-0000-4000-8000-000000000001', 'approve', '{\"bg\":\"Идея\",\"en\":\"Idea\"}'::jsonb)",
+      "contract": "events",
+      "schema": "obligatoryDayIdeaListSchema"
     }
   ]
 }
