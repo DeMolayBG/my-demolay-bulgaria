@@ -11,18 +11,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { errorMessageKey } from '@/data/errors';
 import { useObligatoryDayGuides, useSetObligatoryDayGuide } from '@/data/hooks';
 import { OBLIGATORY_GUIDE_LIMITS, type ObligatoryDayGuide, type ObligatoryDayId } from '@/domain';
-import { guideOfficeCodes } from '@/domain/offices';
 
 import { ideasFromText } from '../../obligatoryGuide';
 
 type Lang = 'bg' | 'en';
+const NATIONAL = { chapterId: null, level: 'national' } as const;
 const LANGS: readonly Lang[] = ['bg', 'en'];
 
 function GuideEditor({ guide, onDone }: { guide: ObligatoryDayGuide; onDone: () => void }) {
   const { t } = useTranslation();
   const base = useId();
   const save = useSetObligatoryDayGuide();
-  const [officeCode, setOfficeCode] = useState(guide.officeCode);
   const [when, setWhen] = useState({ ...guide.window });
   const [ideas, setIdeas] = useState({
     bg: guide.ideas.bg.join('\n'),
@@ -36,7 +35,6 @@ function GuideEditor({ guide, onDone }: { guide: ObligatoryDayGuide; onDone: () 
       await save.mutateAsync({
         day: guide.day,
         input: {
-          officeCode,
           window: when,
           ideas: { bg: ideasFromText(ideas.bg), en: ideasFromText(ideas.en) },
         },
@@ -58,21 +56,6 @@ function GuideEditor({ guide, onDone }: { guide: ObligatoryDayGuide; onDone: () 
         void submit();
       }}
     >
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${base}-office`}>{t('obligatoryDays.guide.office')}</Label>
-        <select
-          id={`${base}-office`}
-          className="h-11 w-full rounded-md border border-input bg-card px-3 text-base focus-ring"
-          value={officeCode}
-          onChange={(event) => setOfficeCode(event.target.value)}
-        >
-          {guideOfficeCodes().map((code) => (
-            <option key={code} value={code}>
-              {t(`offices.names.${code}`)}
-            </option>
-          ))}
-        </select>
-      </div>
       {LANGS.map((lang) => (
         <div key={lang} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
@@ -124,13 +107,14 @@ function GuideEditor({ guide, onDone }: { guide: ObligatoryDayGuide; onDone: () 
 }
 
 /**
- * The guidance of one obligatory day (20260101985100): when it is usually held, the officer who
- * usually leads it and a few ideas. A system administrator edits it in place.
+ * The guidance of one obligatory day (20260101985100, 20260101985110): when it is usually held and a
+ * few ideas. No day has a responsible office. The EO, the national staff and system administrators
+ * (`obligatory_day.manage`) edit it in place.
  */
 export function ObligatoryDayGuidance({ day }: { day: ObligatoryDayId }) {
   const { t, i18n } = useTranslation();
   const guides = useObligatoryDayGuides();
-  const canEdit = useCan('system.manage');
+  const canEdit = useCan('obligatory_day.manage', NATIONAL);
   const [editing, setEditing] = useState(false);
   const lang: Lang = i18n.language.startsWith('en') ? 'en' : 'bg';
   const guide = guides.data?.find((g) => g.day === day);
@@ -148,8 +132,6 @@ export function ObligatoryDayGuidance({ day }: { day: ObligatoryDayId }) {
           <dl className="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-3">
             <dt className="font-medium">{t('obligatoryDays.guide.when')}</dt>
             <dd className="text-muted-foreground">{guide.window[lang] || guide.window.bg}</dd>
-            <dt className="font-medium">{t('obligatoryDays.guide.leads')}</dt>
-            <dd className="text-muted-foreground">{t(`offices.names.${guide.officeCode}`)}</dd>
           </dl>
           <p className="font-medium">{t('obligatoryDays.guide.ideas')}</p>
           <ul className="list-inside list-disc text-muted-foreground">

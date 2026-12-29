@@ -71,8 +71,8 @@ describe('ObligatoryDaysPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
     const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
     expect(within(dialog).getAllByText(/15 November/).length).toBeGreaterThan(0);
-    // the guidance: when, who leads it, ideas; no edit button for a Chairman
-    expect(within(dialog).getByText('Almoner')).toBeInTheDocument();
+    // the guidance: when and ideas, no responsible office; no edit button for a Chairman
+    expect(within(dialog).queryByText('Led by')).not.toBeInTheDocument();
     expect(within(dialog).getByText('A visit to a care home')).toBeInTheDocument();
     expect(
       within(dialog).queryByRole('button', { name: 'Edit the guidance' }),
@@ -94,26 +94,81 @@ describe('ObligatoryDaysPanel', () => {
     },
   );
 
-  it('lets a system administrator edit the guidance of a day', async () => {
+  it.each<DemoPersonaId>(['sysadmin', 'national_coordinator'])(
+    'lets %s edit the guidance of a day',
+    async (persona) => {
+      const { user } = await renderPanel(persona);
+      await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
+      await user.click(within(dialog).getByRole('button', { name: 'Edit the guidance' }));
+      const form = within(dialog).getByRole('form', { name: 'Edit the guidance for the day' });
+      expect(within(form).queryByLabelText('Who leads the day')).not.toBeInTheDocument();
+      const ideas = within(form).getByLabelText('Ideas (English)');
+      await user.clear(ideas);
+      await user.type(ideas, 'Sing carols together{enter}{enter}Visit a neighbour');
+      expect(summarizeViolations(await axeViolations(dialog))).toEqual([]);
+      await user.click(within(form).getByRole('button', { name: 'Save' }));
+      expect(await within(dialog).findByText('Sing carols together')).toBeInTheDocument();
+      expect(within(dialog).getByText('Visit a neighbour')).toBeInTheDocument();
+      const guides = await repositories.events.obligatoryDayGuides();
+      expect(guides.find((g) => g.day === 'comfort')?.ideas.en).toEqual([
+        'Sing carols together',
+        'Visit a neighbour',
+      ]);
+    },
+  );
+
+  it('lets a member propose an idea and shows it as waiting', async () => {
+    const { user } = await renderPanel('active_member');
+    await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
+    expect(within(dialog).queryByText(/ideas? to review/)).not.toBeInTheDocument();
+    await user.type(
+      within(dialog).getByLabelText('Propose an idea for this day'),
+      'A carol evening',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Send the idea' }));
+    expect(await within(dialog).findByText('A carol evening')).toBeInTheDocument();
+    expect(within(dialog).getAllByText('(waiting for approval)').length).toBeGreaterThan(0);
+    expect(summarizeViolations(await axeViolations(dialog))).toEqual([]);
+  });
+
+  it('addresses a parent formally in Bulgarian', async () => {
+    const { user } = await renderPanel('parent', 'bg');
+    await user.click(screen.getByRole('button', { name: 'Ден на комфорта' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ден на комфорта' });
+    expect(within(dialog).getByLabelText('Предложете идея за този ден')).toBeInTheDocument();
+  });
+
+  it('lets a national officer approve a proposed idea into the guidance', async () => {
+    const { user } = await renderPanel('national_coordinator');
+    await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
+    expect(await within(dialog).findByText('1 idea to review')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }));
+    const form = within(dialog).getByRole('form', { name: 'Approve the idea' });
+    const en = within(form).getByLabelText('Wording (English)');
+    await user.clear(en);
+    await user.type(en, 'Carols at a care home');
+    expect(summarizeViolations(await axeViolations(dialog))).toEqual([]);
+    await user.click(within(form).getByRole('button', { name: 'Approve and add' }));
+    expect(await within(dialog).findByText('Carols at a care home')).toBeInTheDocument();
+    expect(within(dialog).getByText('No ideas are waiting for this day.')).toBeInTheDocument();
+    const guides = await repositories.events.obligatoryDayGuides();
+    expect(guides.find((g) => g.day === 'comfort')?.ideas.en.at(-1)).toBe('Carols at a care home');
+  });
+
+  it('lets an editor reject an idea with a reason', async () => {
     const { user } = await renderPanel('sysadmin');
     await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
     const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
-    await user.click(within(dialog).getByRole('button', { name: 'Edit the guidance' }));
-    const form = within(dialog).getByRole('form', { name: 'Edit the guidance for the day' });
-    await user.selectOptions(within(form).getByLabelText('Who leads the day'), 'chaplain');
-    const ideas = within(form).getByLabelText('Ideas (English)');
-    await user.clear(ideas);
-    await user.type(ideas, 'Sing carols together{enter}{enter}Visit a neighbour');
-    expect(summarizeViolations(await axeViolations(dialog))).toEqual([]);
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
-    expect(await within(dialog).findByText('Chaplain')).toBeInTheDocument();
-    expect(within(dialog).getByText('Sing carols together')).toBeInTheDocument();
-    expect(within(dialog).getByText('Visit a neighbour')).toBeInTheDocument();
-    const guides = await repositories.events.obligatoryDayGuides();
-    expect(guides.find((g) => g.day === 'comfort')?.ideas.en).toEqual([
-      'Sing carols together',
-      'Visit a neighbour',
-    ]);
+    await user.click(await within(dialog).findByRole('button', { name: 'Reject' }));
+    const form = within(dialog).getByRole('form', { name: 'Reject the idea' });
+    await user.type(within(form).getByLabelText(/Reason/), 'Already in the guidance');
+    await user.click(within(form).getByRole('button', { name: 'Reject' }));
+    expect(
+      await within(dialog).findByText('No ideas are waiting for this day.'),
+    ).toBeInTheDocument();
   });
 
   it('links to the announcement through the news search', async () => {

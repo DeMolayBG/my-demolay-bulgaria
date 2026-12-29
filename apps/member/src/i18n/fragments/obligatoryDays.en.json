@@ -58,11 +58,9 @@
     "guide": {
       "title": "Guidance",
       "when": "When",
-      "leads": "Led by",
       "ideas": "Ideas",
       "edit": "Edit the guidance",
       "editTitle": "Edit the guidance for the day",
-      "office": "Who leads the day",
       "window_bg": "When (Bulgarian)",
       "window_en": "When (English)",
       "ideas_bg": "Ideas (Bulgarian)",
@@ -71,6 +69,39 @@
       "save": "Save",
       "cancel": "Cancel",
       "saved": "The guidance is saved."
+    },
+    "ideas": {
+      "title": "Ideas from members",
+      "label": "Propose an idea for this day",
+      "label_parent": "Propose an idea for this day",
+      "hint": "Up to {{chars}} characters. It appears in the guidance once it is approved.",
+      "send": "Send the idea",
+      "sent": "Thank you! Your idea is waiting for approval.",
+      "sent_parent": "Thank you! Your idea is waiting for approval.",
+      "mine": "Your ideas",
+      "status": {
+        "pending": "waiting for approval",
+        "approved": "approved",
+        "rejected": "not approved"
+      },
+      "reason": "Reason: {{reason}}",
+      "queueTitle_one": "{{count}} idea to review",
+      "queueTitle_other": "{{count}} ideas to review",
+      "queueEmpty": "No ideas are waiting for this day.",
+      "proposedBy": "From {{name}}, {{date}}",
+      "formerMember": "a former member",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve the idea",
+      "rejectTitle": "Reject the idea",
+      "wording_bg": "Wording (Bulgarian)",
+      "wording_en": "Wording (English)",
+      "reasonLabel": "Reason (optional; the proposer sees it)",
+      "confirmApprove": "Approve and add",
+      "confirmReject": "Reject",
+      "approved": "The idea is added to the guidance.",
+      "rejected": "The idea is rejected.",
+      "mine_parent": "Your ideas"
     }
   }
 }
