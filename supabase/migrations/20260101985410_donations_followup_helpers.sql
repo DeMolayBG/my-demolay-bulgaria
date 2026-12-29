@@ -104,8 +104,12 @@ begin
   if v_wants then
     v_number := internal.donation_issue_receipt(p.id, p_actor);
   end if;
-  v_key := 'donationsDb.notifications.' || case when v_number is null then 'thanks' else 'thanksReceipt' end
-           || case when coalesce(v_parent, false) then 'Parent' else '' end;
+  v_key := case
+    when v_number is null and coalesce(v_parent, false) then 'donationsDb.notifications.thanksParent'
+    when v_number is null then 'donationsDb.notifications.thanks'
+    when coalesce(v_parent, false) then 'donationsDb.notifications.thanksReceiptParent'
+    else 'donationsDb.notifications.thanksReceipt'
+  end;
   v_params := pg_catalog.jsonb_build_object(
     'amount', pg_catalog.to_char(p.amount_cents / 100.0, 'FM999999990.00'),
     'receiptNumber', coalesce(v_number, ''),
