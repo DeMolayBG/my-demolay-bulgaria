@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "1d99c648a7311618b7eeb7293bf10ac8ecc6915ed30bc307ff0f39c4a8b61de3",
+  "grantsSha256": "f6283a2f623fd408eda571bf447103631754b185f13e4734513f8ee518503e8e",
   "limits": {
     "ADULT_AGE": 18,
     "APPLICATION_RETENTION_MONTHS": 12,
@@ -942,6 +942,15 @@
     {
       "code": "notification.send.national",
       "grp": "notifications",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "obligatory_day.manage",
+      "grp": "events",
       "plannedPhase": null,
       "scopeLevels": [
         "national",
@@ -2232,6 +2241,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "obligatory_day.manage",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "parents.moderate",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -2499,6 +2515,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "obligatory_day.manage",
       "role": "nat_coord",
       "scopeLevel": "national"
     },
@@ -2863,6 +2886,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "obligatory_day.manage",
       "role": "nat_rep",
       "scopeLevel": "national"
     },
@@ -3185,6 +3215,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "obligatory_day.manage",
       "role": "nat_sec",
       "scopeLevel": "national"
     },
@@ -3682,6 +3719,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "obligatory_day.manage",
       "role": "sysadmin",
       "scopeLevel": "system"
     },

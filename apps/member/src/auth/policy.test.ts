@@ -1053,6 +1053,32 @@ describe('integration.* holders', () => {
   });
 });
 
+describe('obligatory_day.manage holders (owner 2026-12-29)', () => {
+  it('the sysadmin, the Executive Officer (EO) and the national staff hold it; no chapter role and no member type does', () => {
+    const holders = (levels: string[]) =>
+      ROLES.filter((role) =>
+        effectivePermissions(
+          buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+          NOW,
+        ).some((g) => g.permission === 'obligatory_day.manage' && levels.includes(g.scope.level)),
+      ).sort();
+    expect(holders(['national', 'system'])).toEqual([
+      'exec_director',
+      'nat_coord',
+      'nat_rep',
+      'nat_sec',
+      'sysadmin',
+    ]);
+    expect(holders(['chapter', 'multi_chapter', 'self'])).toEqual([]);
+    for (const type of ['active', 'senior', 'advisor', 'parent'] as const)
+      expect(
+        effectivePermissions(buildSubject(type, []), NOW).some(
+          (g) => g.permission === 'obligatory_day.manage',
+        ),
+      ).toBe(false);
+  });
+});
+
 describe('payment holders (dues, M2f; owner answers of 2026-12-22)', () => {
   const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
     ROLES.filter((role) =>
