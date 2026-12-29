@@ -1021,4 +1021,5 @@ This entry carries out the owner's answers (c) and (d) of 2026-12-29 to the prev
    - It is reviewed like any chapter submission.
    - My Chapter shows a "By-laws" card that lists the chapter's approved by-laws, links to them in the library, and opens the submission dialog on that category.
    - The first sign-in wizard's "attach a file" step is not built.
-5. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98). New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.
+5. **Obligatory-day guidance editors (owner, 2026-12-29).** The National Master Councillor and the National Treasurer also hold `obligatory_day.manage` at national scope. With them, the holders are the EO, the National Representative, the National Secretary, the National Coordinator, these two, and the sysadmin. The authz reference is regenerated as `20260101000915`.
+6. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98), plus the regenerated authz reference `20260101000915`. New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.

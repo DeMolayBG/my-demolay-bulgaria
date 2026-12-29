@@ -3060,10 +3060,10 @@ select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), 'f6283a2f623fd408eda571bf447103631754b185f13e4734513f8ee518503e8e', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select value from app.authz_meta where key = 'grants_sha256'), '21ef27dd2ece690dbd4235f804b852bc9b6f3156883be315396408534f41bd85', 'authz_meta.grants_sha256 equals the committed hash');
 select is((select count(*)::int from app.permissions), 79, 'app.permissions holds 79 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
-select is((select count(*)::int from app.role_grants), 378, 'app.role_grants holds 378 rows');
+select is((select count(*)::int from app.role_grants), 380, 'app.role_grants holds 380 rows');
 select is((select count(*)::int from app.member_type_grants), 82, 'app.member_type_grants holds 82 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
 select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1,"DUES_PAGE_MAX":50,"LIBRARY_DOC_MAX_MIB":25,"LIBRARY_IMAGE_MAX_MIB":10,"LIBRARY_VIDEO_MAX_MIB":50,"MESSAGE_RETENTION_MONTHS":48,"MESSAGE_MAX_CHARS":2000,"COMMENT_MAX_CHARS":1000,"APPLICATION_RETENTION_MONTHS":12,"CHAT_NEW_DIRECT_PER_DAY":20,"IMPORTANT_PER_AUDIENCE_PER_WEEK":5}'::jsonb, 'app.limits equals DB_LIMITS');

@@ -244,6 +244,8 @@ const NAT_MC = compose(
   grants(READ_EVERYWHERE, 'national'),
   [grant('minutes.read', 'national')],
   grants(PUBLISH, 'national', { nationalOnly: true }),
+  // Owner 2026-12-29: the National Master Councillor also edits the obligatory-day guidance.
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 const NAT_TREAS = compose(
@@ -251,6 +253,8 @@ const NAT_TREAS = compose(
   [grant('minutes.read', 'national')],
   grants(ALL_PAYMENTS, 'national'),
   [grant('payment.record', 'national')],
+  // Owner 2026-12-29: the National Treasurer also edits the obligatory-day guidance.
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 /** System administrator — every permission at system scope (personal ones stay personal). */
