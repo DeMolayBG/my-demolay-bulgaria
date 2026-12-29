@@ -58,11 +58,16 @@ export function SubmitResourceDialog({
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const categories: readonly ResourceCategory[] = fixedCategory
+    ? [fixedCategory]
+    : mayBylaws
+      ? [...LIBRARY_MEMBER_CATEGORIES, LIBRARY_BYLAWS_CATEGORY]
+      : LIBRARY_MEMBER_CATEGORIES;
+  // A category the caller may not use (a library filter such as Policies) falls back to the first one offered.
   const [category, setCategory] = useState<ResourceCategory>(
-    fixedCategory ??
-      (initialCategory && (initialCategory !== LIBRARY_BYLAWS_CATEGORY || mayBylaws)
-        ? initialCategory
-        : 'events'),
+    initialCategory && categories.includes(initialCategory)
+      ? initialCategory
+      : (categories[0] ?? 'events'),
   );
   const [language, setLanguage] = useState<ResourceLanguage>(lang);
   const [consent, setConsent] = useState(false);
@@ -126,12 +131,6 @@ export function SubmitResourceDialog({
       }
     }
   };
-
-  const categories: readonly ResourceCategory[] = fixedCategory
-    ? [fixedCategory]
-    : mayBylaws
-      ? [...LIBRARY_MEMBER_CATEGORIES, LIBRARY_BYLAWS_CATEGORY]
-      : LIBRARY_MEMBER_CATEGORIES;
 
   return (
     <ResponsiveDialog
