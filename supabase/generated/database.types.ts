@@ -2194,6 +2194,34 @@ export type Database = {
           },
         ];
       };
+      image_scrub_failures: {
+        Row: {
+          attempts: number;
+          bucket: string;
+          first_failed_at: string;
+          last_error: string;
+          last_failed_at: string;
+          object_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          bucket: string;
+          first_failed_at?: string;
+          last_error: string;
+          last_failed_at?: string;
+          object_name: string;
+        };
+        Update: {
+          attempts?: number;
+          bucket?: string;
+          first_failed_at?: string;
+          last_error?: string;
+          last_failed_at?: string;
+          object_name?: string;
+        };
+        Relationships: [];
+      };
       image_scrub_marks: {
         Row: {
           bucket: string;
@@ -7213,6 +7241,11 @@ export type Database = {
         Args: { p_id: string; p_note: string; p_request_id?: string };
         Returns: Json;
       };
+      image_scrub_retry: {
+        Args: { p_bucket: string; p_name: string; p_request_id?: string };
+        Returns: undefined;
+      };
+      image_scrub_stuck: { Args: Record<PropertyKey, never>; Returns: Json };
       important_cap_left: { Args: { p_chapter_ids: string[]; p_scope: string }; Returns: Json };
       invitation_create: { Args: { p: Json; p_request_id?: string }; Returns: Json };
       invitation_list: { Args: { p_query?: Json }; Returns: Json };
@@ -7687,6 +7720,10 @@ export type Database = {
         Returns: Json;
       };
       service_gate_probe: { Args: { p_user_id: string }; Returns: Json };
+      service_image_scrub_failed: {
+        Args: { p_bucket: string; p_error?: string; p_name: string };
+        Returns: number;
+      };
       service_image_scrub_mark: { Args: { p_bucket: string; p_name: string }; Returns: undefined };
       service_images_unscrubbed: {
         Args: { p_bucket: string; p_limit?: number; p_min_age?: string };

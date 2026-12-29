@@ -407,7 +407,11 @@ Deno.test('the sweep scrubs and marks old unmarked objects and counts the failur
   assert(log.includes('scrub_failed') && !log.includes('broken'));
   // and recorded, so that after three failed sweeps the object waits for a system administrator
   assertEquals(w.failures, [
-    { p_bucket: 'resources', p_name: `${PATH}-broken.png`, p_error: 'edgeErrors.errors.imageUnreadable' },
+    {
+      p_bucket: 'resources',
+      p_name: `${PATH}-broken.png`,
+      p_error: 'edgeErrors.errors.imageUnreadable',
+    },
   ]);
 });
 
