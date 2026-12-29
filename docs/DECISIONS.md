@@ -965,3 +965,27 @@ Owner answers (2026-12-29):
 - (b) Confirmed: two linked parents share one setting, and the last change wins.
 - (c) Superseded by a follow-up: the Executive Officer and the national staff may edit the guidance as well as system administrators. Item 3 above stays as built until that follow-up lands.
 - (d) Superseded by a follow-up: no day has a responsible office (every day can be run by all), and every member may propose ideas. Item 3 above stays as built until that follow-up lands.
+
+## 2026-12-29: Hardening: chat tests, the generic setting writer, the scrub follow-ups and the chapter by-laws (Claude, open to correction by the product owner)
+
+1. **Chat pgTAP.** The four missing M2h.1 files are added: `97_chat_privileges`, `97_chat_moderation`, `97_chat_send_block` and `97_chat_purge` (`97_chat_groups` comes with the cross-chapter group work). They found no bug. Two notes:
+   - The spec says `PT429` for the chat limits. The code raises `PT409 chatDb.errors.rateLimited`, hint `rate_limited`, as `97_chat_direct_rules` already pins. The tests follow the code.
+   - When the purge empties a direct conversation whose report was closed less than 30 days ago, the conversation and the report go in the same run. Nothing is left to read by then, so this is kept as it is.
+2. **`set_setting` writes only its own keys** (`20260101985300`). It is the help center's generic writer, and its allowlist is `internal.set_setting_keys()`, which today holds only `support_email`. Until now it would also write the following keys and skip their own writers' checks:
+   - `europe_coordinator_email`, past the address check of `set_europe_coordinator_email`;
+   - `points_enabled`;
+   - the sixteen `welcome_*` texts.
+
+   Any other key is refused like an unknown key (`PT422 faqDb.errors.invalidInput`). The key is now checked before the request-id replay, so a replay can no longer return another key's value.
+3. **Scrub follow-ups (M2g item 20)** (`20260101985310`).
+   - When the sweep cleans a library file that is already submitted or published, its `resources.file_size` takes the clean size. Each changed item gets one system audit row, `resource.scrubbed`, with the old and new size, which satisfies the commit-time guard on `resources`. `checksum_sha256` is the import source's checksum and is left as it is.
+   - The sweep records each failure (`service_image_scrub_failed`, with the error key only). After three failures `service_images_unscrubbed` stops listing the object.
+   - A system administrator (`system.manage`) lists such objects with `image_scrub_stuck()` and sends one back with `image_scrub_retry(bucket, name)`, which is audited as `image_scrub.retried` with the bucket only. There is no screen for this yet; the functions are ready for one.
+   - `service_library_expired_objects` lists only objects that still exist. Before, deleted objects kept coming back, and a caller paging with a limit would never have reached newer ones. Scheduling its deleter stays with the scheduler work.
+4. **Chapter by-laws** (`20260101985320`, M2e-reverify "Library dependency"). This is the simplest reading of M2e.5 ("a chapter by-laws file may be attached; it goes to the library as a pending chapter document"):
+   - The library gains the category `bylaws`.
+   - A holder of `chapter.setup.answer` (the Chairman, the Master Councillor, an advisor of the chapter) submits it for their own chapter. Anyone else gets `libraryDb.errors.categoryNotAllowed`.
+   - It is reviewed like any chapter submission.
+   - My Chapter shows a "By-laws" card that lists the chapter's approved by-laws, links to them in the library, and opens the submission dialog on that category.
+   - The first sign-in wizard's "attach a file" step is not built.
+5. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98). New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.
