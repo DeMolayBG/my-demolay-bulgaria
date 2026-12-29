@@ -115,7 +115,8 @@
       "chapter_setup": "All: About your chapter",
       "poll": "All: Polls",
       "obligatory_day": "Obligatory days",
-      "points": "All: Points"
+      "points": "All: Points",
+      "image_scrub": "All: Picture cleaning"
     },
     "metadata": {
       "role": "Role",
