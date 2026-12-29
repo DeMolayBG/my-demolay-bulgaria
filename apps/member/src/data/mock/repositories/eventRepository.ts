@@ -38,6 +38,8 @@ import {
 } from '@/domain/schemas';
 import {
   MAX_GUESTS_PER_MEMBER,
+  OBLIGATORY_DAY_IDS,
+  OBLIGATORY_GUIDE_LIMITS,
   PARTICIPANT_VISIBILITIES,
   isClosedEventKind,
   type AttendanceEntry,
@@ -53,10 +55,12 @@ import {
   type ID,
   type MessageParam,
   type ObligatoryDayEvent,
+  type ObligatoryDayGuide,
   type Participant,
   type RSVP,
   type Subject,
 } from '@/domain';
+import { guideOfficeCodes } from '@/domain/offices';
 import { toSofiaDateKey, toSofiaMonthKey } from '@/i18n/format';
 import { vmsg } from '@/i18n/validation';
 import { clock } from '@/lib/clock';
@@ -79,6 +83,44 @@ import { toEventView, totalsForEvent } from '../services/views';
  */
 
 const RSVP_ORDER: Record<RSVP['status'], number> = { going: 0, maybe: 1, not_going: 2 };
+
+function requireActiveSubject(): Subject {
+  const subject = requireSubject();
+  if (subject.accountStatus !== 'active') throw new ForbiddenError('account_inactive');
+  return subject;
+}
+
+/** As internal.obligatory_day_guides_json: the seven days in their order. */
+function guidesInOrder(): ObligatoryDayGuide[] {
+  return OBLIGATORY_DAY_IDS.flatMap((day) => {
+    const row = db.get('obligatoryDayGuides', day);
+    return row
+      ? [
+          {
+            day,
+            officeCode: row.officeCode,
+            window: { ...row.window },
+            ideas: { bg: [...row.ideas.bg], en: [...row.ideas.en] },
+            updatedAt: row.updatedAt,
+          },
+        ]
+      : [];
+  });
+}
+
+// eslint-disable-next-line no-control-regex -- the SQL rejects the same control characters
+const GUIDE_CONTROL = /[\u0001-\u001F\u007F]/;
+
+/** As internal.obligatory_day_ideas: 1 to 8 ideas, each 1 to 200 characters after trimming. */
+function guideIdeas(values: readonly string[]): string[] | null {
+  if (values.length < 1 || values.length > OBLIGATORY_GUIDE_LIMITS.ideas) return null;
+  const out = values.map((value) => value.trim());
+  return out.every(
+    (v) => v.length >= 1 && v.length <= OBLIGATORY_GUIDE_LIMITS.idea && !GUIDE_CONTROL.test(v),
+  )
+    ? out
+    : null;
+}
 
 function visibleEvent(subject: Subject, eventId: ID): Event {
   const event = db.get('events', eventId);
@@ -1101,6 +1143,60 @@ export function createMockEventRepository(): EventRepository {
           auditEvent(subject, 'event.updated', updated, 'eventUpdated', {}, { fields: ['image'] });
         });
         return toEventView(updated, subject);
+      }),
+
+    obligatoryDayGuides: () =>
+      mockCall((): ObligatoryDayGuide[] => {
+        requireActiveSubject();
+        return guidesInOrder();
+      }),
+
+    setObligatoryDayGuide: (day, input) =>
+      mockCall((): ObligatoryDayGuide[] => {
+        const subject = requireActiveSubject();
+        if (!can(subject, 'system.manage')) {
+          throw new ForbiddenError('permission_denied', 'system.manage');
+        }
+        const row = db.get('obligatoryDayGuides', day);
+        if (!row) throw new NotFoundError('setting', day);
+        const fields: Record<string, string> = {};
+        if (!(guideOfficeCodes() as string[]).includes(input.officeCode)) {
+          fields.officeCode = 'validation.selectOption';
+        }
+        const window = { bg: input.window.bg.trim(), en: input.window.en.trim() };
+        for (const lang of ['bg', 'en'] as const) {
+          if (window[lang].length < 1 || window[lang].length > OBLIGATORY_GUIDE_LIMITS.window) {
+            fields[`window.${lang}`] = 'validation.required';
+          }
+        }
+        const ideas = {
+          bg: guideIdeas(input.ideas.bg),
+          en: guideIdeas(input.ideas.en),
+        };
+        if (!ideas.bg) fields['ideas.bg'] = 'dbCore.errors.invalidInput';
+        if (!ideas.en) fields['ideas.en'] = 'dbCore.errors.invalidInput';
+        if (Object.keys(fields).length > 0 || !ideas.bg || !ideas.en) {
+          throw new ValidationError(fields, 'dbCore.errors.invalidInput');
+        }
+        db.transaction(() => {
+          db.upsert('obligatoryDayGuides', {
+            id: day,
+            officeCode: input.officeCode,
+            window,
+            ideas: { bg: ideas.bg ?? [], en: ideas.en ?? [] },
+            updatedAt: clock.nowIso(),
+            updatedBy: subject.userId,
+          });
+          appendAudit(subject, {
+            action: 'obligatory_day.guide_changed',
+            entityType: 'setting',
+            entityId: `obligatory_day_guide:${day}`,
+            chapterId: null,
+            summary: msg('messages.audit.obligatoryDayGuideChanged'),
+            metadata: { day, officeCode: input.officeCode },
+          });
+        });
+        return guidesInOrder();
       }),
 
     obligatoryDayEvents: (year) =>

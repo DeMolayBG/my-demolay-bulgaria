@@ -87,6 +87,22 @@
       "sql": "select public.obligatory_day_events(2026)",
       "contract": "events",
       "schema": "obligatoryDayEventListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "obligatory_day_guides",
+      "persona": "u-member",
+      "sql": "select public.obligatory_day_guides()",
+      "contract": "events",
+      "schema": "obligatoryDayGuideListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "set_obligatory_day_guide",
+      "persona": "u-admin",
+      "sql": "select public.set_obligatory_day_guide('comfort', '{\"officeCode\":\"almoner\",\"window\":{\"bg\":\"Декември\",\"en\":\"December\"},\"ideas\":{\"bg\":[\"Идея\"],\"en\":[\"Idea\"]}}'::jsonb)",
+      "contract": "events",
+      "schema": "obligatoryDayGuideListSchema"
     }
   ]
 }

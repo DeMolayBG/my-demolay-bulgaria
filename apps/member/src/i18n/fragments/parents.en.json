@@ -6,7 +6,8 @@
       "feed": "Posts",
       "mine": "My posts",
       "library": "Files",
-      "review": "To review"
+      "review": "To review",
+      "children": "Your children"
     },
     "kinds": {
       "idea": "Idea",
@@ -25,7 +26,9 @@
       "by": "{{name}} · {{date}}",
       "loadMore": "Load more",
       "count_one": "{{count}} post shown",
-      "count_other": "{{count}} posts shown"
+      "count_other": "{{count}} posts shown",
+      "comments": "Comments",
+      "openComments": "Comments on “{{title}}”"
     },
     "form": {
       "open": "New post",
@@ -73,6 +76,23 @@
       "description": "The parent reads your reason in My posts. Do not mention health, family or other personal details, and do not name any child.",
       "reason": "Reason",
       "confirm": "Reject"
+    },
+    "post": {
+      "back": "All posts",
+      "title": "A parent’s post"
+    },
+    "children": {
+      "title": "Phone notifications for your children",
+      "description": "Phone notifications are on for everyone by default. Here you can turn them off for your child under 18, all of them or by kind. In-app notifications and e-mails do not change.",
+      "empty": "No linked children under 18.",
+      "allOff": "Turn off all phone notifications",
+      "categoriesLabel": "Turn off by kind",
+      "categoryOff": "No phone notifications for {{category}}",
+      "save": "Save",
+      "saved": "Your change is saved.",
+      "updated": "Last changed: {{date}}",
+      "until18": "Your choice applies until your child turns 18.",
+      "childLabel": "Phone notifications for {{name}}"
     }
   }
 }

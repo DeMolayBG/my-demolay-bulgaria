@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ConflictError, ForbiddenError, ValidationError } from '@/data/errors';
-import { auditEntries, signInAs } from '@/data/mock/testing';
+import { auditEntries, notificationsOf, signInAs } from '@/data/mock/testing';
 import { db } from '@/data/store';
 
 import { createMockCommentRepository } from './commentRepository';
@@ -38,7 +38,7 @@ describe('mock comment repository', () => {
     });
   });
 
-  it('refuses posts the caller cannot read, drafts, and the parents’ post subject', async () => {
+  it('refuses posts the caller cannot read, drafts, and a news post asked as a parents’ post', async () => {
     await expect(repo.list('post', CH2)).rejects.toMatchObject({
       messageKey: 'commentsDb.errors.notReadable',
     });
@@ -91,5 +91,61 @@ describe('mock comment repository', () => {
   it('counts visible comments only, for readable posts only', async () => {
     const counts = await repo.counts('post', [HIKE, CH2, 'ann-nat-conference']);
     expect(counts).toEqual({ [HIKE]: 2, 'ann-nat-conference': 1 });
+  });
+
+  describe('parents’ posts (20260101985010)', () => {
+    it('lets everyone who reads a published parents’ post read and add comments', async () => {
+      const page = await repo.list('parent_post', 'pp-1');
+      expect(page.items.map((c) => c.id)).toEqual(['cmt-pp1-1', 'cmt-pp1-2']);
+      expect(page.canComment).toBe(true);
+      expect(page.canHide).toBe(false);
+      const added = await repo.add('parent_post', 'pp-1', ' Thank you for the idea. ');
+      expect(added.body).toBe('Thank you for the idea.');
+      expect(db.get('comments', added.id)).toMatchObject({ postId: null, parentPostId: 'pp-1' });
+    });
+
+    it('tells the parent author in the parents’ keys, once while unread', async () => {
+      await repo.add('parent_post', 'pp-1', 'First.');
+      await repo.add('parent_post', 'pp-1', 'Second.');
+      const told = notificationsOf('u-parent').filter(
+        (n) =>
+          n.title.kind === 'key' &&
+          n.title.key === 'commentsDb.notifications.newParentComment.title',
+      );
+      expect(told).toHaveLength(1);
+      expect(told[0]?.link).toEqual({
+        to: '/parents?post=pp-1',
+        entityType: 'parent_post',
+        entityId: 'pp-1',
+      });
+    });
+
+    it('refuses a pending post and an unknown one, as the server does', async () => {
+      await expect(repo.list('parent_post', 'pp-7')).rejects.toMatchObject({
+        messageKey: 'commentsDb.errors.notReadable',
+      });
+      await expect(repo.list('parent_post', 'pp-404')).rejects.toMatchObject({
+        messageKey: 'commentsDb.errors.notReadable',
+      });
+      signInAs('sysadmin');
+      await expect(repo.add('parent_post', 'pp-7', 'Hi')).rejects.toMatchObject({
+        messageKey: 'commentsDb.errors.postNotPublished',
+      });
+    });
+
+    it('lets parents’ moderators and sysadmins hide, not a Chairman; the audit names the post only', async () => {
+      signInAs('chapter_chairman');
+      expect((await repo.list('parent_post', 'pp-1')).canHide).toBe(false);
+      await expect(repo.hide('cmt-pp1-1', 'spam')).rejects.toBeInstanceOf(ForbiddenError);
+      signInAs('sysadmin');
+      expect((await repo.list('parent_post', 'pp-1')).canHide).toBe(true);
+      await repo.hide('cmt-pp1-1', 'spam');
+      const [entry] = auditEntries('comment.hidden', 'cmt-pp1-1');
+      expect(entry?.metadata).toEqual({ parentPostId: 'pp-1', reason: 'spam' });
+      expect(entry?.chapterId).toBeNull();
+      signInAs('parent');
+      const counts = await repo.counts('parent_post', ['pp-1', 'pp-7']);
+      expect(counts).toEqual({ 'pp-1': 1 });
+    });
   });
 });

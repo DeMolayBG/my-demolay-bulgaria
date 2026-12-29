@@ -1,6 +1,6 @@
 -- M2h.2: the read rule is the post's own. A member reads and writes on a published post of the own chapter or
 -- a national one; nothing on another chapter's post, a leadership post, a draft or an archived post. A parent
--- comments where the parent reads the post. The parents' post subject waits for M2g.
+-- comments where the parent reads the post. Parents' posts: 98_owner_parent_comments.sql.
 begin;
 select plan(14);
 select tests.set_now('2026-06-01 09:00:00+00');
@@ -43,7 +43,7 @@ select is(pg_temp.err('u-officer', format('select public.add_comment(%L, %L, %L)
 select is(pg_temp.err('u-member', format('select public.add_comment(%L, %L, %L)', 'post', gen_random_uuid(), 'Hello')), 'PT403|commentsDb.errors.notReadable', 'an unknown post answers as an unreadable one');
 select isnt(pg_temp.add('u-parent', 5, 'A parent''s comment.'), null, 'a parent comments on a post the parent reads');
 select is(pg_temp.err('u-parent', format('select public.add_comment(%L, %L, %L)', 'post', pg_temp.post(9), 'Hello')), 'PT403|commentsDb.errors.notReadable', 'and gets PT403 elsewhere');
-select is(pg_temp.err('u-member', format('select public.add_comment(%L, %L, %L)', 'parent_post', gen_random_uuid(), 'Hello')), 'PT403|commentsDb.errors.notReadable', 'the parents'' post subject is refused until M2g');
+select is(pg_temp.err('u-member', format('select public.add_comment(%L, %L, %L)', 'parent_post', gen_random_uuid(), 'Hello')), 'PT403|commentsDb.errors.notReadable', 'an unknown parents'' post answers as an unreadable one');
 select is(pg_temp.call('x-ch2-chairman', format('public.comment_counts(%L, %L::uuid[])', 'post', array[pg_temp.post(5), pg_temp.post(9), pg_temp.post(1)])),
   jsonb_build_object(pg_temp.post(9)::text, 0, pg_temp.post(1)::text, 1), 'counts leave out posts the caller cannot read');
 select is(pg_temp.err('anon', format('select public.list_comments(%L, %L)', 'post', pg_temp.post(1))), '42501|permission denied for function list_comments', 'anon has no read');

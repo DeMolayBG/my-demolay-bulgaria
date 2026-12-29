@@ -82,3 +82,40 @@ test('a parent posts, the administrator approves, a member reads it', async ({ p
 
   expect(problems).toEqual([]);
 });
+
+test('a member comments on a parents’ post; a parent turns off a child’s phone notifications', async ({
+  page,
+}) => {
+  const problems = collectConsoleProblems(page);
+
+  await signIn(page, 'member.demo', 'Demo!Member2026');
+  await page.goto('/parents');
+  await page.getByRole('link', { name: 'Comments on “Car pooling to chapter meetings”' }).click();
+  await expect(page).toHaveURL(/\/parents\?post=pp-1$/);
+  await expect(page.getByRole('heading', { name: 'Comments' })).toBeVisible();
+  await page.getByLabel('Your comment').fill('A fictional reply from a member.');
+  await page.getByRole('button', { name: 'Post comment' }).click();
+  await expect(page.getByText('A fictional reply from a member.')).toBeVisible();
+  await noHorizontalScroll(page);
+  await signOut(page);
+
+  await signIn(page, 'parent.demo', 'Demo!Parent2026');
+  await page.goto('/parents?view=children');
+  await expect(
+    page.getByRole('heading', { name: 'Phone notifications for your children' }),
+  ).toBeVisible();
+  const child = page.getByRole('group', { name: /^Phone notifications for / });
+  await child.getByRole('checkbox', { name: 'No phone notifications for Events' }).click();
+  await child.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Your change is saved.').first()).toBeVisible();
+  await noHorizontalScroll(page);
+  await signOut(page);
+
+  await signIn(page, 'member.demo', 'Demo!Member2026');
+  await page.goto('/notifications?tab=preferences');
+  await expect(
+    page.getByText('Your parent turned off phone notifications for: Events.', { exact: false }),
+  ).toBeVisible();
+
+  expect(problems).toEqual([]);
+});

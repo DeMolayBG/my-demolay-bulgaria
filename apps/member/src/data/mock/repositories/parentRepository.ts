@@ -6,7 +6,9 @@ import type { ParentPostRow } from '@/data/store/schema';
 import {
   PARENT_POST_KINDS,
   PARENT_POST_LIMITS,
+  PUSH_SWITCH_CATEGORIES,
   type AuditAction,
+  type MinorPushControl,
   type ParentPost,
   type ParentPostInput,
   type Subject,
@@ -16,6 +18,7 @@ import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
 import { msg } from '../helpers';
+import { memberIsMinor } from '../services/minorPush';
 import { notifyUsers } from '../services/notify';
 import { activeUserSubjects } from '../services/subjects';
 
@@ -62,6 +65,46 @@ function requireActive(subject: Subject): void {
   if (subject.accountStatus !== 'active') {
     throw new ForbiddenError('account_inactive');
   }
+}
+
+/**
+ * As internal.parent_post_visible_to: a published post for an active holder of `parents.read`, any
+ * own post for an active author, a pending or rejected one for a holder of `parents.moderate`.
+ */
+export function parentPostVisible(subject: Subject, row: ParentPostRow): boolean {
+  if (subject.accountStatus !== 'active') return false;
+  return (
+    (row.status === 'published' && can(subject, 'parents.read')) ||
+    row.authorId === subject.userId ||
+    ((row.status === 'pending' || row.status === 'rejected') && can(subject, 'parents.moderate'))
+  );
+}
+
+/** As internal.minor_push_parent: the caller when an active parent, else null. */
+function minorPushParent(subject: Subject): string | null {
+  requireActive(subject);
+  const me = db.get('members', subject.userId);
+  return me?.memberType === 'parent' ? subject.userId : null;
+}
+
+/** As internal.minor_push_children: linked children who are active minors. */
+function minorPushChildren(parentId: string): string[] {
+  const parent = db.get('members', parentId);
+  return (parent?.linkedMemberIds ?? []).filter(
+    (id) => db.get('users', id)?.status === 'active' && memberIsMinor(id),
+  );
+}
+
+function toMinorPush(childId: string): MinorPushControl {
+  const child = db.get('members', childId);
+  const row = db.get('minorPushControls', childId);
+  return {
+    childId,
+    displayName: child?.displayName ?? { en: '', bg: '' },
+    allOff: row?.allOff ?? false,
+    offCategories: row ? [...row.offCategories] : [],
+    updatedAt: row?.updatedAt ?? null,
+  };
 }
 
 function lockForReview(subject: Subject, id: string): ParentPostRow {
@@ -149,6 +192,15 @@ export function createMockParentRepository(): ParentRepository {
           items: page.map((row) => toPost(row)),
           nextBefore: rows.length > size ? (page.at(-1)?.publishedAt ?? null) : null,
         };
+      }),
+
+    get: (id) =>
+      mockCall(() => {
+        const subject = requireSubject();
+        requireActive(subject);
+        const row = db.get('parentPosts', id);
+        if (!row || !parentPostVisible(subject, row)) throw new NotFoundError('parent_post', id);
+        return toPost(row, row.authorId === subject.userId);
       }),
 
     listMine: () =>
@@ -290,6 +342,51 @@ export function createMockParentRepository(): ParentRepository {
           notifyAuthor(next, 'parentPostRejected', subject.userId);
         });
         return toPost(next);
+      }),
+
+    minorPushList: () =>
+      mockCall(() => {
+        const parentId = minorPushParent(requireSubject());
+        if (!parentId) return [];
+        return minorPushChildren(parentId)
+          .sort()
+          .map((id) => toMinorPush(id));
+      }),
+
+    setMinorPush: (childId, allOff, offCategories) =>
+      mockCall(() => {
+        const subject = requireSubject();
+        const parentId = minorPushParent(subject);
+        if (!parentId) throw new ForbiddenError('permission_denied');
+        if (!minorPushChildren(parentId).includes(childId)) {
+          throw new NotFoundError('member', childId);
+        }
+        if (offCategories.some((c) => !(PUSH_SWITCH_CATEGORIES as readonly string[]).includes(c))) {
+          throw new ValidationError(
+            { categories: 'dbCore.errors.invalidInput' },
+            'dbCore.errors.invalidInput',
+          );
+        }
+        const categories = [...new Set(offCategories)].sort();
+        const child = db.get('members', childId);
+        db.transaction(() => {
+          db.upsert('minorPushControls', {
+            id: childId,
+            allOff,
+            offCategories: categories,
+            updatedBy: parentId,
+            updatedAt: clock.nowIso(),
+          });
+          appendAudit(subject, {
+            action: 'parent.minor_push_changed',
+            entityType: 'member',
+            entityId: childId,
+            chapterId: child?.chapterId ?? null,
+            summary: msg('messages.audit.minorPushChanged'),
+            metadata: { allOff, categories },
+          });
+        });
+        return toMinorPush(childId);
       }),
   };
 }
