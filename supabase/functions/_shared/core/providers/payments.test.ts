@@ -127,6 +127,7 @@ describe('parseStripeEvent', () => {
       amountCents: 2400,
       currency: 'EUR',
       providerRef: 'pi_1',
+      subscriptionId: null,
     });
   });
 

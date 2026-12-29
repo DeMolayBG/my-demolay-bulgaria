@@ -17,8 +17,13 @@ export interface CheckoutInput {
   /** Whole cents, computed in SQL. */
   amountCents: number;
   currency: 'EUR';
-  /** The bank-style reference of the session (`DM-<DeM ID>-<YYYY-MM>` or `-OLD`). */
+  /** The bank-style reference of the session (`DM-<DeM ID>-<YYYY-MM>` or `-OLD`), or `DM-DON` for a donation. */
   reference: string;
+  /**
+   * `payment` (default): one charge. `subscription`: the amount every month until it is cancelled (a monthly
+   * donation); each month arrives as an `invoice.paid` event.
+   */
+  mode?: 'payment' | 'subscription';
   /** The line item's name on the hosted page; no personal data. */
   description: string;
   successUrl: string;
@@ -44,8 +49,25 @@ export type ProviderEvent =
       amountCents: number | null;
       currency: string | null;
       providerRef: string | null;
+      /** The subscription a checkout in subscription mode started (a monthly donation); null otherwise. */
+      subscriptionId: string | null;
     }
   | { kind: 'expired'; eventId: string; type: string; providerSessionId: string }
+  /** One paid month of a subscription (a monthly donation; the first month too). */
+  | {
+      kind: 'invoice_paid';
+      eventId: string;
+      type: string;
+      /** The invoice: the key that keeps a month from being paid twice. */
+      invoiceId: string;
+      subscriptionId: string | null;
+      /** Our session id from the subscription's metadata: finds the donation when this comes before the checkout event. */
+      sessionHint: string | null;
+      amountCents: number | null;
+      currency: string | null;
+    }
+  /** The subscription ended at the provider (cancelled by us, or by the provider after failed payments). */
+  | { kind: 'subscription_ended'; eventId: string; type: string; subscriptionId: string }
   | {
       kind: 'refund';
       eventId: string;
@@ -75,6 +97,8 @@ export interface PaymentProvider {
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   /** Verifies the raw body against the signature header, then parses it. */
   verifyWebhook(rawBody: string, headers: HeaderBag, nowMs: number): Promise<WebhookVerdict>;
+  /** Stops a subscription (a monthly donation) at once; no later month is charged. */
+  cancelSubscription(providerSubscriptionId: string): Promise<void>;
 }
 
 /** The answer of every refusal while payments are off (409, as the mock repository answers). */
@@ -86,6 +110,7 @@ export function disabledPaymentProvider(): PaymentProvider {
     enabled: false,
     createCheckout: () => Promise.reject(providerDisabled()),
     verifyWebhook: () => Promise.resolve({ ok: false, reason: 'disabled' }),
+    cancelSubscription: () => Promise.reject(providerDisabled()),
   };
 }
 
@@ -119,6 +144,8 @@ export function sinkPaymentProvider(config: { webhookSecret: string }): PaymentP
       const event = parseStripeEvent(rawBody);
       return event ? { ok: true, event } : { ok: false, reason: 'bad_payload' };
     },
+    // the sink has no subscriptions to stop: the app's own record is what changes
+    cancelSubscription: () => Promise.resolve(),
   };
 }
 
@@ -130,6 +157,8 @@ export function sinkCheckoutEvent(input: {
   currency?: string;
   type?: string;
   paymentStatus?: string;
+  /** A subscription-mode checkout (a monthly donation): the subscription it started. */
+  subscriptionId?: string;
 }): string {
   return JSON.stringify({
     id: input.eventId,
@@ -142,13 +171,45 @@ export function sinkCheckoutEvent(input: {
         amount_total: input.amountCents,
         currency: (input.currency ?? 'eur').toLowerCase(),
         payment_status: input.paymentStatus ?? 'paid',
-        payment_intent: `pi_sink_${input.eventId}`.slice(0, 255),
+        ...(input.subscriptionId
+          ? { mode: 'subscription', subscription: input.subscriptionId, payment_intent: null }
+          : { mode: 'payment', payment_intent: `pi_sink_${input.eventId}`.slice(0, 255) }),
       },
     },
   });
 }
 
 const LIVE_KEY = /^(sk|rk)_live_/;
+
+/** A Stripe-shaped `invoice.paid` body for the sink (one month of a monthly donation). */
+export function sinkInvoicePaidEvent(input: {
+  eventId: string;
+  invoiceId: string;
+  subscriptionId: string;
+  amountCents: number;
+  sessionId?: string;
+}): string {
+  return JSON.stringify({
+    id: input.eventId,
+    object: 'event',
+    type: 'invoice.paid',
+    data: {
+      object: {
+        id: input.invoiceId,
+        object: 'invoice',
+        amount_paid: input.amountCents,
+        currency: 'eur',
+        parent: {
+          type: 'subscription_details',
+          subscription_details: {
+            subscription: input.subscriptionId,
+            metadata: input.sessionId ? { sessionId: input.sessionId } : {},
+          },
+        },
+      },
+    },
+  });
+}
 
 /** Chooses the provider the configuration names; throws on a configuration that must not run. */
 export function createPaymentProvider(config: Config, deps: HttpDeps): PaymentProvider {

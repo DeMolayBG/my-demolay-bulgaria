@@ -4,6 +4,7 @@ import { createMockAuditRepository } from './repositories/auditRepository';
 import { createMockAuthRepository } from './repositories/authRepository';
 import { createMockChapterRepository } from './repositories/chapterRepository';
 import { createMockChapterSetupRepository } from './repositories/chapterSetupRepository';
+import { createMockDonationRepository } from './repositories/donationRepository';
 import { createMockDuesRepository } from './repositories/duesRepository';
 import { createMockEventRepository } from './repositories/eventRepository';
 import { createMockHelpdeskRepository } from './repositories/helpdeskRepository';
@@ -74,5 +75,6 @@ export function createMockRepositories(): Repositories {
     engagement: createMockEngagementRepository(),
     applications: createMockApplicationRepository(),
     points: createMockPointsRepository(),
+    donations: createMockDonationRepository(),
   };
 }

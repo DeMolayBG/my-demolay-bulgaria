@@ -16,6 +16,7 @@ import { seedDemoAccounts } from './demoAccounts';
 import { seedComments } from './comments';
 import { seedObligatoryDayGuides } from './obligatoryDayGuides';
 import { seedFaq } from './faq';
+import { seedDonations } from './donations';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
@@ -70,6 +71,10 @@ export function buildSeedState(now: Date): DatabaseState {
   });
   put('chapters', seedChapters(ctx));
   put('duesLedger', seedDues());
+  const donations = seedDonations(now);
+  put('donationSessions', donations.sessions);
+  put('donationSubscriptions', donations.subscriptions);
+  put('donationPayments', donations.payments);
 
   const demo = seedDemoAccounts(now);
   put('users', demo.users);

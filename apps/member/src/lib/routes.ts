@@ -97,6 +97,10 @@ export const ROUTE_PATTERNS = {
   dues: '/dues',
   /** The old debts of 2022 to 2026, kept apart from the dues (M2f). */
   duesOld: '/dues/old',
+  /** Every signed-in account donates, one-off or monthly (owner, 2026-12-29). */
+  donate: '/donate',
+  /** The donation totals for payment.read.all holders (aggregates, no names). */
+  donationsReport: '/donate/report',
   /** The treasurer's oversight pages (M2f). */
   treasury: '/treasury',
   /** One numbered payment receipt (M2f). */
@@ -218,6 +222,8 @@ export const paths = {
   /** The payer page; `person` is the child a parent pays for. */
   dues: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.dues, query),
   duesOld: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.duesOld, query),
+  donate: () => ROUTE_PATTERNS.donate,
+  donationsReport: () => ROUTE_PATTERNS.donationsReport,
   duesReceipt: (paymentId: string) => `/dues/receipt/${enc(paymentId)}`,
   treasury: (query?: {
     tab?: 'overview' | 'members' | 'payments' | 'old' | 'settings';

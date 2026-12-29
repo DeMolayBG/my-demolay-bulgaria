@@ -952,6 +952,217 @@ export type Database = {
           },
         ];
       };
+      donation_payments: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          kind: string;
+          provider_ref: string;
+          received_on: string;
+          session_id: string | null;
+          subscription_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          kind: string;
+          provider_ref: string;
+          received_on: string;
+          session_id?: string | null;
+          subscription_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          kind?: string;
+          provider_ref?: string;
+          received_on?: string;
+          session_id?: string | null;
+          subscription_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_payments_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'donation_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'donation_payments_subscription_id_fkey';
+            columns: ['subscription_id'];
+            isOneToOne: false;
+            referencedRelation: 'donation_subscriptions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'donation_payments_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      donation_provider_events: {
+        Row: {
+          amount_cents: number | null;
+          created_at: string;
+          id: string;
+          provider_event_id: string;
+          reason: string | null;
+          session_id: string | null;
+          state: string;
+          subscription_id: string | null;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents?: number | null;
+          created_at?: string;
+          id?: string;
+          provider_event_id: string;
+          reason?: string | null;
+          session_id?: string | null;
+          state: string;
+          subscription_id?: string | null;
+          type: string;
+        };
+        Update: {
+          amount_cents?: number | null;
+          created_at?: string;
+          id?: string;
+          provider_event_id?: string;
+          reason?: string | null;
+          session_id?: string | null;
+          state?: string;
+          subscription_id?: string | null;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_provider_events_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'donation_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'donation_provider_events_subscription_id_fkey';
+            columns: ['subscription_id'];
+            isOneToOne: false;
+            referencedRelation: 'donation_subscriptions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      donation_sessions: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          expires_at: string;
+          id: string;
+          kind: string;
+          provider_session_id: string | null;
+          state: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency?: string;
+          expires_at: string;
+          id?: string;
+          kind: string;
+          provider_session_id?: string | null;
+          state?: string;
+          user_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          expires_at?: string;
+          id?: string;
+          kind?: string;
+          provider_session_id?: string | null;
+          state?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      donation_subscriptions: {
+        Row: {
+          amount_cents: number;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          id: string;
+          provider_subscription_id: string;
+          session_id: string;
+          started_at: string;
+          state: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          id?: string;
+          provider_subscription_id: string;
+          session_id: string;
+          started_at?: string;
+          state?: string;
+          user_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          id?: string;
+          provider_subscription_id?: string;
+          session_id?: string;
+          started_at?: string;
+          state?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_subscriptions_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'donation_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'donation_subscriptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       dues_adjustments: {
         Row: {
           created_at: string;
@@ -7165,6 +7376,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      donation_cancel_target: { Args: { p_subscription: string }; Returns: Json };
+      donation_checkout_prepare: {
+        Args: { p_amount_cents: number; p_kind: string; p_request_id?: string };
+        Returns: Json;
+      };
+      donation_checkout_session: { Args: { p_session: string }; Returns: Json };
+      donation_my: { Args: Record<PropertyKey, never>; Returns: Json };
+      donation_report: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       dues_adjust: {
         Args: {
           p_delta_cents: number;
@@ -7761,6 +7980,27 @@ export type Database = {
       };
       service_counter_take: {
         Args: { p_kind: string; p_max: number; p_subject: string; p_unit?: string };
+        Returns: Json;
+      };
+      service_donation_provider_event: {
+        Args: {
+          p_amount_cents: number;
+          p_currency: string;
+          p_event_id: string;
+          p_provider_ref: string;
+          p_provider_session_id: string;
+          p_provider_subscription_id: string;
+          p_session_hint: string;
+          p_type: string;
+        };
+        Returns: Json;
+      };
+      service_donation_session_attach: {
+        Args: { p_provider_session_id: string; p_session: string };
+        Returns: Json;
+      };
+      service_donation_subscription_cancel: {
+        Args: { p_actor: string; p_subscription: string };
         Returns: Json;
       };
       service_dues_import_legacy: {

@@ -39,6 +39,7 @@ export type NavSection =
   | 'verification'
   | 'helpdesk'
   | 'dues'
+  | 'donate'
   | 'treasury'
   | 'abroad'
   | 'parents'
@@ -72,6 +73,7 @@ export type FeatureOwner =
   | 'access'
   | 'sync'
   | 'dues'
+  | 'donations'
   | 'treasury'
   | 'receipts'
   | 'offices'
@@ -557,6 +559,28 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/dues/pages/OldDebtsPage'),
     skeleton: 'detail',
     access: { routeId: 'duesOld' },
+  },
+  {
+    id: 'donate',
+    path: P.donate,
+    titleKey: 'nav.donate',
+    section: 'donate',
+    owner: 'donations',
+    file: 'src/features/donations/pages/DonatePage.tsx',
+    load: () => import('@/features/donations/pages/DonatePage'),
+    skeleton: 'detail',
+    access: { routeId: 'donate' },
+  },
+  {
+    id: 'donationsReport',
+    path: P.donationsReport,
+    titleKey: 'donate.report.title',
+    section: 'donate',
+    owner: 'donations',
+    file: 'src/features/donations/pages/DonationsReportPage.tsx',
+    load: () => import('@/features/donations/pages/DonationsReportPage'),
+    skeleton: 'table',
+    access: { routeId: 'donationsReport' },
   },
   {
     id: 'duesReceipt',

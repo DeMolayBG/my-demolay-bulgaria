@@ -6,6 +6,7 @@ import { createSupabaseAuditRepository } from './repositories/auditRepository';
 import { createSupabaseAuthRepository } from './repositories/authRepository';
 import { createSupabaseChapterRepository } from './repositories/chapterRepository';
 import { createSupabaseChapterSetupRepository } from './repositories/chapterSetupRepository';
+import { createSupabaseDonationRepository } from './repositories/donationRepository';
 import { createSupabaseDuesRepository } from './repositories/duesRepository';
 import { createSupabaseEventRepository } from './repositories/eventRepository';
 import { createSupabaseClaimRepository } from './repositories/claimRepository';
@@ -93,5 +94,6 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     engagement: createSupabaseEngagementRepository(deps),
     applications: createSupabaseApplicationRepository(deps),
     points: createSupabasePointsRepository(deps),
+    donations: createSupabaseDonationRepository(deps),
   };
 }
