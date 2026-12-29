@@ -319,6 +319,8 @@
       "resourceApproved": "Approved a library submission",
       "resourceRejected": "Rejected a library submission",
       "resourceWithdrawn": "Withdrew a library submission",
+      "resourceScrubbed": "Cleaned a library file of its metadata; its size changed",
+      "imageScrubRetried": "Sent a stuck picture back to the cleaning sweep",
       "parentPostSubmitted": "Submitted a parents' post",
       "parentPostApproved": "Approved a parents' post",
       "parentPostRejected": "Rejected a parents' post",

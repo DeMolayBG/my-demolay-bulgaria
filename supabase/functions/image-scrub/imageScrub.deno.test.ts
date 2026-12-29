@@ -142,6 +142,7 @@ interface Options {
   uploadFails?: boolean;
   waiting?: Record<string, Array<{ name: string }>>;
   files?: Record<string, Uint8Array>;
+  failureRecordFails?: boolean;
 }
 
 function world(options: Options = {}) {
@@ -149,6 +150,7 @@ function world(options: Options = {}) {
   const lines: string[] = [];
   const uploads = new Map<string, { bytes: Uint8Array; contentType: string; upsert: boolean }>();
   const marks: Array<Record<string, unknown>> = [];
+  const failures: Array<Record<string, unknown>> = [];
   let decodes = 0;
   const codecs: ScrubCodecs = {
     decode(format, bytes) {
@@ -187,6 +189,13 @@ function world(options: Options = {}) {
           marks.push(args);
           return Promise.resolve({ data: null, error: null });
         }
+        if (fn === 'service_image_scrub_failed') {
+          if (options.failureRecordFails) {
+            return Promise.resolve({ data: null, error: { code: 'PT500', message: fn } });
+          }
+          failures.push(args);
+          return Promise.resolve({ data: failures.length, error: null });
+        }
         if (fn === 'service_images_unscrubbed') {
           return Promise.resolve({
             data: options.waiting?.[String(args.p_bucket)] ?? [],
@@ -210,7 +219,7 @@ function world(options: Options = {}) {
     );
     return { status: response.status, body: await response.json() };
   };
-  return { call, order, uploads, marks, lines, decodes: () => decodes };
+  return { call, order, uploads, marks, failures, lines, decodes: () => decodes };
 }
 
 const clean = (bytes: Uint8Array) => {
@@ -396,6 +405,25 @@ Deno.test('the sweep scrubs and marks old unmarked objects and counts the failur
   // The failure is logged with its bucket and reason, never the object's name.
   const log = w.lines.join('\n');
   assert(log.includes('scrub_failed') && !log.includes('broken'));
+  // and recorded, so that after three failed sweeps the object waits for a system administrator
+  assertEquals(w.failures, [
+    { p_bucket: 'resources', p_name: `${PATH}-broken.png`, p_error: 'edgeErrors.errors.imageUnreadable' },
+  ]);
+});
+
+Deno.test('a failure the database cannot record does not stop the sweep', async () => {
+  const w = world({
+    waiting: { resources: [{ name: `${PATH}-broken.png` }, { name: `${PATH}.png` }] },
+    files: {
+      [`resources/${PATH}-broken.png`]: enc('broken'),
+      [`resources/${PATH}.png`]: await pngWithMetadata(),
+    },
+    failureRecordFails: true,
+  });
+  const { status, body } = await w.call({ sweep: true }, { 'x-dm-cron-key': ENV.SCHEDULER_KEY });
+  assertEquals(status, 200, JSON.stringify(body));
+  assertEquals(body, { swept: 1, failed: 1 });
+  assert(w.lines.join('\n').includes('scrub_failure_not_recorded'));
 });
 
 Deno.test('a second sweep over the same, now marked, objects does nothing', async () => {

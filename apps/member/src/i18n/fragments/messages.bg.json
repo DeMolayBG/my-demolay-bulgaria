@@ -319,6 +319,8 @@
       "resourceApproved": "Одобрен файл в библиотеката",
       "resourceRejected": "Отхвърлен файл за библиотеката",
       "resourceWithdrawn": "Оттеглен файл за библиотеката",
+      "resourceScrubbed": "Изчистени метаданни на файл в библиотеката; размерът му се промени",
+      "imageScrubRetried": "Върна снимка за повторно изчистване",
       "parentPostSubmitted": "Изпратена публикация на родител",
       "parentPostApproved": "Одобрена публикация на родител",
       "parentPostRejected": "Отхвърлена публикация на родител",
