@@ -23,6 +23,7 @@ function ReceiptBlock({ receipt, lang }: { receipt: Receipt; lang: Locale }) {
   const id = FOUNDATION_RECEIPT_IDENTITY;
   const periodText = period(receipt, lang);
   const purpose = receipt.purpose ?? 'credit';
+  const donation = purpose === 'donation';
   const rows: Array<{ key: string; label: string; value: string }> = [
     { key: 'number', label: t('receipts.fields.number'), value: receipt.number },
     {
@@ -70,11 +71,15 @@ function ReceiptBlock({ receipt, lang }: { receipt: Receipt; lang: Locale }) {
       label: t('receipts.fields.purpose'),
       value: t(`receipts.purpose.${purpose}`),
     },
-    {
-      key: 'period',
-      label: t('receipts.fields.period'),
-      value: periodText ?? t('receipts.noPeriod'),
-    },
+    ...(donation
+      ? []
+      : [
+          {
+            key: 'period',
+            label: t('receipts.fields.period'),
+            value: periodText ?? t('receipts.noPeriod'),
+          },
+        ]),
     ...(receipt.reference
       ? [{ key: 'reference', label: t('receipts.fields.reference'), value: receipt.reference }]
       : []),
@@ -83,7 +88,7 @@ function ReceiptBlock({ receipt, lang }: { receipt: Receipt; lang: Locale }) {
   return (
     <section lang={lang} aria-labelledby={`receipt-${lang}`} className="flex flex-col gap-3">
       <h2 id={`receipt-${lang}`} className="text-xl font-semibold">
-        {t('receipts.heading')}
+        {t(donation ? 'receipts.headingDonation' : 'receipts.heading')}
       </h2>
       {receipt.state === 'cancelled' && (
         <p

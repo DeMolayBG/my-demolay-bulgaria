@@ -952,6 +952,42 @@ export type Database = {
           },
         ];
       };
+      donation_campaign_consents: {
+        Row: {
+          given_at: string;
+          granted: boolean;
+          id: string;
+          seq: number;
+          user_id: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          given_at?: string;
+          granted: boolean;
+          id?: string;
+          seq?: never;
+          user_id: string;
+          version: string;
+        };
+        Update: {
+          given_at?: string;
+          granted?: boolean;
+          id?: string;
+          seq?: never;
+          user_id?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_campaign_consents_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       donation_payments: {
         Row: {
           amount_cents: number;
@@ -959,8 +995,11 @@ export type Database = {
           currency: string;
           id: string;
           kind: string;
+          method: string;
           provider_ref: string;
           received_on: string;
+          recorded_by: string | null;
+          reference: string | null;
           session_id: string | null;
           subscription_id: string | null;
           user_id: string;
@@ -972,8 +1011,11 @@ export type Database = {
           currency?: string;
           id?: string;
           kind: string;
+          method?: string;
           provider_ref: string;
           received_on: string;
+          recorded_by?: string | null;
+          reference?: string | null;
           session_id?: string | null;
           subscription_id?: string | null;
           user_id: string;
@@ -984,13 +1026,23 @@ export type Database = {
           currency?: string;
           id?: string;
           kind?: string;
+          method?: string;
           provider_ref?: string;
           received_on?: string;
+          recorded_by?: string | null;
+          reference?: string | null;
           session_id?: string | null;
           subscription_id?: string | null;
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'donation_payments_recorded_by_fkey';
+            columns: ['recorded_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
           {
             foreignKeyName: 'donation_payments_session_id_fkey';
             columns: ['session_id'];
@@ -1009,6 +1061,36 @@ export type Database = {
             foreignKeyName: 'donation_payments_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      donation_preferences: {
+        Row: {
+          show_name: boolean;
+          updated_at: string;
+          user_id: string;
+          wants_receipt: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          show_name?: boolean;
+          updated_at?: string;
+          user_id: string;
+          wants_receipt?: boolean;
+        };
+        Update: {
+          show_name?: boolean;
+          updated_at?: string;
+          user_id?: string;
+          wants_receipt?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
           },
@@ -1062,6 +1144,52 @@ export type Database = {
             columns: ['subscription_id'];
             isOneToOne: false;
             referencedRelation: 'donation_subscriptions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      donation_receipt_counters: {
+        Row: {
+          last_no: number;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          last_no: number;
+          year: number;
+        };
+        Update: {
+          last_no?: number;
+          year?: number;
+        };
+        Relationships: [];
+      };
+      donation_receipts: {
+        Row: {
+          id: string;
+          issued_at: string;
+          number: string;
+          payment_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          issued_at?: string;
+          number: string;
+          payment_id: string;
+        };
+        Update: {
+          id?: string;
+          issued_at?: string;
+          number?: string;
+          payment_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'donation_receipts_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: true;
+            referencedRelation: 'donation_payments';
             referencedColumns: ['id'];
           },
         ];
@@ -7436,14 +7564,41 @@ export type Database = {
         };
         Returns: Json;
       };
+      donation_campaign_consent_set: {
+        Args: { p_granted: boolean; p_request_id?: string };
+        Returns: Json;
+      };
+      donation_campaign_export: { Args: { p_filter?: Json; p_request_id?: string }; Returns: Json };
+      donation_campaign_list: { Args: { p_filter?: Json }; Returns: Json };
+      donation_campaigns_set_enabled: {
+        Args: { p_enabled: boolean; p_request_id?: string };
+        Returns: Json;
+      };
       donation_cancel_target: { Args: { p_subscription: string }; Returns: Json };
       donation_checkout_prepare: {
         Args: { p_amount_cents: number; p_kind: string; p_request_id?: string };
         Returns: Json;
       };
       donation_checkout_session: { Args: { p_session: string }; Returns: Json };
+      donation_donor_search: { Args: { p_query: string }; Returns: Json };
       donation_my: { Args: Record<PropertyKey, never>; Returns: Json };
+      donation_preferences_set: {
+        Args: { p_request_id?: string; p_show_name: boolean; p_wants_receipt: boolean };
+        Returns: Json;
+      };
+      donation_receipt_get: { Args: { p_payment: string }; Returns: Json };
+      donation_receipt_issue: { Args: { p_payment: string; p_request_id?: string }; Returns: Json };
       donation_report: { Args: { p_from?: string; p_to?: string }; Returns: Json };
+      donation_transfer_record: {
+        Args: {
+          p_amount_cents: number;
+          p_received_on: string;
+          p_reference: string;
+          p_request_id?: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       dues_adjust: {
         Args: {
           p_delta_cents: number;

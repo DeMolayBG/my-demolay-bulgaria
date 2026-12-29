@@ -14,12 +14,14 @@ import {
   donationAmountValid,
   type DonationKind,
   type DonationLimits,
+  type DonationPreferences,
 } from '@/domain/types/donations';
 import { checkoutNavigation } from '@/features/dues/lib/checkout';
 import { useMoney } from '@/features/dues/lib/money';
 import { cn } from '@/lib/utils';
 
 import { useDonorVoice } from '../lib/voice';
+import { ChoiceCheckbox } from './ChoiceCheckbox';
 
 const OTHER = 'other';
 
@@ -29,6 +31,8 @@ export interface DonateFormProps {
   cardAvailable: boolean;
   /** A monthly donation is already active: the monthly choice is offered no more. */
   monthlyActive: boolean;
+  /** The donor's saved choices; the form starts from them and saves a change with the donation. */
+  preferences: DonationPreferences;
 }
 
 function Choice({
@@ -72,7 +76,7 @@ function Choice({
  * One-off or monthly, a preset amount or another in whole euros, then the provider's hosted card page. The amount is
  * checked here for the message only: the server fixes it when the session is prepared, and the checkout never sends it.
  */
-export function DonateForm({ limits, cardAvailable, monthlyActive }: DonateFormProps) {
+export function DonateForm({ limits, cardAvailable, monthlyActive, preferences }: DonateFormProps) {
   const { t } = useTranslation();
   const money = useMoney();
   const voice = useDonorVoice();
@@ -81,6 +85,7 @@ export function DonateForm({ limits, cardAvailable, monthlyActive }: DonateFormP
   const [choice, setChoice] = useState<string>(String(DONATION_PRESETS.one_off[1]));
   const [other, setOther] = useState('');
   const [touched, setTouched] = useState(false);
+  const [choices, setChoices] = useState(preferences);
   const name = useId();
   const otherId = useId();
   const hintId = useId();
@@ -116,7 +121,14 @@ export function DonateForm({ limits, cardAvailable, monthlyActive }: DonateFormP
     setTouched(true);
     if (!valid || disabledReason) return;
     try {
-      const { url } = await start.mutateAsync({ kind, amountCents: cents });
+      const changed =
+        choices.showName !== preferences.showName ||
+        choices.wantsReceipt !== preferences.wantsReceipt;
+      const { url } = await start.mutateAsync({
+        kind,
+        amountCents: cents,
+        ...(changed ? { preferences: choices } : {}),
+      });
       checkoutNavigation.go(url);
     } catch (error) {
       const { key, params } = errorMessageKey(error);
@@ -194,6 +206,21 @@ export function DonateForm({ limits, cardAvailable, monthlyActive }: DonateFormP
             {t('donate.form.invalid', { ...voice, ...range })}
           </p>
         )}
+      </fieldset>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-sm font-medium">{t('donate.choices.title', voice)}</legend>
+        <ChoiceCheckbox
+          checked={choices.showName}
+          onChange={(showName) => setChoices((c) => ({ ...c, showName }))}
+          label={t('donate.choices.showName')}
+          hint={t('donate.choices.showNameHint')}
+        />
+        <ChoiceCheckbox
+          checked={choices.wantsReceipt}
+          onChange={(wantsReceipt) => setChoices((c) => ({ ...c, wantsReceipt }))}
+          label={t('donate.choices.wantsReceipt')}
+        />
+        <p className="text-sm text-muted-foreground">{t('donate.choices.formNote', voice)}</p>
       </fieldset>
       <div className="flex flex-col gap-2">
         <div>

@@ -23,11 +23,13 @@
     "purpose": {
       "dues": "Membership dues",
       "old_debts": "Old debts (2022–2026)",
-      "credit": "Membership dues paid in advance"
+      "credit": "Membership dues paid in advance",
+      "donation": "Donation to the Foundation"
     },
     "noPeriod": "Credit for the coming periods",
     "cancelled": "Cancelled: the payment was voided. The number is kept and never used again.",
     "cancelledOn": "Cancelled on {{date}}: the payment was voided. The number is kept and never used again.",
-    "notVat": "This is a payment receipt of the Foundation, a primary accounting document. It is not a VAT invoice."
+    "notVat": "This is a payment receipt of the Foundation, a primary accounting document. It is not a VAT invoice.",
+    "headingDonation": "Donation receipt"
   }
 }

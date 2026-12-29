@@ -24,7 +24,7 @@ import type {
   DuesOverviewQuery,
   PaymentsJournalQuery,
 } from '@/domain/types/dues';
-import type { DonationReportQuery } from '@/domain/types/donations';
+import type { CampaignFilter, DonationReportQuery } from '@/domain/types/donations';
 import type { MinutesQuery } from '@/domain/types/minutes';
 import type { OfficeTermQuery } from '@/domain/types/offices';
 import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
@@ -205,6 +205,10 @@ export const queryKeys = {
     all: [...root, 'donations'] as const,
     my: () => [...root, 'donations', 'my'] as const,
     report: (query?: DonationReportQuery) => [...root, 'donations', 'report', query ?? {}] as const,
+    receipt: (paymentId: string) => [...root, 'donations', 'receipt', paymentId] as const,
+    donors: (query: string) => [...root, 'donations', 'donors', query] as const,
+    campaigns: (filter?: CampaignFilter) =>
+      [...root, 'donations', 'campaigns', filter ?? {}] as const,
   },
   tours: {
     all: [...root, 'tours'] as const,

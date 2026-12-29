@@ -23,6 +23,46 @@
       "sql": "select public.donation_report()",
       "contract": "donations",
       "schema": "donationReportSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_preferences_set",
+      "persona": "x-adult-member",
+      "sql": "select public.donation_preferences_set(true, false)",
+      "contract": "donations",
+      "schema": "donationPreferencesSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_campaign_consent_set",
+      "persona": "x-adult-member",
+      "sql": "select public.donation_campaign_consent_set(false)",
+      "contract": "donations",
+      "schema": "donationCampaignConsentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_donor_search",
+      "persona": "u-admin",
+      "sql": "select public.donation_donor_search('an')",
+      "contract": "donations",
+      "schema": "donationDonorSearchSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_campaign_list",
+      "persona": "u-admin",
+      "sql": "select public.donation_campaign_list('{}')",
+      "contract": "donations",
+      "schema": "donationCampaignListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "donation_campaigns_set_enabled",
+      "persona": "u-admin",
+      "sql": "select public.donation_campaigns_set_enabled(false)",
+      "contract": "donations",
+      "schema": "donationCampaignSwitchSchema"
     }
   ]
 }

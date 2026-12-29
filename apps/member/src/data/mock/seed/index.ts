@@ -75,6 +75,8 @@ export function buildSeedState(now: Date): DatabaseState {
   put('donationSessions', donations.sessions);
   put('donationSubscriptions', donations.subscriptions);
   put('donationPayments', donations.payments);
+  put('donationPreferences', donations.preferences);
+  put('donationReceipts', donations.receipts);
 
   const demo = seedDemoAccounts(now);
   put('users', demo.users);
