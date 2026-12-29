@@ -2,14 +2,43 @@
   "donationsDb": {
     "errors": {
       "amount": "A one-off donation is 5 to 5000 euro and a monthly one 5 to 50 euro, in whole euros.",
-      "monthlyActive": "A monthly donation is already active. It has to be stopped before a new one starts."
+      "monthlyActive": "A monthly donation is already active. It has to be stopped before a new one starts.",
+      "transferAmount": "A transfer is between 0.01 and 5000 EUR.",
+      "transferDate": "The day the transfer arrived cannot be in the future or more than three years back.",
+      "transferReference": "Enter the bank reference of the transfer (up to 140 characters).",
+      "transferReferenceUsed": "A transfer with this bank reference is already recorded.",
+      "campaignsOff": "Fundraising campaigns are not switched on yet.",
+      "consentAdultsOnly": "Only adults and parents can agree to be contacted about fundraising campaigns."
     },
     "audit": {
       "checkoutStarted": "A card donation was started.",
       "paymentReceived": "A donation was received.",
       "subscriptionStarted": "A monthly donation was started.",
       "subscriptionCancelled": "A monthly donation was stopped.",
-      "providerEventRejected": "A donation payment event was rejected."
+      "providerEventRejected": "A donation payment event was rejected.",
+      "transferRecorded": "A bank transfer donation was recorded.",
+      "preferencesChanged": "A donor changed their donation choices.",
+      "receiptIssued": "A donation receipt was issued.",
+      "campaignConsentChanged": "A fundraising-contact consent was given or withdrawn.",
+      "campaignExported": "The fundraising campaign list was exported."
+    },
+    "notifications": {
+      "thanks": {
+        "title": "Thank you for your donation",
+        "body": "We received your donation of {{amount}} EUR. Thank you for supporting DeMolay Bulgaria."
+      },
+      "thanksParent": {
+        "title": "Thank you for your donation",
+        "body": "We received your donation of {{amount}} EUR. Thank you for supporting DeMolay Bulgaria."
+      },
+      "thanksReceipt": {
+        "title": "Thank you for your donation",
+        "body": "We received your donation of {{amount}} EUR. Your receipt is {{receiptNumber}}."
+      },
+      "thanksReceiptParent": {
+        "title": "Thank you for your donation",
+        "body": "We received your donation of {{amount}} EUR. Your receipt is {{receiptNumber}}."
+      }
     }
   }
 }

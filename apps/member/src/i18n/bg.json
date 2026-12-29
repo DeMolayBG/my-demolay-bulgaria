@@ -1275,7 +1275,12 @@
       "payment_received": "Получено дарение",
       "subscription_started": "Започнато месечно дарение",
       "subscription_cancelled": "Спряно месечно дарение",
-      "provider_event_rejected": "Отхвърлено събитие за плащане на дарение"
+      "provider_event_rejected": "Отхвърлено събитие за плащане на дарение",
+      "transfer_recorded": "Записа дарение с банков превод",
+      "preferences_changed": "Промени избора за даренията",
+      "receipt_issued": "Издаде разписка за дарение",
+      "campaign_consent_changed": "Даде или оттегли съгласие за контакт за кампании",
+      "campaign_exported": "Изтегли списъка за кампании за дарения"
     },
     "usage": {
       "user_viewed": "Преглед на статистика по човек"

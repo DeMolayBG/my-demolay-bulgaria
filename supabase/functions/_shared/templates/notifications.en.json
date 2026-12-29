@@ -390,5 +390,21 @@
   "pointsDb.notifications.monthClosed": {
     "title": "The points month {{month}} is closed",
     "body": "The Master Councilor closed the month. Changes now need all four."
+  },
+  "donationsDb.notifications.thanks": {
+    "title": "Thank you for your donation",
+    "body": "We received your donation of {{amount}} EUR. Thank you for supporting DeMolay Bulgaria."
+  },
+  "donationsDb.notifications.thanksParent": {
+    "title": "Thank you for your donation",
+    "body": "We received your donation of {{amount}} EUR. Thank you for supporting DeMolay Bulgaria."
+  },
+  "donationsDb.notifications.thanksReceipt": {
+    "title": "Thank you for your donation",
+    "body": "We received your donation of {{amount}} EUR. Your receipt is {{receiptNumber}}."
+  },
+  "donationsDb.notifications.thanksReceiptParent": {
+    "title": "Thank you for your donation",
+    "body": "We received your donation of {{amount}} EUR. Your receipt is {{receiptNumber}}."
   }
 }

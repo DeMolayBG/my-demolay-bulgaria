@@ -72,7 +72,7 @@ select ok(tests.throws_code('u-parent', 'select public.donation_checkout_prepare
 
 -- ---- the own page -------------------------------------------------------------------------------------------------
 create temp table mine on commit drop as select pg_temp.rec('u-parent', 'select public.donation_my() r') as r;
-select is(tests.keys((select r from mine)), array['count','history','limits','monthly','paymentProvider','totalCents'], 'own page shape');
+select is(tests.keys((select r from mine)), array['campaignConsent','count','history','limits','monthly','paymentProvider','preferences','totalCents'], 'own page shape');
 select is((select (r -> 'monthly' ->> 'amountCents')::int from mine), 1500, 'the active monthly donation is shown');
 select is((select (r ->> 'totalCents')::int from mine), 3000, 'the own total');
 select is((select r -> 'history' -> 0 ->> 'receivedOn' from mine), '2027-03-10', 'history is newest first');
@@ -94,10 +94,11 @@ select is(public.service_donation_provider_event('evt_m_del', 'customer.subscrip
 select ok(tests.throws_code('u-member', 'select public.donation_report()', 'PT403'), 'a member cannot read the totals');
 select ok(tests.throws_code('u-treasurer', 'select public.donation_report()', 'PT403'), 'nor a chapter treasurer');
 create temp table rep on commit drop as select pg_temp.rec('x-nat-officer', 'select public.donation_report() r') as r;
-select is(tests.keys((select r from rep)), array['activeMonthly','from','months','to','totals'], 'report shape');
+select is(tests.keys((select r from rep)), array['activeMonthly','from','months','named','to','totals'], 'report shape');
 select is((select r -> 'totals' from rep),
-  '{"donors": 2, "oneOffCents": 5000, "oneOffCount": 1, "monthlyCents": 3000, "monthlyCount": 2}'::jsonb,
-  'totals by kind, with the number of donors and no names');
+  '{"donors": 2, "oneOffCents": 5000, "oneOffCount": 1, "monthlyCents": 3000, "monthlyCount": 2, "transferCents": 0, "transferCount": 0}'::jsonb,
+  'totals by kind, with the number of donors');
+-- nobody chose to be named here
 select is((select r -> 'months' -> 0 from rep), '{"month": "2027-03-01", "oneOffCents": 0, "oneOffCount": 0, "monthlyCents": 1500, "monthlyCount": 1}'::jsonb,
   'per month, newest first');
 

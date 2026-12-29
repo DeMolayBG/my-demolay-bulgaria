@@ -249,7 +249,8 @@ export interface Receipt {
   currency: 'EUR';
   method: PaymentMethod;
   ledger: Ledger;
-  purpose: 'dues' | 'old_debts' | null;
+  /** `donation`: a donation receipt (series DM-D-…; follow-up 2026-12-29), printed on the same sheet without a period. */
+  purpose: 'dues' | 'old_debts' | 'donation' | null;
   periodFrom: ISODate | null;
   periodTo: ISODate | null;
   reference: string | null;

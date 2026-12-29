@@ -1,4 +1,4 @@
-import { BarChart3Icon } from 'lucide-react';
+import { BarChart3Icon, MegaphoneIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -19,8 +19,10 @@ import { useCheckoutReturn } from '@/features/dues/lib/checkoutReturn';
 import { useMoney } from '@/features/dues/lib/money';
 import { paths } from '@/lib/routes';
 
+import { CampaignConsentCard } from '../components/CampaignConsentCard';
 import { DonateForm } from '../components/DonateForm';
 import { DonationHistory } from '../components/DonationHistory';
+import { DonorChoicesCard } from '../components/DonorChoicesCard';
 import { MonthlyDonationCard } from '../components/MonthlyDonationCard';
 import { useDonorVoice } from '../lib/voice';
 
@@ -30,7 +32,8 @@ const NATIONAL = { chapterId: null, level: 'national' } as const;
  * `/donate` (owner, 2026-12-29: "each user can donate through their log in"). Every signed-in account gives once or every
  * month by card, sees and stops its own monthly donation, and reads its own history; nobody else's giving is ever shown.
  * While card payments are off the page gives the Foundation's bank details instead. The national readers of payments get a
- * link to the totals.
+ * link to the totals and the campaign list. Follow-up (2026-12-29): the donor's choices (named to the treasurer,
+ * receipts), the receipts of the history, transfers the treasurer recorded, and the separate fundraising-contact consent.
  */
 export default function DonatePage() {
   const { t } = useTranslation();
@@ -46,12 +49,20 @@ export default function DonatePage() {
       description={t('donate.description', voice)}
       actions={
         readsTotals ? (
-          <Button asChild variant="outline">
-            <Link to={paths.donationsReport()}>
-              <BarChart3Icon aria-hidden="true" />
-              {t('donate.reportLink')}
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link to={paths.donationsReport()}>
+                <BarChart3Icon aria-hidden="true" />
+                {t('donate.reportLink')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to={paths.donationCampaigns()}>
+                <MegaphoneIcon aria-hidden="true" />
+                {t('donate.report.campaignsLink')}
+              </Link>
+            </Button>
+          </>
         ) : undefined
       }
     />
@@ -90,9 +101,11 @@ export default function DonatePage() {
         {data.monthly && <MonthlyDonationCard monthly={data.monthly} />}
         <SectionCard title={t('donate.form.title', voice)}>
           <DonateForm
+            key={`${data.preferences.showName}-${data.preferences.wantsReceipt}`}
             limits={data.limits}
             cardAvailable={cardAvailable}
             monthlyActive={data.monthly !== null}
+            preferences={data.preferences}
           />
         </SectionCard>
         {!cardAvailable && (
@@ -117,6 +130,11 @@ export default function DonatePage() {
         >
           <DonationHistory history={data.history} />
         </SectionCard>
+        <DonorChoicesCard
+          key={`${data.preferences.showName}-${data.preferences.wantsReceipt}`}
+          preferences={data.preferences}
+        />
+        <CampaignConsentCard consent={data.campaignConsent} />
       </PageStack>
     </>
   );

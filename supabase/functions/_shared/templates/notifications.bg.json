@@ -390,5 +390,21 @@
   "pointsDb.notifications.monthClosed": {
     "title": "Месецът {{month}} за точките е затворен",
     "body": "Главният Съветник затвори месеца. Промените вече изискват и четиримата."
+  },
+  "donationsDb.notifications.thanks": {
+    "title": "Благодарим ти за дарението",
+    "body": "Получихме дарението ти от {{amount}} евро. Благодарим ти, че подкрепяш DeMolay България."
+  },
+  "donationsDb.notifications.thanksParent": {
+    "title": "Благодарим ви за дарението",
+    "body": "Получихме дарението ви от {{amount}} евро. Благодарим ви, че подкрепяте DeMolay България."
+  },
+  "donationsDb.notifications.thanksReceipt": {
+    "title": "Благодарим ти за дарението",
+    "body": "Получихме дарението ти от {{amount}} евро. Разписката ти е {{receiptNumber}}."
+  },
+  "donationsDb.notifications.thanksReceiptParent": {
+    "title": "Благодарим ви за дарението",
+    "body": "Получихме дарението ви от {{amount}} евро. Разписката ви е {{receiptNumber}}."
   }
 }

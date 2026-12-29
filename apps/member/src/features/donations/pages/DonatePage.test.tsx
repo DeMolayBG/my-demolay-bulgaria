@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FOUNDATION_PAYMENT_DETAILS } from '@/config/foundation';
 import { auditEntries } from '@/data/mock/testing';
+import { db } from '@/data/store';
 import { ibanGroups } from '@/domain/rules/dues';
 import { checkoutNavigation } from '@/features/dues/lib/checkout';
 import {
@@ -120,5 +121,76 @@ describe('DonatePage', () => {
     expect(
       await screen.findByText(/Thank you! The payment is being confirmed/),
     ).toBeInTheDocument();
+  });
+
+  it('lets the donor choose, when donating, to be named and to get receipts; both start unticked', async () => {
+    vi.stubEnv('VITE_PAYMENTS_STRIPE', 'on');
+    vi.spyOn(checkoutNavigation, 'go').mockImplementation(() => undefined);
+    const { user } = renderDonate({ persona: 'chapter_treasurer' });
+    const choices = await screen.findByRole('group', { name: 'Your choices' });
+    const named = within(choices).getByRole('checkbox', {
+      name: 'The treasurer may see my name with my donations',
+    });
+    const receipt = within(choices).getByRole('checkbox', {
+      name: 'I want a receipt for every donation',
+    });
+    expect(named).not.toBeChecked();
+    expect(receipt).not.toBeChecked();
+    await user.click(receipt);
+    await user.click(screen.getByRole('button', { name: 'Donate €20.00' }));
+    await waitFor(() => expect(auditEntries('donation.payment_received')).toHaveLength(1));
+    expect(auditEntries('donation.preferences_changed')).toHaveLength(1);
+    expect(db.get('donationPreferences', 'u-treasurer')).toMatchObject({
+      showName: false,
+      wantsReceipt: true,
+    });
+    expect(db.list('donationReceipts')).toHaveLength(2);
+  });
+
+  it('shows how each gift came and its receipt, and changes the choices later', async () => {
+    const { user, container } = renderDonate({ persona: 'parent' });
+    const table = await screen.findByRole('table', { name: 'Your donations, newest first' });
+    expect(within(table).getByText('Bank transfer')).toBeInTheDocument();
+    expect(within(table).getByRole('link', { name: /^Receipt DM-D-/ })).toBeInTheDocument();
+    expect(within(table).getAllByRole('button', { name: 'Get receipt' }).length).toBeGreaterThan(0);
+    const card = screen.getByRole('region', { name: 'Your choices' });
+    const named = within(card).getByRole('checkbox', {
+      name: 'The treasurer may see my name with my donations',
+    });
+    expect(named).toBeChecked();
+    await user.click(named);
+    await user.click(within(card).getByRole('button', { name: 'Save choices' }));
+    await waitFor(() => expect(auditEntries('donation.preferences_changed')).toHaveLength(1));
+    expect(db.get('donationPreferences', 'u-parent')?.showName).toBe(false);
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
+  it('asks for the fundraising consent separately, unticked, only while switched on', async () => {
+    renderDonate({ persona: 'parent' });
+    await screen.findByRole('table', { name: 'Your donations, newest first' });
+    expect(screen.queryByText('Fundraising campaigns')).not.toBeInTheDocument();
+  });
+
+  it('records the consent of a parent and lets it be withdrawn', async () => {
+    db.upsert('appSettings', { id: 'donation_campaigns_enabled', value: 'true' });
+    const { user } = renderDonate({ persona: 'parent' });
+    const card = await screen.findByRole('region', { name: 'Fundraising campaigns' });
+    const box = within(card).getByRole('checkbox', {
+      name: 'I agree to be contacted about fundraising campaigns',
+    });
+    expect(box).not.toBeChecked();
+    expect(within(card).getByRole('button', { name: 'Save' })).toBeDisabled();
+    await user.click(box);
+    await user.click(within(card).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(auditEntries('donation.campaign_consent_changed')).toHaveLength(1));
+    await user.click(await within(card).findByRole('button', { name: 'Withdraw consent' }));
+    await waitFor(() => expect(auditEntries('donation.campaign_consent_changed')).toHaveLength(2));
+  });
+
+  it('never asks a minor for the fundraising consent', async () => {
+    db.upsert('appSettings', { id: 'donation_campaigns_enabled', value: 'true' });
+    renderDonate({ persona: 'active_member' });
+    await screen.findByRole('table', { name: 'Your donations, newest first' });
+    expect(screen.queryByText('Fundraising campaigns')).not.toBeInTheDocument();
   });
 });

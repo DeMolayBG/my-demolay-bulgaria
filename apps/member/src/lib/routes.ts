@@ -101,6 +101,10 @@ export const ROUTE_PATTERNS = {
   donate: '/donate',
   /** The donation totals for payment.read.all holders (aggregates, no names). */
   donationsReport: '/donate/report',
+  /** The donor's own receipt of one gift (follow-up 2026-12-29). */
+  donationReceipt: '/donate/receipt/:paymentId',
+  /** The fundraising campaign list: consenting adults and parents (follow-up 2026-12-29). */
+  donationCampaigns: '/donate/campaigns',
   /** The treasurer's oversight pages (M2f). */
   treasury: '/treasury',
   /** One numbered payment receipt (M2f). */
@@ -229,6 +233,8 @@ export const paths = {
   duesOld: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.duesOld, query),
   donate: () => ROUTE_PATTERNS.donate,
   donationsReport: () => ROUTE_PATTERNS.donationsReport,
+  donationReceipt: (paymentId: string) => `/donate/receipt/${enc(paymentId)}`,
+  donationCampaigns: () => ROUTE_PATTERNS.donationCampaigns,
   duesReceipt: (paymentId: string) => `/dues/receipt/${enc(paymentId)}`,
   treasury: (query?: {
     tab?: 'overview' | 'members' | 'payments' | 'old' | 'settings';
