@@ -80,16 +80,41 @@ describe('obligatory-day guidance', () => {
       'government',
     ]);
     const comfort = guides[1]!;
-    const input = { officeCode: comfort.officeCode, window: comfort.window, ideas: comfort.ideas };
+    const input = { window: comfort.window, ideas: comfort.ideas };
     await expect(
       idempotent(() => member.events.setObligatoryDayGuide('comfort', input)),
     ).rejects.toBeInstanceOf(ForbiddenError);
 
     const changed = await idempotent(() =>
-      admin.events.setObligatoryDayGuide('comfort', { ...input, officeCode: 'chaplain' }),
+      admin.events.setObligatoryDayGuide('comfort', {
+        ...input,
+        window: { bg: 'Целия декември', en: 'All of December' },
+      }),
     );
-    expect(changed[1]?.officeCode).toBe('chaplain');
+    expect(changed[1]?.window.en).toBe('All of December');
     const restored = await idempotent(() => admin.events.setObligatoryDayGuide('comfort', input));
-    expect(restored[1]?.officeCode).toBe(comfort.officeCode);
+    expect(restored[1]?.window).toEqual(comfort.window);
+
+    // Ideas (20260101985110): a member proposes, a national officer approves, the guidance shows it.
+    const officer = await signIn('u-national-officer');
+    const mine = await idempotent(() =>
+      member.events.proposeObligatoryDayIdea('comfort', 'Integration idea'),
+    );
+    expect(mine[0]).toMatchObject({ body: 'Integration idea', status: 'pending', proposer: null });
+    await expect(member.events.obligatoryDayIdeaQueue()).rejects.toBeInstanceOf(ForbiddenError);
+    const queue = await officer.events.obligatoryDayIdeaQueue();
+    const proposal = queue.find((idea) => idea.id === mine[0]!.id);
+    expect(proposal?.proposer?.id).toBeTruthy();
+    await idempotent(() =>
+      officer.events.decideObligatoryDayIdea(mine[0]!.id, {
+        kind: 'approve',
+        bg: 'Идея от теста',
+        en: 'Integration idea',
+      }),
+    );
+    const after = await member.events.obligatoryDayGuides();
+    expect(after[1]?.ideas.en.at(-1)).toBe('Integration idea');
+    expect((await member.events.myObligatoryDayIdeas())[0]?.status).toBe('approved');
+    await idempotent(() => admin.events.setObligatoryDayGuide('comfort', input));
   });
 });

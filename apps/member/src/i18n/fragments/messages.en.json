@@ -250,6 +250,14 @@
       "parentPostRejected": {
         "title": "Your post was not published",
         "body": "Your post in the parents' section was not approved. The reason is in My posts."
+      },
+      "obligatoryIdeaApproved": {
+        "title": "Idea approved",
+        "body": "An idea proposed for an obligatory day is approved and now appears in the guidance."
+      },
+      "obligatoryIdeaRejected": {
+        "title": "Idea not approved",
+        "body": "An idea proposed for an obligatory day was not approved. The reason is shown with the day in the calendar."
       }
     },
     "audit": {
@@ -356,7 +364,9 @@
       "applicationWithdrawn": "Withdrew a membership application",
       "applicationRestrictedViewed": "Opened the confidential part of an application",
       "minorPushChanged": "Changed a child’s phone notifications",
-      "obligatoryDayGuideChanged": "Changed the guidance for an obligatory day"
+      "obligatoryDayGuideChanged": "Changed the guidance for an obligatory day",
+      "obligatoryDayIdeaApproved": "Approved an idea for an obligatory day",
+      "obligatoryDayIdeaRejected": "Rejected an idea for an obligatory day"
     }
   }
 }

@@ -3564,7 +3564,6 @@ export type Database = {
           day: string;
           ideas_bg: string[];
           ideas_en: string[];
-          office_code: string;
           updated_at: string;
           updated_by: string | null;
           window_bg: string;
@@ -3575,7 +3574,6 @@ export type Database = {
           day: string;
           ideas_bg: string[];
           ideas_en: string[];
-          office_code: string;
           updated_at?: string;
           updated_by?: string | null;
           window_bg: string;
@@ -3585,7 +3583,6 @@ export type Database = {
           day?: string;
           ideas_bg?: string[];
           ideas_en?: string[];
-          office_code?: string;
           updated_at?: string;
           updated_by?: string | null;
           window_bg?: string;
@@ -3595,6 +3592,65 @@ export type Database = {
           {
             foreignKeyName: 'obligatory_day_guides_updated_by_fkey';
             columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      obligatory_day_idea_proposals: {
+        Row: {
+          body: string;
+          created_at: string;
+          day: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          id: string;
+          proposed_by: string | null;
+          reason: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          day: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          proposed_by?: string | null;
+          reason?: string | null;
+          status?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          day?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          proposed_by?: string | null;
+          reason?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'obligatory_day_idea_proposals_day_fkey';
+            columns: ['day'];
+            isOneToOne: false;
+            referencedRelation: 'obligatory_day_guides';
+            referencedColumns: ['day'];
+          },
+          {
+            foreignKeyName: 'obligatory_day_idea_proposals_decided_by_fkey';
+            columns: ['decided_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'obligatory_day_idea_proposals_proposed_by_fkey';
+            columns: ['proposed_by'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
@@ -7392,6 +7448,10 @@ export type Database = {
       };
       create_ticket: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      decide_obligatory_day_idea: {
+        Args: { p_decision: string; p_id: string; p_input?: Json; p_request_id?: string };
+        Returns: Json;
+      };
       delete_comment: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       delete_position_mapping: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       directory: { Args: { p_chapter_id: string }; Returns: Json };
@@ -7645,6 +7705,7 @@ export type Database = {
       };
       my_event_prompts: { Args: Record<PropertyKey, never>; Returns: Json };
       my_linked_children: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_obligatory_day_ideas: { Args: Record<PropertyKey, never>; Returns: Json };
       my_parent_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_pending_acks: { Args: Record<PropertyKey, never>; Returns: Json };
       my_subject: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -7670,6 +7731,7 @@ export type Database = {
       notification_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
       obligatory_day_events: { Args: { p_year: number }; Returns: Json };
       obligatory_day_guides: { Args: Record<PropertyKey, never>; Returns: Json };
+      obligatory_day_idea_queue: { Args: Record<PropertyKey, never>; Returns: Json };
       office_absence_flags: { Args: { p_chapter: string }; Returns: Json };
       office_sweep: { Args: Record<PropertyKey, never>; Returns: Json };
       onboarding_insights: { Args: { p_chapter_id?: string }; Returns: Json };
@@ -7836,6 +7898,10 @@ export type Database = {
       };
       post_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
       preview_position_mapping: { Args: { p_position_code: string }; Returns: Json };
+      propose_obligatory_day_idea: {
+        Args: { p_body: string; p_day: string; p_request_id?: string };
+        Returns: Json;
+      };
       publish_event: { Args: { p_event_id: string; p_request_id?: string }; Returns: Json };
       publish_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       purge_expired_accounts_data: { Args: Record<PropertyKey, never>; Returns: Json };

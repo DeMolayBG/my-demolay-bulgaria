@@ -9,6 +9,7 @@ import {
   eventViewSchema,
   obligatoryDayEventListSchema,
   obligatoryDayGuideListSchema,
+  obligatoryDayIdeaListSchema,
   rsvpResultSchema,
 } from '@db/contracts/events';
 
@@ -297,12 +298,59 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         'set_obligatory_day_guide',
         {
           p_day: day,
-          p_input: { officeCode: input.officeCode, window: input.window, ideas: input.ideas },
+          p_input: { window: input.window, ideas: input.ideas },
         },
         {
           audited: true,
           entity: { type: 'setting', id: `obligatory_day_guide:${day}` },
           contract: obligatoryDayGuideListSchema,
+        },
+      );
+    },
+
+    async proposeObligatoryDayIdea(day, body) {
+      return callRpc(
+        deps,
+        'propose_obligatory_day_idea',
+        { p_day: day, p_body: body },
+        { audited: true, contract: obligatoryDayIdeaListSchema },
+      );
+    },
+
+    async myObligatoryDayIdeas() {
+      return callRpc(
+        deps,
+        'my_obligatory_day_ideas',
+        {},
+        { contract: obligatoryDayIdeaListSchema },
+      );
+    },
+
+    async obligatoryDayIdeaQueue() {
+      return callRpc(
+        deps,
+        'obligatory_day_idea_queue',
+        {},
+        { contract: obligatoryDayIdeaListSchema },
+      );
+    },
+
+    async decideObligatoryDayIdea(id, decision) {
+      return callRpc(
+        deps,
+        'decide_obligatory_day_idea',
+        {
+          p_id: id,
+          p_decision: decision.kind,
+          p_input:
+            decision.kind === 'approve'
+              ? { bg: decision.bg, en: decision.en }
+              : { reason: decision.reason },
+        },
+        {
+          audited: true,
+          entity: { type: 'setting', id: `obligatory_day_idea:${id}` },
+          contract: obligatoryDayIdeaListSchema,
         },
       );
     },

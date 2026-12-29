@@ -11,6 +11,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { DB_LIMITS } from '@/domain/limits';
 import type { EventRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
+import type { ObligatoryDayIdeaRow } from '@/data/store/schema';
 import { buildCalendar } from '@/domain/rules/calendar';
 import {
   canRecordAttendanceAt,
@@ -56,11 +57,11 @@ import {
   type MessageParam,
   type ObligatoryDayEvent,
   type ObligatoryDayGuide,
+  type ObligatoryDayIdea,
   type Participant,
   type RSVP,
   type Subject,
 } from '@/domain';
-import { guideOfficeCodes } from '@/domain/offices';
 import { toSofiaDateKey, toSofiaMonthKey } from '@/i18n/format';
 import { vmsg } from '@/i18n/validation';
 import { clock } from '@/lib/clock';
@@ -98,7 +99,6 @@ function guidesInOrder(): ObligatoryDayGuide[] {
       ? [
           {
             day,
-            officeCode: row.officeCode,
             window: { ...row.window },
             ideas: { bg: [...row.ideas.bg], en: [...row.ideas.en] },
             updatedAt: row.updatedAt,
@@ -111,7 +111,7 @@ function guidesInOrder(): ObligatoryDayGuide[] {
 // eslint-disable-next-line no-control-regex -- the SQL rejects the same control characters
 const GUIDE_CONTROL = /[\u0001-\u001F\u007F]/;
 
-/** As internal.obligatory_day_ideas: 1 to 8 ideas, each 1 to 200 characters after trimming. */
+/** As internal.obligatory_day_ideas: 1 to 12 ideas, each 1 to 200 characters after trimming. */
 function guideIdeas(values: readonly string[]): string[] | null {
   if (values.length < 1 || values.length > OBLIGATORY_GUIDE_LIMITS.ideas) return null;
   const out = values.map((value) => value.trim());
@@ -120,6 +120,60 @@ function guideIdeas(values: readonly string[]): string[] | null {
   )
     ? out
     : null;
+}
+
+/** As internal.obligatory_day_idea_text: one idea, trimmed; null when empty, too long or with a control character. */
+function ideaText(value: string): string | null {
+  const text = value.trim();
+  return text.length >= 1 &&
+    text.length <= OBLIGATORY_GUIDE_LIMITS.idea &&
+    !GUIDE_CONTROL.test(text)
+    ? text
+    : null;
+}
+
+const NATIONAL_TARGET = { chapterId: null, level: 'national' } as const;
+
+/** As internal.obligatory_day_editor: obligatory_day.manage at national scope. */
+function requireGuideEditor(): Subject {
+  const subject = requireActiveSubject();
+  if (!can(subject, 'obligatory_day.manage', NATIONAL_TARGET)) {
+    throw new ForbiddenError('permission_denied', 'obligatory_day.manage');
+  }
+  return subject;
+}
+
+function ideaView(row: ObligatoryDayIdeaRow, withProposer: boolean): ObligatoryDayIdea {
+  return {
+    id: row.id,
+    day: row.day,
+    body: row.body,
+    status: row.status,
+    reason: row.reason,
+    proposer: withProposer && row.proposedBy ? personRef(row.proposedBy) : null,
+    createdAt: row.createdAt,
+    decidedAt: row.decidedAt,
+  };
+}
+
+/** As internal.obligatory_day_ideas_mine_json: the caller's own, newest first, at most 50. */
+function myIdeas(userId: ID): ObligatoryDayIdea[] {
+  return db
+    .list('obligatoryDayIdeas')
+    .filter((row) => row.proposedBy === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+    .slice(0, 50)
+    .map((row) => ideaView(row, false));
+}
+
+/** As internal.obligatory_day_idea_queue_json: the pending ones, oldest first, at most 200. */
+function ideaQueue(): ObligatoryDayIdea[] {
+  return db
+    .list('obligatoryDayIdeas')
+    .filter((row) => row.status === 'pending')
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+    .slice(0, 200)
+    .map((row) => ideaView(row, true));
 }
 
 function visibleEvent(subject: Subject, eventId: ID): Event {
@@ -1153,16 +1207,10 @@ export function createMockEventRepository(): EventRepository {
 
     setObligatoryDayGuide: (day, input) =>
       mockCall((): ObligatoryDayGuide[] => {
-        const subject = requireActiveSubject();
-        if (!can(subject, 'system.manage')) {
-          throw new ForbiddenError('permission_denied', 'system.manage');
-        }
+        const subject = requireGuideEditor();
         const row = db.get('obligatoryDayGuides', day);
         if (!row) throw new NotFoundError('setting', day);
         const fields: Record<string, string> = {};
-        if (!(guideOfficeCodes() as string[]).includes(input.officeCode)) {
-          fields.officeCode = 'validation.selectOption';
-        }
         const window = { bg: input.window.bg.trim(), en: input.window.en.trim() };
         for (const lang of ['bg', 'en'] as const) {
           if (window[lang].length < 1 || window[lang].length > OBLIGATORY_GUIDE_LIMITS.window) {
@@ -1181,7 +1229,6 @@ export function createMockEventRepository(): EventRepository {
         db.transaction(() => {
           db.upsert('obligatoryDayGuides', {
             id: day,
-            officeCode: input.officeCode,
             window,
             ideas: { bg: ideas.bg ?? [], en: ideas.en ?? [] },
             updatedAt: clock.nowIso(),
@@ -1193,10 +1240,148 @@ export function createMockEventRepository(): EventRepository {
             entityId: `obligatory_day_guide:${day}`,
             chapterId: null,
             summary: msg('messages.audit.obligatoryDayGuideChanged'),
-            metadata: { day, officeCode: input.officeCode },
+            metadata: { day },
           });
         });
         return guidesInOrder();
+      }),
+
+    proposeObligatoryDayIdea: (day, body) =>
+      mockCall((): ObligatoryDayIdea[] => {
+        const subject = requireActiveSubject();
+        if (!db.get('obligatoryDayGuides', day)) throw new NotFoundError('setting', day);
+        const text = ideaText(body);
+        if (!text)
+          throw new ValidationError({ body: 'validation.required' }, 'dbCore.errors.invalidInput');
+        const pending = db
+          .list('obligatoryDayIdeas')
+          .filter((row) => row.proposedBy === subject.userId && row.status === 'pending').length;
+        if (pending >= OBLIGATORY_GUIDE_LIMITS.pending) {
+          throw new ValidationError(
+            { body: 'eventsDb.errors.tooManyIdeas' },
+            'eventsDb.errors.tooManyIdeas',
+          );
+        }
+        db.upsert('obligatoryDayIdeas', {
+          id: createId('odi'),
+          day,
+          body: text,
+          proposedBy: subject.userId,
+          status: 'pending',
+          reason: null,
+          decidedBy: null,
+          decidedAt: null,
+          createdAt: clock.nowIso(),
+        });
+        return myIdeas(subject.userId);
+      }),
+
+    myObligatoryDayIdeas: () =>
+      mockCall((): ObligatoryDayIdea[] => myIdeas(requireActiveSubject().userId)),
+
+    obligatoryDayIdeaQueue: () =>
+      mockCall((): ObligatoryDayIdea[] => {
+        requireGuideEditor();
+        return ideaQueue();
+      }),
+
+    decideObligatoryDayIdea: (id, decision) =>
+      mockCall((): ObligatoryDayIdea[] => {
+        const subject = requireGuideEditor();
+        const row = db.get('obligatoryDayIdeas', id);
+        if (!row) throw new NotFoundError('setting', id);
+        if (row.status !== 'pending') throw new ConflictError('eventsDb.errors.ideaDecided');
+        const now = clock.nowIso();
+        const link = {
+          to: paths.events(),
+          entityType: 'setting' as const,
+          entityId: `obligatory_day_idea:${id}`,
+        };
+        if (decision.kind === 'approve') {
+          const bg = ideaText(decision.bg);
+          const en = ideaText(decision.en);
+          const fields: Record<string, string> = {};
+          if (!bg) fields.bg = 'validation.required';
+          if (!en) fields.en = 'validation.required';
+          if (!bg || !en) throw new ValidationError(fields, 'dbCore.errors.invalidInput');
+          const guide = db.get('obligatoryDayGuides', row.day);
+          if (!guide) throw new NotFoundError('setting', row.day);
+          if (
+            guide.ideas.bg.length >= OBLIGATORY_GUIDE_LIMITS.ideas ||
+            guide.ideas.en.length >= OBLIGATORY_GUIDE_LIMITS.ideas
+          ) {
+            throw new ValidationError(
+              { bg: 'eventsDb.errors.guideFull' },
+              'eventsDb.errors.guideFull',
+            );
+          }
+          db.transaction(() => {
+            db.upsert('obligatoryDayGuides', {
+              ...guide,
+              ideas: { bg: [...guide.ideas.bg, bg], en: [...guide.ideas.en, en] },
+              updatedAt: now,
+              updatedBy: subject.userId,
+            });
+            db.upsert('obligatoryDayIdeas', {
+              ...row,
+              status: 'approved',
+              decidedBy: subject.userId,
+              decidedAt: now,
+            });
+            appendAudit(subject, {
+              action: 'obligatory_day.idea_approved',
+              entityType: 'setting',
+              entityId: `obligatory_day_idea:${id}`,
+              chapterId: null,
+              summary: msg('messages.audit.obligatoryDayIdeaApproved'),
+              metadata: { day: row.day, proposalId: id },
+            });
+            if (row.proposedBy) {
+              notifyUsers([row.proposedBy], {
+                category: 'approvals',
+                title: msg('messages.notifications.obligatoryIdeaApproved.title'),
+                body: msg('messages.notifications.obligatoryIdeaApproved.body'),
+                link,
+                actorId: subject.userId,
+              });
+            }
+          });
+        } else {
+          const reason = decision.reason.trim() || null;
+          if (reason && reason.length > OBLIGATORY_GUIDE_LIMITS.reason) {
+            throw new ValidationError(
+              { reason: 'dbCore.errors.invalidInput' },
+              'dbCore.errors.invalidInput',
+            );
+          }
+          db.transaction(() => {
+            db.upsert('obligatoryDayIdeas', {
+              ...row,
+              status: 'rejected',
+              reason,
+              decidedBy: subject.userId,
+              decidedAt: now,
+            });
+            appendAudit(subject, {
+              action: 'obligatory_day.idea_rejected',
+              entityType: 'setting',
+              entityId: `obligatory_day_idea:${id}`,
+              chapterId: null,
+              summary: msg('messages.audit.obligatoryDayIdeaRejected'),
+              metadata: { day: row.day, proposalId: id },
+            });
+            if (row.proposedBy) {
+              notifyUsers([row.proposedBy], {
+                category: 'approvals',
+                title: msg('messages.notifications.obligatoryIdeaRejected.title'),
+                body: msg('messages.notifications.obligatoryIdeaRejected.body'),
+                link,
+                actorId: subject.userId,
+              });
+            }
+          });
+        }
+        return ideaQueue();
       }),
 
     obligatoryDayEvents: (year) =>

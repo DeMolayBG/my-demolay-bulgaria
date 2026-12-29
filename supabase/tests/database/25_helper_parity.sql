@@ -84,6 +84,7 @@ insert into helper_expect values
   ('x-adult-member', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-adult-member', 'points.manage', array[]::uuid[], false, false, false),
   ('x-adult-member', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-adult-member', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-adult-member', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s01', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -162,6 +163,7 @@ insert into helper_expect values
   ('u-s01', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'points.manage', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s01', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s01', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s02', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s02', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -240,6 +242,7 @@ insert into helper_expect values
   ('u-s02', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s02', 'points.manage', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s02', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s02', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s02', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s03', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s03', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -318,6 +321,7 @@ insert into helper_expect values
   ('u-s03', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s03', 'points.manage', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s03', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s03', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s03', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s05', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s05', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -396,18 +400,19 @@ insert into helper_expect values
   ('u-s05', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s05', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s05', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s05', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s05', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s06', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'post.update', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'post.submit', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
-  ('u-s06', 'post.approve', array[]::uuid[], false, false, false),
+  ('u-s06', 'post.approve', array[]::uuid[], false, false, false);
+insert into helper_expect values
   ('u-s06', 'post.publish', array[]::uuid[], false, false, false),
   ('u-s06', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s06', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'event.create', array[]::uuid[], false, false, false),
-  ('u-s06', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true);
-insert into helper_expect values
+  ('u-s06', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s06', 'event.update', array[]::uuid[], false, false, false),
   ('u-s06', 'event.approve', array[]::uuid[], false, false, false),
@@ -475,6 +480,7 @@ insert into helper_expect values
   ('u-s06', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s06', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s06', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s06', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s07', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s07', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -553,6 +559,7 @@ insert into helper_expect values
   ('u-s07', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s07', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s07', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s07', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s07', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s08', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s08', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -631,6 +638,7 @@ insert into helper_expect values
   ('u-s08', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s08', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s08', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s08', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s08', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s09', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s09', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -709,6 +717,7 @@ insert into helper_expect values
   ('u-s09', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s09', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s09', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s09', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s09', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s10', 'feed.read', array[]::uuid[], false, false, false),
   ('u-s10', 'post.create', array[]::uuid[], false, false, false),
@@ -787,6 +796,7 @@ insert into helper_expect values
   ('u-s10', 'points.read', array[]::uuid[], false, false, false),
   ('u-s10', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s10', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s10', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s10', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s11', 'feed.read', array[]::uuid[], false, false, false),
   ('u-s11', 'post.create', array[]::uuid[], false, false, false),
@@ -797,7 +807,8 @@ insert into helper_expect values
   ('u-s11', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s11', 'event.read', array[]::uuid[], false, false, false),
   ('u-s11', 'event.create', array[]::uuid[], false, false, false),
-  ('u-s11', 'event.add', array[]::uuid[], false, false, false),
+  ('u-s11', 'event.add', array[]::uuid[], false, false, false);
+insert into helper_expect values
   ('u-s11', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s11', 'event.update', array[]::uuid[], false, false, false),
   ('u-s11', 'event.approve', array[]::uuid[], false, false, false),
@@ -807,8 +818,7 @@ insert into helper_expect values
   ('u-s11', 'attendance.read', array[]::uuid[], false, false, false),
   ('u-s11', 'attendance.manage', array[]::uuid[], false, false, false),
   ('u-s11', 'resource.read', array[]::uuid[], false, false, false),
-  ('u-s11', 'resource.upload', array[]::uuid[], false, false, false);
-insert into helper_expect values
+  ('u-s11', 'resource.upload', array[]::uuid[], false, false, false),
   ('u-s11', 'resource.update', array[]::uuid[], false, false, false),
   ('u-s11', 'resource.archive', array[]::uuid[], false, false, false),
   ('u-s11', 'resource.submit', array[]::uuid[], false, false, false),
@@ -866,6 +876,7 @@ insert into helper_expect values
   ('u-s11', 'points.read', array[]::uuid[], false, false, false),
   ('u-s11', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s11', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s11', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s11', 'system.manage', array[]::uuid[], false, false, false),
   ('u-s12', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -944,6 +955,7 @@ insert into helper_expect values
   ('u-s12', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'points.manage', array[]::uuid[], false, false, false),
   ('u-s12', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-s12', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-s12', 'system.manage', array[]::uuid[], false, false, false),
   ('u-advisor', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1022,6 +1034,7 @@ insert into helper_expect values
   ('u-advisor', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'points.manage', array[]::uuid[], false, false, false),
   ('u-advisor', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-advisor', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-advisor', 'system.manage', array[]::uuid[], false, false, false),
   ('u-officer', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-officer', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1100,6 +1113,7 @@ insert into helper_expect values
   ('u-officer', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-officer', 'points.manage', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-officer', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-officer', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-officer', 'system.manage', array[]::uuid[], false, false, false),
   ('u-treasurer', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-treasurer', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1178,6 +1192,7 @@ insert into helper_expect values
   ('u-treasurer', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-treasurer', 'points.manage', array[]::uuid[], false, false, false),
   ('u-treasurer', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-treasurer', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-treasurer', 'system.manage', array[]::uuid[], false, false, false),
   ('u-member', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-member', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1193,7 +1208,8 @@ insert into helper_expect values
   ('u-member', 'event.update', array[]::uuid[], false, false, false),
   ('u-member', 'event.approve', array[]::uuid[], false, false, false),
   ('u-member', 'event.cancel', array[]::uuid[], false, false, false),
-  ('u-member', 'event.rsvp', array[]::uuid[], false, false, true),
+  ('u-member', 'event.rsvp', array[]::uuid[], false, false, true);
+insert into helper_expect values
   ('u-member', 'event.participants.read', array[]::uuid[], false, false, false),
   ('u-member', 'attendance.read', array[]::uuid[], false, false, false),
   ('u-member', 'attendance.manage', array[]::uuid[], false, false, false),
@@ -1208,8 +1224,7 @@ insert into helper_expect values
   ('u-member', 'chapter.update', array[]::uuid[], false, false, false),
   ('u-member', 'chapter.directory.read', array[]::uuid[], false, false, false),
   ('u-member', 'member.profile.read', array[]::uuid[], false, false, true),
-  ('u-member', 'member.profile.update', array[]::uuid[], false, false, true);
-insert into helper_expect values
+  ('u-member', 'member.profile.update', array[]::uuid[], false, false, true),
   ('u-member', 'member.access.manage', array[]::uuid[], false, false, false),
   ('u-member', 'account.verify', array[]::uuid[], false, false, false),
   ('u-member', 'notification.read', array[]::uuid[], false, false, true),
@@ -1257,6 +1272,7 @@ insert into helper_expect values
   ('u-member', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-member', 'points.manage', array[]::uuid[], false, false, false),
   ('u-member', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-member', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-member', 'system.manage', array[]::uuid[], false, false, false),
   ('u-parent', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-parent', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1335,6 +1351,7 @@ insert into helper_expect values
   ('u-parent', 'points.read', array[]::uuid[], false, false, false),
   ('u-parent', 'points.manage', array[]::uuid[], false, false, false),
   ('u-parent', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-parent', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-parent', 'system.manage', array[]::uuid[], false, false, false),
   ('u-par1', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-par1', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1413,6 +1430,7 @@ insert into helper_expect values
   ('u-par1', 'points.read', array[]::uuid[], false, false, false),
   ('u-par1', 'points.manage', array[]::uuid[], false, false, false),
   ('u-par1', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-par1', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-par1', 'system.manage', array[]::uuid[], false, false, false),
   ('u-p01', 'feed.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'post.create', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
@@ -1491,6 +1509,7 @@ insert into helper_expect values
   ('u-p01', 'points.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'points.manage', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-p01', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-p01', 'system.manage', array[]::uuid[], false, false, false),
   ('u-p02', 'feed.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p02', 'post.create', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
@@ -1569,6 +1588,7 @@ insert into helper_expect values
   ('u-p02', 'points.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p02', 'points.manage', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p02', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-p02', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-p02', 'system.manage', array[]::uuid[], false, false, false),
   ('u-p03', 'feed.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'post.create', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
@@ -1589,7 +1609,8 @@ insert into helper_expect values
   ('u-p03', 'attendance.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'attendance.manage', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'resource.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
-  ('u-p03', 'resource.upload', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('u-p03', 'resource.upload', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true);
+insert into helper_expect values
   ('u-p03', 'resource.update', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'resource.archive', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'resource.submit', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
@@ -1609,8 +1630,7 @@ insert into helper_expect values
   ('u-p03', 'payment.read.all', array[]::uuid[], false, false, false),
   ('u-p03', 'payment.read.chapter', array[]::uuid[], false, false, false),
   ('u-p03', 'payment.record', array[]::uuid[], false, false, false),
-  ('u-p03', 'payment.pay', array[]::uuid[], false, false, true);
-insert into helper_expect values
+  ('u-p03', 'payment.pay', array[]::uuid[], false, false, true),
   ('u-p03', 'helpdesk.create', array[]::uuid[], false, false, true),
   ('u-p03', 'helpdesk.answer', array[]::uuid[], false, false, false),
   ('u-p03', 'role.read', array[]::uuid[], false, false, false),
@@ -1648,6 +1668,7 @@ insert into helper_expect values
   ('u-p03', 'points.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'points.manage', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-p03', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('u-p03', 'system.manage', array[]::uuid[], false, false, false),
   ('u-national-officer', 'feed.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'post.create', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
@@ -1726,6 +1747,7 @@ insert into helper_expect values
   ('u-national-officer', 'points.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'points.manage', array[]::uuid[], false, false, false),
   ('u-national-officer', 'points.admin', array[]::uuid[], false, false, false),
+  ('u-national-officer', 'obligatory_day.manage', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'system.manage', array[]::uuid[], false, false, false),
   ('u-admin', 'feed.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'post.create', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
@@ -1804,6 +1826,7 @@ insert into helper_expect values
   ('u-admin', 'points.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'points.manage', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'points.admin', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
+  ('u-admin', 'obligatory_day.manage', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'system.manage', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-expelled', 'feed.read', array[]::uuid[], false, false, false),
   ('x-expelled', 'post.create', array[]::uuid[], false, false, false),
@@ -1882,6 +1905,7 @@ insert into helper_expect values
   ('x-expelled', 'points.read', array[]::uuid[], false, false, false),
   ('x-expelled', 'points.manage', array[]::uuid[], false, false, false),
   ('x-expelled', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-expelled', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-expelled', 'system.manage', array[]::uuid[], false, false, false),
   ('x-senior', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-senior', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1960,6 +1984,7 @@ insert into helper_expect values
   ('x-senior', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-senior', 'points.manage', array[]::uuid[], false, false, false),
   ('x-senior', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-senior', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-senior', 'system.manage', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-parent-unlinked', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -1985,7 +2010,8 @@ insert into helper_expect values
   ('x-parent-unlinked', 'resource.archive', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'resource.submit', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-parent-unlinked', 'resource.approve', array[]::uuid[], false, false, false),
-  ('x-parent-unlinked', 'ritual.read', array[]::uuid[], false, false, false),
+  ('x-parent-unlinked', 'ritual.read', array[]::uuid[], false, false, false);
+insert into helper_expect values
   ('x-parent-unlinked', 'chapter.read', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'chapter.update', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'chapter.directory.read', array[]::uuid[], false, false, false),
@@ -2010,8 +2036,7 @@ insert into helper_expect values
   ('x-parent-unlinked', 'translation.review', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'translation.publish', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'audit.read.chapter', array[]::uuid[], false, false, false),
-  ('x-parent-unlinked', 'audit.read.national', array[]::uuid[], false, false, false);
-insert into helper_expect values
+  ('x-parent-unlinked', 'audit.read.national', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'integration.read', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'integration.manage', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'person.chapter.read', array[]::uuid[], false, false, false),
@@ -2039,6 +2064,7 @@ insert into helper_expect values
   ('x-parent-unlinked', 'points.read', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'points.manage', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-parent-unlinked', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'system.manage', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-minor-unlinked', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -2117,6 +2143,7 @@ insert into helper_expect values
   ('x-minor-unlinked', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-minor-unlinked', 'points.manage', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-minor-unlinked', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'system.manage', array[]::uuid[], false, false, false),
   ('x-ch2-chairman', 'feed.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'post.create', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
@@ -2195,6 +2222,7 @@ insert into helper_expect values
   ('x-ch2-chairman', 'points.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'points.manage', array[]::uuid[], false, false, false),
   ('x-ch2-chairman', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-ch2-chairman', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-ch2-chairman', 'system.manage', array[]::uuid[], false, false, false),
   ('x-multi', 'feed.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-multi', 'post.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -2273,6 +2301,7 @@ insert into helper_expect values
   ('x-multi', 'points.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-multi', 'points.manage', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-multi', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-multi', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-multi', 'system.manage', array[]::uuid[], false, false, false),
   ('x-nat-officer', 'feed.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'post.create', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
@@ -2351,6 +2380,7 @@ insert into helper_expect values
   ('x-nat-officer', 'points.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'points.manage', array[]::uuid[], false, false, false),
   ('x-nat-officer', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-nat-officer', 'obligatory_day.manage', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'system.manage', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'feed.read', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'post.create', array[]::uuid[], false, false, false),
@@ -2381,7 +2411,8 @@ insert into helper_expect values
   ('x-locked-pending', 'chapter.update', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'chapter.directory.read', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'member.profile.read', array[]::uuid[], false, false, false),
-  ('x-locked-pending', 'member.profile.update', array[]::uuid[], false, false, false),
+  ('x-locked-pending', 'member.profile.update', array[]::uuid[], false, false, false);
+insert into helper_expect values
   ('x-locked-pending', 'member.access.manage', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'account.verify', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'notification.read', array[]::uuid[], false, false, false),
@@ -2411,8 +2442,7 @@ insert into helper_expect values
   ('x-locked-pending', 'wave.manage', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'analytics.read', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'analytics.user.read', array[]::uuid[], false, false, false),
-  ('x-locked-pending', 'parents.read', array[]::uuid[], false, false, false);
-insert into helper_expect values
+  ('x-locked-pending', 'parents.read', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'parents.post', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'parents.moderate', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'office.record', array[]::uuid[], false, false, false),
@@ -2430,6 +2460,7 @@ insert into helper_expect values
   ('x-locked-pending', 'points.read', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'points.manage', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-locked-pending', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'system.manage', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'feed.read', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'post.create', array[]::uuid[], false, false, false),
@@ -2508,6 +2539,7 @@ insert into helper_expect values
   ('x-locked-suspended', 'points.read', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'points.manage', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-locked-suspended', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'system.manage', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'feed.read', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'post.create', array[]::uuid[], false, false, false),
@@ -2586,6 +2618,7 @@ insert into helper_expect values
   ('x-locked-expelled', 'points.read', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'points.manage', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'points.admin', array[]::uuid[], false, false, false),
+  ('x-locked-expelled', 'obligatory_day.manage', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'system.manage', array[]::uuid[], false, false, false);
 create temp table addressed_expect (subject text, permission text, scope text, ids uuid[], read_addressed boolean, leadership boolean) on commit drop;
 insert into addressed_expect values
@@ -3021,16 +3054,16 @@ select is_empty($$ select a.subject, a.permission from helper_expect e join help
   where e.holds_all is distinct from a.holds_all or e.holds_national is distinct from a.holds_national $$, 'holds_all_chapters() and holds_national() equal TS');
 select is_empty($$ select a.subject, a.permission from helper_expect e join helper_actual a using (subject, permission)
   where e.anywhere is distinct from a.anywhere $$, 'can_anywhere() equals TS');
-select is((select count(*)::int from helper_actual), 2574, 'every persona and permission was compared');
+select is((select count(*)::int from helper_actual), 2607, 'every persona and permission was compared');
 select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.read_addressed is distinct from a.read_addressed $$, 'can_read_addressed() equals TS');
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), '1d99c648a7311618b7eeb7293bf10ac8ecc6915ed30bc307ff0f39c4a8b61de3', 'authz_meta.grants_sha256 equals the committed hash');
-select is((select count(*)::int from app.permissions), 78, 'app.permissions holds 78 rows');
+select is((select value from app.authz_meta where key = 'grants_sha256'), 'f6283a2f623fd408eda571bf447103631754b185f13e4734513f8ee518503e8e', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select count(*)::int from app.permissions), 79, 'app.permissions holds 79 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
-select is((select count(*)::int from app.role_grants), 373, 'app.role_grants holds 373 rows');
+select is((select count(*)::int from app.role_grants), 378, 'app.role_grants holds 378 rows');
 select is((select count(*)::int from app.member_type_grants), 82, 'app.member_type_grants holds 82 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
 select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1,"DUES_PAGE_MAX":50,"LIBRARY_DOC_MAX_MIB":25,"LIBRARY_IMAGE_MAX_MIB":10,"LIBRARY_VIDEO_MAX_MIB":50,"MESSAGE_RETENTION_MONTHS":48,"MESSAGE_MAX_CHARS":2000,"COMMENT_MAX_CHARS":1000,"APPLICATION_RETENTION_MONTHS":12,"CHAT_NEW_DIRECT_PER_DAY":20,"IMPORTANT_PER_AUDIENCE_PER_WEEK":5}'::jsonb, 'app.limits equals DB_LIMITS');

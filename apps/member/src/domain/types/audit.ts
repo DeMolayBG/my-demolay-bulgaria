@@ -179,6 +179,8 @@ export const AUDIT_ACTIONS = [
   'event.guests_changed',
   'parent.minor_push_changed',
   'obligatory_day.guide_changed',
+  'obligatory_day.idea_approved',
+  'obligatory_day.idea_rejected',
   'points.recorded',
   'points.discretion_awarded',
   'points.reversed',

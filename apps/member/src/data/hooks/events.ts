@@ -16,6 +16,8 @@ import type {
   ObligatoryDayGuide,
   ObligatoryDayGuideInput,
   ObligatoryDayId,
+  ObligatoryDayIdea,
+  ObligatoryIdeaDecision,
   Participant,
   ParticipantTotals,
   ParticipantVisibility,
@@ -113,7 +115,7 @@ export function useObligatoryDayGuides(options?: QueryOptions<ObligatoryDayGuide
   });
 }
 
-/** A system administrator replaces one day's guidance. */
+/** An editor (`obligatory_day.manage`) replaces one day's guidance. */
 export function useSetObligatoryDayGuide() {
   const client = useQueryClient();
   return useMutation({
@@ -122,6 +124,52 @@ export function useSetObligatoryDayGuide() {
     onSuccess: (guides) => {
       client.setQueryData(queryKeys.events.obligatoryDayGuides(), guides);
       void invalidateDomains(client, ['audit']);
+    },
+  });
+}
+
+/** The caller's own idea proposals. Key: events.obligatoryDayIdeasMine() */
+export function useMyObligatoryDayIdeas(options?: QueryOptions<ObligatoryDayIdea[]>) {
+  return useQuery({
+    queryKey: queryKeys.events.obligatoryDayIdeasMine(),
+    queryFn: () => repositories.events.myObligatoryDayIdeas(),
+    ...options,
+  });
+}
+
+/** Editors: the pending proposals. Key: events.obligatoryDayIdeaQueue() */
+export function useObligatoryDayIdeaQueue(options?: QueryOptions<ObligatoryDayIdea[]>) {
+  return useQuery({
+    queryKey: queryKeys.events.obligatoryDayIdeaQueue(),
+    queryFn: () => repositories.events.obligatoryDayIdeaQueue(),
+    ...options,
+  });
+}
+
+/** Any active person proposes an idea for a day. */
+export function useProposeObligatoryDayIdea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { day: ObligatoryDayId; body: string }) =>
+      idempotent(() => repositories.events.proposeObligatoryDayIdea(vars.day, vars.body)),
+    onSuccess: (mine) => {
+      client.setQueryData(queryKeys.events.obligatoryDayIdeasMine(), mine);
+      void client.invalidateQueries({ queryKey: queryKeys.events.obligatoryDayIdeaQueue() });
+    },
+  });
+}
+
+/** An editor approves or rejects a proposal; an approval changes the guidance. */
+export function useDecideObligatoryDayIdea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { id: string; decision: ObligatoryIdeaDecision }) =>
+      idempotent(() => repositories.events.decideObligatoryDayIdea(vars.id, vars.decision)),
+    onSuccess: (queue) => {
+      client.setQueryData(queryKeys.events.obligatoryDayIdeaQueue(), queue);
+      void client.invalidateQueries({ queryKey: queryKeys.events.obligatoryDayGuides() });
+      void client.invalidateQueries({ queryKey: queryKeys.events.obligatoryDayIdeasMine() });
+      void invalidateDomains(client, ['audit', 'notifications']);
     },
   });
 }
