@@ -127,7 +127,7 @@ select is(pg_temp.audit_since('obligatory_day.idea_approved'), 1, 'the approval 
 select is(pg_temp.audit_since('obligatory_day.idea_rejected'), 1, 'the rejection is audited');
 select is((select metadata - 'proposalId' from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'obligatory_day.idea_rejected'),
   '{"day": "parents"}'::jsonb, 'with the day and the proposal id, never the text');
-select is((select array_agg(n.category || ':' || (n.title ->> 'key') order by n.created_at, n.id) from public.notifications n
+select is((select array_agg(n.category || ':' || (n.title ->> 'key') order by n.title ->> 'key') from public.notifications n
             where n.user_id in (tests.uid('u-member'), tests.uid('u-parent')) and n.title ->> 'key' like 'messages.notifications.obligatoryIdea%'),
   array['approvals:messages.notifications.obligatoryIdeaApproved.title', 'approvals:messages.notifications.obligatoryIdeaRejected.title'],
   'each proposer is notified under approvals');
