@@ -1,7 +1,16 @@
 import {
+  donationCampaignConsentSchema,
+  donationCampaignExportSchema,
+  donationCampaignListSchema,
+  donationCampaignSwitchSchema,
   donationCheckoutSchema,
+  donationDonorSearchSchema,
   donationMySchema,
+  donationPreferencesSchema,
+  donationReceiptIssueSchema,
+  donationReceiptSchema,
   donationReportSchema,
+  donationTransferSchema,
 } from '@db/contracts/donations';
 import {
   donationCancelResponseSchema,
@@ -11,6 +20,7 @@ import {
 import { NotFoundError } from '@/data/errors';
 import type { DonationRepository } from '@/data/repositories';
 import type { ID } from '@/domain';
+import type { CampaignFilter } from '@/domain/types/donations';
 
 import { isUuid } from '../dto';
 import { invokeFunction } from '../functions';
@@ -67,5 +77,106 @@ export function createSupabaseDonationRepository(deps: SupabaseDeps): DonationRe
         { contract: donationReportSchema },
       );
     },
+
+    setPreferences(preferences) {
+      return callRpc(
+        deps,
+        'donation_preferences_set',
+        { p_show_name: preferences.showName, p_wants_receipt: preferences.wantsReceipt },
+        { audited: true, contract: donationPreferencesSchema },
+      );
+    },
+
+    issueReceipt(paymentId) {
+      if (!isUuid(paymentId)) return notFound('donation_payment', paymentId);
+      return callRpc(
+        deps,
+        'donation_receipt_issue',
+        { p_payment: paymentId },
+        { audited: true, contract: donationReceiptIssueSchema },
+      );
+    },
+
+    receipt(paymentId) {
+      if (!isUuid(paymentId)) return notFound('donation_receipt', paymentId);
+      return callRpc(
+        deps,
+        'donation_receipt_get',
+        { p_payment: paymentId },
+        { contract: donationReceiptSchema },
+      );
+    },
+
+    setCampaignConsent(granted) {
+      return callRpc(
+        deps,
+        'donation_campaign_consent_set',
+        { p_granted: granted },
+        { audited: true, contract: donationCampaignConsentSchema },
+      );
+    },
+
+    searchDonors(query) {
+      return callRpc(
+        deps,
+        'donation_donor_search',
+        { p_query: query },
+        { contract: donationDonorSearchSchema },
+      );
+    },
+
+    recordTransfer(input) {
+      if (!isUuid(input.userId)) return notFound('member', input.userId);
+      return callRpc(
+        deps,
+        'donation_transfer_record',
+        {
+          p_user: input.userId,
+          p_amount_cents: input.amountCents,
+          p_received_on: input.receivedOn,
+          p_reference: input.reference,
+        },
+        { audited: true, contract: donationTransferSchema },
+      );
+    },
+
+    campaignList(filter) {
+      return callRpc(
+        deps,
+        'donation_campaign_list',
+        { p_filter: campaignFilterJson(filter) },
+        { contract: donationCampaignListSchema },
+      );
+    },
+
+    campaignExport(filter) {
+      return callRpc(
+        deps,
+        'donation_campaign_export',
+        { p_filter: campaignFilterJson(filter) },
+        { audited: true, contract: donationCampaignExportSchema },
+      );
+    },
+
+    setCampaignsEnabled(enabled) {
+      return callRpc(
+        deps,
+        'donation_campaigns_set_enabled',
+        { p_enabled: enabled },
+        { audited: true, contract: donationCampaignSwitchSchema },
+      );
+    },
   };
+}
+
+/** The filter as the SQL reads it: only the keys that are set. */
+export function campaignFilterJson(filter: CampaignFilter = {}): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  if (filter.chapterId) out.chapterId = filter.chapterId;
+  if (filter.giving && filter.giving !== 'all') out.giving = filter.giving;
+  if (filter.lastAfter) out.lastAfter = filter.lastAfter;
+  if (filter.lastBefore) out.lastBefore = filter.lastBefore;
+  if (filter.minTotalCents != null) out.minTotalCents = filter.minTotalCents;
+  if (filter.maxTotalCents != null) out.maxTotalCents = filter.maxTotalCents;
+  return out;
 }

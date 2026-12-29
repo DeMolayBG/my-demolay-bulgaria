@@ -102,7 +102,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 29;
+export const SCHEMA_VERSION = 30;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -632,11 +632,40 @@ export interface DonationPaymentRow {
   id: ID;
   userId: ID;
   kind: 'one_off' | 'monthly';
+  /** Follow-up 2026-12-29: a card gift, or a bank transfer recorded by a national recorder. */
+  method: 'card' | 'bank_transfer';
   amountCents: number;
   receivedOn: ISODate;
   sessionId: ID | null;
   subscriptionId: ID | null;
+  /** The bank reference of a recorded transfer. */
+  reference: string | null;
+  recordedBy: ID | null;
   createdAt: ISODateTime;
+}
+
+/** `public.donation_preferences` (id = the account): named to the treasurer, receipts. */
+export interface DonationPreferenceRow {
+  id: ID;
+  showName: boolean;
+  wantsReceipt: boolean;
+  updatedAt: ISODateTime;
+}
+
+/** `public.donation_receipts` (id = the payment). */
+export interface DonationReceiptRow {
+  id: ID;
+  number: string;
+  issuedAt: ISODateTime;
+}
+
+/** `public.donation_campaign_consents`: append-only; the newest row of an account counts. */
+export interface DonationCampaignConsentRow {
+  id: ID;
+  userId: ID;
+  version: string;
+  granted: boolean;
+  givenAt: ISODateTime;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -821,6 +850,10 @@ export interface DatabaseCollections {
   donationSessions: Record<ID, DonationSessionRow>;
   donationSubscriptions: Record<ID, DonationSubscriptionRow>;
   donationPayments: Record<ID, DonationPaymentRow>;
+  /** Donations follow-up (2026-12-29): the donors' choices, the receipts, the fundraising-contact consents. */
+  donationPreferences: Record<ID, DonationPreferenceRow>;
+  donationReceipts: Record<ID, DonationReceiptRow>;
+  donationCampaignConsents: Record<ID, DonationCampaignConsentRow>;
   /** Brothers' points (M2k): one record, `id` = 'ledger'. */
   pointsLedger: Record<ID, PointsLedgerRow>;
   /** Chapter office terms (M2e, `public.office_terms`). */
@@ -898,6 +931,9 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'donationSessions',
   'donationSubscriptions',
   'donationPayments',
+  'donationPreferences',
+  'donationReceipts',
+  'donationCampaignConsents',
   'pointsLedger',
   'officeTerms',
   'minutes',
@@ -1159,6 +1195,9 @@ export function emptyCollections(): DatabaseCollections {
     donationSessions: {},
     donationSubscriptions: {},
     donationPayments: {},
+    donationPreferences: {},
+    donationReceipts: {},
+    donationCampaignConsents: {},
     pointsLedger: {},
     officeTerms: {},
     minutes: {},

@@ -143,6 +143,10 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   donate: AUTHENTICATED,
   /** The donation totals: the national readers of payments only (aggregates, no names). */
   donationsReport: { allOf: ['payment.read.all'], atNational: true },
+  /** The donor's own receipt; the database returns only the caller's own. */
+  donationReceipt: AUTHENTICATED,
+  /** The campaign list: the national readers of payments, only while the switch is on (the database decides). */
+  donationCampaigns: { allOf: ['payment.read.all'], atNational: true },
   /** Opens with the national or the chapter reading right, at any scope. */
   treasury: { anyOf: ['payment.read.all', 'payment.read.chapter'] },
   /** The repository decides which receipts the person may open. */

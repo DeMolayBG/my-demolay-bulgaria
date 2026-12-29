@@ -1263,7 +1263,12 @@
       "payment_received": "Received a donation",
       "subscription_started": "Started a monthly donation",
       "subscription_cancelled": "Stopped a monthly donation",
-      "provider_event_rejected": "Rejected a donation payment event"
+      "provider_event_rejected": "Rejected a donation payment event",
+      "transfer_recorded": "Recorded a bank transfer donation",
+      "preferences_changed": "Changed donation choices",
+      "receipt_issued": "Issued a donation receipt",
+      "campaign_consent_changed": "Gave or withdrew fundraising-contact consent",
+      "campaign_exported": "Exported the fundraising campaign list"
     },
     "usage": {
       "user_viewed": "Viewed usage per person"

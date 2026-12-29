@@ -2,8 +2,8 @@
   "donate": {
     "description": "Support the Foundation with a one-off or a monthly donation.",
     "description_parent": "Support the Foundation with a one-off or a monthly donation.",
-    "privacy": "Giving is voluntary. No other member sees whether or how much you give; a donation earns no points and is never compared with anyone's.",
-    "privacy_parent": "Giving is voluntary. No other member sees whether or how much you give; a donation earns no points and is never compared with anyone's.",
+    "privacy": "Giving is voluntary. No other member sees whether or how much you give. The treasurer sees your name only if you choose that below; a donation earns no points.",
+    "privacy_parent": "Giving is voluntary. No other member sees whether or how much you give. The treasurer sees your name only if you choose that below; a donation earns no points.",
     "form": {
       "title": "Make a donation",
       "kindLegend": "How often",
@@ -29,8 +29,8 @@
       "monthlyTaken_parent": "You already give every month. To change the amount, stop it and start a new one."
     },
     "bank": {
-      "intro": "By bank transfer, write “Дарение” (donation) as the payment reason. A transfer does not appear in the history here.",
-      "intro_parent": "By bank transfer, write “Дарение” (donation) as the payment reason. A transfer does not appear in the history here.",
+      "intro": "For a bank transfer write “Donation” and your name as the reference. Once the treasurer records it, the transfer shows in your history here.",
+      "intro_parent": "For a bank transfer write “Donation” and your name as the reference. Once the treasurer records it, the transfer shows in your history here.",
       "reference": "Дарение",
       "title": "Donate by bank transfer"
     },
@@ -56,7 +56,16 @@
         "one_off": "One-off",
         "monthly": "Monthly"
       },
-      "caption": "Your donations, newest first"
+      "caption": "Your donations, newest first",
+      "method": "Method",
+      "methods": {
+        "card": "Card",
+        "bank_transfer": "Bank transfer"
+      },
+      "receipt": "Receipt",
+      "getReceipt": "Get receipt",
+      "getReceipt_parent": "Get receipt",
+      "receiptFor": "Receipt {{number}}"
     },
     "checkout": {
       "success": "Thank you! The payment is being confirmed; the donation appears in the history in a moment.",
@@ -66,10 +75,10 @@
     "reportLink": "Donation totals",
     "report": {
       "title": "Donation totals",
-      "description": "Amounts per month, one-off and monthly apart. No donor is named.",
+      "description": "Totals by month, one-off and monthly apart. Names only of the donors who chose to be named.",
       "month": "Month",
       "oneOff": "One-off",
-      "monthly": "Monthly",
+      "monthly": "Gives monthly",
       "total": "Total",
       "count_one": "{{count}} donation",
       "count_other": "{{count}} donations",
@@ -79,7 +88,140 @@
       "active_one": "{{count}} monthly donation active now, {{amount}} a month",
       "active_other": "{{count}} monthly donations active now, {{amount}} a month",
       "empty": "No donations in this period.",
-      "caption": "Donations per month, newest first"
+      "caption": "Donations per month, newest first",
+      "transfers_one": "{{count}} bank transfer, {{amount}}",
+      "transfers_other": "{{count}} bank transfers, {{amount}}",
+      "namedTitle": "Donors who chose to be named",
+      "namedDescription": "Everyone else is counted in the totals only.",
+      "namedEmpty": "No donor in this period chose to be named.",
+      "namedCaption": "Named donors, largest total first",
+      "name": "Donor",
+      "chapter": "Chapter",
+      "last": "Last donation",
+      "yes": "Yes",
+      "no": "No",
+      "recordTransfer": "Record a bank transfer",
+      "campaignsLink": "Campaigns"
+    },
+    "choices": {
+      "title": "Your choices",
+      "title_parent": "Your choices",
+      "showName": "The treasurer may see my name with my donations",
+      "showNameHint": "Otherwise the treasurer sees only totals, without names.",
+      "wantsReceipt": "I want a receipt for every donation",
+      "wantsReceiptHint": "The receipt comes in the app and by email. You can also get one for any donation from the history.",
+      "save": "Save choices",
+      "saved": "Your choices are saved.",
+      "saved_parent": "Your choices are saved.",
+      "formNote": "These choices apply to all your donations and can be changed any time below.",
+      "formNote_parent": "These choices apply to all your donations and can be changed any time below."
+    },
+    "campaign": {
+      "title": "Fundraising campaigns",
+      "label": "I agree to be contacted about fundraising campaigns",
+      "body": "Optional and separate from your donation. The Foundation will use your name, email, chapter and donation history only to write to you about fundraising campaigns. You can withdraw this any time here.",
+      "body_parent": "Optional and separate from your donation. The Foundation will use your name, email, chapter and donation history only to write to you about fundraising campaigns. You can withdraw this any time here.",
+      "version": "Text version {{version}}",
+      "givenOn": "You agreed on {{date}}.",
+      "givenOn_parent": "You agreed on {{date}}.",
+      "save": "Save",
+      "withdraw": "Withdraw consent",
+      "given": "Your consent is recorded.",
+      "withdrawn": "Your consent is withdrawn."
+    },
+    "transfer": {
+      "title": "Record a bank transfer donation",
+      "intro": "A transfer the Foundation received. It shows in the donor's history as a bank transfer, counts in the totals and the donor is thanked.",
+      "donor": "Donor",
+      "search": "Search by name or DeM ID",
+      "searchHint": "At least two letters.",
+      "noResults": "Nobody found.",
+      "change": "Change",
+      "amount": "Amount in EUR",
+      "receivedOn": "Day the transfer arrived",
+      "reference": "Bank reference",
+      "referenceHint": "Each bank reference is recorded once.",
+      "next": "Check",
+      "back": "Back",
+      "confirmTitle": "Check before recording",
+      "confirmBody": "{{amount}} from {{name}}, received on {{date}}, reference “{{reference}}”. A recorded donation cannot be deleted.",
+      "record": "Record",
+      "saved": "The transfer is recorded.",
+      "pickDonor": "Choose the donor.",
+      "invalidAmount": "Enter an amount from 0.01 to 5000 EUR.",
+      "invalidDate": "Choose a day that is not in the future.",
+      "invalidReference": "Enter the bank reference."
+    },
+    "receipt": {
+      "title": "Donation receipt",
+      "back": "Back to donations",
+      "notFound": "This receipt does not exist or is not yours."
+    },
+    "campaigns": {
+      "title": "Fundraising campaigns",
+      "description": "The people who agreed to be contacted about fundraising campaigns. Adults and parents only; anyone without that consent is never listed.",
+      "off": {
+        "title": "The campaign list is off",
+        "body": "The list and the consent on the donate page are switched on once the privacy notice describes fundraising campaigns. Until then nothing is collected."
+      },
+      "switchOn": "Switch on",
+      "switchOff": "Switch off",
+      "switchedOn": "Campaigns are switched on.",
+      "switchedOff": "Campaigns are switched off.",
+      "switchNote": "Switch on only after the privacy notice has a paragraph on fundraising campaigns.",
+      "filters": {
+        "title": "Filters",
+        "chapter": "Chapter",
+        "allChapters": "All chapters",
+        "giving": "Giving",
+        "givingOptions": {
+          "all": "Everyone",
+          "monthly": "Gives monthly",
+          "one_off": "Gave, not monthly",
+          "none": "Has not given yet"
+        },
+        "lastAfter": "Last donation on or after",
+        "lastBefore": "Last donation on or before",
+        "band": "Total given",
+        "bands": {
+          "any": "Any amount",
+          "under50": "Under 50 EUR",
+          "from50": "50 to 199.99 EUR",
+          "from200": "200 to 999.99 EUR",
+          "from1000": "1000 EUR or more"
+        },
+        "clear": "Clear filters"
+      },
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "empty": "Nobody matches these filters.",
+      "caption": "People who agreed to fundraising contact, by name",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "chapter": "Chapter",
+        "first": "First donation",
+        "last": "Last donation",
+        "total": "Total",
+        "count": "Donations",
+        "monthly": "Monthly",
+        "consent": "Agreed on"
+      },
+      "export": "Download CSV",
+      "exported": "The list is downloaded. Keep it safe and delete it after the campaign.",
+      "csv": {
+        "name": "Name",
+        "email": "Email",
+        "chapter": "Chapter",
+        "memberType": "Type",
+        "firstOn": "First donation",
+        "lastOn": "Last donation",
+        "totalEur": "Total EUR",
+        "count": "Donations",
+        "monthly": "Monthly",
+        "consentAt": "Agreed on",
+        "consentVersion": "Consent version"
+      }
     }
   }
 }
