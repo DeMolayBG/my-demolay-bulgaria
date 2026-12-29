@@ -24,6 +24,7 @@ import type {
   DuesOverviewQuery,
   PaymentsJournalQuery,
 } from '@/domain/types/dues';
+import type { DonationReportQuery } from '@/domain/types/donations';
 import type { MinutesQuery } from '@/domain/types/minutes';
 import type { OfficeTermQuery } from '@/domain/types/offices';
 import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
@@ -199,6 +200,11 @@ export const queryKeys = {
     pending: () => [...root, 'parents', 'pending'] as const,
     post: (id: string) => [...root, 'parents', 'post', id] as const,
     minorPush: () => [...root, 'parents', 'minorPush'] as const,
+  },
+  donations: {
+    all: [...root, 'donations'] as const,
+    my: () => [...root, 'donations', 'my'] as const,
+    report: (query?: DonationReportQuery) => [...root, 'donations', 'report', query ?? {}] as const,
   },
   tours: {
     all: [...root, 'tours'] as const,

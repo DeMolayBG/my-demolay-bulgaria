@@ -752,7 +752,10 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications', 'messages'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'minutes', 'dues', 'abroad', 'parents', 'helpdesk', 'profile']],
+    [
+      'active_member',
+      [...BASE, 'minutes', 'dues', 'donate', 'abroad', 'parents', 'helpdesk', 'profile'],
+    ],
     [
       'parent',
       [
@@ -763,6 +766,7 @@ describe('navigation visibility per persona', () => {
         'notifications',
         'messages',
         'dues',
+        'donate',
         'parents',
         'helpdesk',
         'profile',
@@ -778,6 +782,7 @@ describe('navigation visibility per persona', () => {
         'invitations',
         'minutes',
         'dues',
+        'donate',
         'abroad',
         'parents',
         'helpdesk',
@@ -797,6 +802,7 @@ describe('navigation visibility per persona', () => {
         'admin',
         'treasury',
         'dues',
+        'donate',
         'abroad',
         'parents',
         'helpdesk',
@@ -805,7 +811,17 @@ describe('navigation visibility per persona', () => {
     ],
     [
       'chapter_treasurer',
-      [...BASE, 'minutes', 'treasury', 'dues', 'abroad', 'parents', 'helpdesk', 'profile'],
+      [
+        ...BASE,
+        'minutes',
+        'treasury',
+        'dues',
+        'donate',
+        'abroad',
+        'parents',
+        'helpdesk',
+        'profile',
+      ],
     ],
     [
       'national_coordinator',
@@ -819,6 +835,7 @@ describe('navigation visibility per persona', () => {
         'minutes',
         'admin',
         'dues',
+        'donate',
         'abroad',
         'parents',
         'helpdesk',
@@ -840,6 +857,7 @@ describe('navigation visibility per persona', () => {
         'admin',
         'treasury',
         'dues',
+        'donate',
         'abroad',
         'parents',
         'helpdesk',

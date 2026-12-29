@@ -7,6 +7,11 @@
  * applied, ignored, rejected or replayed event and while payments are disabled; 400 for a bad
  * signature; 5xx only when the database fails, so Stripe retries. Logs carry the event id and the
  * outcome, never the body.
+ *
+ * Donations (owner, 2026-12-29) share the endpoint. A checkout event goes to
+ * `service_donation_provider_event` first, which answers `not_donation` without writing anything when
+ * the session is not a donation session; the dues then take it. Invoice and subscription events are
+ * monthly donations only. A refund stays with the dues (recorded and alerted, handled by hand).
  */
 import { z } from 'zod';
 
@@ -32,10 +37,65 @@ const outcomeSchema = z.looseObject({
   state: z.enum(['applied', 'ignored', 'rejected']),
   reason: z.string().nullable().optional(),
 });
+const donationOutcomeSchema = z.looseObject({
+  state: z.enum(['applied', 'ignored', 'rejected', 'not_donation']),
+  reason: z.string().nullable().optional(),
+});
+
+type LedgerEvent = Exclude<ProviderEvent, { kind: 'ignored' }>;
+
+/** The arguments of `service_donation_provider_event`, or null for an event donations never take (a refund). */
+export function donationEventArgs(event: LedgerEvent): Record<string, unknown> | null {
+  const base = { p_event_id: event.eventId, p_type: event.type };
+  switch (event.kind) {
+    case 'payment':
+      return {
+        ...base,
+        p_provider_session_id: event.providerSessionId,
+        p_provider_subscription_id: event.subscriptionId,
+        p_session_hint: null,
+        p_amount_cents: event.amountCents,
+        p_currency: event.currency,
+        p_provider_ref: event.providerRef,
+      };
+    case 'expired':
+      return {
+        ...base,
+        p_provider_session_id: event.providerSessionId,
+        p_provider_subscription_id: null,
+        p_session_hint: null,
+        p_amount_cents: null,
+        p_currency: null,
+        p_provider_ref: null,
+      };
+    case 'invoice_paid':
+      return {
+        ...base,
+        p_provider_session_id: null,
+        p_provider_subscription_id: event.subscriptionId,
+        p_session_hint: event.sessionHint,
+        p_amount_cents: event.amountCents,
+        p_currency: event.currency,
+        p_provider_ref: event.invoiceId,
+      };
+    case 'subscription_ended':
+      return {
+        ...base,
+        p_provider_session_id: null,
+        p_provider_subscription_id: event.subscriptionId,
+        p_session_hint: null,
+        p_amount_cents: null,
+        p_currency: null,
+        p_provider_ref: null,
+      };
+    case 'refund':
+      return null;
+  }
+}
 
 /** The arguments of `service_dues_provider_event` for an event the ledger cares about. */
 export function providerEventArgs(
-  event: Exclude<ProviderEvent, { kind: 'ignored' }>,
+  event: Extract<ProviderEvent, { kind: 'payment' | 'expired' | 'refund' }>,
 ): Record<string, unknown> {
   switch (event.kind) {
     case 'payment':
@@ -115,18 +175,35 @@ export function paymentWebhookHandler(env: Env, deps: WebhookDeps) {
         return received();
       }
 
-      const answer = outcomeSchema.safeParse(
-        await callRpc(deps.service(), 'service_dues_provider_event', providerEventArgs(event)),
-      );
-      if (!answer.success) {
+      const service = deps.service();
+      const unexpected = () => {
         log.error('payment_event_unexpected', { eventId: event.eventId });
-        throw new EdgeError('edgeErrors.errors.serverError', 500);
+        return new EdgeError('edgeErrors.errors.serverError', 500);
+      };
+      let outcome: { state: string; reason?: string | null } | null = null;
+      const donationArgs = donationEventArgs(event);
+      if (donationArgs) {
+        const donation = donationOutcomeSchema.safeParse(
+          await callRpc(service, 'service_donation_provider_event', donationArgs),
+        );
+        if (!donation.success) throw unexpected();
+        if (donation.data.state !== 'not_donation') outcome = donation.data;
+      }
+      if (!outcome) {
+        // the donation function answers every invoice and subscription event itself
+        if (event.kind === 'invoice_paid' || event.kind === 'subscription_ended')
+          throw unexpected();
+        const dues = outcomeSchema.safeParse(
+          await callRpc(service, 'service_dues_provider_event', providerEventArgs(event)),
+        );
+        if (!dues.success) throw unexpected();
+        outcome = dues.data;
       }
       log.info('payment_event', {
         eventId: event.eventId,
         type: event.type,
-        outcome: answer.data.state,
-        reason: answer.data.reason ?? null,
+        outcome: outcome.state,
+        reason: outcome.reason ?? null,
       });
       return received();
     },

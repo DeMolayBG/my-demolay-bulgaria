@@ -25,6 +25,10 @@ const NOT_USED: Record<string, string> = {
   request_resource_download: 'only the resource-download function calls it (M4b)',
   dues_checkout_session:
     'only the payment-checkout function calls it, with the caller token (M2f.5)',
+  donation_checkout_session:
+    'only the payment-checkout function calls it, with the caller token (donations, 2026-12-29)',
+  donation_cancel_target:
+    'only the donation-cancel function calls it, with the caller token (donations, 2026-12-29)',
   signup_start: 'service-only; the signup function calls it (M4b)',
   signup_resend: 'service-only; the signup function calls it (M4b)',
   signup_verify: 'service-only; the signup function calls it (M4b)',
