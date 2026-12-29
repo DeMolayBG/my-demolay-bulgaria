@@ -173,7 +173,9 @@ test('the launch flow: wave, claim, wizard, registry, minors, parent consent and
   await createAccount(page, '+359 888 000 555');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  // 3. The wizard: confirm, skip the photo, the enrichment answers, the questionnaire, home.
+  // 3. The wizard: confirm, skip the photo, the enrichment answers, "About your chapter" (an
+  // advisor of a chapter answers it, M2e.5; put off here, chapter-setup.spec.ts answers it), the
+  // questionnaire, home.
   await page.goto('/');
   await expect(page).toHaveURL(/\/welcome/);
   await page.getByRole('button', { name: 'Yes, this is correct' }).click();
@@ -182,6 +184,9 @@ test('the launch flow: wave, claim, wizard, registry, minors, parent consent and
   await expect(stepHeading(page, 'Tell us about yourself')).toBeVisible();
   for (const box of await page.getByRole('textbox').all()) await box.fill(ANSWER);
   await page.getByRole('button', { name: 'Save and continue' }).click();
+  await expect(page).toHaveURL(/\/welcome\?step=chapter_setup/);
+  await expect(stepHeading(page, 'About your chapter')).toBeVisible();
+  await page.getByRole('button', { name: 'Ask me later' }).click();
   await expect(page).toHaveURL(/\/onboarding/);
   await page.getByRole('checkbox', { name: 'Sports' }).check();
   await page.getByRole('checkbox', { name: 'Saturdays' }).check();
