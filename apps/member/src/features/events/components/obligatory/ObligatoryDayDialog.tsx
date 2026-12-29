@@ -9,10 +9,12 @@ import { labelKeys } from '@/i18n/labels';
 import { paths } from '@/lib/routes';
 
 import { ObligatoryDayGuidance } from './ObligatoryDayGuidance';
+import { ObligatoryDayIdeas } from './ObligatoryDayIdeas';
 
 /**
- * One day in full: what it is, the guidance (when, who leads it, ideas; editable by a system
- * administrator), how a chapter marks it, and (for event planners) "Plan this day".
+ * One day in full: what it is, the guidance (when, ideas; editable by the EO, the national staff and
+ * system administrators), members' ideas for it, how a chapter marks it, and (for event planners)
+ * "Plan this day".
  */
 export function ObligatoryDayDialog({
   day,
@@ -47,6 +49,7 @@ export function ObligatoryDayDialog({
       <div className="flex flex-col gap-4 text-sm">
         <p>{t(`obligatoryDays.days.${day}.description`)}</p>
         <ObligatoryDayGuidance day={day} />
+        <ObligatoryDayIdeas day={day} />
         <div className="flex flex-col gap-1">
           <h3 className="font-sans text-sm font-bold">{t('obligatoryDays.howMarkedTitle')}</h3>
           <p className="text-muted-foreground">{t('obligatoryDays.howMarked')}</p>

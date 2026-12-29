@@ -983,6 +983,22 @@ The owner: "each user can donate through their log in". Every signed-in account 
    - Should bank transfers be recorded in the history? Default: no.
    - Should a donation send a thank-you notification? Default: no, the page thanks the donor on return from the payment.
 
+## 2026-12-29: obligatory-day guidance, editors and members' ideas (owner answers (c) and (d); Claude, open to correction by the product owner)
+
+This entry carries out the owner's answers (c) and (d) of 2026-12-29 to the previous entry's item 3. Migration `20260101985110_obligatory_day_guide_editors.sql`; pgTAP `98_owner_obligatory_ideas.sql`, with `98_owner_obligatory_guides.sql` updated.
+
+1. **Who edits (c).** A new permission `obligatory_day.manage` (group events, national and system scope) replaces `system.manage` for the guidance. It is held nationally by the Executive Officer (EO) and the national staff, and by the system administrator. Claude: "national staff" means the national roles that already see the chapters overview of the seven days, i.e. the National Representative, the National Secretary and the National Coordinator. The National Master Councillor and the National Treasurer do not hold it, and no chapter role or member type does. The permission is outside the imported matrix (like decision 21); `src/auth/policy.test.ts` pins the holders. The authz reference is regenerated after `20260101000913`.
+2. **No responsible office (d).** `obligatory_day_guides.office_code` is dropped, along with the office field in the editor, the "Led by" line and the office in the audit metadata. `guide_changed` now records only the day.
+3. **Everyone proposes ideas (d).** Every active signed-in person may propose an idea of up to 200 characters for any day. Parents can propose too: the guidance is not ritual material, and the code needed no exception. The form addresses parents with вие and members with ти. One person may have at most 5 proposals waiting at once. The proposer sees their own proposals, with the outcome and any rejection reason.
+4. **Editors decide.** The holders of `obligatory_day.manage` see every waiting proposal, with the proposer's name, in each day's dialog.
+   - **Approve:** the editor confirms a Bulgarian and an English wording, prefilled with the proposal's text. Both are appended to the day's ideas, so the guidance keeps one bilingual list, and editors can still reword or remove ideas through the guidance editor.
+   - **Reject:** the reason is optional (up to 300 characters) and the proposer sees it.
+   - Each decision is audited as `obligatory_day.idea_approved` or `obligatory_day.idea_rejected`, with the day and the proposal id and never the text.
+   - The proposer gets an in-app notification under the existing `approvals` category, which is worded without ти or вие because parents receive it too.
+5. **Cap.** A day may show up to **12** ideas per language (it was 8), with the approved ideas counted among them. An approval that would pass 12 is refused with "remove one first", so the dialog stays short on a phone.
+6. **Approved ideas carry no name.** Readers see only the text; the proposer's name is shown to editors only.
+7. **Also in this PR (owner, 2026-12-29: "a member of chapter A cannot read chapter B's group").** pgTAP `97_chat_group_isolation.sql` pins the rule as it already stands, with no change to behaviour. A chapter-A member cannot read, list, see the members of or write into chapter B's group. A member reads their own group. A parent reads neither group.
+
 ## 2026-12-29: donations follow-up: donor choices, bank transfers, thanks, fundraising consent (owner)
 
 The owner answered the four open questions of the entry above: (1) naming and receipts "depend on what the donor wants", (2) bank transfers appear in the donor's history, (3) a donation thanks the donor, (4) "we must collect the details so we can do targeted campaigns". Open to correction by the product owner.
@@ -999,7 +1015,7 @@ The owner answered the four open questions of the entry above: (1) naming and re
    - **Only adults (18+ by the recorded date of birth) and parents can give it, never minors.** A minor is never shown the question. The database refuses a minor, and someone with an unknown birth date counts as a minor. Eligibility is checked again every time the list is read, so it cannot go stale.
    - The campaign list (`/donate/campaigns`, `donation_campaign_list`) is for holders of `payment.read.all` at national level. It shows name, e-mail, chapter, member type, first and last donation, total and count, whether the person gives monthly, and the consent date and version. Filters: chapter, giving (monthly / gave but not monthly / never gave / everyone), last donation on or after / on or before, and the amount band of the total. The CSV export (`donation_campaign_export`) is audited with the row count and the filter, never with names or addresses. Anyone without a standing consent never appears.
    - **The privacy notice needs a paragraph on fundraising contact before this is used in production.** Until then everything stays behind the switch `donation_campaigns_enabled`, which is off by default, the same way `points_enabled` works. While the switch is off, the consent is not offered and the list is closed. Withdrawing a consent always works. A system administrator turns the switch on from the campaigns page, and the change is audited as `setting.changed`.
-6. **Numbers.** Migrations `20260101985400`–`985420`. pgTAP: `98_owner_donations_followup.sql`. The demo store's `SCHEMA_VERSION` goes to 30. The demo parent (fictional) chose to be named and to get receipts, and has one recorded transfer with its receipt.
+6. **Numbers.** Migrations `20260101985400`–`985420`. pgTAP: `98_owner_donations_followup.sql`. The demo store's `SCHEMA_VERSION` goes to 31. The demo parent (fictional) chose to be named and to get receipts, and has one recorded transfer with its receipt.
 7. Open questions for the owner, with the default applied:
    - Should the choices be per donor or per donation? Default: per donor, changeable at any time.
    - Should a wrongly recorded transfer be voidable, as dues payments are? Default: no. A wrong entry stays and is corrected outside the app; a void flow can follow.

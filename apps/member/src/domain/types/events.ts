@@ -48,20 +48,48 @@ export const OBLIGATORY_DAY_IDS = [
 export type ObligatoryDayId = (typeof OBLIGATORY_DAY_IDS)[number];
 
 /**
- * Guidance for one obligatory day (20260101985100): the usual date window, the office that usually
- * leads it (an `app.offices` code: a chapter office or the Chairman) and a few ideas. Editable by
- * system administrators; the shipped text is generic.
+ * Guidance for one obligatory day (20260101985100, 20260101985110): the usual date window and a few
+ * ideas. No day has a responsible office: any member may lead it (owner, 2026-12-29). Edited by the
+ * EO, the national staff and system administrators (`obligatory_day.manage`); the shipped text is generic.
  */
 export interface ObligatoryDayGuide {
   day: ObligatoryDayId;
-  officeCode: string;
   window: { bg: string; en: string };
   ideas: { bg: string[]; en: string[] };
   updatedAt: string;
 }
-export type ObligatoryDayGuideInput = Pick<ObligatoryDayGuide, 'officeCode' | 'window' | 'ideas'>;
-/** At most this many ideas per language, each up to `OBLIGATORY_GUIDE_LIMITS.idea` characters. */
-export const OBLIGATORY_GUIDE_LIMITS = { ideas: 8, idea: 200, window: 160 } as const;
+export type ObligatoryDayGuideInput = Pick<ObligatoryDayGuide, 'window' | 'ideas'>;
+/**
+ * At most `ideas` ideas per language (approved proposals included), each up to `idea` characters;
+ * a rejection reason up to `reason`; at most `pending` proposals of one person wait at once.
+ */
+export const OBLIGATORY_GUIDE_LIMITS = {
+  ideas: 12,
+  idea: 200,
+  window: 160,
+  reason: 300,
+  pending: 5,
+} as const;
+
+export const OBLIGATORY_IDEA_STATUSES = ['pending', 'approved', 'rejected'] as const;
+export type ObligatoryIdeaStatus = (typeof OBLIGATORY_IDEA_STATUSES)[number];
+/**
+ * An idea for an obligatory day proposed by any active person, parents included (20260101985110).
+ * `proposer` is set only in an editor's queue; the proposer's own list carries null.
+ */
+export interface ObligatoryDayIdea {
+  id: string;
+  day: ObligatoryDayId;
+  body: string;
+  status: ObligatoryIdeaStatus;
+  reason: string | null;
+  proposer: PersonRef | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+/** An editor's decision: approve with both wordings (appended to the day's ideas) or reject. */
+export type ObligatoryIdeaDecision =
+  { kind: 'approve'; bg: string; en: string } | { kind: 'reject'; reason: string };
 
 export const RSVP_STATUSES = ['going', 'maybe', 'not_going'] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];

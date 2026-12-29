@@ -147,6 +147,9 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'points.read': meta('points.read', 'points', CONTENT_SCOPES),
   'points.manage': meta('points.manage', 'points', CONTENT_SCOPES),
   'points.admin': meta('points.admin', 'points', SYSTEM_ONLY),
+  // Obligatory-day guidance (owner 2026-12-29): the Executive Officer (EO) and national staff edit it
+  // and decide members' idea proposals; the system administrator keeps it.
+  'obligatory_day.manage': meta('obligatory_day.manage', 'events', NATIONAL_UP),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

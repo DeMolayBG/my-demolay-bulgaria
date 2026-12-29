@@ -235,6 +235,14 @@
     "title": "Your post was not published",
     "body": "Your post in the parents' section was not approved. The reason is in My posts."
   },
+  "messages.notifications.obligatoryIdeaApproved": {
+    "title": "Idea approved",
+    "body": "An idea proposed for an obligatory day is approved and now appears in the guidance."
+  },
+  "messages.notifications.obligatoryIdeaRejected": {
+    "title": "Idea not approved",
+    "body": "An idea proposed for an obligatory day was not approved. The reason is shown with the day in the calendar."
+  },
   "comms.notifications.broadcast": {
     "title": "{{title}}",
     "body": "{{body}}"

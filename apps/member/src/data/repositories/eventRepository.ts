@@ -15,6 +15,8 @@ import type {
   ObligatoryDayGuide,
   ObligatoryDayGuideInput,
   ObligatoryDayId,
+  ObligatoryDayIdea,
+  ObligatoryIdeaDecision,
   ParticipantTotals,
   ParticipantVisibility,
   RSVP,
@@ -92,15 +94,39 @@ export interface EventRepository {
   obligatoryDayGuides(): Promise<ObligatoryDayGuide[]>;
 
   /**
-   * Replaces one day's guidance (RPC `set_obligatory_day_guide`); system administrators only.
-   * Audited as `obligatory_day.guide_changed` with the day and office, never the text.
-   * @throws ForbiddenError without `system.manage`; ValidationError for an unknown office, an empty
-   *   window or a list of ideas outside 1 to 8 (each 1 to 200 characters).
+   * Replaces one day's guidance (RPC `set_obligatory_day_guide`); `obligatory_day.manage` (the EO, the
+   * national staff, system administrators). Audited as `obligatory_day.guide_changed` with the day, never the text.
+   * @throws ForbiddenError without the permission; ValidationError for an empty window or a list of
+   *   ideas outside 1 to 12 (each 1 to 200 characters).
    */
   setObligatoryDayGuide(
     day: ObligatoryDayId,
     input: ObligatoryDayGuideInput,
   ): Promise<ObligatoryDayGuide[]>;
+
+  /**
+   * Any active person, parents included, proposes an idea for a day (RPC `propose_obligatory_day_idea`).
+   * Returns the caller's own proposals, newest first.
+   * @throws ValidationError for an empty or too long idea, or `eventsDb.errors.tooManyIdeas` when five wait.
+   */
+  proposeObligatoryDayIdea(day: ObligatoryDayId, body: string): Promise<ObligatoryDayIdea[]>;
+
+  /** The caller's own proposals with their outcome, newest first (RPC `my_obligatory_day_ideas`). */
+  myObligatoryDayIdeas(): Promise<ObligatoryDayIdea[]>;
+
+  /** Editors: every pending proposal with its proposer, oldest first (RPC `obligatory_day_idea_queue`). */
+  obligatoryDayIdeaQueue(): Promise<ObligatoryDayIdea[]>;
+
+  /**
+   * Editors approve (both wordings are appended to the day's ideas) or reject (optional reason) a
+   * proposal (RPC `decide_obligatory_day_idea`). Audited as `obligatory_day.idea_approved` or
+   * `obligatory_day.idea_rejected`; the proposer is notified (category approvals). Returns the queue.
+   * @throws ConflictError when the proposal was already decided; ValidationError when the day has 12 ideas.
+   */
+  decideObligatoryDayIdea(
+    id: string,
+    decision: ObligatoryIdeaDecision,
+  ): Promise<ObligatoryDayIdea[]>;
 
   /** PATCH /api/v1/events/{event_id} { participant_visibility } */
   setParticipantVisibility(eventId: ID, visibility: ParticipantVisibility): Promise<EventView>;

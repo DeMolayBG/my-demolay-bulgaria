@@ -235,6 +235,14 @@
     "title": "Публикацията ви не е публикувана",
     "body": "Публикацията ви в раздела за родители не е одобрена. Причината е в „Моите публикации“."
   },
+  "messages.notifications.obligatoryIdeaApproved": {
+    "title": "Идеята е одобрена",
+    "body": "Идея, предложена за задължителен ден, е одобрена и вече е в насоките."
+  },
+  "messages.notifications.obligatoryIdeaRejected": {
+    "title": "Идеята не е одобрена",
+    "body": "Идея, предложена за задължителен ден, не е одобрена. Причината е при деня в календара."
+  },
   "comms.notifications.broadcast": {
     "title": "{{title}}",
     "body": "{{body}}"

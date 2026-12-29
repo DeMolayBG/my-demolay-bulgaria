@@ -77,6 +77,8 @@ export const queryKeys = {
     obligatoryDayEvents: (year: number) =>
       [...root, 'events', 'obligatoryDayEvents', year] as const,
     obligatoryDayGuides: () => [...root, 'events', 'obligatoryDayGuides'] as const,
+    obligatoryDayIdeasMine: () => [...root, 'events', 'obligatoryDayIdeas', 'mine'] as const,
+    obligatoryDayIdeaQueue: () => [...root, 'events', 'obligatoryDayIdeas', 'queue'] as const,
   },
   resources: {
     all: [...root, 'resources'] as const,

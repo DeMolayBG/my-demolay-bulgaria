@@ -901,6 +901,12 @@
           "label": "Administer points",
           "description": "Change the activity catalogue, vote for a vacant office and apply a change to a closed month."
         }
+      },
+      "obligatory_day": {
+        "manage": {
+          "label": "Edit the obligatory-day guidance",
+          "description": "Changes the date window and the ideas of the seven obligatory days, and approves or rejects the ideas members propose."
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -1341,7 +1347,9 @@
       "closed": "Closed a poll early"
     },
     "obligatory_day": {
-      "guide_changed": "Changed the guidance for an obligatory day"
+      "guide_changed": "Changed the guidance for an obligatory day",
+      "idea_approved": "Approved an idea for an obligatory day",
+      "idea_rejected": "Rejected an idea for an obligatory day"
     },
     "points": {
       "recorded": "Recorded an activity for points",

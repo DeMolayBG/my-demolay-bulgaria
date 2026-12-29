@@ -147,6 +147,14 @@ const MINUTES_READ: Permission[] = ['minutes.read', 'minutes.ballot.read'];
 const POINTS_READ: Permission[] = ['points.read'];
 const POINTS_MANAGE: Permission[] = ['points.manage', 'points.read'];
 
+/**
+ * Obligatory-day guidance (owner 2026-12-29, outside the matrix): the Executive Officer (EO) and the
+ * national staff, i.e. the national roles that see the chapters overview of the seven days (the
+ * National Representative, the National Secretary and the National Coordinator), edit the guidance
+ * and approve or reject the ideas members propose. The sysadmin keeps it.
+ */
+const OBLIGATORY_GUIDES: Permission[] = ['obligatory_day.manage'];
+
 /** "View all payments and dues". */
 const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 
@@ -169,6 +177,7 @@ const NATIONAL_LEAD = compose(
   grants(ROSTER, 'national'),
   grants(ADMIN_M2G, 'national'),
   grants(POINTS_READ, 'national'),
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 /**
@@ -210,6 +219,7 @@ const NAT_SEC = compose(
   [grant('payment.read.all', 'national')],
   grants(ADMIN_M2G, 'national'),
   grants(POINTS_READ, 'national'),
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
@@ -226,6 +236,7 @@ const NAT_COORD = compose(
   grants(MASS_EMAIL, 'national'),
   [grant('helpdesk.answer', 'national')],
   grants(POINTS_READ, 'national'),
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 /** National Master Councillor: national posts only (no chapter posts, no approvals). */

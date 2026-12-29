@@ -62,7 +62,7 @@ describe('all 34 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(336);
+    expect(count).toBe(340);
   });
 
   const implemented = new Set([
@@ -179,6 +179,10 @@ describe('all 34 repositories', () => {
     'events.obligatoryDayEvents',
     'events.obligatoryDayGuides',
     'events.setObligatoryDayGuide',
+    'events.proposeObligatoryDayIdea',
+    'events.myObligatoryDayIdeas',
+    'events.obligatoryDayIdeaQueue',
+    'events.decideObligatoryDayIdea',
     // M2i.5: open events and placeholders
     'events.addEvent',
     'events.fillEventDetails',

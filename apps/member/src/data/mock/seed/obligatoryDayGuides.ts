@@ -1,22 +1,21 @@
-import type { ObligatoryDayGuideRow } from '../../store/schema';
-import type { SeedContext } from './context';
+import type { ObligatoryDayGuideRow, ObligatoryDayIdeaRow } from '../../store/schema';
+import { ago, type SeedContext } from './context';
 
 /**
  * The shipped guidance of the seven obligatory days: the same short, generic text as the seed rows of
- * 20260101985100_obligatory_day_guides.sql (written for the app; it copies no document).
+ * 20260101985100_obligatory_day_guides.sql (written for the app; it copies no document). No day has a
+ * responsible office (20260101985110).
  */
 export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow[] {
   const at = ctx.now.toISOString();
   const row = (
     id: ObligatoryDayGuideRow['id'],
-    officeCode: string,
     window: { bg: string; en: string },
     ideas: { bg: string[]; en: string[] },
-  ): ObligatoryDayGuideRow => ({ id, officeCode, window, ideas, updatedAt: at, updatedBy: null });
+  ): ObligatoryDayGuideRow => ({ id, window, ideas, updatedAt: at, updatedBy: null });
   return [
     row(
       'frank_land',
-      'mc',
       {
         bg: 'По избор на обителта; съгласувайте датата с националния календар.',
         en: 'The chapter’s choice; agree the date with the national calendar.',
@@ -36,7 +35,6 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
     ),
     row(
       'comfort',
-      'almoner',
       { bg: '15 ноември – 31 декември.', en: '15 November – 31 December.' },
       {
         bg: [
@@ -53,7 +51,6 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
     ),
     row(
       'patriots',
-      'sc',
       {
         bg: 'Около национален празник, например 3 март или 6 септември.',
         en: 'Around a national holiday, for example 3 March or 6 September.',
@@ -73,7 +70,6 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
     ),
     row(
       'devotional',
-      'chaplain',
       {
         bg: 'По избор на обителта, след одобрение от съветниците.',
         en: 'The chapter’s choice, once the advisors have approved the place.',
@@ -93,7 +89,6 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
     ),
     row(
       'educational',
-      'orator',
       { bg: 'По време на учебната година.', en: 'During the school year.' },
       {
         bg: [
@@ -110,7 +105,6 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
     ),
     row(
       'parents',
-      'scribe',
       {
         bg: 'По избор на обителта; изпратете поканите поне три седмици по-рано.',
         en: 'The chapter’s choice; send the invitations at least three weeks ahead.',
@@ -130,7 +124,6 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
     ),
     row(
       'government',
-      'jc',
       {
         bg: 'В работен ден, по договорка с институцията.',
         en: 'On a working day, as agreed with the institution.',
@@ -148,5 +141,22 @@ export function seedObligatoryDayGuides(ctx: SeedContext): ObligatoryDayGuideRow
         ],
       },
     ),
+  ];
+}
+
+/** One fictional idea waiting for an editor, so the queue has something to show (20260101985110). */
+export function seedObligatoryDayIdeas(ctx: SeedContext): ObligatoryDayIdeaRow[] {
+  return [
+    {
+      id: 'odi-comfort-1',
+      day: 'comfort',
+      body: 'Коледни песни в дома за възрастни хора',
+      proposedBy: 'u-member',
+      status: 'pending',
+      reason: null,
+      decidedBy: null,
+      decidedAt: null,
+      createdAt: ago(ctx, { days: 2 }),
+    },
   ];
 }

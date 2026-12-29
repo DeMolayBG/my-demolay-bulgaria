@@ -14,7 +14,7 @@ import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
 import { seedComments } from './comments';
-import { seedObligatoryDayGuides } from './obligatoryDayGuides';
+import { seedObligatoryDayGuides, seedObligatoryDayIdeas } from './obligatoryDayGuides';
 import { seedFaq } from './faq';
 import { seedDonations } from './donations';
 import { seedDues } from './dues';
@@ -199,6 +199,7 @@ export function buildSeedState(now: Date): DatabaseState {
   put('appSettings', faq.settings);
   put('comments', seedComments(ctx));
   put('obligatoryDayGuides', seedObligatoryDayGuides(ctx));
+  put('obligatoryDayIdeas', seedObligatoryDayIdeas(ctx));
   put('applications', seedApplications(ctx));
 
   const meta = defaultMeta(now.toISOString());

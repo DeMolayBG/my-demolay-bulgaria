@@ -102,7 +102,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 30;
+export const SCHEMA_VERSION = 31;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -300,11 +300,22 @@ export interface PushDeviceRow {
 /** Guidance for one obligatory day (`public.obligatory_day_guides`); `id` = the day. */
 export interface ObligatoryDayGuideRow {
   id: ObligatoryDayId;
-  officeCode: string;
   window: { bg: string; en: string };
   ideas: { bg: string[]; en: string[] };
   updatedAt: ISODateTime;
   updatedBy: ID | null;
+}
+/** An idea proposed for an obligatory day (`public.obligatory_day_idea_proposals`, 20260101985110). */
+export interface ObligatoryDayIdeaRow {
+  id: ID;
+  day: ObligatoryDayId;
+  body: string;
+  proposedBy: ID | null;
+  status: 'pending' | 'approved' | 'rejected';
+  reason: string | null;
+  decidedBy: ID | null;
+  decidedAt: ISODateTime | null;
+  createdAt: ISODateTime;
 }
 /** A parent's phone-notification switches for a minor (`public.minor_push_controls`); `id` = child id. */
 export interface MinorPushControlRow {
@@ -880,6 +891,7 @@ export interface DatabaseCollections {
   pushDevices: Record<string, PushDeviceRow>;
   minorPushControls: Record<ID, MinorPushControlRow>;
   obligatoryDayGuides: Record<string, ObligatoryDayGuideRow>;
+  obligatoryDayIdeas: Record<ID, ObligatoryDayIdeaRow>;
   /** Membership applications with their restricted part (M2h, `public.membership_applications`). */
   applications: Record<ID, ApplicationRecord>;
 }
@@ -955,6 +967,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'pushDevices',
   'minorPushControls',
   'obligatoryDayGuides',
+  'obligatoryDayIdeas',
   'applications',
 ];
 
@@ -1219,6 +1232,7 @@ export function emptyCollections(): DatabaseCollections {
     pushDevices: {},
     minorPushControls: {},
     obligatoryDayGuides: {},
+    obligatoryDayIdeas: {},
     applications: {},
   };
 }
