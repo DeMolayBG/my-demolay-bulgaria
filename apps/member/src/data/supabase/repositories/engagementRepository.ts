@@ -145,7 +145,8 @@ export function createSupabaseEngagementRepository(deps: SupabaseDeps): Engageme
         },
         { contract: pushSubscribeSchema },
       );
-      return { subscribed: true, devices: result.devices };
+      // push_status (refetched after the change) carries what a parent turned off
+      return { subscribed: true, devices: result.devices, parentOff: null };
     },
 
     async pushUnsubscribe(endpoint) {
@@ -155,7 +156,7 @@ export function createSupabaseEngagementRepository(deps: SupabaseDeps): Engageme
         { p_endpoint: endpoint },
         { contract: pushUnsubscribeSchema },
       );
-      return { subscribed: false, devices: result.devices };
+      return { subscribed: false, devices: result.devices, parentOff: null };
     },
 
     async pushStatus(endpoint) {

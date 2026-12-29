@@ -70,7 +70,13 @@ describe('ObligatoryDaysPanel', () => {
     const { user } = await renderPanel('chapter_chairman');
     await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
     const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
-    expect(within(dialog).getByText(/15 November/)).toBeInTheDocument();
+    expect(within(dialog).getAllByText(/15 November/).length).toBeGreaterThan(0);
+    // the guidance: when, who leads it, ideas; no edit button for a Chairman
+    expect(within(dialog).getByText('Almoner')).toBeInTheDocument();
+    expect(within(dialog).getByText('A visit to a care home')).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole('button', { name: 'Edit the guidance' }),
+    ).not.toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: 'Plan this day' })).toHaveAttribute(
       'href',
       '/events/new?day=comfort',
@@ -87,6 +93,28 @@ describe('ObligatoryDaysPanel', () => {
       expect(within(dialog).queryByRole('link', { name: 'Plan this day' })).not.toBeInTheDocument();
     },
   );
+
+  it('lets a system administrator edit the guidance of a day', async () => {
+    const { user } = await renderPanel('sysadmin');
+    await user.click(screen.getByRole('button', { name: 'Day of Comfort' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Day of Comfort' });
+    await user.click(within(dialog).getByRole('button', { name: 'Edit the guidance' }));
+    const form = within(dialog).getByRole('form', { name: 'Edit the guidance for the day' });
+    await user.selectOptions(within(form).getByLabelText('Who leads the day'), 'chaplain');
+    const ideas = within(form).getByLabelText('Ideas (English)');
+    await user.clear(ideas);
+    await user.type(ideas, 'Sing carols together{enter}{enter}Visit a neighbour');
+    expect(summarizeViolations(await axeViolations(dialog))).toEqual([]);
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    expect(await within(dialog).findByText('Chaplain')).toBeInTheDocument();
+    expect(within(dialog).getByText('Sing carols together')).toBeInTheDocument();
+    expect(within(dialog).getByText('Visit a neighbour')).toBeInTheDocument();
+    const guides = await repositories.events.obligatoryDayGuides();
+    expect(guides.find((g) => g.day === 'comfort')?.ideas.en).toEqual([
+      'Sing carols together',
+      'Visit a neighbour',
+    ]);
+  });
 
   it('links to the announcement through the news search', async () => {
     await renderPanel();

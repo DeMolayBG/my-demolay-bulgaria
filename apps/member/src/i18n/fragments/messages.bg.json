@@ -352,7 +352,9 @@
       "applicationBallotRecorded": "Свърза кандидатура с гласуването в протокола",
       "applicationInitiated": "Посвети кандидат и го вписа в регистъра",
       "applicationWithdrawn": "Оттегли кандидатура за членство",
-      "applicationRestrictedViewed": "Отвори поверителната част на кандидатура"
+      "applicationRestrictedViewed": "Отвори поверителната част на кандидатура",
+      "minorPushChanged": "Промени известията на телефона на дете",
+      "obligatoryDayGuideChanged": "Промени насоките за задължителен ден"
     }
   }
 }

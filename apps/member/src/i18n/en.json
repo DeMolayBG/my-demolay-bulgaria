@@ -1232,7 +1232,8 @@
     "parent": {
       "invited": "Invited a parent",
       "linked": "Linked a parent",
-      "consent_given": "Gave consent for a child"
+      "consent_given": "Gave consent for a child",
+      "minor_push_changed": "Changed a child’s phone notifications"
     },
     "minor": {
       "review_approved": "Approved a minor and parent",
@@ -1325,6 +1326,9 @@
     "poll": {
       "created": "Added a poll",
       "closed": "Closed a poll early"
+    },
+    "obligatory_day": {
+      "guide_changed": "Changed the guidance for an obligatory day"
     },
     "points": {
       "recorded": "Recorded an activity for points",

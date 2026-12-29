@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
+import { resetClock, setClock } from '@/lib/clock';
 import type { ParentPostInput } from '@/domain';
 
 import { auditEntries, notificationsOf, signInAs, signInAsUser } from '../testing';
+import { createMockEngagementRepository } from './engagementRepository';
 import { createMockParentRepository } from './parentRepository';
 
 const parents = createMockParentRepository();
@@ -100,5 +102,78 @@ describe('mock parents feed', () => {
     expect(withdrawn.status).toBe('withdrawn');
     signInAsUser('u-par2');
     await expect(parents.withdraw('pp-9')).rejects.toBeInstanceOf(ConflictError);
+  });
+});
+
+describe('one parents’ post (get_parent_post)', () => {
+  it('reads a published post for everyone, a pending one for its author and moderators only', async () => {
+    signInAs('active_member');
+    expect((await parents.get('pp-1')).status).toBe('published');
+    await expect(parents.get('pp-7')).rejects.toBeInstanceOf(NotFoundError);
+    signInAsUser('u-par1');
+    expect((await parents.get('pp-7')).status).toBe('pending');
+    signInAs('sysadmin');
+    expect((await parents.get('pp-7')).rejectReason).toBeNull();
+  });
+});
+
+describe('a parent’s phone switch for a linked minor (M2j decision 7)', () => {
+  const engagement = createMockEngagementRepository();
+  afterEach(() => resetClock());
+
+  it('lists the linked minor for a parent and nobody for anyone else', async () => {
+    signInAs('parent');
+    const [child, ...rest] = await parents.minorPushList();
+    expect(rest).toEqual([]);
+    expect(child).toMatchObject({ childId: 'u-member', allOff: false, offCategories: [] });
+    signInAs('active_member');
+    expect(await parents.minorPushList()).toEqual([]);
+  });
+
+  it('turns categories off, audits the switches only, and the minor sees it', async () => {
+    signInAs('parent');
+    const saved = await parents.setMinorPush('u-member', false, ['events', 'chapter', 'events']);
+    expect(saved.offCategories).toEqual(['chapter', 'events']);
+    const [entry] = auditEntries('parent.minor_push_changed', 'u-member');
+    expect(entry?.metadata).toEqual({ allOff: false, categories: ['chapter', 'events'] });
+    signInAs('active_member');
+    expect((await engagement.pushStatus(null)).parentOff).toEqual({
+      allOff: false,
+      categories: ['chapter', 'events'],
+    });
+  });
+
+  it('stops even the test notification when everything is off', async () => {
+    signInAs('active_member');
+    db.upsert('pushDevices', {
+      id: 'https://push.example.org/x',
+      userId: 'u-member',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+    expect((await engagement.pushTest()).queued).toBe(1);
+    signInAs('parent');
+    await parents.setMinorPush('u-member', true, []);
+    signInAs('active_member');
+    expect((await engagement.pushTest()).queued).toBe(0);
+  });
+
+  it('refuses a non-parent, another family’s child and a category without a phone switch', async () => {
+    signInAs('active_member');
+    await expect(parents.setMinorPush('u-member', true, [])).rejects.toBeInstanceOf(ForbiddenError);
+    signInAs('parent');
+    await expect(parents.setMinorPush('u-s03', true, [])).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      parents.setMinorPush('u-member', false, ['chat' as 'events']),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('lapses when the child turns 18', async () => {
+    signInAs('parent');
+    await parents.setMinorPush('u-member', true, []);
+    setClock(new Date('2040-01-01T09:00:00Z'));
+    signInAs('active_member');
+    expect((await engagement.pushStatus(null)).parentOff).toBeNull();
+    signInAs('parent');
+    expect(await parents.minorPushList()).toEqual([]);
   });
 });

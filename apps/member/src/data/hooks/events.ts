@@ -13,6 +13,9 @@ import type {
   EventView,
   ID,
   ObligatoryDayEvent,
+  ObligatoryDayGuide,
+  ObligatoryDayGuideInput,
+  ObligatoryDayId,
   Participant,
   ParticipantTotals,
   ParticipantVisibility,
@@ -98,6 +101,28 @@ export function useObligatoryDayEvents(year: number, options?: QueryOptions<Obli
     queryKey: queryKeys.events.obligatoryDayEvents(year),
     queryFn: () => repositories.events.obligatoryDayEvents(year),
     ...options,
+  });
+}
+
+/** The guidance of the seven obligatory days. Key: events.obligatoryDayGuides() */
+export function useObligatoryDayGuides(options?: QueryOptions<ObligatoryDayGuide[]>) {
+  return useQuery({
+    queryKey: queryKeys.events.obligatoryDayGuides(),
+    queryFn: () => repositories.events.obligatoryDayGuides(),
+    ...options,
+  });
+}
+
+/** A system administrator replaces one day's guidance. */
+export function useSetObligatoryDayGuide() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { day: ObligatoryDayId; input: ObligatoryDayGuideInput }) =>
+      idempotent(() => repositories.events.setObligatoryDayGuide(vars.day, vars.input)),
+    onSuccess: (guides) => {
+      client.setQueryData(queryKeys.events.obligatoryDayGuides(), guides);
+      void invalidateDomains(client, ['audit']);
+    },
   });
 }
 

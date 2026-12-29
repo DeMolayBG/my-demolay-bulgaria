@@ -17,6 +17,10 @@
       "commentHidden": {
         "title": "A moderator hid your comment",
         "body": "One of your comments was hidden by a moderator."
+      },
+      "newParentComment": {
+        "title": "A new comment on your post",
+        "body": "Someone commented on your post in the parents’ section. Open it to read the comment."
       }
     }
   }

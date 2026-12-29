@@ -50,6 +50,21 @@ describe('phone notifications (M2j.5)', () => {
     expect(db.list('pushDevices')).toHaveLength(0);
   });
 
+  it('tells a minor what a linked parent turned off (M2j decision 7)', async () => {
+    db.upsert('minorPushControls', {
+      id: 'u-member',
+      allOff: false,
+      offCategories: ['events', 'chapter'],
+      updatedBy: 'u-parent',
+      updatedAt: '2026-06-01T09:00:00.000Z',
+    });
+    const { container } = renderWithProviders(<PushDeviceSection />, { persona: 'active_member' });
+    expect(
+      await screen.findByText(/Your parent turned off phone notifications for: Events, Chapter/),
+    ).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
   it('says so when the browser blocks notifications', async () => {
     FakeNotification.requestPermission.mockResolvedValueOnce('denied');
     const { user } = renderWithProviders(<PushDeviceSection />);

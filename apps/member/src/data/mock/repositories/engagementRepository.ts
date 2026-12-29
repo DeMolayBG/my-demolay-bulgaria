@@ -35,6 +35,7 @@ import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 
 import { chapterName, displayNameOf, msg } from '../helpers';
+import { minorPushBlocked, minorPushOff } from '../services/minorPush';
 import { toAnnouncementView } from '../services/views';
 import { audienceRecipients } from './postRepository';
 
@@ -549,6 +550,8 @@ export function createMockEngagementRepository(): EngagementRepository {
         return {
           subscribed: true,
           devices: db.find('pushDevices', (d) => d.userId === subject.userId).length,
+          // as the Supabase adapter: push_status carries what a parent turned off
+          parentOff: null,
         };
       }),
 
@@ -560,6 +563,8 @@ export function createMockEngagementRepository(): EngagementRepository {
         return {
           subscribed: false,
           devices: db.find('pushDevices', (d) => d.userId === subject.userId).length,
+          // as the Supabase adapter: push_status carries what a parent turned off
+          parentOff: null,
         };
       }),
 
@@ -569,12 +574,15 @@ export function createMockEngagementRepository(): EngagementRepository {
         return {
           subscribed: !!endpoint && db.get('pushDevices', endpoint)?.userId === subject.userId,
           devices: db.find('pushDevices', (d) => d.userId === subject.userId).length,
+          parentOff: minorPushOff(subject.userId),
         };
       }),
 
     pushTest: () =>
       mockCall(() => {
         const subject = requireSubject();
+        // a parent's switch stops the test as well (internal.push_enqueue, 20260101990500)
+        if (minorPushBlocked(subject.userId, 'account')) return { queued: 0 };
         return { queued: db.find('pushDevices', (d) => d.userId === subject.userId).length };
       }),
   };

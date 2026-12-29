@@ -352,7 +352,9 @@
       "applicationBallotRecorded": "Linked an application to the ballot in the minutes",
       "applicationInitiated": "Initiated an applicant into the registry",
       "applicationWithdrawn": "Withdrew a membership application",
-      "applicationRestrictedViewed": "Opened the confidential part of an application"
+      "applicationRestrictedViewed": "Opened the confidential part of an application",
+      "minorPushChanged": "Changed a child’s phone notifications",
+      "obligatoryDayGuideChanged": "Changed the guidance for an obligatory day"
     }
   }
 }

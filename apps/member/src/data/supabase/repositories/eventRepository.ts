@@ -8,6 +8,7 @@ import {
   eventPromptListSchema,
   eventViewSchema,
   obligatoryDayEventListSchema,
+  obligatoryDayGuideListSchema,
   rsvpResultSchema,
 } from '@db/contracts/events';
 
@@ -284,6 +285,26 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         await removeObjects(deps.client, 'event-images', [previous]).catch(() => undefined);
       }
       return toView(dto);
+    },
+
+    async obligatoryDayGuides() {
+      return callRpc(deps, 'obligatory_day_guides', {}, { contract: obligatoryDayGuideListSchema });
+    },
+
+    async setObligatoryDayGuide(day, input) {
+      return callRpc(
+        deps,
+        'set_obligatory_day_guide',
+        {
+          p_day: day,
+          p_input: { officeCode: input.officeCode, window: input.window, ideas: input.ideas },
+        },
+        {
+          audited: true,
+          entity: { type: 'setting', id: `obligatory_day_guide:${day}` },
+          contract: obligatoryDayGuideListSchema,
+        },
+      );
     },
 
     async obligatoryDayEvents(year) {

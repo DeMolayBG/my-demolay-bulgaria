@@ -112,10 +112,41 @@ export interface PollInput {
   options: Array<{ label: LocalizedText }>;
 }
 
-/** This device and the number of devices of the viewer registered for phone notifications. */
+/** The categories with a phone switch (chat has none, M2j). */
+export const PUSH_SWITCH_CATEGORIES = [
+  'announcements',
+  'events',
+  'resources',
+  'chapter',
+  'approvals',
+  'account',
+  'system',
+] as const;
+export type PushSwitchCategory = (typeof PUSH_SWITCH_CATEGORIES)[number];
+
+/** What a linked parent turned off for a minor (M2j decision 7, 20260101990500). */
+export interface MinorPushOff {
+  allOff: boolean;
+  categories: PushSwitchCategory[];
+}
+
+/**
+ * This device and the number of devices of the viewer registered for phone notifications, and what
+ * a parent turned off (null when nothing is, or the viewer is not a minor).
+ */
 export interface PushDeviceStatus {
   subscribed: boolean;
   devices: number;
+  parentOff: MinorPushOff | null;
+}
+
+/** A parent's phone-notification switches for one linked minor (`parent_minor_push_list`). */
+export interface MinorPushControl {
+  childId: ID;
+  displayName: LocalizedText;
+  allOff: boolean;
+  offCategories: PushSwitchCategory[];
+  updatedAt: ISODateTime | null;
 }
 
 /** A browser push subscription (PushSubscription.toJSON()). */
