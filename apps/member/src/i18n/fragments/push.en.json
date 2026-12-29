@@ -38,7 +38,9 @@
         "step3": "Choose “Add to Home Screen”, then “Add”.",
         "step4": "Open My DeMolay from the new icon and turn notifications on here."
       },
-      "categoryFor": "Phone notifications for {{category}}"
+      "categoryFor": "Phone notifications for {{category}}",
+      "parentOffAll": "Your parent turned off all phone notifications for you. In-app notifications and e-mails continue.",
+      "parentOffSome": "Your parent turned off phone notifications for: {{categories}}. In-app notifications and e-mails continue."
     }
   }
 }

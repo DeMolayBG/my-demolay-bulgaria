@@ -73,4 +73,50 @@ describe('ParentsPage (M2g.9)', () => {
     renderParents('parent', '/parents?view=library');
     expect(await screen.findByRole('button', { name: 'Add a file' })).toBeInTheDocument();
   });
+
+  it('opens a post with its comments from the feed and lets a member comment (axe clean)', async () => {
+    const view = renderParents('active_member');
+    const { user } = view;
+    await user.click(
+      await screen.findByRole('link', { name: 'Comments on “Car pooling to chapter meetings”' }),
+    );
+    expect(await screen.findByRole('heading', { name: 'Comments' })).toBeInTheDocument();
+    expect(await screen.findByText('Count me in for Tuesdays and Thursdays.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Your comment'), 'A fictional reply.');
+    await user.click(screen.getByRole('button', { name: 'Post comment' }));
+    expect(await screen.findByText('A fictional reply.')).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
+  });
+
+  it('speaks to a parent with “вие” in the comment form', async () => {
+    renderParents('parent', '/parents?post=pp-1', 'bg');
+    expect(await screen.findByLabelText('Вашият коментар')).toBeInTheDocument();
+  });
+
+  it('shows no comment section on a post that is not published', async () => {
+    renderParents('sysadmin', '/parents?post=pp-7');
+    expect(await screen.findByText('A reading list for the holidays')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Comments' })).toBeNull();
+  });
+
+  it('lets a parent turn off a child’s phone notifications (axe clean in Bulgarian)', async () => {
+    const view = renderParents('parent', '/parents?view=children', 'bg');
+    const { user } = view;
+    expect(
+      await screen.findByRole('heading', { name: 'Известия на телефона за вашите деца' }),
+    ).toBeInTheDocument();
+    const group = await screen.findByRole('group', { name: /Известия на телефона за / });
+    await user.click(
+      within(group).getByRole('checkbox', { name: /Без известия на телефона за Събития/ }),
+    );
+    await user.click(within(group).getByRole('button', { name: 'Запазете' }));
+    expect(await screen.findByText(/Последна промяна/)).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
+  });
+
+  it('offers Your children to parents only', async () => {
+    renderParents('active_member', '/parents?view=children');
+    expect(await screen.findByRole('heading', { name: 'Posts from parents' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Your children' })).toBeNull();
+  });
 });

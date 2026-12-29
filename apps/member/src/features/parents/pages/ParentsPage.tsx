@@ -10,7 +10,9 @@ import { Button } from '@/components/ui/button';
 
 import { MyParentPosts } from '../components/MyParentPosts';
 import { ParentFeed } from '../components/ParentFeed';
+import { MinorPushSwitches } from '../components/MinorPushSwitches';
 import { ParentModerationQueue } from '../components/ParentModerationQueue';
+import { ParentPostDetail } from '../components/ParentPostDetail';
 import { ParentPostForm } from '../components/ParentPostForm';
 import { ParentsLibrary } from '../components/ParentsLibrary';
 import {
@@ -23,7 +25,8 @@ import {
 /**
  * The parents' section (M2g.9): the published posts for everyone signed in, "New post" and My posts
  * for parents, the parents' files, and the review queue for moderators. The view and the open form
- * live in the URL (`?view=feed|mine|library|review`, `?new=1`).
+ * live in the URL (`?view=feed|mine|children|library|review`, `?new=1`); `?post=<id>` opens one post
+ * with its comments; `children` holds a parent's phone-notification switches for linked minors.
  */
 export default function ParentsPage() {
   const { t } = useTranslation();
@@ -35,7 +38,7 @@ export default function ParentsPage() {
   const views = allowedParentsViews(access);
 
   const update = (next: Partial<ParentsQuery>) =>
-    setParams(serializeParentsQuery({ ...query, ...next }), { replace: true });
+    setParams(serializeParentsQuery({ ...query, post: null, ...next }), { replace: true });
 
   return (
     <>
@@ -52,16 +55,23 @@ export default function ParentsPage() {
         }
       />
       <PageStack>
-        <SegmentedFilter
-          label={t('parents.views.label')}
-          value={query.view}
-          onValueChange={(view) => update({ view })}
-          options={views.map((value) => ({ value, label: t(`parents.views.${value}`) }))}
-        />
-        {query.view === 'feed' ? <ParentFeed /> : null}
-        {query.view === 'mine' ? <MyParentPosts /> : null}
-        {query.view === 'library' ? <ParentsLibrary canAdd={canPost} /> : null}
-        {query.view === 'review' ? <ParentModerationQueue /> : null}
+        {query.post ? (
+          <ParentPostDetail id={query.post} />
+        ) : (
+          <>
+            <SegmentedFilter
+              label={t('parents.views.label')}
+              value={query.view}
+              onValueChange={(view) => update({ view })}
+              options={views.map((value) => ({ value, label: t(`parents.views.${value}`) }))}
+            />
+            {query.view === 'feed' ? <ParentFeed /> : null}
+            {query.view === 'mine' ? <MyParentPosts /> : null}
+            {query.view === 'library' ? <ParentsLibrary canAdd={canPost} /> : null}
+            {query.view === 'children' ? <MinorPushSwitches /> : null}
+            {query.view === 'review' ? <ParentModerationQueue /> : null}
+          </>
+        )}
       </PageStack>
       {query.newPost ? <ParentPostForm onClose={() => update({ newPost: false })} /> : null}
     </>

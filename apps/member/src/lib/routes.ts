@@ -186,8 +186,12 @@ export const paths = {
   /** "DeMolay around the world": jurisdictions abroad and the Europe coordinator (M2g.6). */
   abroad: () => ROUTE_PATTERNS.abroad,
   /** The parents' section (M2g.9). */
-  parents: (query?: { view?: 'feed' | 'mine' | 'library' | 'review'; new?: '1' }) =>
-    withQuery(ROUTE_PATTERNS.parents, query),
+  parents: (query?: {
+    view?: 'feed' | 'mine' | 'children' | 'library' | 'review';
+    new?: '1';
+    /** One post with its comments (follow-up of M2h, 20260101985010). */
+    post?: string;
+  }) => withQuery(ROUTE_PATTERNS.parents, query),
   /** Usage dashboards (M2g.4); `user` opens the per-user drawer. */
   adminUsage: (query?: {
     from?: string;

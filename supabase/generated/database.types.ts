@@ -815,6 +815,13 @@ export type Database = {
             referencedColumns: ['user_id'];
           },
           {
+            foreignKeyName: 'comments_parent_post_fk';
+            columns: ['parent_post_id'];
+            isOneToOne: false;
+            referencedRelation: 'parent_posts';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'comments_post_id_fkey';
             columns: ['post_id'];
             isOneToOne: false;
@@ -2960,6 +2967,46 @@ export type Database = {
           },
         ];
       };
+      minor_push_controls: {
+        Row: {
+          all_off: boolean;
+          child_id: string;
+          off_categories: string[];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          all_off?: boolean;
+          child_id: string;
+          off_categories?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          all_off?: boolean;
+          child_id?: string;
+          off_categories?: string[];
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'minor_push_controls_child_id_fkey';
+            columns: ['child_id'];
+            isOneToOne: true;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'minor_push_controls_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       minutes_attendance: {
         Row: {
           excuse_approved_by: string | null;
@@ -3295,6 +3342,48 @@ export type Database = {
           {
             foreignKeyName: 'notifications_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      obligatory_day_guides: {
+        Row: {
+          day: string;
+          ideas_bg: string[];
+          ideas_en: string[];
+          office_code: string;
+          updated_at: string;
+          updated_by: string | null;
+          window_bg: string;
+          window_en: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          day: string;
+          ideas_bg: string[];
+          ideas_en: string[];
+          office_code: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          window_bg: string;
+          window_en: string;
+        };
+        Update: {
+          day?: string;
+          ideas_bg?: string[];
+          ideas_en?: string[];
+          office_code?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          window_bg?: string;
+          window_en?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'obligatory_day_guides_updated_by_fkey';
+            columns: ['updated_by'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
@@ -7222,6 +7311,7 @@ export type Database = {
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_member: { Args: { p_user_id: string }; Returns: Json };
       get_minutes: { Args: { p_id: string }; Returns: Json };
+      get_parent_post: { Args: { p_id: string }; Returns: Json };
       get_post: { Args: { p_id: string }; Returns: Json };
       get_registry_import: { Args: { p_id: string }; Returns: Json };
       get_related_posts: { Args: { p_id: string }; Returns: Json };
@@ -7360,6 +7450,7 @@ export type Database = {
       notification_preferences_update: { Args: { p_prefs: Json }; Returns: Json };
       notification_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
       obligatory_day_events: { Args: { p_year: number }; Returns: Json };
+      obligatory_day_guides: { Args: Record<PropertyKey, never>; Returns: Json };
       office_absence_flags: { Args: { p_chapter: string }; Returns: Json };
       office_sweep: { Args: Record<PropertyKey, never>; Returns: Json };
       onboarding_insights: { Args: { p_chapter_id?: string }; Returns: Json };
@@ -7415,6 +7506,16 @@ export type Database = {
       };
       parent_link_add: {
         Args: { p_child_id: string; p_parent_id: string; p_request_id?: string };
+        Returns: Json;
+      };
+      parent_minor_push_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      parent_minor_push_set: {
+        Args: {
+          p_all_off: boolean;
+          p_child_id: string;
+          p_off_categories: string[];
+          p_request_id?: string;
+        };
         Returns: Json;
       };
       people_list: { Args: { p_query?: Json }; Returns: Json };
@@ -7795,6 +7896,10 @@ export type Database = {
       };
       set_member_status: {
         Args: { p_reason: string; p_request_id?: string; p_to: string; p_user_id: string };
+        Returns: Json;
+      };
+      set_obligatory_day_guide: {
+        Args: { p_day: string; p_input: Json; p_request_id?: string };
         Returns: Json;
       };
       set_participant_visibility: {

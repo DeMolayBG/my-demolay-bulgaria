@@ -214,3 +214,28 @@ test('keyboard: Enter opens the dialog, Tab stays inside, Escape returns focus',
   await expect(opener).toBeFocused();
   expect(problems).toEqual([]);
 });
+
+test('the day dialog shows its guidance; the system administrator edits it', async ({ page }) => {
+  const problems = collectConsoleProblems(page);
+  await signIn(page, 'admin.demo', 'Demo!Admin2026');
+  await openEvents(page);
+  await page.getByRole('button', { name: 'Day of Comfort' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Day of Comfort' });
+  await expect(dialog.getByRole('heading', { name: 'Guidance' })).toBeVisible();
+  await expect(dialog.getByText('Almoner')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Edit the guidance' }).click();
+  await dialog.getByLabel('Who leads the day').selectOption('chaplain');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByText('Chaplain')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  expect(problems).toEqual([]);
+});
+
+test('a member reads the guidance and cannot edit it', async ({ page }) => {
+  await signIn(page, ...MEMBER);
+  await openEvents(page);
+  await page.getByRole('button', { name: 'Day of Comfort' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Day of Comfort' });
+  await expect(dialog.getByText('A visit to a care home')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Edit the guidance' })).toHaveCount(0);
+});

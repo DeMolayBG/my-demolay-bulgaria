@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { errorMessageKey } from '@/data/errors';
 import { usePushStatus, usePushSubscribe, usePushTest, usePushUnsubscribe } from '@/data/hooks';
+import { labelKeys } from '@/i18n/labels';
 import { env } from '@/lib/env';
 
 import {
@@ -113,6 +114,8 @@ export function PushDeviceSection() {
     });
 
   const subscribed = status.data?.subscribed ?? false;
+  // M2j decision 7: what a linked parent turned off for this minor (null otherwise)
+  const parentOff = status.data?.parentOff ?? null;
 
   return (
     <section
@@ -175,6 +178,17 @@ export function PushDeviceSection() {
           </div>
         </>
       )}
+      {parentOff ? (
+        <InfoNotice tone="info">
+          {parentOff.allOff
+            ? t('push.profile.parentOffAll')
+            : t('push.profile.parentOffSome', {
+                categories: parentOff.categories
+                  .map((category) => t(labelKeys.notificationCategory(category)))
+                  .join(', '),
+              })}
+        </InfoNotice>
+      ) : null}
       <p className="text-sm text-muted-foreground">{t('push.profile.importantNote')}</p>
     </section>
   );

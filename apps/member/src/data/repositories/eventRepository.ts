@@ -12,6 +12,9 @@ import type {
   ID,
   Participant,
   ObligatoryDayEvent,
+  ObligatoryDayGuide,
+  ObligatoryDayGuideInput,
+  ObligatoryDayId,
   ParticipantTotals,
   ParticipantVisibility,
   RSVP,
@@ -84,6 +87,20 @@ export interface EventRepository {
    * @throws ValidationError({ year }) outside 2000 to 2100
    */
   obligatoryDayEvents(year: number): Promise<ObligatoryDayEvent[]>;
+
+  /** The guidance of the seven obligatory days, in their order (RPC `obligatory_day_guides`). */
+  obligatoryDayGuides(): Promise<ObligatoryDayGuide[]>;
+
+  /**
+   * Replaces one day's guidance (RPC `set_obligatory_day_guide`); system administrators only.
+   * Audited as `obligatory_day.guide_changed` with the day and office, never the text.
+   * @throws ForbiddenError without `system.manage`; ValidationError for an unknown office, an empty
+   *   window or a list of ideas outside 1 to 8 (each 1 to 200 characters).
+   */
+  setObligatoryDayGuide(
+    day: ObligatoryDayId,
+    input: ObligatoryDayGuideInput,
+  ): Promise<ObligatoryDayGuide[]>;
 
   /** PATCH /api/v1/events/{event_id} { participant_visibility } */
   setParticipantVisibility(eventId: ID, visibility: ParticipantVisibility): Promise<EventView>;

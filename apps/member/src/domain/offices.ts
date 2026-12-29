@@ -52,6 +52,11 @@ function chapterOffice(
   };
 }
 
+/** The offices that may lead an obligatory day (guidance, 20260101985100): chapter offices and the Chairman. */
+export function guideOfficeCodes(): OfficeCode[] {
+  return OFFICES.filter((o) => o.level !== 'national').map((o) => o.code);
+}
+
 export const OFFICES: readonly OfficeDefinition[] = [
   chapterOffice('mc', 1, 1, { grantsRole: 'ch_mc', recordedBy: ELECTED, elected: true }),
   chapterOffice('sentinel', 2, 2),

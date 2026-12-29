@@ -2,7 +2,14 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { repositories } from '@/data/registry';
 import { idempotent } from '@/data/requestId';
-import type { ID, ParentPost, ParentPostInput, PendingParentPosts } from '@/domain';
+import type {
+  ID,
+  MinorPushControl,
+  ParentPost,
+  ParentPostInput,
+  PendingParentPosts,
+  PushSwitchCategory,
+} from '@/domain';
 
 import { queryKeys } from './queryKeys';
 import { invalidateDomains, type QueryOptions } from './utils';
@@ -16,6 +23,16 @@ export function useParentFeed() {
     queryFn: ({ pageParam }) => repositories.parents.listPosts(pageParam, PAGE),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextBefore,
+  });
+}
+
+/** One parents' post the caller may read (its own page, `/parents?post=`). Key: parents.post(id) */
+export function useParentPost(id: ID | null, options?: QueryOptions<ParentPost>) {
+  return useQuery({
+    queryKey: queryKeys.parents.post(id ?? ''),
+    queryFn: () => repositories.parents.get(id ?? ''),
+    enabled: !!id,
+    ...options,
   });
 }
 
@@ -57,3 +74,27 @@ export const useRejectParentPost = () =>
   useParentCommand(({ id, reason }: { id: ID; reason: string }) =>
     idempotent(() => repositories.parents.reject(id, reason)),
   );
+
+/** A parent's phone-notification switches for linked minors (M2j decision 7). Key: parents.minorPush() */
+export function useMinorPushList(options?: QueryOptions<MinorPushControl[]>) {
+  return useQuery({
+    queryKey: queryKeys.parents.minorPush(),
+    queryFn: () => repositories.parents.minorPushList(),
+    ...options,
+  });
+}
+
+export function useSetMinorPush() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: {
+      childId: ID;
+      allOff: boolean;
+      offCategories: readonly PushSwitchCategory[];
+    }) =>
+      idempotent(() =>
+        repositories.parents.setMinorPush(vars.childId, vars.allOff, vars.offCategories),
+      ),
+    onSuccess: () => invalidateDomains(client, ['parents', 'audit', 'engagement']),
+  });
+}
