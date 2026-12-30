@@ -1,0 +1,20 @@
+{
+  "name": "@demolay-bg/brand",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DeMolay Bulgaria brand: colour tokens, fonts, logos and CC0 photos, shared by apps/member and apps/web.",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./base.css": "./base.css",
+    "./fonts.css": "./fonts.css",
+    "./logos/*": "./logos/*",
+    "./photos/*": "./photos/*",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/crimson-pro": "^5.3.1",
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1"
+  }
+}
