@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-30 (**staging is live** at https://my-demolay-bulgaria.vercel.app and **the staging gate passed, 13 of 13: M4b is done**. **M2e, M2g, M2h, M2j and M2k are merged** by `gio-atp`; production is live since 2026-12-23) |
-| Current milestones | None in progress on this side: **M4b** (`kOkO34344`) is done once [#116](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/116) is merged. `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open. Next are M5 and M6 |
-| Branches | `feature/staging-cli-agent-mode` (worktree `.claude/worktrees/staging`); `staging` on GitHub is `main` (`5c0d3d97`) plus the commit with the staging host in the CSP, never merged into `main` (local name `staging-csp`). The tracker is on `docs/progress-tracker` in the main checkout |
-| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | [#116](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/116) (staging scripts, this side) and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
-| Next | (1) The owner merges [#116](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/116) and creates the GitHub environment `staging` (docs/STAGING.md, step 14). (2) The owner signs in on staging by phone; then the testers get non-admin accounts. (3) Decide who builds M5 and when it starts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b worktrees and `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
+| Last updated | 2026-12-30, evening (**M5 is prepared, its build has not started**: the owner wants to confirm the workflow first. M4b is done and merged; staging is live at https://my-demolay-bulgaria.vercel.app; production is live since 2026-12-23) |
+| Current milestones | **M5** (public website, `kOkO34344`): spec merged ([#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)), M5.0 done on `milestone/M5-public-site`, workflow **waiting for the owner's yes**. `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open |
+| Branches | `milestone/M5-public-site` (worktree `.claude/worktrees/milestone-M5`, no PR yet). `staging` on GitHub is `main` (`5c0d3d97`) plus the commit with the staging host in the CSP, never merged into `main` (local name `staging-csp`). The tracker is on `docs/progress-tracker` in the main checkout |
+| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. The public site goes live as soon as it is ready, before M6 if need be (owner, 2026-12-30). The owed external items below are the main schedule risk |
+| In flight | M5 (this side) and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
+| Next | (1) **Ask the owner, then start the M5 workflow.** Its arguments and each builder's instructions are in [milestones/M5.md](milestones/M5.md), "Workflow arguments", on the milestone branch. (2) The owner, for M5: the sources of the three figures, counsel's answers (privacy notice for enquiries, writing under 14), the Vercel plan. (3) The owner creates the GitHub environment `staging` (docs/STAGING.md, step 14) and signs in on staging by phone; then the testers get non-admin accounts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b and spec worktrees and the `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -70,7 +70,7 @@ Working rules (agreed 2026-11-30):
 | M2g | Usage analytics, uploads with approval, parents' feed, role tips | M2f | **Merged** 2026-12-28 ([milestones/M2g.md](milestones/M2g.md), band 96) | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55); [#93](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/93), parts in [#88](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/88), [#89](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/89), [#90](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/90) |
 | M2h | Messages, group chats, comments, help center, application form, calendar import | M2g | **Merged** 2026-12-28 ([milestones/M2h.md](milestones/M2h.md), band 97) | spec in [#62](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/62); [#94](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/94), [#99](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/99), [#103](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/103) |
 | M2j | Engagement features from the old app. Built by `gio-atp` | M2h | **Merged** 2026-12-28 ([milestones/M2j.md](milestones/M2j.md)) | spec in [#74](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/74); [#101](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/101) |
-| M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
+| M5 | Public site (`apps/web`): pages, news, approved events, chapters, charity, donations by bank transfer, enquiry form with an inbox in the member app. Built by `kOkO34344` | M1, M3 | **Prepared 2026-12-30**: M5.0 done, build not started. Spec [milestones/M5.md](milestones/M5.md), band 99 (`9960`, `9970`) | spec in [#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118) |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
 | M11–M13 | Phase 3: library + video, messaging with moderation, alumni and donors, transparency | Phase 2 | Not started | |
@@ -140,7 +140,12 @@ Working rules (agreed 2026-11-30):
 - [ ] Email: **changed 2026-12-23, Gmail instead of Resend** (confirmed by the owner): the app sends through the Foundation's Gmail account, with no Resend account and no DNS records for now. The provider is in `gio-atp`'s [#70](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/70) (merged). Still owed: the Gmail address and app password as function secrets. Supabase Auth needs no SMTP settings, because its emails go through the `send-email` function
 - [ ] SMS provider, with a DPA: **decided later** (2026-12-21); M4b builds a Twilio adapter and keeps SMS in the development inbox until then
 - [ ] Sentry, EU region: none yet (2026-12-20)
-- [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5)
+- [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5 before the enquiry form goes live, not for the build)
+- [ ] M5, the sources and periods of the three figures the site may state (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction 2023). Without a source a figure is left out
+- [ ] M5, for counsel: the short privacy notice for enquiries (Claude drafts it), keeping enquiries for 12 months, and whether a boy of 12 or 13 may write himself
+- [ ] M5, the Vercel plan: whether a page asking for donations fits the free, non-commercial plan is not confirmed
+- [ ] M5, before the site goes live: production accounts for the Executive Officer, the National Secretary and the Chairmen (they answer the enquiries), and a second Vercel project on `zappy3`
+- [ ] The current demolay.bg answers its home page with HTTP 500 while it displays normally (seen 2026-12-30), which can remove it from Google. Whoever runs it should fix that now
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
@@ -189,6 +194,19 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-30 (later): M5 specified and prepared; build waiting for the owner
+
+- **Merged:** [#116](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/116) (staging scripts), [#117](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/117) (tracker) and [#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118) (M5 spec).
+- **Owner answers for M5** (DECISIONS 2026-12-30): the current demolay.bg is replaced and nothing from it is reused; enquiries go to an inbox in the member app plus email; public copy says 12 to 21; donations by bank transfer; Claude drafts the text and the owner approves every page; the Executive Officer and the National Secretary answer enquiries nationally, with the Chairmen; the site goes live as soon as it is ready; upcoming events are shown after an adult approves each one; a boy of 12 or 13 may write himself once counsel agrees.
+- **M5.0 is done** on `milestone/M5-public-site` (`b41d07e1`, `4873694e`, `5418baf0`, and `9a8efd83` with the results and the workflow plan):
+  - `packages/brand` and `packages/domain`: colours, fonts, logos, photos and the Foundation's details are shared by both apps. The member app's built CSS is unchanged, declaration by declaration.
+  - `apps/web`: Next.js 16.5 with a placeholder page for every route. The security policy uses a nonce, because the hash option does not cover Next.js's inline scripts (tested in a browser).
+  - The permission `enquiry.manage`, the inbox routes and menu entry (placeholder pages), the audit words and the contract of `enquiry-submit`.
+- **Checks after M5.0:** typecheck, lint, format, real-data check; unit 4,523 (member), 520 (supabase), 22 (web); mock e2e 492 passed and 12 skipped (member), 6 passed (web); pgTAP 6,161; `db:gen:check`, `db:types:check`, `db:shape`, `check:bundle`. Not run: the stack suites (no adapter or SQL behaviour changed beyond the generated permission rows).
+- **The workflow has not run.** The owner asked to be asked again before it starts (at most 48 Sonnet agents, five build stages).
+- **Collision to expect:** [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) and M5 both generate a migration `20260101000915`. Whichever merges second deletes its own, merges `main` and runs `npm run db:gen` again.
+- **This Mac's connection dropped often** (GitHub, Docker and npm refused at once, fine on a retry). The Docker images of Supabase CLI 3.8.0 are now downloaded. A steady Wi-Fi is better than the phone's hotspot for the workflow.
 
 ### 2026-12-30: first real staging run
 
