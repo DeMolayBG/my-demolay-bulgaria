@@ -1022,3 +1022,31 @@ The owner answered the four open questions of the entry above: (1) naming and re
    - Should a chapter treasurer also record donations? Default: no, only national.
    - Should consenting people who never donated be in the campaign list? Default: yes, with zero totals; the "never gave" filter separates them.
    - Should anyone besides the treasurer and national staff (`payment.read.all`) see the campaign list? Default: no.
+
+## 2026-12-30: M5 public website scope (product owner; the rest Claude, open to correction by the product owner)
+
+Recorded with the spec, before the build. The reasoning, the defaults and the open questions are in [milestones/M5.md](milestones/M5.md).
+
+**Answers of the product owner (`kOkO34344`):**
+
+1. **The current demolay.bg is replaced, and nothing from it is used:** no text, picture, figure, calendar entry, layout or code. This replaces the line "the one-pager is the content base" of "2026-09-22: Review of the one-page HTML draft" as far as the live site is concerned.
+2. **Enquiries go to an inbox in the member app, plus email.** The chosen chapter's Chairman and the national office are told, they mark the enquiry as answered, and it is deleted after 12 months. This answers the brief's open item on the enquiry form.
+3. **Public copy says 12 to 21.** This confirms point 1 of "2026-12-22: Owner decisions for launch". BRIEF.md (constraint 1) and DESIGN-SYSTEM.md (§9.4) still read 14 to 21 and are not edited, because they are imported.
+4. **Donations at launch are by bank transfer,** with a link for members to donate in the app. Card donations without an account wait for Stripe.
+5. **Text:** Claude drafts both languages, and the product owner approves every page. This replaces "copy is rewritten by members in their own voice" (2026-09-22) for the launch.
+6. **Figures:** 500+ volunteer hours, 20,000+ EUR donated and "second fastest growing jurisdiction, 2023" may be stated. Each needs its source and period first.
+7. **The Executive Officer and the National Secretary** see and answer enquiries nationally.
+8. **The site goes live as soon as it is ready,** without waiting for the member area. The product owner has access to the domain and the old hosting.
+9. **The main picture** is a Bulgarian landmark photo without people.
+10. **Upcoming events are shown,** each approved for the site by an approver. Title, date and city only, never the address.
+11. **A boy of 12 or 13 may send an enquiry himself,** with a parent's email or phone. Counsel checks this first.
+
+**Claude, open to correction by the product owner:**
+
+12. The site reads only `public_chapters`, `public_posts` and the new `public_events`, holds no service key, and has no sign-in, no cookies and no visitor statistics.
+13. Enquiries have their own table and the permission `enquiry.manage` (Chapter Chairman for the own chapter, Executive Officer and National Secretary nationally). System administrators hold it by rule, but are notified only when nobody else can be.
+14. For a 12 or 13-year-old the parent is contacted first. A setting keeps this path off in production until counsel agrees; until then the form asks a parent to write.
+15. An event can be shown only when it is a public ceremony and an adult who may approve it has approved it. A change to its title, dates, kind or chapter removes the approval.
+16. The site shows no chapter meeting place or time, no email address and no photo of a person.
+17. Page text is a draft until approved, and a production build refuses drafts and figures without a source.
+18. The site has its own short privacy notice about enquiries, because the member app's legal texts are not published yet.
