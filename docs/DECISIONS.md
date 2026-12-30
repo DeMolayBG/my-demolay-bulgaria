@@ -1022,3 +1022,23 @@ The owner answered the four open questions of the entry above: (1) naming and re
    - Should a chapter treasurer also record donations? Default: no, only national.
    - Should consenting people who never donated be in the campaign list? Default: yes, with zero totals; the "never gave" filter separates them.
    - Should anyone besides the treasurer and national staff (`payment.read.all`) see the campaign list? Default: no.
+
+## 2026-12-30: M5 public website scope (product owner; the rest Claude, open to correction by the product owner)
+
+Recorded with the spec, before the build. The reasoning, the defaults and the open questions are in [milestones/M5.md](milestones/M5.md).
+
+**Answers of the product owner (`kOkO34344`):**
+
+1. **The current demolay.bg is replaced, and nothing from it is used:** no text, picture, figure, calendar entry, layout or code. This replaces the line "the one-pager is the content base" of "2026-09-22: Review of the one-page HTML draft" as far as the live site is concerned.
+2. **Enquiries go to an inbox in the member app, plus email.** The chosen chapter's Chairman and the national office are told, they mark the enquiry as answered, and it is deleted after 12 months. This answers the brief's open item on the enquiry form.
+3. **Public copy says 12 to 21.** This confirms point 1 of "2026-12-22: Owner decisions for launch". BRIEF.md (constraint 1) and DESIGN-SYSTEM.md (§9.4) still read 14 to 21 and are not edited, because they are imported.
+4. **Donations at launch are by bank transfer,** with a link for members to donate in the app. Card donations without an account wait for Stripe.
+
+**Claude, open to correction by the product owner:**
+
+5. The site reads only `public_chapters` and `public_posts`, holds no service key, and has no sign-in, no cookies and no visitor statistics.
+6. Enquiries have their own table and the permission `enquiry.manage` (Chapter Chairman for the own chapter; Executive Officer, National Representative, National Secretary and National Coordinator nationally; system administrators).
+7. An enquiry in a young man's own name needs age 14; a parent writes for a 12 or 13-year-old. The minimum age for membership stays 12.
+8. The site shows no meeting place or time, no email address and no photo of a person.
+9. Page text is a draft until a person approves it, and a production build refuses drafts.
+10. Upcoming events are not shown on the public site, because members add events without approval.
