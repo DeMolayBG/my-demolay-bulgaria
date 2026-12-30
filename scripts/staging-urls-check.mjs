@@ -11,11 +11,16 @@ import { ROOT, StagingError, consoleIo, runAsScript } from './lib/staging.mjs';
 const MAX_FILES = 200;
 const JWT = /eyJ[A-Za-z0-9_-]{4,}\.eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*/g;
 
-export function expectedCsp(root = ROOT) {
+/**
+ * The policy of vercel.json. That file names the production project; the branch `staging` names its own
+ * one instead (docs/STAGING.md, step 9a), so with a `projectRef` every Supabase host has to be that one.
+ */
+export function expectedCsp(root = ROOT, projectRef) {
   const config = JSON.parse(readFileSync(join(root, 'apps/member/vercel.json'), 'utf8'));
-  return config.headers
+  const csp = config.headers
     .find((rule) => rule.source === '/(.*)')
     .headers.find((header) => header.key === 'Content-Security-Policy').value;
+  return projectRef ? csp.replace(/[a-z]{20}(?=\.supabase\.co)/g, () => projectRef) : csp;
 }
 
 /** Every key-shaped value of a text, judged: `publishable`, or the reason it must not be there. */
@@ -36,7 +41,7 @@ export function scriptPaths(text) {
   );
 }
 
-export async function check(base, { fetch: send = fetch, root = ROOT } = {}) {
+export async function check(base, { fetch: send = fetch, root = ROOT, projectRef } = {}) {
   const problems = [];
   const get = async (path) => {
     const response = await send(new URL(path, base));
@@ -54,8 +59,10 @@ export async function check(base, { fetch: send = fetch, root = ROOT } = {}) {
     if (response.headers.get('x-robots-tag') !== 'noindex, nofollow') {
       problems.push(`${path}: X-Robots-Tag is not "noindex, nofollow"`);
     }
-    if (response.headers.get('content-security-policy') !== expectedCsp(root)) {
-      problems.push(`${path}: Content-Security-Policy differs from vercel.json`);
+    if (response.headers.get('content-security-policy') !== expectedCsp(root, projectRef)) {
+      problems.push(
+        `${path}: Content-Security-Policy differs from vercel.json${projectRef ? ' with the staging project (docs/STAGING.md, step 9a)' : ''}`,
+      );
     }
     if (!response.headers.get('strict-transport-security')) {
       problems.push(`${path}: no Strict-Transport-Security`);

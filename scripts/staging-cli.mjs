@@ -437,6 +437,7 @@ async function gate(context, argv) {
   const urlCode = await urlsCheck([values.STAGING_URL || origins[0]], {
     io: context.io,
     root,
+    projectRef: ref,
     fetch: context.fetch,
   });
   io.out(`gate: ${gateCode === 0 && urlCode === 0 ? 'PASS' : 'FAIL'}`);
