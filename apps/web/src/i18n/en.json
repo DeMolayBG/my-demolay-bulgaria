@@ -1,6 +1,44 @@
 {
   "common": {
-    "siteName": "DeMolay Bulgaria"
+    "siteName": "DeMolay Bulgaria",
+    "description": "DeMolay Bulgaria is an organisation for young men aged 12 to 21: friendship, leadership and service to the community.",
+    "skipToContent": "Skip to main content",
+    "switchLanguage": "Български",
+    "draft": "Draft text",
+    "unavailable": "This part cannot be loaded right now. Please try again later.",
+    "notFound": {
+      "title": "There is no such page",
+      "text": "The address is wrong, or the page no longer exists.",
+      "home": "Go to the home page"
+    },
+    "error": {
+      "title": "The page did not load",
+      "text": "Something went wrong on our side. Please try again in a moment.",
+      "retry": "Try again",
+      "home": "Go to the home page"
+    }
+  },
+  "nav": {
+    "label": "Main menu",
+    "menu": "Menu",
+    "home": "Home",
+    "about": "About",
+    "programmes": "Programmes",
+    "chapters": "Chapters",
+    "news": "News",
+    "events": "Events",
+    "charity": "Charity",
+    "join": "Join",
+    "login": "Log in"
+  },
+  "footer": {
+    "label": "Footer",
+    "tagline": "For young men aged 12 to 21.",
+    "international": "DeMolay International website",
+    "parents": "For parents",
+    "donate": "Donate",
+    "privacy": "Privacy",
+    "contact": "Contact"
   },
   "home": {
     "title": "DeMolay Bulgaria"
