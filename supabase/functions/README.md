@@ -51,6 +51,7 @@ the owner (`docs/STAGING.md`), never committed.
 | Name | Set by | Lives in |
 |---|---|---|
 | `DM_ENV`, `EMAIL_PROVIDER`, `SMS_PROVIDER`, `EMAIL_FROM`, `APP_ORIGINS`, `CLIENT_IP_HEADER` | owner | function secrets |
+| `WEB_ORIGINS` (the public website; `enquiry-submit` only), `ENQUIRY_UNDER_14` (`on` or `off`; off in production when unset) | owner | function secrets |
 | Budgets (`EMAIL_DAILY_MAX`, `SMS_*`, `OUTBOX_BATCH`) | owner, optional | function secrets |
 | `ALERT_EMAIL_TO`, `AUDIT_CHECKPOINT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST` | owner | function secrets |
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY` | owner, random | function secrets (`SCHEDULER_KEY` also Vault) |

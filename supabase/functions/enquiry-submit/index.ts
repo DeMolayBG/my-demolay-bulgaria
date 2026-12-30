@@ -1,4 +1,11 @@
-// Placeholder of the M5.0 shared commit: refuses every call. M5.3 builds the function.
-Deno.serve(() =>
-  Response.json({ error: { status: 503, key: 'common.errors.unavailable' } }, { status: 503 }),
+import { serviceClient } from '../_shared/deno/clients.ts';
+import type { RpcClient } from '../_shared/core/signupCounters.ts';
+import { enquirySubmitHandler } from './flow.ts';
+
+const env = Deno.env.toObject();
+
+Deno.serve(
+  enquirySubmitHandler(env, {
+    service: () => serviceClient(env) as unknown as RpcClient,
+  }),
 );

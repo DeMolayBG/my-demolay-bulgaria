@@ -19,6 +19,7 @@ import { handle } from '../_shared/deno/serve.ts';
 import { auditCheckpoint } from './jobs/auditCheckpoint.ts';
 import { authOrphans } from './jobs/authOrphans.ts';
 import { duesDaily } from './jobs/duesDaily.ts';
+import { enquiriesDaily } from './jobs/enquiriesDaily.ts';
 import { purge } from './jobs/purge.ts';
 import { seniorTransition } from './jobs/seniorTransition.ts';
 import { sweepStorage } from './jobs/sweepStorage.ts';
@@ -43,6 +44,7 @@ const JOBS: Record<ScheduledJob, Job> = {
   'auth-orphans': authOrphans,
   'senior-transition': seniorTransition,
   'dues-daily': duesDaily,
+  'enquiries-daily': enquiriesDaily,
 };
 
 async function alertFailure(context: JobContext, job: ScheduledJob): Promise<void> {
