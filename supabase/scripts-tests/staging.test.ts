@@ -48,7 +48,7 @@ const noPersonas = () => Promise.resolve(0);
 
 const PROJECT_COMMANDS = [
   ['apply', '--confirm', REF],
-  ['functions'],
+  ['functions', '--confirm', REF],
   ['secrets'],
   ['secrets', '--generate'],
   ['auth-config'],
@@ -184,12 +184,25 @@ describe('apply', () => {
       { local: '', remote: a },
     ]);
   });
+
+  it('reads the JSON the CLI prints when an agent runs it', () => {
+    const [a, b] = MIGRATIONS;
+    const migrations = [
+      { local: a, remote: a, time: '2026-01-01 00:00:10' },
+      { local: b, remote: '', time: b },
+    ];
+    const text = `${JSON.stringify({ migrations, message: 'Migrations listed' })}\nTarget: x`;
+    expect(cli.parseMigrationList(text)).toEqual([
+      { local: a, remote: a },
+      { local: b, remote: '' },
+    ]);
+  });
 });
 
 describe('functions', () => {
   it('deploys every function, without the platform JWT check', async () => {
     const f = setup();
-    await run(f, ['functions']);
+    await run(f, ['functions', '--confirm', REF]);
     const call = f.calls().find((c) => c.startsWith('supabase functions deploy'));
     for (const name of readdirSync(path.join(repo, 'supabase/functions'))) {
       if (existsSync(path.join(repo, 'supabase/functions', name, 'index.ts'))) {
@@ -202,9 +215,18 @@ describe('functions', () => {
     expect(existsSync(path.join(repo, 'supabase/functions/deno.json'))).toBe(true);
   });
 
+  it('deploys only after the project reference is confirmed', async () => {
+    const f = setup();
+    await expect(run(f, ['functions'])).rejects.toThrow('--confirm');
+    await expect(run(f, ['functions', '--confirm', OTHER_REF])).rejects.toThrow('does not match');
+    expect(f.calls().join('\n')).not.toContain('functions deploy');
+    await run(f, ['functions'], { prompt: () => Promise.resolve(`${REF}\n`) });
+    expect(f.calls().find((c) => c.startsWith('supabase functions deploy'))).toContain('--yes');
+  });
+
   it('leaves dev-sink out for production', async () => {
     const f = setup({ DM_ENV: 'production' });
-    await run(f, ['functions']);
+    await run(f, ['functions', '--confirm', REF]);
     const call = f.calls().find((c) => c.startsWith('supabase functions deploy'));
     expect(call).toContain('health');
     expect(call).not.toContain('dev-sink');
@@ -391,6 +413,12 @@ console.error(readFileSync(process.env.GATE_PERSONA_PASSWORDS_FILE, 'utf8'));
     const full = setup();
     await expect(run(full, ['check'], { sql: () => Promise.resolve() })).resolves.toBe(0);
     expect(leaked([...f.out, ...full.out].join('\n'))).toEqual([]);
+  });
+
+  it('check refuses the Vercel dashboard page as the address of the app', async () => {
+    const f = setup({ APP_ORIGINS: 'https://vercel.com/team/project' });
+    await expect(run(f, ['check'], { sql: () => Promise.resolve() })).resolves.toBe(1);
+    expect(f.out.join('\n')).toContain('MISSING APP_ORIGINS (https://');
   });
 });
 

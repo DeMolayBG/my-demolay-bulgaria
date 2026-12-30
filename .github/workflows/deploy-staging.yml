@@ -59,7 +59,7 @@ jobs:
             scripts/staging.sh apply --confirm "$STAGING_PROJECT_REF"
           fi
           if [ "$WHAT" != migrations ]; then
-            scripts/staging.sh functions
+            scripts/staging.sh functions --confirm "$STAGING_PROJECT_REF"
           fi
           if [ "$WHAT" = all ]; then
             scripts/staging.sh auth-config

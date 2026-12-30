@@ -54,7 +54,7 @@ const USAGE = `usage: scripts/staging.sh <${SUBCOMMANDS.join('|')}> [options]
   link                           link the CLI to the staging project
   apply [--confirm <ref>] [--rotate]
                                  rebuild the database (migrations and fictional seeds)
-  functions                      deploy the edge functions
+  functions [--confirm <ref>]    deploy the edge functions
   secrets [--generate]           send the function settings; --generate creates the random ones
   auth-config [--dry-run]        apply the auth settings
   schedules [--dry-run]          create the cron jobs
@@ -127,9 +127,17 @@ async function check(context) {
     'psql (needed by schedules; brew install libpq)',
     false,
   );
-  for (const name of [...GENERATED_SECRETS, 'APP_ORIGINS']) {
-    report(Boolean(values[name]), name, false);
-  }
+  for (const name of GENERATED_SECRETS) report(Boolean(values[name]), name, false);
+  if (values.APP_ORIGINS) {
+    let valid = true;
+    try {
+      appOrigins(values);
+    } catch {
+      valid = false;
+    }
+    // The address of the app, not its page in the Vercel dashboard.
+    report(valid, `APP_ORIGINS${valid ? '' : ' (https://<address>, with no path and no slash)'}`);
+  } else report(false, 'APP_ORIGINS', false);
   const linked = linkedRef(root);
   if (linked && linked !== values.STAGING_PROJECT_REF) {
     report(false, 'the linked project is not STAGING_PROJECT_REF (run: scripts/staging.sh link)');
@@ -167,8 +175,18 @@ export function localVersions(root) {
     .sort();
 }
 
-/** The `local | remote | time` table of `supabase migration list`. */
+/**
+ * The rows of `supabase migration list`: a `local | remote | time` table, or one line of JSON when the
+ * CLI finds that an agent runs it.
+ */
 export function parseMigrationList(text) {
+  const json = text.split('\n').find((line) => line.startsWith('{"migrations":'));
+  if (json) {
+    return JSON.parse(json).migrations.map(({ local, remote }) => ({
+      local: local ?? '',
+      remote: remote ?? '',
+    }));
+  }
   const rows = [];
   for (const line of text.split('\n')) {
     const cells = line.split(/[|│]/).map((cell) => cell.trim().replace(/`/g, ''));
@@ -198,6 +216,18 @@ function compareMigrations(context) {
   context.io.out(`apply: ${local.length} migrations on staging match the local files.`);
 }
 
+/** The caller names the project, so that the CLI can be told `--yes`: it cannot ask through a pipe. */
+async function confirmProject(context, ref, given, warning) {
+  let confirmation = given;
+  if (confirmation === undefined) {
+    context.io.out(warning);
+    confirmation = await context.prompt('Type the project reference to go on: ');
+  }
+  if (confirmation.trim() !== ref) {
+    throw new StagingError('The project reference does not match; nothing was changed.');
+  }
+}
+
 async function apply(context, argv) {
   const found = options(argv, { '--confirm': 'value', '--rotate': 'flag' });
   const { values, root, env, io } = context;
@@ -214,14 +244,12 @@ async function apply(context, argv) {
   assertPasswordsAvailable(values, env, personaKeys(root));
   if (env.CI && found['--rotate']) throw new StagingError('--rotate cannot be used in a workflow.');
 
-  let confirmation = found['--confirm'];
-  if (confirmation === undefined) {
-    io.out('This DELETES everything in the staging database and loads it again.');
-    confirmation = await context.prompt('Type the project reference to go on: ');
-  }
-  if (confirmation.trim() !== ref) {
-    throw new StagingError('The project reference does not match; nothing was changed.');
-  }
+  await confirmProject(
+    context,
+    ref,
+    found['--confirm'],
+    'This DELETES everything in the staging database and loads it again.',
+  );
 
   mustRun(supabase(context, ['db', 'reset', '--linked', '--yes']), 'supabase db reset');
   compareMigrations(context);
@@ -248,16 +276,22 @@ export function functionNames(root, dmEnv) {
   );
 }
 
-function functions(context, argv) {
-  options(argv, {});
+async function functions(context, argv) {
+  const found = options(argv, { '--confirm': 'value' });
   const { values, root, io } = context;
-  assertStagingProject(values, { root });
+  const ref = assertStagingProject(values, { root });
   need(values, 'SUPABASE_ACCESS_TOKEN');
   const names = functionNames(root, values.DM_ENV ?? 'staging');
+  await confirmProject(
+    context,
+    ref,
+    found['--confirm'],
+    `This replaces the ${names.length} edge functions of the staging project.`,
+  );
   // Every function checks its caller itself; the flag is explicit in case config.jsonc is not read.
   // So is the import map: the server bundler does not take it from config.jsonc and then cannot resolve `zod`.
   const args = ['functions', 'deploy', ...names, '--no-verify-jwt'];
-  args.push('--import-map', 'supabase/functions/deno.json');
+  args.push('--import-map', 'supabase/functions/deno.json', '--yes');
   io.out(`functions: deploying ${names.join(', ')}`);
   if (supabase(context, [...args, '--use-api']).status !== 0) {
     io.err('functions: bundling on the server failed; trying with Docker (it must be running).');

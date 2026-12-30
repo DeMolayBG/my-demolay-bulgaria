@@ -23,7 +23,7 @@ Nothing here needs a paid plan. All commands run from the repository folder.
 | `scripts/staging.sh check` | says what is present and what is missing, and tests the database connection |
 | `scripts/staging.sh link` | links the Supabase CLI to the staging project |
 | `scripts/staging.sh apply` | **deletes** the staging database and loads the migrations and the fictional seeds again, then gives every fictional member a random password. Asks you to type the project reference (`--confirm <reference>` answers it). `--rotate` replaces all passwords |
-| `scripts/staging.sh functions` | deploys the edge functions |
+| `scripts/staging.sh functions` | deploys the edge functions. Asks you to type the project reference (`--confirm <reference>` answers it) |
 | `scripts/staging.sh secrets` | sends the function settings to Supabase. `--generate` creates the random secrets |
 | `scripts/staging.sh auth-config` | applies the sign-in settings. `--dry-run` only shows the differences |
 | `scripts/staging.sh schedules` | creates the cron jobs. `--dry-run` prints the SQL with the values hidden |
@@ -77,7 +77,7 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
    DM_ENV=staging
    EMAIL_PROVIDER=sink
    SMS_PROVIDER=sink
-   APP_ORIGINS=https://<your Vercel address>
+   APP_ORIGINS=https://<your Vercel address, from the project's Domains page>
    EMAIL_FROM=
    AUDIT_CHECKPOINT_EMAIL_TO=<your email>
    ALERT_EMAIL_TO=<your email>
