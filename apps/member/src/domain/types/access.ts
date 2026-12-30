@@ -93,6 +93,7 @@ export const PERMISSIONS = [
   'points.read',
   'points.manage',
   'points.admin',
+  'enquiry.manage',
   'obligatory_day.manage',
   'system.manage',
 ] as const;

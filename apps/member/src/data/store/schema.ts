@@ -102,7 +102,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
