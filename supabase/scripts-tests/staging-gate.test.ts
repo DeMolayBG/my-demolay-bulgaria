@@ -99,6 +99,8 @@ type Fault =
   | 'noEnv'
   | 'production'
   | 'ipFollowsHeaders'
+  | 'ipFollowsCloudflare'
+  | 'edgeIgnoresForgery'
   | 'hookOff'
   | 'lockedAreBanned'
   | 'publicPasswordWorks'
@@ -395,13 +397,21 @@ function fakeProject(config: Config, faults: Fault[] = []) {
     if (method === 'OPTIONS') return new Response(null, { status: 204, headers: allow });
     switch (name) {
       case 'health':
+        // The hosted edge answers a forged cf-connecting-ip itself, in plain text.
+        if (
+          headers['cf-connecting-ip'] &&
+          !has('ipFollowsCloudflare') &&
+          !has('edgeIgnoresForgery')
+        ) {
+          return new Response('error code: 1000', { status: 403 });
+        }
         return json({
           ok: true,
           env: has('production') ? 'production' : 'staging',
           providers: { email: 'sink', sms: 'sink' },
           clientIpTag: has('ipFollowsHeaders')
             ? (headers['x-forwarded-for'] ?? 'first')
-            : 'same-tag',
+            : (has('ipFollowsCloudflare') && headers['cf-connecting-ip']) || 'same-tag',
         });
       case 'dev-sink': {
         if (headers['x-dm-sink-token'] !== config.sinkToken) return json({}, 401);
@@ -561,6 +571,11 @@ describe('staging gate', () => {
     expect(output).toContain('PASS 3 persona sign-in');
   });
 
+  it('accepts an edge that ignores a forged cf-connecting-ip instead of refusing it', async () => {
+    const { output } = await run(['edgeIgnoresForgery'], false);
+    expect(output).toContain('PASS 1 health');
+  });
+
   it('says that an absent env row would be production', async () => {
     const { output } = await run(['noEnv']);
     expect(output).toMatch(/env is absent.*production/);
@@ -568,6 +583,7 @@ describe('staging gate', () => {
 
   it.each<[Fault, string, boolean?]>([
     ['ipFollowsHeaders', 'FAIL 1 health'],
+    ['ipFollowsCloudflare', 'FAIL 1 health', false],
     ['hookOff', 'FAIL 2 locked accounts'],
     ['publicPasswordWorks', 'FAIL 3 persona sign-in', false],
     ['sessionsKept', 'FAIL 4 suspension'],
