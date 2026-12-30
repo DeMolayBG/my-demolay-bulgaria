@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-30, evening (**M5 is prepared, its build has not started**: the owner wants to confirm the workflow first. M4b is done and merged; staging is live at https://my-demolay-bulgaria.vercel.app; production is live since 2026-12-23) |
-| Current milestones | **M5** (public website, `kOkO34344`): spec merged ([#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)), M5.0 done on `milestone/M5-public-site`, workflow **waiting for the owner's yes**. `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open |
+| Last updated | 2026-12-30, evening (**the M5 build is running** since 20:33, workflow `wf_2d91610d-e9c`, confirmed by the owner. M4b is done and merged; staging is live at https://my-demolay-bulgaria.vercel.app; production is live since 2026-12-23) |
+| Current milestones | **M5** (public website, `kOkO34344`): spec merged ([#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)), M5.0 done on `milestone/M5-public-site`, workflow **running** (`wf_2d91610d-e9c`). `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open |
 | Branches | `milestone/M5-public-site` (worktree `.claude/worktrees/milestone-M5`, no PR yet). `staging` on GitHub is `main` (`5c0d3d97`) plus the commit with the staging host in the CSP, never merged into `main` (local name `staging-csp`). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. The public site goes live as soon as it is ready, before M6 if need be (owner, 2026-12-30). The owed external items below are the main schedule risk |
 | In flight | M5 (this side) and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
-| Next | (1) **Ask the owner, then start the M5 workflow.** Its arguments and each builder's instructions are in [milestones/M5.md](milestones/M5.md), "Workflow arguments", on the milestone branch. (2) The owner, for M5: the sources of the three figures, counsel's answers (privacy notice for enquiries, writing under 14), the Vercel plan. (3) The owner creates the GitHub environment `staging` (docs/STAGING.md, step 14) and signs in on staging by phone; then the testers get non-admin accounts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b and spec worktrees and the `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
+| Next | (1) **When the M5 workflow ends:** the orchestrator looks at every page in both languages at 390 and 1440 px, edits the Bulgarian text, compares with the old site and opens the PR ([milestones/M5.md](milestones/M5.md), "Workflow arguments", on the milestone branch). If it stopped early, resume the same run. (2) The owner, for M5: the sources of the three figures, counsel's answers (privacy notice for enquiries, writing under 14), the Vercel plan. (3) The owner creates the GitHub environment `staging` (docs/STAGING.md, step 14) and signs in on staging by phone; then the testers get non-admin accounts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b and spec worktrees and the `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -70,7 +70,7 @@ Working rules (agreed 2026-11-30):
 | M2g | Usage analytics, uploads with approval, parents' feed, role tips | M2f | **Merged** 2026-12-28 ([milestones/M2g.md](milestones/M2g.md), band 96) | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55); [#93](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/93), parts in [#88](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/88), [#89](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/89), [#90](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/90) |
 | M2h | Messages, group chats, comments, help center, application form, calendar import | M2g | **Merged** 2026-12-28 ([milestones/M2h.md](milestones/M2h.md), band 97) | spec in [#62](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/62); [#94](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/94), [#99](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/99), [#103](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/103) |
 | M2j | Engagement features from the old app. Built by `gio-atp` | M2h | **Merged** 2026-12-28 ([milestones/M2j.md](milestones/M2j.md)) | spec in [#74](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/74); [#101](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/101) |
-| M5 | Public site (`apps/web`): pages, news, approved events, chapters, charity, donations by bank transfer, enquiry form with an inbox in the member app. Built by `kOkO34344` | M1, M3 | **Prepared 2026-12-30**: M5.0 done, build not started. Spec [milestones/M5.md](milestones/M5.md), band 99 (`9960`, `9970`) | spec in [#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118) |
+| M5 | Public site (`apps/web`): pages, news, approved events, chapters, charity, donations by bank transfer, enquiry form with an inbox in the member app. Built by `kOkO34344` | M1, M3 | **Building** since 2026-12-30 (`wf_2d91610d-e9c`); M5.0 done. Spec [milestones/M5.md](milestones/M5.md), band 99 (`9960`, `9970`) | spec in [#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118) |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
 | M11–M13 | Phase 3: library + video, messaging with moderation, alumni and donors, transparency | Phase 2 | Not started | |
@@ -194,6 +194,12 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-30 (evening): M5 build started
+
+- **The owner confirmed the full build**, all five stages. Workflow `wf_2d91610d-e9c`, started at 20:33 from `9a8efd83`: 10 builders, two at a time, then 6 reviewers and at most 3 fix rounds, all Sonnet 5.6. Arguments as in the spec.
+- **Before it:** `main` had moved only by the tracker (#119), and a trial merge was clean; no local database was running; the milestone tree was clean.
+- **Next:** read each stage's result as it comes, then the orchestrator's checks before the PR.
 
 ### 2026-12-30 (later): M5 specified and prepared; build waiting for the owner
 
