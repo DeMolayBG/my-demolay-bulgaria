@@ -50,13 +50,55 @@
     "title": "What we do"
   },
   "chapters": {
-    "title": "Chapters"
+    "title": "Chapters",
+    "lead": "The chapters of DeMolay in Bulgaria, by city.",
+    "none": "There are no chapters to show yet.",
+    "homeTitle": "Our chapters",
+    "all": "All chapters",
+    "founded": "Founded in {year}",
+    "news": "News from the chapter",
+    "joinTitle": "Join this chapter",
+    "joinText": "Write to us and the chapter will get in touch with you."
   },
   "news": {
-    "title": "News"
+    "title": "News",
+    "lead": "What is happening in DeMolay Bulgaria.",
+    "none": "There is no news yet.",
+    "noneOnPage": "There is no news on this page.",
+    "firstPage": "To the newest",
+    "homeTitle": "Latest news",
+    "all": "All news",
+    "newer": "Newer",
+    "older": "Older",
+    "pagesLabel": "News pages",
+    "pageOf": "Page {page} of {pages}",
+    "audience": {
+      "national": "National",
+      "europe": "Europe",
+      "severalChapters": "Several chapters",
+      "chapter": "A chapter"
+    }
   },
   "events": {
-    "title": "Events"
+    "title": "Events",
+    "lead": "Public ceremonies and events ahead.",
+    "none": "No public events are announced at the moment.",
+    "homeTitle": "Upcoming events",
+    "all": "All events",
+    "national": "National",
+    "chapter": "A chapter",
+    "cancelled": "Cancelled",
+    "ask": "Ask about this event",
+    "obligatoryDay": "Obligatory day: {name}",
+    "obligatoryDays": {
+      "frank_land": "Frank S. Land Memorial Day",
+      "comfort": "Day of Comfort",
+      "patriots": "Patriots' Day",
+      "devotional": "Devotional Day",
+      "educational": "Educational Day",
+      "parents": "Parents' Day",
+      "government": "My Government Day"
+    }
   },
   "charity": {
     "title": "Charity"
