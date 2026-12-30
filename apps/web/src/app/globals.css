@@ -1,0 +1,7 @@
+/*
+ * The public website (Tailwind CSS v4). Colours, fonts and base styles come from packages/brand; no
+ * colour or font is defined here. Light theme only (docs/DESIGN-SYSTEM.md §3).
+ */
+@import 'tailwindcss';
+@import '@demolay-bg/brand/tokens.css';
+@import '@demolay-bg/brand/base.css';

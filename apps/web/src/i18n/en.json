@@ -1,0 +1,38 @@
+{
+  "common": {
+    "siteName": "DeMolay Bulgaria"
+  },
+  "home": {
+    "title": "DeMolay Bulgaria"
+  },
+  "about": {
+    "title": "About us"
+  },
+  "programmes": {
+    "title": "What we do"
+  },
+  "chapters": {
+    "title": "Chapters"
+  },
+  "news": {
+    "title": "News"
+  },
+  "events": {
+    "title": "Events"
+  },
+  "charity": {
+    "title": "Charity"
+  },
+  "donate": {
+    "title": "Donate"
+  },
+  "parents": {
+    "title": "For parents"
+  },
+  "join": {
+    "title": "Join"
+  },
+  "privacy": {
+    "title": "Privacy"
+  }
+}

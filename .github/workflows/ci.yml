@@ -48,7 +48,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
-          path: apps/member/playwright-report
+          path: |
+            apps/member/playwright-report
+            apps/web/playwright-report
           if-no-files-found: ignore
           retention-days: 7
 

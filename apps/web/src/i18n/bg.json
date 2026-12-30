@@ -1,0 +1,38 @@
+{
+  "common": {
+    "siteName": "Дьо Моле България"
+  },
+  "home": {
+    "title": "Дьо Моле България"
+  },
+  "about": {
+    "title": "За нас"
+  },
+  "programmes": {
+    "title": "Какво правим"
+  },
+  "chapters": {
+    "title": "Обители"
+  },
+  "news": {
+    "title": "Новини"
+  },
+  "events": {
+    "title": "Събития"
+  },
+  "charity": {
+    "title": "Благотворителност"
+  },
+  "donate": {
+    "title": "Дарения"
+  },
+  "parents": {
+    "title": "За родители"
+  },
+  "join": {
+    "title": "Стани член"
+  },
+  "privacy": {
+    "title": "Поверителност"
+  }
+}
