@@ -28,6 +28,7 @@
     "test:e2e:ui": "npm run test:e2e:ui -w @demolay-bg/member",
     "check:bundle": "npm run check:bundle -w @demolay-bg/member",
     "check:no-real-data": "bash scripts/check-no-real-data.sh",
+    "check:web-content": "npm run check:web-content -w @demolay-bg/web",
     "check:legal": "node scripts/check-legal-content.mjs",
     "e2e:install": "npm run e2e:install -w @demolay-bg/member",
     "format": "prettier --write .",

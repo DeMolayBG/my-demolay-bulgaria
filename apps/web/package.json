@@ -9,7 +9,9 @@
   },
   "scripts": {
     "dev": "next dev --port 5183",
+    "prebuild": "npm run check:web-content",
     "build": "next build",
+    "check:web-content": "node scripts/check-web-content.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",

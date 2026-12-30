@@ -39,11 +39,12 @@ export function Hero({
         <SevenBars className="mb-6" />
         <h1
           className={cn(
-            'max-w-[22ch] font-display break-words uppercase [&:lang(en)]:font-normal',
+            'font-display break-words uppercase [&:lang(en)]:font-normal',
             // Bulgarian is set in Lato Black, much wider than Bebas Neue, and its words are long.
             size === 'home'
-              ? 'text-[clamp(2.6rem,7vw,4.4rem)] [&:lang(bg)]:text-[clamp(1.55rem,6vw,3.6rem)]'
-              : 'text-[clamp(2.4rem,5.5vw,3.6rem)] [&:lang(bg)]:text-[clamp(1.6rem,4.5vw,2.8rem)]',
+              ? 'max-w-[22ch] text-[clamp(2.6rem,7vw,4.4rem)] [&:lang(bg)]:text-[clamp(1.55rem,6vw,3.6rem)]'
+              : // 27ch and the small floor keep „Благотворителност“ in one piece on a phone.
+                'max-w-[27ch] text-[clamp(2.4rem,5.5vw,3.6rem)] [&:lang(bg)]:text-[clamp(1.3rem,5.6vw,2.8rem)]',
             'leading-[1.1]',
           )}
         >
