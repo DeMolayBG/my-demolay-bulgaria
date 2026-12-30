@@ -467,15 +467,20 @@ export const STEPS = {
       typeof clientIpTag === 'string',
       'clientIpTag is null: the client address header is wrong',
     );
-    const forged = {
-      ...key,
-      'x-forwarded-for': '198.51.100.7',
-      'x-real-ip': '198.51.100.8',
-      // The local gateway passes this one through, so only hosted can prove it (spike 3a).
-      ...(config.local ? {} : { 'cf-connecting-ip': '198.51.100.9' }),
-    };
+    const forged = { ...key, 'x-forwarded-for': '198.51.100.7', 'x-real-ip': '198.51.100.8' };
     const second = await api.fn('health', { headers: forged });
     check(second.json?.clientIpTag === clientIpTag, 'a forged header changed the client address');
+    // The local gateway passes this one through, so only hosted can prove it (spike 3a). The edge of
+    // the hosted project refuses the request (403, before any function runs); ignoring it is fine too.
+    if (!config.local) {
+      const third = await api.fn('health', {
+        headers: { ...key, 'cf-connecting-ip': '198.51.100.9' },
+      });
+      check(
+        third.status === 403 || third.json?.clientIpTag === clientIpTag,
+        `a forged cf-connecting-ip was believed (answered ${third.status})`,
+      );
+    }
     return `env ${env}, email ${providers.email}, sms ${providers.sms}`;
   },
 

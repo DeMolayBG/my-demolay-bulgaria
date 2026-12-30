@@ -23,7 +23,7 @@ Nothing here needs a paid plan. All commands run from the repository folder.
 | `scripts/staging.sh check` | says what is present and what is missing, and tests the database connection |
 | `scripts/staging.sh link` | links the Supabase CLI to the staging project |
 | `scripts/staging.sh apply` | **deletes** the staging database and loads the migrations and the fictional seeds again, then gives every fictional member a random password. Asks you to type the project reference (`--confirm <reference>` answers it). `--rotate` replaces all passwords |
-| `scripts/staging.sh functions` | deploys the edge functions |
+| `scripts/staging.sh functions` | deploys the edge functions. Asks you to type the project reference (`--confirm <reference>` answers it) |
 | `scripts/staging.sh secrets` | sends the function settings to Supabase. `--generate` creates the random secrets |
 | `scripts/staging.sh auth-config` | applies the sign-in settings. `--dry-run` only shows the differences |
 | `scripts/staging.sh schedules` | creates the cron jobs. `--dry-run` prints the SQL with the values hidden |
@@ -77,7 +77,7 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
    DM_ENV=staging
    EMAIL_PROVIDER=sink
    SMS_PROVIDER=sink
-   APP_ORIGINS=https://<your Vercel address>
+   APP_ORIGINS=https://<your Vercel address, from the project's Domains page>
    EMAIL_FROM=
    AUDIT_CHECKPOINT_EMAIL_TO=<your email>
    ALERT_EMAIL_TO=<your email>
@@ -177,6 +177,8 @@ writes the old ones back, and sign-in codes and scheduled jobs stop working.
 | The gate shows FAIL | send Claude the line; for a ritual download failure the gate says to lower `RITUAL_MAX_BYTES` |
 | "answered HTTP 401" on the address | turn Vercel Authentication off (step 4) |
 | The gate says "signup start answered 429" | the daily limit of codes for one address was reached: every run sends three texts and `SMS_IP_DAILY_MAX` is 5. Set `SMS_IP_DAILY_MAX=50` in `.env.staging.local` while SMS is a sink, run `secrets`, then `gate` again |
+| The gate says "signup start answered 429" and "announcement email did not reach the sink" on a second run | the day's email limit is used up: the seed's backlog and one run take about 50, which is `EMAIL_DAILY_MAX` (90) minus the reserve (40). Set `EMAIL_DAILY_MAX=1000` in `.env.staging.local` while email is a sink, run `secrets`, then `gate` again. Remove the line before turning on Gmail |
+| The gate says "signup start answered 409" | the database allows six sign-ups an hour from one internet address, and a run makes three: at most two runs an hour. Wait for the next full hour |
 | Free project paused | open it in the dashboard and restore it; no cron runs while paused |
 
 ## Turning on real providers (settings only)
