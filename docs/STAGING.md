@@ -144,7 +144,8 @@ The scheduler's only key is `SCHEDULER_KEY`; the cron jobs never hold `CRON_SECR
 
 Function settings `secrets` sends when they have a value: `DM_ENV`, `EMAIL_PROVIDER`, `SMS_PROVIDER`,
 `EMAIL_FROM`, `EMAIL_FROM_NAME`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `APP_ORIGINS` (the first one is the base of the links in emails and the site address of
-sign-in), `AUDIT_CHECKPOINT_EMAIL_TO`, `ALERT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST`, `RESEND_API_KEY`,
+sign-in), `WEB_ORIGINS` (the public website's origins, the only ones `enquiry-submit` answers),
+`ENQUIRY_UNDER_14` (`on` or `off`; see M5 Q2), `AUDIT_CHECKPOINT_EMAIL_TO`, `ALERT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST`, `RESEND_API_KEY`,
 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `CLIENT_IP_HEADER`, `EMAIL_DAILY_MAX`,
 `EMAIL_SYSTEM_RESERVE`, `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`,
 `SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH`,

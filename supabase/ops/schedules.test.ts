@@ -34,6 +34,7 @@ describe('schedules.sql', () => {
       'dm-audit-checkpoint': '30 2 * * *',
       'dm-senior-transition': '10 1 * * *',
       'dm-dues-daily': '0 5 * * *',
+      'dm-enquiries-daily': '30 5 * * *',
       'dm-image-scrub': '*/15 * * * *',
       'dm-usage-rollup': '*/30 * * * *',
       'dm-usage-purge': '20 3 * * *',
