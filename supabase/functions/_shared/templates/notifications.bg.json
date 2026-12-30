@@ -406,5 +406,21 @@
   "donationsDb.notifications.thanksReceiptParent": {
     "title": "Благодарим ви за дарението",
     "body": "Получихме дарението ви от {{amount}} евро. Разписката ви е {{receiptNumber}}."
+  },
+  "enquiriesDb.notifications.received": {
+    "title": "Ново запитване от сайта",
+    "body": "Ново запитване за {{chapter}} чака отговор."
+  },
+  "enquiriesDb.notifications.receivedNoChapter": {
+    "title": "Ново запитване от сайта",
+    "body": "Ново запитване без избрана обител чака отговор."
+  },
+  "enquiriesDb.notifications.reminder": {
+    "title": "Запитване все още чака отговор",
+    "body": "Запитване за {{chapter}} е без отговор от 7 дни."
+  },
+  "enquiriesDb.notifications.reminderNoChapter": {
+    "title": "Запитване все още чака отговор",
+    "body": "Запитване без избрана обител е без отговор от 7 дни."
   }
 }

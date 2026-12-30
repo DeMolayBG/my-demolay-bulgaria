@@ -2019,6 +2019,95 @@ export type Database = {
           },
         ];
       };
+      enquiries: {
+        Row: {
+          age_band: string | null;
+          answered_at: string | null;
+          answered_by: string | null;
+          chapter_id: string | null;
+          created_at: string;
+          email: string | null;
+          enquirer: string;
+          first_name: string;
+          id: string;
+          last_name: string | null;
+          locale: string;
+          message: string | null;
+          parent_email: string | null;
+          parent_phone: string | null;
+          phone: string | null;
+          privacy_accepted_at: string;
+          purge_after: string;
+          reminded_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_band?: string | null;
+          answered_at?: string | null;
+          answered_by?: string | null;
+          chapter_id?: string | null;
+          created_at?: string;
+          email?: string | null;
+          enquirer: string;
+          first_name: string;
+          id?: string;
+          last_name?: string | null;
+          locale: string;
+          message?: string | null;
+          parent_email?: string | null;
+          parent_phone?: string | null;
+          phone?: string | null;
+          privacy_accepted_at: string;
+          purge_after?: string;
+          reminded_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          age_band?: string | null;
+          answered_at?: string | null;
+          answered_by?: string | null;
+          chapter_id?: string | null;
+          created_at?: string;
+          email?: string | null;
+          enquirer?: string;
+          first_name?: string;
+          id?: string;
+          last_name?: string | null;
+          locale?: string;
+          message?: string | null;
+          parent_email?: string | null;
+          parent_phone?: string | null;
+          phone?: string | null;
+          privacy_accepted_at?: string;
+          purge_after?: string;
+          reminded_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'enquiries_answered_by_fkey';
+            columns: ['answered_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'enquiries_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'enquiries_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       event_fills: {
         Row: {
           event_id: string;
@@ -7684,6 +7773,16 @@ export type Database = {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
       };
+      enquiry_delete: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      enquiry_get: { Args: { p_id: string }; Returns: Json };
+      enquiry_list: {
+        Args: { p_before?: string; p_chapter?: string; p_limit?: number; p_status?: string };
+        Returns: Json;
+      };
+      enquiry_set_status: {
+        Args: { p_id: string; p_request_id?: string; p_status: string };
+        Returns: Json;
+      };
       enrichment_list: { Args: { p_query?: Json }; Returns: Json };
       enrichment_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       enrichment_skip: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -8244,6 +8343,8 @@ export type Database = {
         Args: { p_provider_session_id: string; p_session: string };
         Returns: Json;
       };
+      service_enquiries_daily: { Args: Record<PropertyKey, never>; Returns: Json };
+      service_enquiry_submit: { Args: { p_client_hash: string; p_input: Json }; Returns: Json };
       service_event_import: {
         Args: { p: Json; p_actor: string; p_request_id?: string };
         Returns: Json;

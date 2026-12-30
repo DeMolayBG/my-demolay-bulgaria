@@ -1,3 +1,46 @@
 {
-  "enquiriesDb": {}
+  "enquiriesDb": {
+    "errors": {
+      "invalidInput": "Check the highlighted fields.",
+      "chapterInvalid": "Choose one of the chapters in the list, or \"I'm not sure\".",
+      "ageBandRequired": "Choose your age group.",
+      "ageBandRefused": "An age group is only for a young man who writes for himself.",
+      "parentRequired": "At 12 or 13, give a parent's e-mail address or phone number too.",
+      "parentRefused": "A parent's contact is only asked for at 12 or 13.",
+      "nameRequired": "Enter your first name.",
+      "tooLong": "This is too long.",
+      "contactRequired": "Give an e-mail address or a phone number.",
+      "emailInvalid": "Enter a valid e-mail address.",
+      "phoneInvalid": "Enter a valid phone number.",
+      "privacyRequired": "Tick the box to confirm you have read how the data is used.",
+      "rateLimited": "Too many messages were sent from here. Try again later.",
+      "tooManyOpen": "We cannot take new messages right now. Try again later.",
+      "forbidden": "You can't do this with enquiries.",
+      "notFound": "This enquiry does not exist or you can't open it."
+    },
+    "notifications": {
+      "received": {
+        "title": "New enquiry from the website",
+        "body": "A new enquiry for {{chapter}} is waiting for an answer."
+      },
+      "receivedNoChapter": {
+        "title": "New enquiry from the website",
+        "body": "A new enquiry without a chapter is waiting for an answer."
+      },
+      "reminder": {
+        "title": "An enquiry is still waiting",
+        "body": "An enquiry for {{chapter}} has had no answer for 7 days."
+      },
+      "reminderNoChapter": {
+        "title": "An enquiry is still waiting",
+        "body": "An enquiry without a chapter has had no answer for 7 days."
+      }
+    },
+    "audit": {
+      "answered": "Marked an enquiry as answered",
+      "reopened": "Reopened an enquiry",
+      "closed": "Closed an enquiry",
+      "deleted": "Deleted an enquiry"
+    }
+  }
 }

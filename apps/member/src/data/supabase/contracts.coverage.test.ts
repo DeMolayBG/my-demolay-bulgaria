@@ -37,6 +37,11 @@ const NOT_USED: Record<string, string> = {
     'no screen yet: a system administrator resets a lost second step with the runbook call (audited RPC)',
   check_assign_role:
     'the role dialog shows the rule through the policy (checkAssignRole, display only); assign_role re-checks on the server',
+  // M5.1 adds the database only; the inbox (M5.7) calls these and removes the four lines
+  enquiry_list: 'the enquiry inbox adapter is M5.7',
+  enquiry_get: 'the enquiry inbox adapter is M5.7',
+  enquiry_set_status: 'the enquiry inbox adapter is M5.7',
+  enquiry_delete: 'the enquiry inbox adapter is M5.7',
 };
 
 function sourceFiles(dir: string): string[] {
