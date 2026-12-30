@@ -83,6 +83,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'attendance_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'attendance_recorded_by_fkey';
             columns: ['recorded_by'];
             isOneToOne: false;
@@ -398,6 +405,13 @@ export type Database = {
             columns: ['event_id'];
             isOneToOne: false;
             referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
             referencedColumns: ['id'];
           },
           {
@@ -2137,6 +2151,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'event_fills_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: true;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'event_fills_filled_by_fkey';
             columns: ['filled_by'];
             isOneToOne: false;
@@ -2189,6 +2210,13 @@ export type Database = {
             referencedRelation: 'events';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'event_notes_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
         ];
       };
       event_photos: {
@@ -2228,6 +2256,13 @@ export type Database = {
             referencedRelation: 'events';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'event_photos_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
         ];
       };
       events: {
@@ -2261,6 +2296,10 @@ export type Database = {
           organizer_id: string;
           participant_visibility: string;
           points_activity: string | null;
+          public_approved_at: string | null;
+          public_approved_by: string | null;
+          public_city_bg: string;
+          public_city_en: string;
           published_at: string | null;
           registration_deadline: string | null;
           revision: number;
@@ -2307,6 +2346,10 @@ export type Database = {
           organizer_id: string;
           participant_visibility?: string;
           points_activity?: string | null;
+          public_approved_at?: string | null;
+          public_approved_by?: string | null;
+          public_city_bg?: string;
+          public_city_en?: string;
           published_at?: string | null;
           registration_deadline?: string | null;
           revision?: number;
@@ -2352,6 +2395,10 @@ export type Database = {
           organizer_id?: string;
           participant_visibility?: string;
           points_activity?: string | null;
+          public_approved_at?: string | null;
+          public_approved_by?: string | null;
+          public_city_bg?: string;
+          public_city_en?: string;
           published_at?: string | null;
           registration_deadline?: string | null;
           revision?: number;
@@ -2392,6 +2439,13 @@ export type Database = {
           {
             foreignKeyName: 'events_organizer_id_fkey';
             columns: ['organizer_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'events_public_approved_by_fkey';
+            columns: ['public_approved_by'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
@@ -5006,6 +5060,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'polls_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'polls_post_id_fkey';
             columns: ['post_id'];
             isOneToOne: false;
@@ -6516,6 +6577,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'rsvps_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'rsvps_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
@@ -7227,6 +7295,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      public_events: {
+        Row: {
+          cancelled: boolean | null;
+          chapter_id: string | null;
+          city_bg: string;
+          city_en: string;
+          date_precision: string;
+          ends_at: string;
+          id: string;
+          obligatory_day: string | null;
+          scope: string;
+          starts_at: string;
+          title_bg: string;
+          title_en: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled?: never;
+          chapter_id?: string | null;
+          city_bg?: string | null;
+          city_en?: string | null;
+          date_precision?: string | null;
+          ends_at?: string | null;
+          id?: string | null;
+          obligatory_day?: string | null;
+          scope?: string | null;
+          starts_at?: string | null;
+          title_bg?: string | null;
+          title_en?: string | null;
+        };
+        Update: {
+          cancelled?: never;
+          chapter_id?: string | null;
+          city_bg?: string | null;
+          city_en?: string | null;
+          date_precision?: string | null;
+          ends_at?: string | null;
+          id?: string | null;
+          obligatory_day?: string | null;
+          scope?: string | null;
+          starts_at?: string | null;
+          title_bg?: string | null;
+          title_en?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       public_posts: {
         Row: {
           audience_scope: string;
@@ -7793,6 +7922,11 @@ export type Database = {
       event_points_activity: { Args: { p_event: string }; Returns: Json };
       event_points_activity_set: {
         Args: { p_activity: string; p_event: string; p_request_id?: string };
+        Returns: Json;
+      };
+      event_public_get: { Args: { p_event_id: string }; Returns: Json };
+      event_public_set: {
+        Args: { p_city?: Json; p_event_id: string; p_on: boolean; p_request_id?: string };
         Returns: Json;
       };
       faq_delete: { Args: { p_id: string; p_request_id?: string }; Returns: undefined };

@@ -42,6 +42,9 @@ const NOT_USED: Record<string, string> = {
   enquiry_get: 'the enquiry inbox adapter is M5.7',
   enquiry_set_status: 'the enquiry inbox adapter is M5.7',
   enquiry_delete: 'the enquiry inbox adapter is M5.7',
+  // M5.9 adds the database only; the switch on the event page (M5.10) calls these and removes both lines
+  event_public_get: 'the public-site card of an event is M5.10',
+  event_public_set: 'the public-site card of an event is M5.10',
 };
 
 function sourceFiles(dir: string): string[] {
