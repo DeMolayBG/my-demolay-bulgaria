@@ -24,6 +24,8 @@ const config: NextConfig = {
   transpilePackages: ['@demolay-bg/brand', '@demolay-bg/domain'],
   turbopack: { root: path.join(import.meta.dirname, '../..') },
   poweredByHeader: false,
+  // The pages read their text from content/ on each request, so the files ship with the server.
+  outputFileTracingIncludes: { '/[lang]/**': ['./content/*.md'] },
   reactStrictMode: true,
   // Titles, canonical addresses and the robots rule belong in <head> for every visitor, so metadata
   // is never streamed into the body.

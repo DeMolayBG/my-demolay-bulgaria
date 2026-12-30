@@ -59,18 +59,31 @@
     "title": "Events"
   },
   "charity": {
-    "title": "Charity"
+    "title": "Charity",
+    "donate": "Donate"
   },
   "donate": {
-    "title": "Donate"
+    "title": "Donate",
+    "holder": "Account holder",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "reference": "Payment reference",
+    "referenceValue": "Дарение",
+    "copy": "Copy IBAN",
+    "copied": "IBAN copied.",
+    "copyFailed": "We could not copy it. Select the IBAN and copy it.",
+    "member": "Donations in the member area"
   },
   "parents": {
-    "title": "For parents"
+    "title": "For parents",
+    "ask": "Write to us"
   },
   "join": {
     "title": "Join"
   },
   "privacy": {
-    "title": "Privacy"
+    "title": "Privacy",
+    "registration": "Company number (EIK)",
+    "address": "Address"
   }
 }
