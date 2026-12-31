@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-30, evening (**the M5 build is running** since 20:33, workflow `wf_2d91610d-e9c`, confirmed by the owner. M4b is done and merged; staging is live at https://my-demolay-bulgaria.vercel.app; production is live since 2026-12-23) |
-| Current milestones | **M5** (public website, `kOkO34344`): spec merged ([#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)), M5.0 done on `milestone/M5-public-site`, workflow **running** (`wf_2d91610d-e9c`). `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open |
-| Branches | `milestone/M5-public-site` (worktree `.claude/worktrees/milestone-M5`, no PR yet). `staging` on GitHub is `main` (`5c0d3d97`) plus the commit with the staging host in the CSP, never merged into `main` (local name `staging-csp`). The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-31, evening (**M5 is built and its PR is open**: [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120), waiting for the owner. Staging is live at https://my-demolay-bulgaria.vercel.app; production is live since 2026-12-23) |
+| Current milestones | **M5** (public website, `kOkO34344`): spec merged ([#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)), built and checked, [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120) **waits for the owner**. `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open |
+| Branches | `milestone/M5-public-site` (worktree `.claude/worktrees/milestone-M5`, [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120)). Already in it, and removable after the merge: `feature/web-analytics`, `feature/tour-toasts`, `feature/m5-text` and the worktree `.claude/worktrees/web-analytics`. `staging` on GitHub is `main` (`5c0d3d97`) plus the commit with the staging host in the CSP, never merged into `main` (local name `staging-csp`). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. The public site goes live as soon as it is ready, before M6 if need be (owner, 2026-12-30). The owed external items below are the main schedule risk |
-| In flight | M5 (this side) and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
-| Next | (1) **When the M5 workflow ends:** the orchestrator looks at every page in both languages at 390 and 1440 px, edits the Bulgarian text, compares with the old site and opens the PR ([milestones/M5.md](milestones/M5.md), "Workflow arguments", on the milestone branch). If it stopped early, resume the same run. (2) The owner, for M5: the sources of the three figures, counsel's answers (privacy notice for enquiries, writing under 14), the Vercel plan. (3) The owner creates the GitHub environment `staging` (docs/STAGING.md, step 14) and signs in on staging by phone; then the testers get non-admin accounts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b and spec worktrees and the `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
+| In flight | [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120) (M5, this side) and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
+| Next | (1) **The owner reads and merges [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120).** Whichever of it and #114 merges second regenerates `20260101000915` (`npm run db:gen`). (2) Then staging for the website: a second Vercel project on `zappy3` with Analytics enabled, the settings in docs/STAGING.md, the website gate, one enquiry from a phone and one approved event. The owner approves each page in each language, and answers the questions listed in the PR (figures, counsel, social pages, Vercel plan). (3) The owner creates the GitHub environment `staging` (docs/STAGING.md, step 14) and signs in on staging by phone; then the testers get non-admin accounts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b and spec worktrees and the `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -70,7 +70,7 @@ Working rules (agreed 2026-11-30):
 | M2g | Usage analytics, uploads with approval, parents' feed, role tips | M2f | **Merged** 2026-12-28 ([milestones/M2g.md](milestones/M2g.md), band 96) | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55); [#93](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/93), parts in [#88](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/88), [#89](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/89), [#90](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/90) |
 | M2h | Messages, group chats, comments, help center, application form, calendar import | M2g | **Merged** 2026-12-28 ([milestones/M2h.md](milestones/M2h.md), band 97) | spec in [#62](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/62); [#94](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/94), [#99](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/99), [#103](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/103) |
 | M2j | Engagement features from the old app. Built by `gio-atp` | M2h | **Merged** 2026-12-28 ([milestones/M2j.md](milestones/M2j.md)) | spec in [#74](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/74); [#101](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/101) |
-| M5 | Public site (`apps/web`): pages, news, approved events, chapters, charity, donations by bank transfer, enquiry form with an inbox in the member app. Built by `kOkO34344` | M1, M3 | **Building** since 2026-12-30 (`wf_2d91610d-e9c`); M5.0 done. Spec [milestones/M5.md](milestones/M5.md), band 99 (`9960`, `9970`) | spec in [#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118) |
+| M5 | Public site (`apps/web`): pages, news, approved events, chapters, charity, donations by bank transfer, enquiry form with an inbox in the member app. Built by `kOkO34344` | M1, M3 | **In review**: built 2026-12-30 and 31 (`wf_2d91610d-e9c`), checked 2026-12-31. Done after the staging gate. Spec [milestones/M5.md](milestones/M5.md), band 99 (`9960`, `9970`) | [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120) (spec in [#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)) |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
 | M11–M13 | Phase 3: library + video, messaging with moderation, alumni and donors, transparency | Phase 2 | Not started | |
@@ -142,10 +142,10 @@ Working rules (agreed 2026-11-30):
 - [ ] Sentry, EU region: none yet (2026-12-20)
 - [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5 before the enquiry form goes live, not for the build)
 - [ ] M5, the sources and periods of the three figures the site may state (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction 2023). Without a source a figure is left out
-- [ ] M5, for counsel: the short privacy notice for enquiries (Claude drafts it), keeping enquiries for 12 months, and whether a boy of 12 or 13 may write himself
+- [ ] M5, for counsel: the short privacy notice for enquiries (drafted, now also about counting visits), keeping enquiries for 12 months, and whether a boy of 12 or 13 may write himself
 - [ ] M5, the Vercel plan: whether a page asking for donations fits the free, non-commercial plan is not confirmed
 - [ ] M5, before the site goes live: production accounts for the Executive Officer, the National Secretary and the Chairmen (they answer the enquiries), and a second Vercel project on `zappy3`
-- [ ] The current demolay.bg answers its home page with HTTP 500 while it displays normally (seen 2026-12-30), which can remove it from Google. Whoever runs it should fix that now
+- [ ] The current demolay.bg answers its home page with HTTP 500 while it displays normally (seen 2026-12-30, still so on 2026-12-31), which can remove it from Google. Whoever runs it should fix that now
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
@@ -194,6 +194,16 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-31: M5 built, checked and in review
+
+- **The build finished** (`wf_2d91610d-e9c`): all 10 items, 5 integrations, one fix round. The review confirmed 6 findings (at most two per lens), all fixed. The Mac's battery ran out during the night, so the run stood still from 23:36 to 16:35 and then resumed by itself.
+- **Added on the owner's request:** Vercel Web Analytics on the public website (DECISIONS 2026-12-31), and the fix for messages covering the buttons of the welcome tour (an older problem).
+- **Found by hand after the review, and fixed:** the start hour of public events could be read; two pages gave six-month terms (the owner's rule is one year); a boy of 12 or 13 was invited to apply right after writing; four sentences were the same as on the old site. The Bulgarian text is edited and the form uses the polite form throughout.
+- **Checks on the final branch:** unit 4,594 member, 254 website, 533 database workspace; mock e2e 502 and 12 skipped (member), 64 and 6 skipped (website); pgTAP 6,335; functions 304; on a full stack 214 integration, 67 functions, 139 member e2e, 8 website e2e, website gate 6 of 6; both bundle scans. Access tried live as anon and 27 fictional members, no hole found.
+- **Worth knowing:** run `functions:integration` after `test:e2e:db`, as CI does. It leaves a pending document that the Translations list shows to an officer who may not open it, and one admin test then fails. That list is a small older bug, not fixed in M5.
+- **Not done:** the website has never run on Vercel. Every page is a draft until the owner approves it.
+- **Next:** the owner reviews [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120); then staging for the website.
 
 ### 2026-12-30 (evening): M5 build started
 
