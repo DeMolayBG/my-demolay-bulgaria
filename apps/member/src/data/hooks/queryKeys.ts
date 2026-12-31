@@ -69,6 +69,7 @@ export const queryKeys = {
     all: [...root, 'events'] as const,
     list: (query: EventListQuery) => [...root, 'events', 'list', query] as const,
     detail: (eventId: ID) => [...root, 'events', 'detail', eventId] as const,
+    publicSite: (eventId: ID) => [...root, 'events', 'publicSite', eventId] as const,
     myRsvp: (eventId: ID) => [...root, 'events', 'myRsvp', eventId] as const,
     participants: (eventId: ID) => [...root, 'events', 'participants', eventId] as const,
     totals: (eventId: ID) => [...root, 'events', 'totals', eventId] as const,

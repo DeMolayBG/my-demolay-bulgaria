@@ -12,6 +12,8 @@ export default defineConfig({
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
       '@db': path.resolve(import.meta.dirname, '../../supabase'),
+      // Tests only: the public-site preview of an event is compared with the website's own cards.
+      '@web': path.resolve(import.meta.dirname, '../web/src'),
     },
   },
   test: {
