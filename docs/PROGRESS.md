@@ -198,8 +198,8 @@ Working rules (agreed 2026-11-30):
 ### 2026-12-31 (late evening): M5 merged; the owner's answers
 
 - **Merged:** [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120) (M5) and [#121](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/121) (tracker). All of GitHub's checks had passed. The `e2e` job took 24 of its 30 minutes, so the website's suite should become its own job soon.
-- **Owner's answers** (DECISIONS 2026-12-31): link to Facebook only; no mention of Freemasonry; `gio-atp` is asked about the figures; counsel gets one document.
-- **Still open for the owner:** the Vercel plan, a partners section or slogan, the wording points listed in [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120), a white logo with the name.
+- **Owner's answers** (DECISIONS 2026-12-31): link to Facebook only; no mention of Freemasonry; `gio-atp` is asked about the figures; counsel gets one document; both statements about money and the seven precepts are right; Vercel's free plan for staging, Pro just before `demolay.bg` moves.
+- **Still open for the owner:** a partners section or slogan; the white logo file from DeMolay International's library (Save all, Download), which replaces the white plate; a letter to them asking for a logo for Bulgaria.
 - **Next:** the owner sends the document to counsel; then the second Vercel project for the website's staging.
 
 ### 2026-12-31: M5 built, checked and in review
