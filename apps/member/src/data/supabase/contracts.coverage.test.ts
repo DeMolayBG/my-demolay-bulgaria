@@ -37,6 +37,9 @@ const NOT_USED: Record<string, string> = {
     'no screen yet: a system administrator resets a lost second step with the runbook call (audited RPC)',
   check_assign_role:
     'the role dialog shows the rule through the policy (checkAssignRole, display only); assign_role re-checks on the server',
+  // M5.9 adds the database only; the switch on the event page (M5.10) calls these and removes both lines
+  event_public_get: 'the public-site card of an event is M5.10',
+  event_public_set: 'the public-site card of an event is M5.10',
 };
 
 function sourceFiles(dir: string): string[] {
