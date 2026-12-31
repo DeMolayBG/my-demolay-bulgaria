@@ -1,3 +1,4 @@
+import { isAnalyticsAddress } from './analytics';
 import { DEFAULT_LANG, isLang, type Lang, WEB_ROUTES } from './routes';
 
 /** Addresses that are files, not pages: src/app's metadata files and public/. */
@@ -9,6 +10,7 @@ const FILES = ['/robots.txt', '/sitemap.xml', '/icon.png', '/apple-icon.png'];
  */
 export function unknownAddress(pathname: string): Lang | null {
   if (FILES.includes(pathname) || /^\/share-(bg|en)\.png$/.test(pathname)) return null;
+  if (isAnalyticsAddress(pathname)) return null;
   const [, first = '', ...rest] = pathname.replace(/\/+$/, '').split('/');
   if (!isLang(first)) return DEFAULT_LANG;
   const path = `/${rest.join('/')}`;

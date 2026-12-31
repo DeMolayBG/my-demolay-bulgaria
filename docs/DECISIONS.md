@@ -1050,3 +1050,14 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 16. The site shows no chapter meeting place or time, no email address and no photo of a person.
 17. Page text is a draft until approved, and a production build refuses drafts and figures without a source.
 18. The site has its own short privacy notice about enquiries, because the member app's legal texts are not published yet.
+
+## 2026-12-31: Visitor statistics on the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):** the public website uses Vercel Web Analytics (`@vercel/analytics`). This replaces "no visitor statistics" in point 12 of "2026-12-30: M5 public website scope". There are still no cookies.
+
+**Claude, open to correction by the product owner:**
+
+1. The public website only. The member area does not load it.
+2. The script loads only on Vercel, because it exists only there. Local runs and tests count nothing.
+3. `/privacy` says in both languages what is counted. Both texts are drafts, and counsel checks them with the rest of the page.
+4. It counts only after **Web Analytics is enabled for the website's Vercel project** (the project, Analytics, Enable) and the site is deployed again.
