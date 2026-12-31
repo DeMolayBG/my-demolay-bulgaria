@@ -30,7 +30,7 @@ Working rules (agreed 2026-11-30):
 | Current milestones | **M5** (public website, `kOkO34344`): spec merged ([#118](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/118)), built and checked, [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120) **merged 2026-12-31**; its staging gate is still to pass. `gio-atp`: [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening) is open |
 | Branches | `milestone/M5-public-site` (worktree `.claude/worktrees/milestone-M5`, [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120)). All merged and removable: `feature/web-analytics`, `feature/tour-toasts`, `feature/m5-text` and the worktree `.claude/worktrees/web-analytics`. `staging` on GitHub is `main` (`5c0d3d97`) plus the commit with the staging host in the CSP, never merged into `main` (local name `staging-csp`). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. The public site goes live as soon as it is ready, before M6 if need be (owner, 2026-12-30). The owed external items below are the main schedule risk |
-| In flight | `feature/web-facebook` (the Facebook link, this side) and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
+| In flight | [#122](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/122) (the Facebook link) and [#124](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/124) (parallel checks), both this side, and [#114](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/114) (hardening, `gio-atp`) |
 | Next | (1) **#114 merges after M5, so it regenerates `20260101000915`** (delete its own, merge `main`, `npm run db:gen`). (2) Staging for the website: a second Vercel project on `zappy3` with Analytics enabled, the settings in docs/STAGING.md, the website gate, one enquiry from a phone and one approved event. The owner approves each page in each language, and answers the questions listed in the PR (figures, counsel, social pages, Vercel plan). (3) The owner creates the GitHub environment `staging` (docs/STAGING.md, step 14) and signs in on staging by phone; then the testers get non-admin accounts. (4) Open question to the owner: the database allows six sign-ups an hour from one address, too few for a chapter that signs up together on one Wi-Fi. (5) Remove the merged M4b and spec worktrees and the `m4b/*` branches. (6) Owed before testers and launch: an SMS provider and DPA (only if phone codes are wanted), privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
@@ -142,7 +142,7 @@ Working rules (agreed 2026-11-30):
 - [ ] Sentry, EU region: none yet (2026-12-20)
 - [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5 before the enquiry form goes live, not for the build)
 - [ ] M5, the sources and periods of the three figures the site may state (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction 2023). Without a source a figure is left out. Asked `gio-atp` on 2026-12-31, in a comment on [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120)
-- [ ] M5, for counsel: the short privacy notice for enquiries (drafted, now also about counting visits), keeping enquiries for 12 months, and whether a boy of 12 or 13 may write himself. A document with the draft and seven questions is ready for the owner to send (2026-12-31)
+- [ ] M5, for counsel: the short privacy notice for enquiries (drafted, now also about counting visits), keeping enquiries for 12 months, and whether a boy of 12 or 13 may write himself. The owner sent counsel a document with the draft and seven questions on 2026-12-31; waiting for the answers
 - [ ] M5, the Vercel plan: whether a page asking for donations fits the free, non-commercial plan is not confirmed
 - [ ] M5, before the site goes live: production accounts for the Executive Officer, the National Secretary and the Chairmen (they answer the enquiries), and a second Vercel project on `zappy3`
 - [ ] The current demolay.bg answers its home page with HTTP 500 while it displays normally (seen 2026-12-30, still so on 2026-12-31), which can remove it from Google. Whoever runs it should fix that now
@@ -199,8 +199,9 @@ Working rules (agreed 2026-11-30):
 
 - **Merged:** [#120](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/120) (M5) and [#121](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/121) (tracker). All of GitHub's checks had passed. The `e2e` job took 24 of its 30 minutes, so the website's suite should become its own job soon.
 - **Owner's answers** (DECISIONS 2026-12-31): link to Facebook only; no mention of Freemasonry; `gio-atp` is asked about the figures; counsel gets one document; both statements about money and the seven precepts are right; Vercel's free plan for staging, Pro just before `demolay.bg` moves.
-- **Still open for the owner:** a partners section or slogan. The logo is settled: the website keeps the one it has.
-- **Next:** the owner sends the document to counsel; then the second Vercel project for the website's staging.
+- **For later (owner):** a partners section and the slogan "The Road Begins Here"; the launch goes without them. The website keeps the logo it has.
+- **GitHub checks:** [#124](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/124) splits `quality` and `e2e` into parallel jobs, because both were close to their time limits. The names that `main` requires stay.
+- **Next:** the second Vercel project for the website's staging. Counsel's answers and `gio-atp`'s about the figures are awaited.
 
 ### 2026-12-31: M5 built, checked and in review
 
