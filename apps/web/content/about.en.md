@@ -12,6 +12,7 @@ sources:
   - https://beademolay.org/about/ (checked 2026-12-30)
   - https://beademolay.org/about/experience/ (checked 2026-12-30)
   - docs/BRIEF.md
+  - docs/DECISIONS.md, the one-year terms of the officers (M2e, decision 5)
 ---
 
 DeMolay helps young men aged 12 to 21 become leaders of strong character.
@@ -22,7 +23,7 @@ The founder of DeMolay is Frank S. Land. He gave a job to Louis Lower, a boy who
 
 The boys chose the name of Jacques de Molay, the last leader of the Knights Templar. His story of loyalty and courage caught their imagination.
 
-The founding day of DeMolay is taken to be 24 March 1919, in Kansas City, United States.
+DeMolay was founded in Kansas City, United States. The founding date is taken to be 24 March 1919.
 
 ## The seven precepts {#precepts}
 
@@ -58,7 +59,7 @@ You love your country, honour the people who protect it and try to be a worthy c
 
 ## How a chapter works {#chapter}
 
-A chapter is led by the young men themselves. Every six months they choose new leaders, headed by the Master Councilor, and share out the roles.
+A chapter is led by the young men themselves. Every year they choose new leaders, headed by the Master Councilor, and share out the roles.
 
 Everyone has a part at meetings. The members think up the activities and organise them.
 

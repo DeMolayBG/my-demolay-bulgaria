@@ -7,6 +7,7 @@ sources:
   - 15 | the member app, apps/member/src/i18n/fragments/obligatoryDays
   - https://beademolay.org/about/experience/ (checked 2026-12-30)
   - docs/ROADMAP.md
+  - docs/DECISIONS.md, the one-year terms of the officers (M2e, decision 5)
   - the member app, the kinds of event (public ceremony, closed work)
 ---
 
@@ -32,7 +33,7 @@ DeMolay has its own ceremonies, which members learn and perform. Some are closed
 
 ## A year in DeMolay {#year}
 
-Every six months the chapter chooses new leaders, so everyone gets a chance to take responsibility.
+Every year the chapter chooses new leaders, so more members get a chance to take responsibility.
 
 During the year the chapter also marks the seven obligatory days. Each chapter chooses its own dates. The exception is the Day of Comfort, observed from 15 November to the end of December.
 

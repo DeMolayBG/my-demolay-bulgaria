@@ -180,8 +180,9 @@ describe.each(LANGS)('the pages in %s', (lang) => {
   });
 });
 
-describe('the age', () => {
-  it('is never given as 14 to 21 anywhere in the website', () => {
+describe('facts the product owner settled', () => {
+  /** The files of the website whose text matches, this test aside. */
+  const filesSaying = (wrong: RegExp) => {
     const skipped = new Set([
       'node_modules',
       '.next',
@@ -189,7 +190,6 @@ describe('the age', () => {
       'playwright-report',
       'test-results',
     ]);
-    const wrong = /14\s*(–|-|—|to|до)\s*21/;
     const found: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
@@ -201,6 +201,15 @@ describe('the age', () => {
       }
     };
     walk(process.cwd());
-    expect(found).toEqual([]);
+    return found;
+  };
+
+  it('never gives the age as 14 to 21', () => {
+    expect(filesSaying(/14\s*(–|-|—|to|до)\s*21/)).toEqual([]);
+  });
+
+  // DeMolay International elects for three, four or six months; in Bulgaria a term is one year.
+  it('never says that a chapter chooses new leaders every few months', () => {
+    expect(filesSaying(/(three|four|six) months|(три|четири|шест) месеца/i)).toEqual([]);
   });
 });

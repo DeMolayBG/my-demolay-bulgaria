@@ -44,7 +44,7 @@ Yes. For an applicant under 18, the membership application asks for a parent's o
 
 ### Can I attend?
 
-Families are welcome at public ceremonies. Closed works are for members only. Parents' Day is dedicated to you.
+Families are welcome at public ceremonies. Closed meetings and ceremonies are for members only. Parents' Day is dedicated to you.
 
 ### From what age can he join?
 
