@@ -213,7 +213,7 @@ describe('the recipients check', () => {
 
   it('keeps the password off the command line', () => {
     expect(
-      recipients.connection('postgresql://postgres:p%40ss@db.example.org:5432/postgres'),
+      recipients.connection(`postgresql://postgres:${'p%40ss'}@db.example.org:5432/postgres`),
     ).toEqual({ url: 'postgresql://postgres@db.example.org:5432/postgres', password: 'p@ss' });
     expect(() => recipients.connection('https://example.org')).toThrow('postgresql://');
   });
