@@ -894,6 +894,8 @@ export interface DatabaseCollections {
   obligatoryDayIdeas: Record<ID, ObligatoryDayIdeaRow>;
   /** Membership applications with their restricted part (M2h, `public.membership_applications`). */
   applications: Record<ID, ApplicationRecord>;
+  /** Enquiries from the public website (M5, `public.enquiries`). */
+  enquiries: Record<ID, EnquiryRecord>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -969,7 +971,29 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'obligatoryDayGuides',
   'obligatoryDayIdeas',
   'applications',
+  'enquiries',
 ];
+
+/** An enquiry from the public website (`public.enquiries`): personal data, possibly of a minor. */
+export interface EnquiryRecord {
+  id: ID;
+  enquirer: 'young_man' | 'parent' | 'organisation' | 'other';
+  ageBand: '12_13' | '14_17' | '18_21' | null;
+  parentEmail: string | null;
+  parentPhone: string | null;
+  /** Null: "I'm not sure", for the national office. */
+  chapterId: ID | null;
+  firstName: string;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  message: string | null;
+  locale: 'bg' | 'en';
+  status: 'new' | 'answered' | 'closed';
+  answeredAt: ISODateTime | null;
+  answeredBy: ID | null;
+  createdAt: ISODateTime;
+}
 
 /**
  * A membership application (`public.membership_applications`) with its restricted part
@@ -1234,6 +1258,7 @@ export function emptyCollections(): DatabaseCollections {
     obligatoryDayGuides: {},
     obligatoryDayIdeas: {},
     applications: {},
+    enquiries: {},
   };
 }
 

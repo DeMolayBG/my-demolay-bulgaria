@@ -29,6 +29,14 @@ import type { EngagementRepository } from './engagementRepository';
 import type { PointsRepository } from './pointsRepository';
 import type { FaqRepository } from './faqRepository';
 import type { ApplicationRepository } from './applicationRepository';
+import type {
+  EnquiryDetail,
+  EnquiryList,
+  EnquiryListFilter,
+  EnquiryRepository,
+  EnquiryStatus,
+  EnquirySummary,
+} from './enquiryRepository';
 import type { TourRepository } from './tourRepository';
 import type { UsageRepository } from './usageRepository';
 import type { TranslationRepository } from './translationRepository';
@@ -37,6 +45,12 @@ import type { WaveRepository } from './waveRepository';
 
 export type {
   ApplicationRepository,
+  EnquiryRepository,
+  EnquiryDetail,
+  EnquiryList,
+  EnquiryListFilter,
+  EnquiryStatus,
+  EnquirySummary,
   AuditRepository,
   AuthRepository,
   ChapterQuestionnaireRepository,
@@ -123,6 +137,8 @@ export interface Repositories {
   engagement: EngagementRepository;
   /** Membership applications and the Chairman's review (M2h.10). */
   applications: ApplicationRepository;
+  /** Enquiries from the public website (M5.7). */
+  enquiries: EnquiryRepository;
   /** The brothers' points (M2k). */
   points: PointsRepository;
   /** In-app donations, one-off and monthly (owner, 2026-12-29). */
