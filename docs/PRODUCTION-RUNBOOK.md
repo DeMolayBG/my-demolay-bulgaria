@@ -387,7 +387,7 @@ not point the domain before step 8.
 - [ ] 8. **Domain.** A production project for `apps/web` (root `apps/web`, Frankfurt; its production
   branch is `main`, so remove or change `ignoreCommand` in `apps/web/vercel.json` in a PR first), with
   `WEB_ENV=production`, `SITE_INDEXABLE=true`, `NEXT_PUBLIC_SITE_URL=https://demolay.bg` and the other
-  settings of WEBSITE.md. Then the owner points `demolay.bg` and `www` at it. **Mail records are not
+  settings of WEBSITE.md, and Web Analytics enabled in the project. Then the owner points `demolay.bg` and `www` at it. **Mail records are not
   touched.** The old hosting stays on for two weeks.
 - [ ] 9. **Old addresses** that search engines know redirect to the nearest new page or the home page.
   Only the addresses are taken from the old sitemap, nothing else.

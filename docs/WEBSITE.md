@@ -30,6 +30,13 @@ None of them is secret. They are read on the server; the security policy is buil
 
 Function settings: `WEB_ORIGINS` (the site's address) and `ENQUIRY_UNDER_14` (`on` or `off`).
 
+## Visitor statistics
+
+Vercel Web Analytics, without cookies (DECISIONS 2026-12-31). The script loads only on Vercel, from the
+site's own address, and counts only after **Analytics, Enable** in the Vercel project and a new
+deployment. `src/proxy.ts` lets its addresses through (`src/lib/analytics.ts`). What is counted is
+written in `/privacy`; change both languages if that changes.
+
 ## Commands (from the repository root)
 
 ```sh

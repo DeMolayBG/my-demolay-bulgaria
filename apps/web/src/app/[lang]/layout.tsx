@@ -1,6 +1,7 @@
 import '@demolay-bg/brand/fonts.css';
 import '../globals.css';
 
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 
 import { SiteFooter } from '@web/components/layout/SiteFooter';
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
 export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const lang = await frameLang(params);
   const t = dictionary(lang);
-  const { NEXT_PUBLIC_MEMBER_URL: memberUrl } = webEnv();
+  const { NEXT_PUBLIC_MEMBER_URL: memberUrl, VERCEL: onVercel } = webEnv();
   return (
     <html lang={lang}>
       <body className="flex flex-col">
@@ -50,6 +51,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         <SiteFooter lang={lang} />
         {/* A data block, not a script: the browser never runs it. `<` is escaped by React. */}
         <script type="application/ld+json">{JSON.stringify(organizationData(lang))}</script>
+        {onVercel && <Analytics />}
       </body>
     </html>
   );

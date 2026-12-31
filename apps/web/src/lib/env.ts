@@ -32,6 +32,8 @@ const schema = z
     NEXT_PUBLIC_MEMBER_URL: optionalUrl,
     NEXT_PUBLIC_ENQUIRY_URL: optionalUrl,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: optionalText,
+    /** Set by Vercel itself. The visitor statistics exist only there, so they load only there. */
+    VERCEL: optionalText,
   })
   .refine((env) => !(env.WEB_ENV === 'production' && env.WEB_DATA === 'fixtures'), {
     message: 'WEB_DATA=fixtures is refused in production',

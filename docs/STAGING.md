@@ -108,7 +108,9 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
     the dashboard's SQL editor, fill in the two values and do not save the query
     (`supabase/ops/README.md`). A paused project runs no cron.
 12. **Gate:** `scripts/staging.sh gate`. It prints PASS or FAIL for each step; send Claude any FAIL. Then
-    open the address on your phone and sign in as `member.demo`.
+    open the address on your phone and sign in with the email address and password of a fictional member
+    from `PERSONA_PASSWORDS` in `.env.staging.local`. The demo usernames (`member.demo`) work only in the
+    local demo.
 13. **Read the codes:** `npm run staging:inbox -- <address or phone>`. Pass them on to the testers. Give
     testers non-admin accounts only; their passwords are in `.env.staging.local`.
 14. **GitHub settings (once).** Settings, Environments: create `staging` with you as required reviewer and
@@ -152,7 +154,9 @@ this once, after the steps above.
    project first and redeploy, then `TURNSTILE_SECRET_KEY` for the functions (the order and the reason
    are in PRODUCTION-RUNBOOK.md). The secret also turns the check on for member sign-up, so the member
    app needs its site key too.
-6. **Gate:** `GATE_WEB_URL=https://<the website's address> npm run web:gate -- --staging`. Every line
+6. **Visitor statistics:** in the Vercel project, Analytics, **Enable**, then deploy again. Until then the
+   browser reports a missing script and nothing is counted.
+7. **Gate:** `GATE_WEB_URL=https://<the website's address> npm run web:gate -- --staging`. Every line
    must say PASS. Then send an enquiry from a phone and mark it answered in the member app, and approve
    one event and see it on `/bg/events`.
 
