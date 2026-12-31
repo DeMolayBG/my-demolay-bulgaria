@@ -1066,3 +1066,14 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 2. The script loads only on Vercel, because it exists only there. Local runs and tests count nothing.
 3. `/privacy` says in both languages what is counted. Both texts are drafts, and counsel checks them with the rest of the page.
 4. It counts only after **Web Analytics is enabled for the website's Vercel project** (the project, Analytics, Enable) and the site is deployed again.
+
+## 2026-12-31: Answers about the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):**
+
+1. **Social pages:** the site links to the Facebook page only.
+2. **Freemasonry:** the site does not mention the link with it.
+3. **The figures** (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction in 2023): `gio-atp` is asked for their sources and periods. Until then they stay `pending`, which a production build refuses.
+4. **Counsel** gets one document with the draft of `/privacy` and the open questions. It also asks two questions that were not listed before: how a parent whose contact a child gave us is informed, and whether a young man of 14 to 17 may write without a parent.
+
+**Claude, open to correction by the product owner:** the Facebook link is in the footer, in the data for search engines, and on `/join` for visitors without JavaScript.

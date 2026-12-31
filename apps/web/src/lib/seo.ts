@@ -11,6 +11,9 @@ export type PagePath = Parameters<typeof href>[1];
 /** DeMolay International's public site (docs/DESIGN-SYSTEM.md §1). */
 export const DI_SITE_URL = 'https://beademolay.org/';
 
+/** The only social page the site links to (product owner, DECISIONS 2026-12-31). */
+export const FACEBOOK_URL = 'https://www.facebook.com/demolaybulgaria/';
+
 /** The share image of one language, in `public/` (made by scripts/make-share-images.mjs). */
 export const SHARE_IMAGE = { width: 1200, height: 630 } as const;
 export const shareImagePath = (lang: Lang) => `/share-${lang}.png`;
@@ -83,6 +86,7 @@ export function organizationData(lang: Lang) {
     url: absoluteUrl(href(lang, '/')),
     logo: absoluteUrl(shareImagePath(lang)),
     description: t.common.description,
+    sameAs: [FACEBOOK_URL],
     parentOrganization: {
       '@type': 'Organization',
       name: 'DeMolay International',

@@ -38,7 +38,8 @@
     "parents": "For parents",
     "donate": "Donate",
     "privacy": "Privacy",
-    "contact": "Contact"
+    "contact": "Contact",
+    "facebook": "Facebook"
   },
   "home": {
     "title": "DeMolay Bulgaria"
@@ -167,6 +168,7 @@
     "send": "Send",
     "sending": "Sending…",
     "noScript": "The form needs JavaScript. Turn it on in your browser and load the page again.",
+    "noScriptFacebook": "You can also write to us on Facebook",
     "closed": "The form is not open yet. Please try again later.",
     "done": {
       "title": "Your message is sent",
