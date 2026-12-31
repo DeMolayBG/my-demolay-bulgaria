@@ -27,6 +27,9 @@ const config: NextConfig = {
   // The pages read their text from content/ on each request, so the files ship with the server.
   outputFileTracingIncludes: { '/[lang]/**': ['./content/*.md'] },
   reactStrictMode: true,
+  // Fixed at build time, so that a production build does not even contain the fictional data of
+  // src/fixtures (scripts/check-web-bundle.mjs).
+  env: { WEB_FIXTURES: process.env.WEB_ENV === 'production' ? 'left-out' : 'built-in' },
   // Titles, canonical addresses and the robots rule belong in <head> for every visitor, so metadata
   // is never streamed into the body.
   htmlLimitedBots: /.*/,

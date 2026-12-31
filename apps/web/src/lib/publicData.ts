@@ -107,8 +107,16 @@ const restData: PublicData = {
   },
 };
 
-/** Fictional data for tests and local work; `parseWebEnv` refuses it in production. */
-const fixtures = async () => (await import('@web/fixtures')).fixtureData();
+/**
+ * Fictional data for tests and local work. `parseWebEnv` refuses it in production, and a production
+ * build leaves it out (next.config.ts).
+ */
+async function fixtures() {
+  if (process.env.WEB_FIXTURES !== 'left-out') {
+    return (await import('@web/fixtures')).fixtureData();
+  }
+  throw new Error('this build has no fixtures');
+}
 
 const fixtureSource: PublicData = {
   chapters: async () => (await fixtures()).chapters(),
