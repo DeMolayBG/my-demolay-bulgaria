@@ -22,7 +22,7 @@ Chapters work under the guidance of adult advisors, and each has a Chapter Chair
 
 We publish no photos of members on the public site. Nothing written by a member under 18 appears on the site without an adult's approval.
 
-### How much time does it take?
+### How much of his time will it take?
 
 It depends on the chapter, because each one decides when and how often to meet. Ask before your son joins.
 
