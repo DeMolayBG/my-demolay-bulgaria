@@ -5,7 +5,8 @@ import { cn } from '@web/lib/cn';
 
 /**
  * DeMolay International's full-colour lockup on its own white plate: it may only stand on white or a
- * light neutral, and the repository has no white version for Oxford Blue (DESIGN-SYSTEM.md §2).
+ * light neutral. The white file of DESIGN-SYSTEM.md §2 holds only the stars and the shield, without
+ * the name, so it cannot stand for the lockup on Oxford Blue (DECISIONS 2026-12-31).
  */
 export function LogoPlate({ alt, className }: { alt: string; className?: string }) {
   return (

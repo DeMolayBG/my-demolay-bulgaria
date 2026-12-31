@@ -1050,3 +1050,8 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 16. The site shows no chapter meeting place or time, no email address and no photo of a person.
 17. Page text is a draft until approved, and a production build refuses drafts and figures without a source.
 18. The site has its own short privacy notice about enquiries, because the member app's legal texts are not published yet.
+
+## 2026-12-31: M5 review fixes (Claude, open to correction by the product owner)
+
+1. **The logo on Oxford Blue.** DESIGN-SYSTEM.md §2 and §6 ask for DeMolay International's white lockup in the header and the footer. The file §2 links (`DeMolay-Logo_White.png`, checked 2026-12-31) holds only the seven stars and the shield, without the name. The public site therefore keeps the full-colour lockup on a white plate. To replace the plate we need a white lockup with the name, from DeMolay International's brand pack.
+2. **A repeated enquiry.** Within 24 hours an enquiry is dropped as a repeat only when it brings nothing new: same chapter, sender, names and message, and no new contact. Before, any second message with the same email or phone was dropped, so a request to delete sent the way `/privacy` says was lost.

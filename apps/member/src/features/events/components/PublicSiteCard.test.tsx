@@ -5,7 +5,14 @@ import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
 import { signInAs } from '@/data/mock/testing';
 import { db } from '@/data/store';
 import type { DemoPersonaId, Locale } from '@/domain';
-import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
+import {
+  axeViolations,
+  renderWithProviders,
+  screen,
+  summarizeViolations,
+  waitFor,
+  within,
+} from '@/test';
 
 import EventDetailPage from '../pages/EventDetailPage';
 
@@ -35,6 +42,7 @@ describe('PublicSiteCard', () => {
     await user.click(within(region).getByRole('button', { name: 'Show on the public website' }));
     expect(await within(region).findByText('Enter the city.')).toBeInTheDocument();
     expect(english).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => expect(english).toHaveFocus());
 
     await user.type(english, 'Sofia');
     await user.click(within(region).getByRole('button', { name: 'Show on the public website' }));
@@ -42,6 +50,9 @@ describe('PublicSiteCard', () => {
       await within(region).findByText('This event is on the public website.'),
     ).toBeInTheDocument();
     expect(within(region).getByText(/^Approved by /)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(region).getByText('This event is on the public website.')).toHaveFocus(),
+    );
 
     await user.click(
       within(region).getByRole('button', { name: 'Remove from the public website' }),
@@ -49,6 +60,9 @@ describe('PublicSiteCard', () => {
     expect(
       await within(region).findByText('This event is not on the public website.'),
     ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(region).getByText('This event is not on the public website.')).toHaveFocus(),
+    );
   });
 
   it('starts with an empty city for a national event', async () => {

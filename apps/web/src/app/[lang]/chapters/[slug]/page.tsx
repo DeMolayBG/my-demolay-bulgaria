@@ -54,7 +54,10 @@ export default async function Page({ params }: Props) {
     );
 
   const news = await publicData().posts({ page: 1, perPage: 3, chapterId: chapter.id });
-  const description = localized(lang, chapter, 'description').trim();
+  // A description is optional per language: the other one stands in, marked as not translated.
+  const own = localized(lang, chapter, 'description').trim();
+  const other = lang === 'bg' ? 'en' : 'bg';
+  const description = own || localized(other, chapter, 'description').trim();
   const year = chapter.founded_at?.slice(0, 4);
 
   return (
@@ -64,7 +67,16 @@ export default async function Page({ params }: Props) {
         <Section>
           <Prose>
             {year ? <p className="font-bold">{fill(t.chapters.founded, { year })}</p> : null}
-            <PlainText text={description} />
+            {own ? (
+              <PlainText text={own} />
+            ) : description ? (
+              <>
+                <p className="text-sm text-muted-foreground">{t.chapters.notTranslated}</p>
+                <div lang={other} className="mt-4">
+                  <PlainText text={description} />
+                </div>
+              </>
+            ) : null}
           </Prose>
         </Section>
       ) : null}

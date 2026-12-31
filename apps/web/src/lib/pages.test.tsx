@@ -17,7 +17,8 @@ import Programmes from '@web/app/[lang]/programmes/page';
 import { dictionary } from '@web/i18n';
 import { axeViolations } from '@web/test/a11y';
 
-import { contentSection, loadContent } from './content';
+import { contentSection, loadContent, type ContentStatus } from './content';
+import type * as ContentModule from './content';
 import { LANGS } from './routes';
 
 // The home page's data sections are M5.5's and have their own tests.
@@ -25,7 +26,23 @@ vi.mock('@web/components/data/LatestNews', () => ({ LatestNews: () => null }));
 vi.mock('@web/components/data/NextEvents', () => ({ NextEvents: () => null }));
 vi.mock('@web/components/data/ChapterList', () => ({ ChapterList: () => null }));
 
-afterEach(() => vi.unstubAllEnvs());
+/** `null` leaves the file's own status; the draft bar's test sets it, so approving a text breaks nothing. */
+const forced = vi.hoisted(() => ({ status: null as ContentStatus | null }));
+vi.mock('./content', async (original) => {
+  const actual = await original<typeof ContentModule>();
+  return {
+    ...actual,
+    loadContent: (...args: Parameters<typeof actual.loadContent>) => {
+      const content = actual.loadContent(...args);
+      return forced.status ? { ...content, status: forced.status } : content;
+    },
+  };
+});
+
+afterEach(() => {
+  forced.status = null;
+  vi.unstubAllEnvs();
+});
 
 type Page = (props: {
   params: Promise<{ lang: string }>;
@@ -62,13 +79,18 @@ describe.each(LANGS)('the pages in %s', (lang) => {
     },
   );
 
-  it('shows the draft bar on staging only', async () => {
+  it('shows the draft bar on staging only, and only for a draft', async () => {
+    forced.status = 'draft';
     const view = await show(About, lang);
     expect(screen.queryByText(t.common.draft)).not.toBeInTheDocument();
     view.unmount();
     vi.stubEnv('WEB_ENV', 'staging');
-    await show(About, lang);
+    const staging = await show(About, lang);
     expect(screen.getByText(t.common.draft)).toBeInTheDocument();
+    staging.unmount();
+    forced.status = 'approved';
+    await show(About, lang);
+    expect(screen.queryByText(t.common.draft)).not.toBeInTheDocument();
   });
 
   it('takes the metadata from the file', async () => {

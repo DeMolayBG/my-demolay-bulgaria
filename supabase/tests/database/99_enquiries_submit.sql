@@ -1,7 +1,7 @@
 -- M5.1: the public submission (service_enquiry_submit): every rule of the contract, the limits, the repeat rule and the
 -- privileges. Fictional data only; everything rolls back.
 begin;
-select plan(53);
+select plan(56);
 select tests.set_now('2027-01-10 10:00:00+00');
 delete from public.enquiries;
 
@@ -115,15 +115,23 @@ delete from public.enquiries;
 delete from public.notifications;
 select is(pg_temp.submit(pg_temp.input('{"phone":"+359 000 000 333"}'), pg_temp.hash(30)), 'ok', 'a first enquiry');
 create temp table told on commit drop as select count(*)::int as n from public.notifications;
-select is(pg_temp.submit(pg_temp.input('{"email":"IVAN.testov@example.org","firstName":"Other"}'), pg_temp.hash(31)), 'ok',
+select is(pg_temp.submit(pg_temp.input('{"email":"IVAN.testov@example.org"}'), pg_temp.hash(31)), 'ok',
   'the same e-mail again gets the same answer');
 select is(pg_temp.submit(pg_temp.input('{"email":null,"phone":"+359000000333"}'), pg_temp.hash(32)), 'ok', 'and so does the same phone');
 select is(array[pg_temp.rows(), (select count(*)::int from public.notifications)], array[1, (select n from told)],
   'with no second row and no second notification');
 select is(pg_temp.submit(pg_temp.input('{"chapterId":"c0a00000-0000-4000-8000-000000000002"}'), pg_temp.hash(33)) || ' ' || pg_temp.rows(),
   'ok 2', 'another chapter is not a repeat');
+-- anything new is stored and told: /privacy asks for deletion through this form, with the same contact
+select is(pg_temp.submit(pg_temp.input('{"message":"Please delete my data."}'), pg_temp.hash(35)) || ' ' || pg_temp.rows(),
+  'ok 3', 'a different message within 24 hours is stored');
+select ok((select count(*) from public.notifications) > (select n from told)
+          and exists (select 1 from public.enquiries where message = 'Please delete my data.'),
+  'and the chapter is told');
+select is(pg_temp.submit(pg_temp.input('{"phone":"+359 000 000 444"}'), pg_temp.hash(36)) || ' ' || pg_temp.rows(),
+  'ok 4', 'so is a new contact');
 select tests.set_now('2027-01-11 10:00:01+00');
-select is(pg_temp.submit(pg_temp.input(), pg_temp.hash(34)) || ' ' || pg_temp.rows(), 'ok 3', 'nor is one after 24 hours');
+select is(pg_temp.submit(pg_temp.input(), pg_temp.hash(34)) || ' ' || pg_temp.rows(), 'ok 5', 'nor is one after 24 hours');
 
 -- The limits ------------------------------------------------------------------------------------------------------
 select tests.set_now('2027-02-01 08:00:00+00');

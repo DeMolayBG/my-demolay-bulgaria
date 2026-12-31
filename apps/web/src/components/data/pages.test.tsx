@@ -93,6 +93,25 @@ describe.each(LANGS)('the pages from the database in %s', (lang) => {
     expect(hrefs()).toContain(`/${lang}/news/${post.public_slug}`);
   });
 
+  it('a chapter described in the other language only says so, in that language', async () => {
+    const other = lang === 'bg' ? 'en' : 'bg';
+    const only = {
+      ...chapter,
+      founded_at: null,
+      [`description_${lang}`]: '',
+      [`description_${other}`]: 'Only here.',
+    };
+    source.data = { ...EMPTY, chapter: () => empty(only) };
+    await show(ChapterPage(props(lang, { slug: chapter.slug })));
+    expect(screen.getByText(t.chapters.notTranslated)).toBeInTheDocument();
+    expect(screen.getByText('Only here.').closest('[lang]')).toHaveAttribute('lang', other);
+  });
+
+  it('a translated chapter description has no such note', async () => {
+    await show(ChapterPage(props(lang, { slug: chapter.slug })));
+    expect(screen.queryByText(t.chapters.notTranslated)).not.toBeInTheDocument();
+  });
+
   it('shows twelve news to a page', async () => {
     const first = await show(NewsPage(props(lang)));
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(12);

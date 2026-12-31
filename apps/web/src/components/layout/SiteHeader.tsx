@@ -58,8 +58,17 @@ export function SiteHeader({
       details.open = false;
       details.querySelector('summary')?.focus();
     };
+    // The open menu covers the page, so it closes when focus moves on to something behind it.
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && !details.contains(next)) details.open = false;
+    };
     details.addEventListener('keydown', onKeyDown);
-    return () => details.removeEventListener('keydown', onKeyDown);
+    details.addEventListener('focusout', onFocusOut);
+    return () => {
+      details.removeEventListener('keydown', onKeyDown);
+      details.removeEventListener('focusout', onFocusOut);
+    };
   }, []);
 
   const join = (className?: string) => (
@@ -126,7 +135,7 @@ export function SiteHeader({
         {join('hidden min-[75rem]:inline-flex')}
         {login(cn(quiet, 'hidden min-[75rem]:inline-flex'))}
 
-        {/* `details` opens without JavaScript; the script only adds Escape. */}
+        {/* `details` opens without JavaScript; the script only closes it. */}
         <details ref={menu} className="group min-[75rem]:hidden">
           <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-md border border-white/40 [&::-webkit-details-marker]:hidden">
             <Menu aria-hidden className="size-6 group-open:hidden" />

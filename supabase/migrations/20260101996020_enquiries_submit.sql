@@ -5,8 +5,8 @@
 --
 -- Input (camelCase JSON): enquirer, ageBand?, parentEmail?, parentPhone?, chapterId?, firstName, lastName?, email?,
 --   phone?, message?, locale ('bg'|'en'), privacyAccepted (true). Unknown keys are refused.
--- Output: {received: true}, identical for a repeat (same e-mail or phone, same chapter, within 24 hours), which writes
---   nothing. Refusals: PT422 with enquiriesDb.errors.* keys per field; PT409 hint rate_limited for the limits (5 an hour
+-- Output: {received: true}, identical for a repeat (same chapter, within 24 hours, at least one contact and nothing
+--   new), which writes nothing. A changed message, such as a request to delete, is always stored. Refusals: PT422 with enquiriesDb.errors.* keys per field; PT409 hint rate_limited for the limits (5 an hour
 --   and 20 a day per client hash, 500 new enquiries in total).
 
 -- The permission target of an enquiry. Without a chapter it is a national object, which no chapter role covers.
@@ -199,12 +199,24 @@ begin
   -- one submission at a time, so the repeat rule and the total limit hold under concurrency
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('enquiry_submit'));
 
-  -- a repeat: the same answer, no second row and no second notification
+  -- a repeat: the same answer, no second row and no second notification. It must bring nothing new, because /privacy
+  -- tells people to ask for deletion through this form with the same contact, and that must never be swallowed.
   if exists (select 1 from public.enquiries e
               where e.chapter_id is not distinct from v_chapter
                 and e.created_at > internal.now() - interval '24 hours'
-                and (e.email = v_email::extensions.citext
-                     or internal.enquiry_phone_key(e.phone) = internal.enquiry_phone_key(v_phone))) then
+                and e.enquirer = v_enquirer
+                and e.age_band is not distinct from v_age_band
+                and e.first_name = v_first
+                and (v_last is null or e.last_name is not distinct from v_last)
+                and e.message is not distinct from v_message
+                -- every contact given now is the one already stored (at least one is given)
+                and (v_email is null or e.email is not distinct from v_email::extensions.citext)
+                and (v_phone is null
+                     or internal.enquiry_phone_key(e.phone) is not distinct from internal.enquiry_phone_key(v_phone))
+                and (v_parent_email is null or e.parent_email is not distinct from v_parent_email::extensions.citext)
+                and (v_parent_phone is null
+                     or internal.enquiry_phone_key(e.parent_phone)
+                        is not distinct from internal.enquiry_phone_key(v_parent_phone))) then
     return '{"received": true}'::jsonb;
   end if;
 

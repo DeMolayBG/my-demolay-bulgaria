@@ -1,5 +1,5 @@
 import { GlobeIcon, InfoIcon } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -18,11 +18,13 @@ import { useEventPublicSite, useSetEventPublicSite, type EventPublicState } from
 import type { EventView, LocalizedText } from '@/domain';
 import { useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
+import { cn } from '@/lib/utils';
 
 import { isListedOnSite, type PublicPreviewEvent } from '../publicPreview';
 import { PublicEventPreview } from './PublicEventPreview';
 
 const LANGUAGES = ['bg', 'en'] as const;
+const PENDING_CLASS = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-55';
 
 function previewOf(event: EventView, city: LocalizedText): PublicPreviewEvent {
   return {
@@ -52,6 +54,13 @@ function SiteSwitch({ event, state }: { event: EventView; state: EventPublicStat
     en: state.city.en || state.chapterCity.en || '',
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const inputs = useRef<Partial<Record<(typeof LANGUAGES)[number], HTMLInputElement | null>>>({});
+  const statusLine = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const first = LANGUAGES.find((lang) => errors[`city.${lang}`]);
+    if (first) inputs.current[first]?.focus();
+  }, [errors]);
 
   const listed = isListedOnSite(event, clock.now());
   const canShow = !state.isPublic && listed;
@@ -59,9 +68,15 @@ function SiteSwitch({ event, state }: { event: EventView; state: EventPublicStat
   const shownCity = state.isPublic ? state.city : city;
 
   const change = (on: boolean) => {
+    // The buttons stay focusable while saving (`aria-disabled`), so a second press arrives here.
+    if (save.isPending) return;
     setErrors({});
     save.mutate(on ? { on, city } : { on }, {
-      onSuccess: () => toast.success(t(`eventsPublic.toasts.${on ? 'shown' : 'removed'}`)),
+      onSuccess: () => {
+        // The pressed button goes away with the change.
+        statusLine.current?.focus();
+        toast.success(t(`eventsPublic.toasts.${on ? 'shown' : 'removed'}`));
+      },
       onError: (error) => {
         if (isValidationError(error)) setErrors(error.fieldErrors);
         const { key, params } = errorMessageKey(error);
@@ -85,7 +100,9 @@ function SiteSwitch({ event, state }: { event: EventView; state: EventPublicStat
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="font-medium">{t(`eventsPublic.status.${status}`)}</p>
+      <p ref={statusLine} tabIndex={-1} className="font-medium focus-ring">
+        {t(`eventsPublic.status.${status}`)}
+      </p>
       {state.isPublic && state.approvedBy && state.approvedAt ? (
         <p className="text-sm text-muted-foreground">
           {t('eventsPublic.approvedBy', { name: text(state.approvedBy.displayName) })}{' '}
@@ -119,6 +136,9 @@ function SiteSwitch({ event, state }: { event: EventView; state: EventPublicStat
                 <div key={lang} className="flex min-w-0 flex-col gap-1.5">
                   <Label htmlFor={field}>{t(`eventsPublic.city.${lang}`)}</Label>
                   <Input
+                    ref={(node) => {
+                      inputs.current[lang] = node;
+                    }}
                     id={field}
                     lang={lang}
                     value={city[lang]}
@@ -149,8 +169,9 @@ function SiteSwitch({ event, state }: { event: EventView; state: EventPublicStat
           ) : null}
           <Button
             type="submit"
-            className="w-full sm:w-auto sm:self-start"
-            disabled={blocked || save.isPending}
+            className={cn('w-full sm:w-auto sm:self-start', PENDING_CLASS)}
+            disabled={blocked}
+            aria-disabled={save.isPending || undefined}
             aria-describedby={blocked ? `${id}-blockers` : undefined}
           >
             {save.isPending ? <Spinner aria-hidden="true" /> : <GlobeIcon aria-hidden="true" />}
@@ -163,8 +184,8 @@ function SiteSwitch({ event, state }: { event: EventView; state: EventPublicStat
         <Button
           type="button"
           variant="outline"
-          className="w-full sm:w-auto sm:self-start"
-          disabled={save.isPending}
+          className={cn('w-full sm:w-auto sm:self-start', PENDING_CLASS)}
+          aria-disabled={save.isPending || undefined}
           onClick={() => change(false)}
         >
           {save.isPending ? <Spinner aria-hidden="true" /> : null}

@@ -34,6 +34,17 @@ function approve(dir: string) {
     );
 }
 
+/** Puts the text back as it was before anyone approved it, whatever the real files say today. */
+function unapprove(dir: string) {
+  for (const file of readdirSync(dir).filter((f) => f !== 'credits.md'))
+    edit(dir, file, (text) =>
+      text
+        .replace('status: approved', 'status: draft')
+        .replace(/^( {2}- [^|\n]*\b500\b[^|\n]*\|).*$/m, '$1 pending'),
+    );
+  return dir;
+}
+
 function gate(dir: string, webEnv = 'development') {
   const result = spawnSync(
     process.execPath,
@@ -45,12 +56,12 @@ function gate(dir: string, webEnv = 'development') {
 
 describe('the draft gate', () => {
   it('passes drafts outside production', () => {
-    expect(gate(copy()).ok).toBe(true);
-    expect(gate(copy(), 'staging').ok).toBe(true);
+    expect(gate(unapprove(copy())).ok).toBe(true);
+    expect(gate(unapprove(copy()), 'staging').ok).toBe(true);
   });
 
   it('refuses drafts and pending sources in production', () => {
-    const result = gate(copy(), 'production');
+    const result = gate(unapprove(copy()), 'production');
     expect(result.ok).toBe(false);
     expect(result.output).toContain('home.bg.md: draft');
     expect(result.output).toContain('charity.en.md: the source of 500 is pending');

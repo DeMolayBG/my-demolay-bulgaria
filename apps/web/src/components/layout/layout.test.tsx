@@ -109,6 +109,26 @@ describe.each(LANGS)('the frame in %s', (lang) => {
     expect(button).toHaveFocus();
   });
 
+  it('closes the phone menu when focus leaves it, not while it moves inside', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        {header(lang, 'https://members.example')}
+        <button type="button">behind</button>
+      </>,
+    );
+    const details = container.querySelector('details')!;
+    await user.click(details.querySelector('summary')!);
+    const menu = within(details);
+    menu.getByRole('link', { name: t.nav.join }).focus();
+    await user.tab();
+    expect(menu.getByRole('link', { name: t.nav.login })).toHaveFocus();
+    expect(details.open).toBe(true);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'behind' })).toHaveFocus();
+    expect(details.open).toBe(false);
+  });
+
   it('footer: the DI site, parents, donations, privacy and contact, and no address', () => {
     const { container } = render(<SiteFooter lang={lang} />);
     expect(screen.getByRole('link', { name: t.footer.international })).toHaveAttribute(
