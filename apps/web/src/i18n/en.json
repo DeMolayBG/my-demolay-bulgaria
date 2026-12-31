@@ -121,7 +121,80 @@
     "ask": "Write to us"
   },
   "join": {
-    "title": "Join"
+    "title": "Join",
+    "lead": "Send us a short message and the chapter will get in touch with you.",
+    "enquirer": "Who is writing?",
+    "enquirers": {
+      "young_man": "A young man who wants to join",
+      "parent": "A parent or guardian",
+      "organisation": "An organisation",
+      "other": "Someone else"
+    },
+    "ageBand": "How old are you?",
+    "ageBands": {
+      "12_13": "12 or 13",
+      "14_17": "14 to 17",
+      "18_21": "18 to 21"
+    },
+    "moved": {
+      "title": "Ask a parent to write for you",
+      "text": "At 12 or 13 a parent writes to us. The form below is now for your parent."
+    },
+    "chapter": "Chapter",
+    "notSure": "I'm not sure",
+    "chaptersUnavailable": "The list of chapters cannot be loaded right now. You can still write to us.",
+    "childName": "Please do not write your child's full name.",
+    "firstName": "First name",
+    "lastName": "Last name (optional)",
+    "parentFirstName": "Your first name (the parent's)",
+    "parentLastName": "Your last name (optional)",
+    "contact": "How can we reach you?",
+    "contactHint": "Give an email address or a phone number, or both.",
+    "email": "Email",
+    "phone": "Phone",
+    "parent": "Your parent",
+    "parentFirst": "We will write to your parent first. Give your parent's email or phone number.",
+    "parentEmail": "Parent's email",
+    "parentPhone": "Parent's phone",
+    "message": "Message (optional)",
+    "messageHint": "Up to 1000 characters.",
+    "website": "Leave this field empty",
+    "privacy": "We collect what you write in this form. It is read by the Chairman of the chapter you choose, the Executive Officer, the National Secretary and, when help is needed, system administrators. It is deleted after 12 months.",
+    "privacyLink": "Read the privacy notice (opens in a new tab)",
+    "accept": "I have read how the data is used",
+    "humanCheck": "Check that you are not a robot",
+    "send": "Send",
+    "sending": "Sending…",
+    "noScript": "The form needs JavaScript. Turn it on in your browser and load the page again.",
+    "closed": "The form is not open yet. Please try again later.",
+    "done": {
+      "title": "Your message is sent",
+      "text": "Thank you. The chapter will contact you.",
+      "parentFirst": "We will write to your parent first.",
+      "ready": "If you are ready, you can fill in the full membership application.",
+      "apply": "Go to the application"
+    },
+    "errors": {
+      "summary": "Please check the form",
+      "enquirerRequired": "Choose who is writing.",
+      "ageBandRequired": "Choose an age group.",
+      "chapterInvalid": "Choose a chapter from the list, or \"I'm not sure\".",
+      "nameRequired": "Enter a first name.",
+      "contactRequired": "Enter an email address or a phone number.",
+      "emailInvalid": "Enter a valid email address, like name@example.com.",
+      "phoneInvalid": "Enter a valid phone number: at least 6 digits; spaces, brackets and dashes are allowed.",
+      "parentRequired": "Enter your parent's email address or phone number.",
+      "privacyRequired": "Tick the box to say you have read how the data is used.",
+      "check": "Check this field."
+    },
+    "problems": {
+      "refused": "The message was not sent. The form may have been open too long. Please press Send again.",
+      "limited": "Too many messages were sent from here. Please try again later.",
+      "full": "We cannot take new messages right now. Please try again later.",
+      "invalid": "The message was not sent. Please check your answers.",
+      "unavailable": "The message could not be sent right now. What you wrote is still here. Please try again in a little while.",
+      "humanCheck": "Complete the check above the button, then press Send. If you do not see it, load the page again."
+    }
   },
   "privacy": {
     "title": "Privacy",

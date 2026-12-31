@@ -52,6 +52,9 @@ export default defineConfig({
       WEB_ENV: 'development',
       WEB_DATA: 'fixtures',
       NEXT_PUBLIC_SITE_URL: BASE_URL,
+      // Nothing listens here and no key is real: e2e/enquiryStub.ts answers for both.
+      NEXT_PUBLIC_ENQUIRY_URL: 'http://localhost:54399/functions/v1/enquiry-submit',
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
       NEXT_TELEMETRY_DISABLED: '1',
     },
   },
