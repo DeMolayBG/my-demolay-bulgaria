@@ -119,6 +119,43 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
 15. **Backups.** The Free plan has none. Staging holds only fictional data and is rebuilt with `apply`
     (`scripts/staging.sh status` repeats this).
 
+## The public website (M5)
+
+A **second Vercel project** in the same Vercel account, for `apps/web` ([WEBSITE.md](WEBSITE.md)). Do
+this once, after the steps above.
+
+1. Vercel, Add New Project, the same repository. **Root Directory** `apps/web`, framework Next.js.
+   **Production Branch** `staging`. `apps/web/vercel.json` sets the region (Frankfurt) and builds only
+   that branch. Turn **Vercel Authentication off** and note the address.
+2. Environment variables (Production scope), none of them secret:
+
+   ```
+   SUPABASE_URL=https://<reference>.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=<the publishable (anon) key>
+   NEXT_PUBLIC_SITE_URL=https://<the website's address>
+   NEXT_PUBLIC_MEMBER_URL=https://<the member app's staging address>
+   NEXT_PUBLIC_ENQUIRY_URL=https://<reference>.supabase.co/functions/v1/enquiry-submit
+   WEB_ENV=staging
+   SITE_INDEXABLE=false
+   ```
+
+3. Add to `.env.staging.local`, then run `scripts/staging.sh secrets`:
+
+   ```
+   WEB_ORIGINS=https://<the website's address>
+   ENQUIRY_UNDER_14=on
+   ```
+
+4. `scripts/staging.sh apply` (if the M5 migrations are not there yet), `scripts/staging.sh functions`
+   and `scripts/staging.sh schedules` (the daily enquiries job). Then move the `staging` branch forward.
+5. **Turnstile** is optional on staging. To try it, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the Vercel
+   project first and redeploy, then `TURNSTILE_SECRET_KEY` for the functions (the order and the reason
+   are in PRODUCTION-RUNBOOK.md). The secret also turns the check on for member sign-up, so the member
+   app needs its site key too.
+6. **Gate:** `GATE_WEB_URL=https://<the website's address> npm run web:gate -- --staging`. Every line
+   must say PASS. Then send an enquiry from a phone and mark it answered in the member app, and approve
+   one event and see it on `/bg/events`.
+
 ## Deploying from GitHub (optional)
 
 The workflow `deploy-staging` (Actions, Run workflow) is started by hand, only from `main`, and waits

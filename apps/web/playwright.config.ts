@@ -11,6 +11,8 @@ const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './e2e',
+  // The suite against a local Supabase stack has its own config (playwright.stack.config.ts).
+  testIgnore: 'stack/**',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

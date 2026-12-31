@@ -18,7 +18,9 @@
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:stack": "playwright test --config playwright.stack.config.ts",
+    "check:bundle": "node scripts/check-web-bundle.mjs"
   },
   "dependencies": {
     "@demolay-bg/brand": "0.1.0",
