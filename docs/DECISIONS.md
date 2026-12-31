@@ -1084,3 +1084,14 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 
 1. The Facebook link is in the footer, in the data for search engines, and on `/join` for visitors without JavaScript.
 2. DeMolay International already publishes the white lockup with the name, in the logo library its Brand Center links to (https://app.air.inc/a/bOcxGluEE, seen 2026-12-31). This corrects point 1 of "2026-12-31: M5 review fixes", which knew only the file in DESIGN-SYSTEM.md §2. It is not used, because the owner keeps the current logo.
+
+## 2026-12-31: The slogan (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):**
+
+1. Bulgaria adopts DeMolay International's slogan "The Road Begins Here". In Bulgarian it is **„Пътят започва тук“**, everywhere and always in these words (DESIGN-SYSTEM.md §5 and §11.3).
+2. It is the headline of the website's home page.
+3. A partners section comes later. The launch goes without it.
+4. DeMolay International is asked for an approved logo for Bulgaria. Until they answer, the website keeps the logo it has.
+
+**Claude, open to correction by the product owner:** the earlier headline, „Стани човек, на когото другите разчитат“ ("Become someone others can rely on"), is now the first sentence under the slogan.
