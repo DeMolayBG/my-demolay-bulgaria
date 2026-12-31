@@ -215,7 +215,8 @@ function Form({
 
   if (sent) {
     const chapter = chapters.find((c) => c.id === sent.chapterId);
-    const apply = sent.enquirer === 'young_man' || sent.enquirer === 'parent';
+    // Under 14 the parent is written to first, so the application is not offered to the boy himself.
+    const apply = sent.enquirer === 'parent' || (sent.enquirer === 'young_man' && !isUnder14(sent));
     return (
       <div>
         <h2 ref={doneTitle} tabIndex={-1} className="text-3xl outline-none">

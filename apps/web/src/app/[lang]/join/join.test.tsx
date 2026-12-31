@@ -166,7 +166,7 @@ describe.each(LANGS)('the form in %s', (lang) => {
 
   it('under 14 with the setting on: asks for a parent and says he is written to first', async () => {
     const { sent } = stubFunction();
-    const view = show(lang);
+    const view = show(lang, { memberUrl: 'https://members.example' });
     const { t, user, container } = view;
     await fill(view, t.enquirers.young_man);
     await user.click(radio(t.ageBands['12_13']));
@@ -181,6 +181,7 @@ describe.each(LANGS)('the form in %s', (lang) => {
     await send(view);
     await screen.findByRole('heading', { name: t.done.title });
     expect(screen.getByText(t.done.parentFirst)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: t.done.apply })).not.toBeInTheDocument();
     expect(sent).toMatchObject([
       { input: { enquirer: 'young_man', ageBand: '12_13', parentPhone: '0888 123 456' } },
     ]);
