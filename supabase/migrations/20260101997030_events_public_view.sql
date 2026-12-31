@@ -1,14 +1,15 @@
 -- M5.9: what the public website reads of events. A plain projection (owner privileges, so it bypasses the forced RLS of
 -- events), security_barrier, with an explicit column list: no venue, address, link, description, organiser, creator,
--- capacity, approver or cancellation reason. Signed-off events only, until their day (Europe/Sofia) has passed; an event
+-- capacity, approver or cancellation reason. The owner allows the date only, so the hour is cut off here: both moments
+-- are the start of their day in Sofia. Signed-off events only, until their day (Europe/Sofia) has passed; an event
 -- known only to the month, until the month has. The clock is pg_catalog.now() because anon can execute no clock function.
 -- Registered in tests.lint_allow(anon_object) by seeds/99_events_public.sql; its exact column list is asserted.
 create view public.public_events with (security_barrier = true) as
 select e.id,
        e.title_en,
        e.title_bg,
-       e.starts_at,
-       e.ends_at,
+       pg_catalog.date_trunc('day', e.starts_at, 'Europe/Sofia') as starts_at,
+       pg_catalog.date_trunc('day', e.ends_at, 'Europe/Sofia') as ends_at,
        e.date_precision,
        e.public_city_en as city_en,
        e.public_city_bg as city_bg,

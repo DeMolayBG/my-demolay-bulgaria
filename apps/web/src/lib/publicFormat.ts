@@ -43,6 +43,15 @@ export function formatMonth(lang: Lang, iso: string): string {
   }).format(new Date(iso));
 }
 
+/** The day in Bulgaria, or the month when the day is not yet chosen, as `<time dateTime>` wants it. */
+export function machineDate(event: PublicEventRow): string {
+  // Sweden writes dates as 2027-03-15.
+  const day = new Intl.DateTimeFormat('sv-SE', { timeZone: TIME_ZONE }).format(
+    new Date(event.starts_at),
+  );
+  return event.date_precision === 'month' ? day.slice(0, 7) : day;
+}
+
 /** A day, a range of days, or only the month when the day is not yet chosen. */
 export function eventDates(lang: Lang, event: PublicEventRow): string {
   if (event.date_precision === 'month') return formatMonth(lang, event.starts_at);

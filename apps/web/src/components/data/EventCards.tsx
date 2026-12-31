@@ -2,7 +2,7 @@ import type { PublicChapterRow, PublicEventRow } from '@db/contracts/publicSite'
 
 import { dictionary } from '@web/i18n';
 import { cn } from '@web/lib/cn';
-import { eventDates, fill, localized } from '@web/lib/publicFormat';
+import { eventDates, fill, localized, machineDate } from '@web/lib/publicFormat';
 import { href, type Lang } from '@web/lib/routes';
 
 /**
@@ -52,7 +52,7 @@ export function EventCards({
             ) : null}
             <Heading className="text-xl break-words">{title}</Heading>
             <p className="mt-2 font-bold">
-              <time dateTime={event.starts_at}>{eventDates(lang, event)}</time>
+              <time dateTime={machineDate(event)}>{eventDates(lang, event)}</time>
             </p>
             <p className="mt-1 text-muted-foreground">{city ? `${city} · ${holder}` : holder}</p>
             {day ? (

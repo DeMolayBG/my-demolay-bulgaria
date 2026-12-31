@@ -149,6 +149,10 @@ describe.each(LANGS)('the pages from the database in %s', (lang) => {
     expect(screen.getByText(t.events.cancelled)).toBeInTheDocument();
     expect(container).toHaveTextContent(eventDates(lang, events[3]!));
     expect(eventDates(lang, events[3]!)).not.toMatch(/\b15\b/);
+    // The hour of an event is not public, so it is not in the page's code either.
+    const times = [...container.querySelectorAll('time')].map((time) => time.dateTime);
+    expect(times).toHaveLength(events.length);
+    for (const time of times) expect(time).toMatch(/^\d{4}-\d{2}(-\d{2})?$/);
     expect(container).toHaveTextContent(t.events.obligatoryDays.parents);
     expect(hrefs().every((address) => address?.startsWith(`/${lang}/join`))).toBe(true);
   });

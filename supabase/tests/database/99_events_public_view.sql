@@ -1,7 +1,7 @@
 -- M5.9: the view public_events, which anon reads: its exact columns, approved events only, from today on in Sofia, and
 -- nothing else newly readable. The view reads the real clock, so the rows are dated from it. Everything rolls back.
 begin;
-select plan(8);
+select plan(9);
 
 select is((select array_agg(column_name::text order by ordinal_position) from information_schema.columns
             where table_schema = 'public' and table_name = 'public_events'),
@@ -42,6 +42,16 @@ select pg_temp.ev(6, (date_trunc('month', now() at time zone 'Europe/Sofia')::da
 select is(pg_temp.shown(), '125', 'a month-only date stays until its month has passed');
 select is(tests.rows_as('anon', 'select city_en, city_bg, scope, chapter_id, cancelled from public.public_events where id = ''e2990000-0000-4000-8000-000000000001'''),
   '[{"city_en":"Sofia","city_bg":"София","scope":"national","chapter_id":null,"cancelled":false}]'::jsonb, 'the row as the site reads it');
+
+-- an evening event: the site gets its day, never its hour
+select pg_temp.ev(7, 10);
+update public.events set starts_at = starts_at + interval '18 hours 30 minutes', ends_at = ends_at + interval '20 hours',
+       public_approved_by = tests.uid('u-s12'), public_approved_at = now() where id = 'e2990000-0000-4000-8000-000000000007';
+update public.events set public_approved_by = tests.uid('u-s12'), public_approved_at = now() where id = 'e2990000-0000-4000-8000-000000000007';
+select is((select array[to_char(v.starts_at at time zone 'Europe/Sofia', 'HH24:MI:SS'), to_char(v.ends_at at time zone 'Europe/Sofia', 'HH24:MI:SS'),
+                        ((v.starts_at at time zone 'Europe/Sofia')::date = (e.starts_at at time zone 'Europe/Sofia')::date)::text]
+             from public.public_events v join public.events e using (id) where v.id = 'e2990000-0000-4000-8000-000000000007'),
+  array['00:00:00', '00:00:00', 'true'], 'the hour of an event is not given out');
 
 select * from finish();
 rollback;
