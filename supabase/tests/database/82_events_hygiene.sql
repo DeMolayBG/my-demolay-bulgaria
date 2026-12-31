@@ -45,8 +45,9 @@ select is((select count(*)::int from internal.require_audit_registry where table
 select is_empty($$ select a from unnest(array['event.created', 'event.updated', 'event.published', 'event.cancelled', 'event.capacity_changed',
   'event.visibility_changed', 'event.note_added', 'attendance.recorded']) a where a not in (select code from app.audit_actions) $$, 'every audit action exists');
 
--- no view in this item
-select is_empty($$ select viewname from pg_views where schemaname = 'public' and definition ~* '\m(events|rsvps|attendance|event_notes)\M' $$, 'no public view reads the events tables');
+-- no view in this item; the one view since is the public website's (M5.9, 99_events_public_view.sql)
+select is_empty($$ select viewname from pg_views where schemaname = 'public' and definition ~* '\m(events|rsvps|attendance|event_notes)\M'
+  and viewname <> 'public_events' $$, 'no other public view reads the events tables');
 
 -- permission literals in policies and function bodies exist in app.permissions
 create temp table ev_literals as

@@ -129,6 +129,10 @@ export const MATRIX: MatrixRow[] = [
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', ''] },
   { capability: 'Manage points', permissions: ['points.manage'], target: 'chapter',
     cells: ['Y', '', '', '', '', '', '', '', 'C', 'C', 'C', '', '', ''] },
+  // M5 row, outside the imported matrix (docs/DECISIONS.md, "2026-12-30: M5 public website scope"):
+  // enquiries from the public website go to the Chairman, the Executive Officer and the National Secretary.
+  { capability: 'Answer website enquiries', permissions: ['enquiry.manage'], target: 'chapter',
+    cells: ['Y', 'Y', '', 'Y', '', '', '', 'C', '', '', '', '', '', ''] },
 ];
 
 export const columnSubject = (column: Column): Subject =>

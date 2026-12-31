@@ -27,6 +27,7 @@ export const FRAGMENTS = [
   'applyDb',
   'pointsDb',
   'donationsDb',
+  'enquiriesDb',
 ];
 export const LANGUAGES = ['en', 'bg'];
 export const FRAGMENTS_DIR = path.join(ROOT, 'apps/member/src/i18n/fragments');

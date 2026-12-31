@@ -1050,3 +1050,19 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 16. The site shows no chapter meeting place or time, no email address and no photo of a person.
 17. Page text is a draft until approved, and a production build refuses drafts and figures without a source.
 18. The site has its own short privacy notice about enquiries, because the member app's legal texts are not published yet.
+
+## 2026-12-31: M5 review fixes (Claude, open to correction by the product owner)
+
+1. **The logo on Oxford Blue.** DESIGN-SYSTEM.md §2 and §6 ask for DeMolay International's white lockup in the header and the footer. The file §2 links (`DeMolay-Logo_White.png`, checked 2026-12-31) holds only the seven stars and the shield, without the name. The public site therefore keeps the full-colour lockup on a white plate. To replace the plate we need a white lockup with the name, from DeMolay International's brand pack.
+2. **A repeated enquiry.** Within 24 hours an enquiry is dropped as a repeat only when it brings nothing new: same chapter, sender, names and message, and no new contact. Before, any second message with the same email or phone was dropped, so a request to delete sent the way `/privacy` says was lost.
+
+## 2026-12-31: Visitor statistics on the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):** the public website uses Vercel Web Analytics (`@vercel/analytics`). This replaces "no visitor statistics" in point 12 of "2026-12-30: M5 public website scope". There are still no cookies.
+
+**Claude, open to correction by the product owner:**
+
+1. The public website only. The member area does not load it.
+2. The script loads only on Vercel, because it exists only there. Local runs and tests count nothing.
+3. `/privacy` says in both languages what is counted. Both texts are drafts, and counsel checks them with the rest of the page.
+4. It counts only after **Web Analytics is enabled for the website's Vercel project** (the project, Analytics, Enable) and the site is deployed again.

@@ -150,6 +150,8 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   // Obligatory-day guidance (owner 2026-12-29): the Executive Officer (EO) and national staff edit it
   // and decide members' idea proposals; the system administrator keeps it.
   'obligatory_day.manage': meta('obligatory_day.manage', 'events', NATIONAL_UP),
+  // Enquiries from the public website (M5): the Chairman's own chapter, two national offices.
+  'enquiry.manage': meta('enquiry.manage', 'people', CONTENT_SCOPES),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

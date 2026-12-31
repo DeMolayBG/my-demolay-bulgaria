@@ -108,7 +108,9 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
     the dashboard's SQL editor, fill in the two values and do not save the query
     (`supabase/ops/README.md`). A paused project runs no cron.
 12. **Gate:** `scripts/staging.sh gate`. It prints PASS or FAIL for each step; send Claude any FAIL. Then
-    open the address on your phone and sign in as `member.demo`.
+    open the address on your phone and sign in with the email address and password of a fictional member
+    from `PERSONA_PASSWORDS` in `.env.staging.local`. The demo usernames (`member.demo`) work only in the
+    local demo.
 13. **Read the codes:** `npm run staging:inbox -- <address or phone>`. Pass them on to the testers. Give
     testers non-admin accounts only; their passwords are in `.env.staging.local`.
 14. **GitHub settings (once).** Settings, Environments: create `staging` with you as required reviewer and
@@ -118,6 +120,45 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
     checks on `main`.
 15. **Backups.** The Free plan has none. Staging holds only fictional data and is rebuilt with `apply`
     (`scripts/staging.sh status` repeats this).
+
+## The public website (M5)
+
+A **second Vercel project** in the same Vercel account, for `apps/web` ([WEBSITE.md](WEBSITE.md)). Do
+this once, after the steps above.
+
+1. Vercel, Add New Project, the same repository. **Root Directory** `apps/web`, framework Next.js.
+   **Production Branch** `staging`. `apps/web/vercel.json` sets the region (Frankfurt) and builds only
+   that branch. Turn **Vercel Authentication off** and note the address.
+2. Environment variables (Production scope), none of them secret:
+
+   ```
+   SUPABASE_URL=https://<reference>.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=<the publishable (anon) key>
+   NEXT_PUBLIC_SITE_URL=https://<the website's address>
+   NEXT_PUBLIC_MEMBER_URL=https://<the member app's staging address>
+   NEXT_PUBLIC_ENQUIRY_URL=https://<reference>.supabase.co/functions/v1/enquiry-submit
+   WEB_ENV=staging
+   SITE_INDEXABLE=false
+   ```
+
+3. Add to `.env.staging.local`, then run `scripts/staging.sh secrets`:
+
+   ```
+   WEB_ORIGINS=https://<the website's address>
+   ENQUIRY_UNDER_14=on
+   ```
+
+4. `scripts/staging.sh apply` (if the M5 migrations are not there yet), `scripts/staging.sh functions`
+   and `scripts/staging.sh schedules` (the daily enquiries job). Then move the `staging` branch forward.
+5. **Turnstile** is optional on staging. To try it, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the Vercel
+   project first and redeploy, then `TURNSTILE_SECRET_KEY` for the functions (the order and the reason
+   are in PRODUCTION-RUNBOOK.md). The secret also turns the check on for member sign-up, so the member
+   app needs its site key too.
+6. **Visitor statistics:** in the Vercel project, Analytics, **Enable**, then deploy again. Until then the
+   browser reports a missing script and nothing is counted.
+7. **Gate:** `GATE_WEB_URL=https://<the website's address> npm run web:gate -- --staging`. Every line
+   must say PASS. Then send an enquiry from a phone and mark it answered in the member app, and approve
+   one event and see it on `/bg/events`.
 
 ## Deploying from GitHub (optional)
 
@@ -144,7 +185,8 @@ The scheduler's only key is `SCHEDULER_KEY`; the cron jobs never hold `CRON_SECR
 
 Function settings `secrets` sends when they have a value: `DM_ENV`, `EMAIL_PROVIDER`, `SMS_PROVIDER`,
 `EMAIL_FROM`, `EMAIL_FROM_NAME`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `APP_ORIGINS` (the first one is the base of the links in emails and the site address of
-sign-in), `AUDIT_CHECKPOINT_EMAIL_TO`, `ALERT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST`, `RESEND_API_KEY`,
+sign-in), `WEB_ORIGINS` (the public website's origins, the only ones `enquiry-submit` answers),
+`ENQUIRY_UNDER_14` (`on` or `off`; see M5 Q2), `AUDIT_CHECKPOINT_EMAIL_TO`, `ALERT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST`, `RESEND_API_KEY`,
 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `CLIENT_IP_HEADER`, `EMAIL_DAILY_MAX`,
 `EMAIL_SYSTEM_RESERVE`, `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`,
 `SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH`,

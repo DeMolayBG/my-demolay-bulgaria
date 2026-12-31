@@ -1,34 +1,12 @@
 /**
- * The Foundation's payment details and receipt identity (M2f). Nothing else in the code names the IBAN (a test greps `src`);
- * the bank name lives in i18n under `dues.bank.unicredit`. Pure TypeScript: no React.
+ * The Foundation's details live in packages/domain, because the public website shows them too. The member
+ * app keeps importing them from here, together with its own card payment switch.
  */
-
-export const FOUNDATION_PAYMENT_DETAILS = {
-  holder: 'Фондация „Дьо Моле България“',
-  iban: 'BG88UNCR70001525218144',
-  bic: 'UNCRBGSF',
-  bankKey: 'dues.bank.unicredit',
-} as const;
-
-/** Who issues the receipts (the legal entity of the Foundation, as the owner gave it on 2026-12-23). */
-export const FOUNDATION_RECEIPT_IDENTITY = {
-  legalName: 'Фондация „Дьо Моле България“',
-  registrationLabel: 'ЕИК',
-  registrationNumber: '207264054',
-  address: {
-    city: 'гр. София',
-    postalCode: '1680',
-    district: 'р-н Красно село',
-    neighbourhood: 'ж.к. Борово',
-    street: 'ул. Невестина скала № 16',
-  },
-} as const;
-
-/** The address on one line, the way a receipt prints it. */
-export function foundationAddressLine(): string {
-  const a = FOUNDATION_RECEIPT_IDENTITY.address;
-  return `${a.city}, п.к. ${a.postalCode}, ${a.district}, ${a.neighbourhood}, ${a.street}`;
-}
+export {
+  FOUNDATION_PAYMENT_DETAILS,
+  FOUNDATION_RECEIPT_IDENTITY,
+  foundationAddressLine,
+} from '@demolay-bg/domain/foundation';
 
 export type CardPaymentState = 'off' | 'on';
 

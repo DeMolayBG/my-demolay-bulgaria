@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { i18n } from '@/i18n';
 import { ThemeProvider, type ThemePreference } from '@/lib/theme';
+import { aboveToastFloor } from '@/lib/toastFloor';
 
 import { queryClient as defaultQueryClient } from './queryClient';
 
@@ -42,7 +43,10 @@ export function AppProviders({
               {withToaster ? (
                 <Toaster
                   position="bottom-right"
-                  mobileOffset={{ bottom: 'calc(88px + env(safe-area-inset-bottom))' }}
+                  offset={{ bottom: aboveToastFloor('24px') }}
+                  mobileOffset={{
+                    bottom: aboveToastFloor('calc(88px + env(safe-area-inset-bottom))'),
+                  }}
                 />
               ) : null}
             </TooltipProvider>

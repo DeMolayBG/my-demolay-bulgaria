@@ -46,6 +46,7 @@ export type NavSection =
   | 'minutes'
   | 'messages'
   | 'applications'
+  | 'enquiries'
   | 'admin';
 
 export type FeatureOwner =
@@ -78,6 +79,7 @@ export type FeatureOwner =
   | 'receipts'
   | 'offices'
   | 'minutes'
+  | 'enquiries'
   | 'points';
 
 type PageModule = { default: ComponentType };
@@ -658,6 +660,28 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/apply/pages/ApplicationDetailPage'),
     skeleton: 'detail',
     access: { routeId: 'applicationDetail' },
+  },
+  {
+    id: 'enquiries',
+    path: P.enquiries,
+    titleKey: 'nav.enquiries',
+    section: 'enquiries',
+    owner: 'enquiries',
+    file: 'src/features/enquiries/pages/EnquiriesPage.tsx',
+    load: () => import('@/features/enquiries/pages/EnquiriesPage'),
+    skeleton: 'list',
+    access: { routeId: 'enquiries' },
+  },
+  {
+    id: 'enquiryDetail',
+    path: P.enquiryDetail,
+    titleKey: 'shell.routes.enquiryDetail',
+    section: 'enquiries',
+    owner: 'enquiries',
+    file: 'src/features/enquiries/pages/EnquiryDetailPage.tsx',
+    load: () => import('@/features/enquiries/pages/EnquiryDetailPage'),
+    skeleton: 'detail',
+    access: { routeId: 'enquiryDetail' },
   },
   {
     id: 'admin',

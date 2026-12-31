@@ -1,5 +1,6 @@
 /*
- * My DeMolay Bulgaria — design tokens & base styles (Tailwind CSS v4, CSS-first).
+ * My DeMolay Bulgaria — styles of the member app (Tailwind CSS v4, CSS-first). The shared tokens and base
+ * styles are in packages/brand; this file adds the dark theme, the navigation colours and animations.
  *
  * Source: docs/DESIGN-SYSTEM.md (DeMolay International Brand Center, binding). Every colour is a DI
  * palette colour, a DI neutral (white, paper, ink, line), or a mix of a DI colour with white/black
@@ -25,81 +26,13 @@
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@demolay-bg/brand/tokens.css';
+@import '@demolay-bg/brand/base.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The member app's own chrome; everything shared is in packages/brand/tokens.css. */
 :root {
-  --radius: 0.5rem;
-
-  /* DeMolay International palette (docs/DESIGN-SYSTEM.md §3). */
-  --brand-oxford: #1e4488;
-  --brand-oxford-shade: #1b365f;
-  --brand-gold: #ffcf00;
-  --brand-gold-shade: #eaab00;
-  --brand-sapphire: #0076af;
-  --brand-sapphire-tint: #72c7f6;
-  --brand-sapphire-shade: #005695;
-  --brand-ruby: #ac242a;
-  --brand-ruby-tint: #ee2633;
-  --brand-ruby-shade: #661d34;
-  --brand-beacon: #ff6727;
-  --brand-beacon-tint: #ff8f29;
-  --brand-beacon-shade: #c7362d;
-  --brand-emerald: #3a9144;
-  --brand-emerald-tint: #6cc351;
-  --brand-emerald-shade: #00694b;
-  /* DI neutrals */
-  --brand-paper: #f5f7fa;
-  --brand-ink: #1b365f;
-  --brand-line: #d9dfea;
-
-  /* Surfaces & text */
-  --background: #f5f7fa; /* paper */
-  --foreground: #1b365f; /* ink */
-  --card: #ffffff;
-  --card-foreground: #1b365f;
-  --popover: #ffffff;
-  --popover-foreground: #1b365f;
-
-  /* Actions */
-  --primary: #1e4488; /* oxford */
-  --primary-foreground: #ffffff;
-  --secondary: #eff2f7; /* oxford 7% */
-  --secondary-foreground: #1b365f;
-  --muted: #f5f7fa; /* paper */
-  --muted-foreground: #495e7f; /* ink 80% */
-  --accent: #eff2f7; /* oxford 7% */
-  --accent-foreground: #1b365f;
-  --destructive: #ac242a; /* ruby */
-  --destructive-foreground: #ffffff;
-
-  /* Lines & focus */
-  --border: #d9dfea; /* line */
-  --input: #72829c; /* ink 62% */
-  --ring: #1e4488;
-
-  /* Crown Gold accent */
-  --gold: #ffcf00;
-  --gold-foreground: #1b365f;
-  --gold-soft: #fff3c2; /* gold 24% */
-  --gold-soft-foreground: #1b365f;
-
-  /* Status tones */
-  --success: #3a9144; /* emerald */
-  --success-foreground: #ffffff; /* large text / icons only (3.95:1) */
-  --success-soft: #e7f2e9; /* emerald 12% */
-  --success-soft-foreground: #00694b; /* emerald shade */
-  --warning: #c7362d; /* beacon shade */
-  --warning-foreground: #ffffff;
-  --warning-soft: #ffede5; /* beacon 12% */
-  --warning-soft-foreground: #c7362d;
-  --info: #0076af; /* sapphire */
-  --info-foreground: #ffffff;
-  --info-soft: #e6f1f7; /* sapphire 10% */
-  --info-soft-foreground: #005695; /* sapphire shade */
-  --destructive-soft: #f8ebec; /* ruby 9% */
-  --destructive-soft-foreground: #ac242a;
-
   /* Navigation chrome: Oxford Blue shade sidebar with Crown Gold active indicator. */
   --sidebar: #1b365f;
   --sidebar-foreground: #ffffff;
@@ -113,8 +46,6 @@
 
   /* Header / meta theme-color (kept in sync by ThemeProvider). */
   --header: #ffffff;
-
-  --shadow-color: 215 56% 24%;
 }
 
 .dark {
@@ -177,74 +108,7 @@
 }
 
 @theme inline {
-  /* docs/DESIGN-SYSTEM.md §4: Lato (interface, body), Crimson Pro (editorial headings), Bebas Neue
-     (display numerals; Latin only — see .font-display:lang(bg)). Self-hosted via @fontsource. */
-  --font-sans:
-    'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-heading: 'Crimson Pro Variable', 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
-  --font-display: 'Bebas Neue', 'Lato', ui-sans-serif, system-ui, sans-serif;
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
   --color-header: var(--header);
-
-  --color-gold: var(--gold);
-  --color-gold-foreground: var(--gold-foreground);
-  --color-gold-soft: var(--gold-soft);
-  --color-gold-soft-foreground: var(--gold-soft-foreground);
-
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-success-soft: var(--success-soft);
-  --color-success-soft-foreground: var(--success-soft-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-warning-soft: var(--warning-soft);
-  --color-warning-soft-foreground: var(--warning-soft-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-info-soft: var(--info-soft);
-  --color-info-soft-foreground: var(--info-soft-foreground);
-  --color-destructive-soft: var(--destructive-soft);
-  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
-
-  --color-brand-oxford: var(--brand-oxford);
-  --color-brand-oxford-shade: var(--brand-oxford-shade);
-  --color-brand-gold: var(--brand-gold);
-  --color-brand-gold-shade: var(--brand-gold-shade);
-  --color-brand-sapphire: var(--brand-sapphire);
-  --color-brand-sapphire-tint: var(--brand-sapphire-tint);
-  --color-brand-sapphire-shade: var(--brand-sapphire-shade);
-  --color-brand-ruby: var(--brand-ruby);
-  --color-brand-ruby-tint: var(--brand-ruby-tint);
-  --color-brand-ruby-shade: var(--brand-ruby-shade);
-  --color-brand-beacon: var(--brand-beacon);
-  --color-brand-beacon-tint: var(--brand-beacon-tint);
-  --color-brand-beacon-shade: var(--brand-beacon-shade);
-  --color-brand-emerald: var(--brand-emerald);
-  --color-brand-emerald-tint: var(--brand-emerald-tint);
-  --color-brand-emerald-shade: var(--brand-emerald-shade);
-  --color-brand-paper: var(--brand-paper);
-  --color-brand-ink: var(--brand-ink);
-  --color-brand-line: var(--brand-line);
-
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
@@ -254,18 +118,6 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-
-  --radius-sm: calc(var(--radius) - 2px); /* 6px — chips, small controls */
-  --radius-md: calc(var(--radius) - 2px); /* 6px — buttons, inputs */
-  --radius-lg: var(--radius); /* 8px — cards, menus */
-  --radius-xl: calc(var(--radius) + 2px); /* 10px — dialogs, sheets */
-
-  --shadow-xs: 0 1px 1px hsl(var(--shadow-color) / 0.05);
-  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 1px hsl(var(--shadow-color) / 0.04);
-  --shadow-md:
-    0 4px 12px -2px hsl(var(--shadow-color) / 0.1), 0 2px 4px -2px hsl(var(--shadow-color) / 0.06);
-  --shadow-lg:
-    0 12px 32px -8px hsl(var(--shadow-color) / 0.18), 0 4px 8px -4px hsl(var(--shadow-color) / 0.08);
 }
 
 @theme {
@@ -297,121 +149,9 @@
   }
 }
 
-/* Visible keyboard focus: 2px solid ring with offset. Use on any custom interactive element. */
-@utility focus-ring {
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-}
-
-/* Inset variant for elements clipped by overflow (table rows, list items, tabs inside scrollers). */
-@utility focus-ring-inset {
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
-  }
-}
-
-/* Expands the hit area of small controls to 44×44px on coarse pointers without changing layout. */
-@utility touch-hitbox {
-  position: relative;
-  @media (pointer: coarse) {
-    &::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: max(100%, 2.75rem);
-      height: max(100%, 2.75rem);
-      transform: translate(-50%, -50%);
-    }
-  }
-}
-
-/* Tabular, lining numerals for dates, counts and table figures. */
-@utility tabular-nums-lining {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
 @layer base {
-  *,
-  ::after,
-  ::before {
-    border-color: var(--border);
-  }
-
-  html {
-    color-scheme: light;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    -webkit-tap-highlight-color: transparent;
-    scroll-padding-top: 4.5rem;
-  }
-
   html.dark {
     color-scheme: dark;
-  }
-
-  body {
-    min-height: 100dvh;
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.5;
-    font-kerning: normal;
-    font-optical-sizing: auto;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-heading);
-    font-weight: 700;
-    line-height: 1.2;
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
-
-  /* Bebas Neue has no Cyrillic: Bulgarian display text uses Lato Black, uppercase, wide tracking. */
-  .font-display:lang(bg) {
-    font-family: var(--font-sans);
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  ::selection {
-    background-color: color-mix(in srgb, var(--primary) 22%, transparent);
-  }
-
-  [hidden] {
-    display: none !important;
-  }
-}
-
-/* Respect reduced-motion globally: disable non-essential animation and transitions. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
 

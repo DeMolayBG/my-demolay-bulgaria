@@ -151,3 +151,22 @@ test('a member gets the member tour as a side panel: Next and Back open each scr
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(problems).toEqual([]);
 });
+
+test('a message shows above the tour panel, never over its buttons', async ({ page }) => {
+  await signIn(page, 'member.demo', 'Demo!Member2026');
+  const panel = page.getByRole('dialog');
+  await expect(panel).toBeVisible();
+
+  // "Welcome" stays for four seconds after the sign-in, and the panel opens well within them.
+  const messages = page.getByRole('region', { name: /^Notifications/ }).getByRole('listitem');
+  /** From the lowest message down to the panel: negative while one lies over it, or when none is left. */
+  const gap = async () => {
+    const top = (await panel.boundingBox())?.y ?? 0;
+    const boxes = await Promise.all((await messages.all()).map((m) => m.boundingBox()));
+    const bottoms = boxes.flatMap((box) => (box ? [box.y + box.height] : []));
+    return bottoms.length ? top - Math.max(...bottoms) : -1;
+  };
+  await expect.poll(gap).toBeGreaterThan(0);
+  await panel.getByRole('button', { name: 'Next' }).click({ timeout: 5_000 });
+  await expect(page.getByTestId('tour-progress')).toHaveText(/^2 \/ \d+$/);
+});

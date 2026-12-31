@@ -19,6 +19,7 @@ the address and the key). All times are UTC.
 | `dm-auth-orphans` | 03:55 | `scheduled`, `auth-orphans` |
 | `dm-senior-transition` | 01:10 UTC (03:10 in Sofia in winter) | `scheduled`, `senior-transition` |
 | `dm-dues-daily` | 05:00 | `scheduled`, `dues-daily` (charges, voids, reminders; M2f) |
+| `dm-enquiries-daily` | 05:30 | `scheduled`, `enquiries-daily` (purge after 12 months, one reminder; M5) |
 
 ### Apply
 

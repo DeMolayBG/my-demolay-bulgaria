@@ -102,7 +102,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 
 /**
  * One sign-in (the mock's `usage_sessions`, M2g.1): the full IP address (fictional, documentation
@@ -894,6 +894,10 @@ export interface DatabaseCollections {
   obligatoryDayIdeas: Record<ID, ObligatoryDayIdeaRow>;
   /** Membership applications with their restricted part (M2h, `public.membership_applications`). */
   applications: Record<ID, ApplicationRecord>;
+  /** Enquiries from the public website (M5, `public.enquiries`). */
+  enquiries: Record<ID, EnquiryRecord>;
+  /** The public-website sign-off of events (M5.9, the `public_*` columns of `public.events`), by event id. */
+  eventPublic: Record<ID, EventPublicRecord>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -969,7 +973,41 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'obligatoryDayGuides',
   'obligatoryDayIdeas',
   'applications',
+  'enquiries',
+  'eventPublic',
 ];
+
+export interface EventPublicRecord {
+  /** The event's id. */
+  id: ID;
+  /** Both null when the event is not on the public website. */
+  approvedBy: ID | null;
+  approvedAt: ISODateTime | null;
+  city: { en: string; bg: string };
+  /** What the website showed when it was approved; a different value takes the sign-off away. */
+  shown: string;
+}
+
+/** An enquiry from the public website (`public.enquiries`): personal data, possibly of a minor. */
+export interface EnquiryRecord {
+  id: ID;
+  enquirer: 'young_man' | 'parent' | 'organisation' | 'other';
+  ageBand: '12_13' | '14_17' | '18_21' | null;
+  parentEmail: string | null;
+  parentPhone: string | null;
+  /** Null: "I'm not sure", for the national office. */
+  chapterId: ID | null;
+  firstName: string;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  message: string | null;
+  locale: 'bg' | 'en';
+  status: 'new' | 'answered' | 'closed';
+  answeredAt: ISODateTime | null;
+  answeredBy: ID | null;
+  createdAt: ISODateTime;
+}
 
 /**
  * A membership application (`public.membership_applications`) with its restricted part
@@ -1234,6 +1272,8 @@ export function emptyCollections(): DatabaseCollections {
     obligatoryDayGuides: {},
     obligatoryDayIdeas: {},
     applications: {},
+    enquiries: {},
+    eventPublic: {},
   };
 }
 

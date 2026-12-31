@@ -1,3 +1,4 @@
+import type { EnquiryListFilter } from '@/data/repositories/enquiryRepository';
 import type {
   AnnouncementFeedQuery,
   ApplicationFilter,
@@ -68,6 +69,7 @@ export const queryKeys = {
     all: [...root, 'events'] as const,
     list: (query: EventListQuery) => [...root, 'events', 'list', query] as const,
     detail: (eventId: ID) => [...root, 'events', 'detail', eventId] as const,
+    publicSite: (eventId: ID) => [...root, 'events', 'publicSite', eventId] as const,
     myRsvp: (eventId: ID) => [...root, 'events', 'myRsvp', eventId] as const,
     participants: (eventId: ID) => [...root, 'events', 'participants', eventId] as const,
     totals: (eventId: ID) => [...root, 'events', 'totals', eventId] as const,
@@ -284,6 +286,12 @@ export const queryKeys = {
     list: (filter: ApplicationFilter = {}) => [...root, 'applications', 'list', filter] as const,
     detail: (id: ID) => [...root, 'applications', 'detail', id] as const,
     restricted: (id: ID) => [...root, 'applications', 'restricted', id] as const,
+  },
+  enquiries: {
+    all: [...root, 'enquiries'] as const,
+    lists: () => [...root, 'enquiries', 'list'] as const,
+    list: (filter: EnquiryListFilter) => [...root, 'enquiries', 'list', filter] as const,
+    detail: (id: ID) => [...root, 'enquiries', 'detail', id] as const,
   },
   faq: {
     all: [...root, 'faq'] as const,

@@ -1,4 +1,4 @@
-import './styles/fonts.css';
+import '@demolay-bg/brand/fonts.css';
 import './styles/globals.css';
 import './i18n';
 

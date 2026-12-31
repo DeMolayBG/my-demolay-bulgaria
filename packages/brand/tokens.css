@@ -1,0 +1,165 @@
+/*
+ * DeMolay Bulgaria design tokens (Tailwind CSS v4, CSS-first), shared by apps/member and apps/web.
+ *
+ * Source: docs/DESIGN-SYSTEM.md (DeMolay International Brand Center, binding). Every colour is a DI
+ * palette colour, a DI neutral, or a mix of a DI colour with white/black (noted inline). No other hues.
+ * The token model and the contrast figures are described in apps/member/src/styles/globals.css.
+ *
+ * Light theme only. The member app adds its own dark theme and navigation colours on top of this file,
+ * so import it before them.
+ */
+:root {
+  --radius: 0.5rem;
+
+  /* DeMolay International palette (docs/DESIGN-SYSTEM.md §3). */
+  --brand-oxford: #1e4488;
+  --brand-oxford-shade: #1b365f;
+  --brand-gold: #ffcf00;
+  --brand-gold-shade: #eaab00;
+  --brand-sapphire: #0076af;
+  --brand-sapphire-tint: #72c7f6;
+  --brand-sapphire-shade: #005695;
+  --brand-ruby: #ac242a;
+  --brand-ruby-tint: #ee2633;
+  --brand-ruby-shade: #661d34;
+  --brand-beacon: #ff6727;
+  --brand-beacon-tint: #ff8f29;
+  --brand-beacon-shade: #c7362d;
+  --brand-emerald: #3a9144;
+  --brand-emerald-tint: #6cc351;
+  --brand-emerald-shade: #00694b;
+  /* DI neutrals */
+  --brand-paper: #f5f7fa;
+  --brand-ink: #1b365f;
+  --brand-line: #d9dfea;
+
+  /* Surfaces & text */
+  --background: #f5f7fa; /* paper */
+  --foreground: #1b365f; /* ink */
+  --card: #ffffff;
+  --card-foreground: #1b365f;
+  --popover: #ffffff;
+  --popover-foreground: #1b365f;
+
+  /* Actions */
+  --primary: #1e4488; /* oxford */
+  --primary-foreground: #ffffff;
+  --secondary: #eff2f7; /* oxford 7% */
+  --secondary-foreground: #1b365f;
+  --muted: #f5f7fa; /* paper */
+  --muted-foreground: #495e7f; /* ink 80% */
+  --accent: #eff2f7; /* oxford 7% */
+  --accent-foreground: #1b365f;
+  --destructive: #ac242a; /* ruby */
+  --destructive-foreground: #ffffff;
+
+  /* Lines & focus */
+  --border: #d9dfea; /* line */
+  --input: #72829c; /* ink 62% */
+  --ring: #1e4488;
+
+  /* Crown Gold accent */
+  --gold: #ffcf00;
+  --gold-foreground: #1b365f;
+  --gold-soft: #fff3c2; /* gold 24% */
+  --gold-soft-foreground: #1b365f;
+
+  /* Status tones */
+  --success: #3a9144; /* emerald */
+  --success-foreground: #ffffff; /* large text / icons only (3.95:1) */
+  --success-soft: #e7f2e9; /* emerald 12% */
+  --success-soft-foreground: #00694b; /* emerald shade */
+  --warning: #c7362d; /* beacon shade */
+  --warning-foreground: #ffffff;
+  --warning-soft: #ffede5; /* beacon 12% */
+  --warning-soft-foreground: #c7362d;
+  --info: #0076af; /* sapphire */
+  --info-foreground: #ffffff;
+  --info-soft: #e6f1f7; /* sapphire 10% */
+  --info-soft-foreground: #005695; /* sapphire shade */
+  --destructive-soft: #f8ebec; /* ruby 9% */
+  --destructive-soft-foreground: #ac242a;
+
+  --shadow-color: 215 56% 24%;
+}
+
+@theme inline {
+  /* docs/DESIGN-SYSTEM.md §4: Lato (interface, body), Crimson Pro (editorial headings), Bebas Neue
+     (display numerals; Latin only — see .font-display:lang(bg)). Self-hosted via @fontsource. */
+  --font-sans:
+    'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-heading: 'Crimson Pro Variable', 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-display: 'Bebas Neue', 'Lato', ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-soft-foreground: var(--gold-soft-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+
+  --color-brand-oxford: var(--brand-oxford);
+  --color-brand-oxford-shade: var(--brand-oxford-shade);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-shade: var(--brand-gold-shade);
+  --color-brand-sapphire: var(--brand-sapphire);
+  --color-brand-sapphire-tint: var(--brand-sapphire-tint);
+  --color-brand-sapphire-shade: var(--brand-sapphire-shade);
+  --color-brand-ruby: var(--brand-ruby);
+  --color-brand-ruby-tint: var(--brand-ruby-tint);
+  --color-brand-ruby-shade: var(--brand-ruby-shade);
+  --color-brand-beacon: var(--brand-beacon);
+  --color-brand-beacon-tint: var(--brand-beacon-tint);
+  --color-brand-beacon-shade: var(--brand-beacon-shade);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-emerald-tint: var(--brand-emerald-tint);
+  --color-brand-emerald-shade: var(--brand-emerald-shade);
+  --color-brand-paper: var(--brand-paper);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-line: var(--brand-line);
+
+  --radius-sm: calc(var(--radius) - 2px); /* 6px — chips, small controls */
+  --radius-md: calc(var(--radius) - 2px); /* 6px — buttons, inputs */
+  --radius-lg: var(--radius); /* 8px — cards, menus */
+  --radius-xl: calc(var(--radius) + 2px); /* 10px — dialogs, sheets */
+
+  --shadow-xs: 0 1px 1px hsl(var(--shadow-color) / 0.05);
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 1px hsl(var(--shadow-color) / 0.04);
+  --shadow-md:
+    0 4px 12px -2px hsl(var(--shadow-color) / 0.1), 0 2px 4px -2px hsl(var(--shadow-color) / 0.06);
+  --shadow-lg:
+    0 12px 32px -8px hsl(var(--shadow-color) / 0.18), 0 4px 8px -4px hsl(var(--shadow-color) / 0.08);
+}
