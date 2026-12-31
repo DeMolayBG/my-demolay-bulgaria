@@ -1,3 +1,4 @@
+import type { EnquiryListFilter } from '@/data/repositories/enquiryRepository';
 import type {
   AnnouncementFeedQuery,
   ApplicationFilter,
@@ -284,6 +285,12 @@ export const queryKeys = {
     list: (filter: ApplicationFilter = {}) => [...root, 'applications', 'list', filter] as const,
     detail: (id: ID) => [...root, 'applications', 'detail', id] as const,
     restricted: (id: ID) => [...root, 'applications', 'restricted', id] as const,
+  },
+  enquiries: {
+    all: [...root, 'enquiries'] as const,
+    lists: () => [...root, 'enquiries', 'list'] as const,
+    list: (filter: EnquiryListFilter) => [...root, 'enquiries', 'list', filter] as const,
+    detail: (id: ID) => [...root, 'enquiries', 'detail', id] as const,
   },
   faq: {
     all: [...root, 'faq'] as const,
