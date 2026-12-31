@@ -896,6 +896,8 @@ export interface DatabaseCollections {
   applications: Record<ID, ApplicationRecord>;
   /** Enquiries from the public website (M5, `public.enquiries`). */
   enquiries: Record<ID, EnquiryRecord>;
+  /** The public-website sign-off of events (M5.9, the `public_*` columns of `public.events`), by event id. */
+  eventPublic: Record<ID, EventPublicRecord>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -972,7 +974,19 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'obligatoryDayIdeas',
   'applications',
   'enquiries',
+  'eventPublic',
 ];
+
+export interface EventPublicRecord {
+  /** The event's id. */
+  id: ID;
+  /** Both null when the event is not on the public website. */
+  approvedBy: ID | null;
+  approvedAt: ISODateTime | null;
+  city: { en: string; bg: string };
+  /** What the website showed when it was approved; a different value takes the sign-off away. */
+  shown: string;
+}
 
 /** An enquiry from the public website (`public.enquiries`): personal data, possibly of a minor. */
 export interface EnquiryRecord {
@@ -1259,6 +1273,7 @@ export function emptyCollections(): DatabaseCollections {
     obligatoryDayIdeas: {},
     applications: {},
     enquiries: {},
+    eventPublic: {},
   };
 }
 

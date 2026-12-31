@@ -12,6 +12,7 @@ import {
   obligatoryDayIdeaListSchema,
   rsvpResultSchema,
 } from '@db/contracts/events';
+import { eventPublicStateSchema } from '@db/contracts/eventsPublic';
 
 import { ApiUnavailableError, ConflictError, NotFoundError, ValidationError } from '@/data/errors';
 import type { EventRepository } from '@/data/repositories';
@@ -447,6 +448,26 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
       const dto = await rawEvent(eventId);
       if (dto.status === 'draft') throw new ConflictError('eventsDb.errors.invalidTransition');
       return buildCalendar(dto, { language: requestLanguage(), now: clock.nowIso() });
+    },
+
+    async publicSiteState(eventId) {
+      if (!isUuid(eventId)) throw new NotFoundError('event', eventId);
+      return callRpc(
+        deps,
+        'event_public_get',
+        { p_event_id: eventId },
+        { entity: { type: 'event', id: eventId }, contract: eventPublicStateSchema },
+      );
+    },
+
+    async setPublicSite(eventId, on, city) {
+      if (!isUuid(eventId)) throw new NotFoundError('event', eventId);
+      return callRpc(
+        deps,
+        'event_public_set',
+        { p_event_id: eventId, p_on: on, p_city: city ?? null },
+        { audited: true, entity: { type: 'event', id: eventId }, contract: eventPublicStateSchema },
+      );
     },
   };
 }

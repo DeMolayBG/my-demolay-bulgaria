@@ -62,7 +62,7 @@ describe('all 35 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(344);
+    expect(count).toBe(346);
   });
 
   const implemented = new Set([
@@ -198,6 +198,8 @@ describe('all 35 repositories', () => {
     'events.listAttendance',
     'events.recordAttendance',
     'events.addNote',
+    'events.publicSiteState',
+    'events.setPublicSite',
     'events.exportCalendar',
     // M4a.10: roles, registry import and translations
     'roles.listRoleDefinitions',
