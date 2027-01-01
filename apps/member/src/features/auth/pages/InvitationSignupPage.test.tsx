@@ -5,10 +5,10 @@ import { createMockInvitationRepository } from '@/data/mock/repositories/invitat
 import { DEMO_INVITATION_TOKEN } from '@/data/mock/seed';
 import { signInAs } from '@/data/mock/testing';
 import { db } from '@/data/store';
-import { clock } from '@/lib/clock';
 import { renderWithProviders, screen, waitFor, within } from '@/test';
 
 import InvitationSignupPage from './InvitationSignupPage';
+import { bornYearsAgo } from '@/test/birthDate';
 
 function renderInvite(token: string) {
   return renderWithProviders(<InvitationSignupPage />, {
@@ -25,10 +25,7 @@ async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950', age = 1
   await user.type(screen.getByLabelText('First name'), 'Stoyan');
   await user.type(screen.getByLabelText('Last name'), 'Marinov');
   await user.type(screen.getByLabelText('DeM ID'), demId);
-  await user.type(
-    screen.getByLabelText(/Date of birth/),
-    `${clock.now().getUTCFullYear() - age}-03-20`,
-  );
+  await user.type(screen.getByLabelText(/Date of birth/), bornYearsAgo(age));
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await user.type(await screen.findByLabelText('Phone'), '+359 888 000 222');
   await user.type(screen.getByLabelText('Password'), 'Test!Invite2026');
@@ -119,10 +116,7 @@ describe('InvitationSignupPage', () => {
     await user.type(screen.getByLabelText('First name'), 'Stoyan');
     await user.type(screen.getByLabelText('Last name'), 'Marinov');
     await user.type(screen.getByLabelText('DeM ID'), 'DEM-BG-10950');
-    await user.type(
-      screen.getByLabelText(/Date of birth/),
-      `${clock.now().getUTCFullYear() - 16}-03-20`,
-    );
+    await user.type(screen.getByLabelText(/Date of birth/), bornYearsAgo(16));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByText('s***@example.org')).toBeInTheDocument();
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
