@@ -1109,3 +1109,21 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
    - The first sign-in wizard's "attach a file" step is not built.
 5. **Obligatory-day guidance editors (owner, 2026-12-29).** The National Master Councillor and the National Treasurer also hold `obligatory_day.manage` at national scope. With them, the holders are the EO, the National Representative, the National Secretary, the National Coordinator, these two, and the sysadmin. The authz reference is regenerated as `20260101000916`.
 6. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98), plus the regenerated authz reference `20260101000916` (after main's M5 `000915`). New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.
+
+## 2027-01-01: Videos with timed-metadata tracks are cleaned, not refused (Claude, open to correction by the product owner)
+
+This supersedes the last sentence of item 21 of the M2g owner answers ("A video with a timed-metadata track (`mebx`...) is still refused as `videoUnverifiable`") and closes the known gap of PR #93. It follows the owner rules: strip all video metadata tags, and clean HEVC on the server.
+
+1. **Only video and sound tracks are kept.** The video scrubber (`apps/member/src/lib/videoScrub.ts`, copied to `image-scrub/video.ts`) now drops every track whose `mdia/hdlr` is neither `vide` nor `soun`, instead of refusing the file. That covers iPhone `mebx`, GoPro `gpmd`, and also subtitles, chapters (`text`), timecode (`tmcd`) and any other non-AV track. A library video loses its captions and chapter marks as a result; none of them is needed to play it.
+2. **Still no transcoding and no remux.** The file keeps its size and every offset. The dropped `trak` is renamed to `free` and zeroed. Its samples in `mdat` are located from its own sample tables (`stsc`, `stsz`/`stz2`, `stco`/`co64`) and overwritten with zeros without being read. The position in an iPhone `mebx` sample is in `mdat`, so blanking the `trak` alone would not be enough. A `tref` entry in a kept track that names a dropped track is blanked too. The display matrix in `tkhd` is not touched, so a portrait video stays upright.
+3. **What is still refused (`cannotVerify`, shown as `videoUnverifiable` on the server and `library.errors.videoLocation` on the phone):**
+   - sample tables that are missing, doubled or do not add up;
+   - dropped samples outside `mdat`, or sharing bytes with a kept track's samples;
+   - a fragmented file (`mvex`/`moof`) with a track to drop, because its samples are described outside `stbl`;
+   - a track without exactly one `mdia/hdlr`;
+   - a file with no video or sound track left;
+   - anything the re-read does not prove clean, as before.
+
+   More than 16 MiB of dropped samples is refused as `tooLarge`. The error texts are still accurate and are unchanged.
+4. **The phone does the same for MP4 and H.264 `.mov`**, because it runs the same code. An HEVC `.mov` still goes to the server unchanged (`serverOnly`).
+5. **Videos refused before this change** are not retried by themselves: the sweep stops after three failures. A system administrator can send one back with `image_scrub_retry(bucket, name)`, or the member can upload it again.

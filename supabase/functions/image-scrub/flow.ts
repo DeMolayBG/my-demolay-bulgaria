@@ -11,8 +11,10 @@
  *   15 minutes without a mark, in the four picture buckets, is scrubbed and marked. Avatars come from
  *   `avatar-resize` already clean: one with no metadata is only marked.
  *
- * Any failure leaves the original and no mark. The function never transcodes a video: one it cannot
- * prove clean stays unmarked and its uploader is asked to export it again (`videoUnverifiable`).
+ * Any failure leaves the original and no mark. The function never transcodes a video: a timed-metadata
+ * track (an iPhone `mebx`, a GoPro `gpmd`) is dropped in place and its samples zeroed, and a video it
+ * still cannot prove clean stays unmarked and its uploader is asked to export it again
+ * (`videoUnverifiable`).
  */
 import {
   imageScrubRequestSchema,

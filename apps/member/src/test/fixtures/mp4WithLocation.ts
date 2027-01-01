@@ -26,7 +26,10 @@ export interface Mp4FixtureOptions {
   location?: boolean;
   /** Add the `udta` and `meta` boxes at all (default true). */
   metadata?: boolean;
-  /** Add a second track whose samples are timed metadata of this kind. */
+  /**
+   * Add a second track whose one sample, after the media pattern in `mdat`, is timed metadata of
+   * this kind carrying the fictional position.
+   */
   timedMetadata?: 'gpmd' | 'mebx' | 'text';
   /** Payload size of `mdat` (default 64 bytes). */
   mdatSize?: number;
@@ -41,6 +44,8 @@ export interface Mp4Fixture {
   mdat: { start: number; size: number };
   /** How many metadata boxes (`udta`, `meta`) the fixture carries. */
   locations: number;
+  /** The timed-metadata sample in `mdat`, when there is one. */
+  timedSample?: { start: number; size: number };
 }
 
 function box(type: string, ...payload: Uint8Array[]): Bytes {
@@ -67,10 +72,14 @@ function sampleEntry(type: string): Bytes {
   return box(type, new Uint8Array(6), u16be(1), new Uint8Array(70));
 }
 
-function track(handler: string, entry: string, mdatOffset: number): Bytes {
+/** `samples`: one chunk at `mdatOffset` holding that many bytes in one sample (0: none). */
+function track(id: number, handler: string, entry: string, mdatOffset: number, samples = 0): Bytes {
+  // Creation and modification times, then the track ID; the rest (and the matrix) zeros here.
+  const tkhd = new Uint8Array(80);
+  tkhd.set(u32be(id), 8);
   return box(
     'trak',
-    fullBox('tkhd', new Uint8Array(80)),
+    fullBox('tkhd', tkhd),
     box(
       'mdia',
       fullBox('mdhd', new Uint8Array(20)),
@@ -82,8 +91,12 @@ function track(handler: string, entry: string, mdatOffset: number): Bytes {
           'stbl',
           fullBox('stsd', u32be(1), sampleEntry(entry)),
           fullBox('stts', u32be(0)),
-          fullBox('stsc', u32be(0)),
-          fullBox('stsz', u32be(0), u32be(0)),
+          samples > 0
+            ? fullBox('stsc', u32be(1), u32be(1), u32be(1), u32be(1))
+            : fullBox('stsc', u32be(0)),
+          samples > 0
+            ? fullBox('stsz', u32be(samples), u32be(1))
+            : fullBox('stsz', u32be(0), u32be(0)),
           fullBox('stco', u32be(1), u32be(mdatOffset)),
         ),
       ),
@@ -167,17 +180,26 @@ export function mp4WithLocation({
   moovFirst = false,
 }: Mp4FixtureOptions = {}): Mp4Fixture {
   const ftyp = box('ftyp', ascii(brand), u32be(0x200), ascii(brand), ascii('mp41'));
-  const mdatHeader = concat(u32be(8 + mdatSize), ascii('mdat'));
   const pattern = new Uint8Array(mdatSize);
   for (let i = 0; i < mdatSize; i += 1) pattern[i] = (i * 7 + 3) & 0xff;
+  const timed = timedMetadata ? ascii(`${timedMetadata}:${FICTIONAL_ISO6709}`) : new Uint8Array(0);
+  const mdatHeader = concat(u32be(8 + mdatSize + timed.length), ascii('mdat'));
 
   const build = (mdatStart: number) =>
     box(
       'moov',
       fullBox('mvhd', new Uint8Array(96)),
-      track('vide', codec, mdatStart + 8),
+      track(1, 'vide', codec, mdatStart + 8),
       ...(timedMetadata
-        ? [track(timedMetadata === 'text' ? 'text' : 'meta', timedMetadata, mdatStart + 8)]
+        ? [
+            track(
+              2,
+              timedMetadata === 'text' ? 'text' : 'meta',
+              timedMetadata,
+              mdatStart + 8 + mdatSize,
+              timed.length,
+            ),
+          ]
         : []),
       ...(metadata ? [udta(location), appleMeta(location)] : []),
     );
@@ -191,17 +213,18 @@ export function mp4WithLocation({
     // The moov size does not depend on the offset it stores.
     mdatStart = moovStart + build(0).length;
     moov = build(mdatStart);
-    parts = [ftyp, moov, mdatHeader, pattern];
+    parts = [ftyp, moov, mdatHeader, pattern, timed];
   } else {
     mdatStart = ftyp.length;
     moov = build(mdatStart);
-    moovStart = mdatStart + mdatHeader.length + mdatSize;
-    parts = [ftyp, mdatHeader, pattern, moov];
+    moovStart = mdatStart + mdatHeader.length + mdatSize + timed.length;
+    parts = [ftyp, mdatHeader, pattern, timed, moov];
   }
   return {
     blob: new Blob(parts, { type: brand === 'qt  ' ? 'video/quicktime' : 'video/mp4' }),
     moov: { start: moovStart, size: moov.length },
-    mdat: { start: mdatStart, size: 8 + mdatSize },
+    mdat: { start: mdatStart, size: 8 + mdatSize + timed.length },
     locations: metadata ? 2 : 0,
+    ...(timedMetadata && { timedSample: { start: mdatStart + 8 + mdatSize, size: timed.length } }),
   };
 }
