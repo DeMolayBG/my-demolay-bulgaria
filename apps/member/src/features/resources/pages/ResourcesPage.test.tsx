@@ -573,6 +573,24 @@ describe('ResourcesPage — member submissions (M2g.5)', () => {
     expect(screen.getByText('Waiting for review')).toBeInTheDocument();
   });
 
+  it('opens the dialog on an offered section only: a library filter the member cannot use falls back', async () => {
+    const view = renderResources('active_member', '/resources?category=policies&new=1');
+    let dialog = await screen.findByRole('dialog', { name: 'Send a file to the library' });
+    expect(within(dialog).getByRole('combobox', { name: 'Section' })).toHaveTextContent('Events');
+    view.unmount();
+    renderResources('active_member', '/resources?view=mine&category=bylaws&new=1');
+    dialog = await screen.findByRole('dialog', { name: 'Send a file to the library' });
+    expect(within(dialog).getByRole('combobox', { name: 'Section' })).toHaveTextContent('Events');
+  });
+
+  it('opens the dialog on the by-laws for the Chairman', async () => {
+    renderResources('chapter_chairman', '/resources?view=mine&category=bylaws&new=1');
+    const dialog = await screen.findByRole('dialog', { name: 'Send a file to the library' });
+    expect(within(dialog).getByRole('combobox', { name: 'Section' })).toHaveTextContent(
+      'Chapter by-laws',
+    );
+  });
+
   it('shows the Chairman the review queue and no queue to a parent', async () => {
     const view = renderResources('chapter_chairman', '/resources?view=review');
     expect(await screen.findByRole('heading', { name: 'Waiting for review' })).toBeInTheDocument();

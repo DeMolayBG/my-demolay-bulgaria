@@ -155,6 +155,13 @@ const POINTS_MANAGE: Permission[] = ['points.manage', 'points.read'];
  */
 const OBLIGATORY_GUIDES: Permission[] = ['obligatory_day.manage'];
 
+/**
+ * Enquiries from the public website (M5, owner 2026-12-30): the Chairman of the chosen chapter, the
+ * Executive Officer and the National Secretary. System administrators hold it by rule, to help and to
+ * delete on request; SQL notifies them only when nobody else can be.
+ */
+const ENQUIRIES: Permission[] = ['enquiry.manage'];
+
 /** "View all payments and dues". */
 const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 
@@ -190,6 +197,7 @@ const EXEC_DIRECTOR = compose(
   [grant('helpdesk.answer', 'national')],
   grants(['integration.read', 'integration.manage'], 'national'),
   grants(['person.read', 'person.restricted.read', 'person.manage'], 'national'),
+  grants(ENQUIRIES, 'national'),
 );
 
 /**
@@ -220,6 +228,7 @@ const NAT_SEC = compose(
   grants(ADMIN_M2G, 'national'),
   grants(POINTS_READ, 'national'),
   grants(OBLIGATORY_GUIDES, 'national'),
+  grants(ENQUIRIES, 'national'),
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
@@ -244,6 +253,8 @@ const NAT_MC = compose(
   grants(READ_EVERYWHERE, 'national'),
   [grant('minutes.read', 'national')],
   grants(PUBLISH, 'national', { nationalOnly: true }),
+  // Owner 2026-12-29: the National Master Councillor also edits the obligatory-day guidance.
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 const NAT_TREAS = compose(
@@ -251,6 +262,8 @@ const NAT_TREAS = compose(
   [grant('minutes.read', 'national')],
   grants(ALL_PAYMENTS, 'national'),
   [grant('payment.record', 'national')],
+  // Owner 2026-12-29: the National Treasurer also edits the obligatory-day guidance.
+  grants(OBLIGATORY_GUIDES, 'national'),
 );
 
 /** System administrator — every permission at system scope (personal ones stay personal). */
@@ -296,6 +309,7 @@ const CH_CHAIRMAN = compose(
   grants(['chat.moderate', 'application.review'], 'chapter'),
   // Reads everything the four officers read and votes only in place of a concerned officer (M2k).
   grants(POINTS_READ, 'chapter'),
+  grants(ENQUIRIES, 'chapter'),
 );
 
 /** Chapter Master Councillor: publishes chapter posts and creates events; approvals stay with the Chairman. */

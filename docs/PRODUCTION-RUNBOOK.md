@@ -361,6 +361,43 @@ PASS. Every other line, including "health ok with real providers", must PASS on 
 needs the Gmail secrets (step 5). At launch the SMS provider is `none`, which the check accepts **only while the
 database switch is off** (the line "phone verification switch" shows it); with the switch on it needs `twilio`.
 
+## The public website goes live (M5)
+
+The owner's decision is to publish as soon as the site is ready, without waiting for M6. The site
+holds no member data, but **its enquiries are read in the production member app**. In this order; do
+not point the domain before step 8.
+
+- [ ] 1. **Database and functions.** A rehearsal and a backup (steps 1 and 2), then the M5 migrations
+  (step 3). Set `WEB_ORIGINS=https://demolay.bg,https://www.demolay.bg` and `ENQUIRY_UNDER_14=off` as
+  function secrets (step 5), deploy `enquiry-submit` with `scheduled` (step 6, the same flags), and
+  run step 7 again for the job `dm-enquiries-daily`.
+- [ ] 2. **People to answer.** The Executive Officer, the National Secretary and, as far as possible,
+  the Chairmen have production accounts and can open the inbox. `npm run web:recipients` passes
+  ([WEBSITE.md](WEBSITE.md)). Without this nobody would see an enquiry.
+- [ ] 3. **A production address for the member app** on the owner's Vercel account, so those people can
+  sign in. While the member area is not open to everyone, leave `NEXT_PUBLIC_MEMBER_URL` empty.
+- [ ] 4. **Text.** Every file in `apps/web/content` is `approved`, the figures have their sources, and
+  `WEB_ENV=production npm run check:web-content` passes (the production build runs it).
+- [ ] 5. **Counsel** has approved `/privacy`. `ENQUIRY_UNDER_14=on` only if counsel agreed.
+- [ ] 6. **Turnstile** keys for `demolay.bg` (site key in the website's project first, then the secret;
+  production refuses enquiries without it). The Vercel plan question (M5, Q4) is settled.
+- [ ] 7. **Old site.** A full backup of the old WordPress site and its database is kept outside the
+  repository, encrypted: it has a member login, so it may hold personal data. The owner decides what is
+  kept and for how long.
+- [ ] 8. **Domain.** A production project for `apps/web` (root `apps/web`, Frankfurt; its production
+  branch is `main`, so remove or change `ignoreCommand` in `apps/web/vercel.json` in a PR first), with
+  `WEB_ENV=production`, `SITE_INDEXABLE=true`, `NEXT_PUBLIC_SITE_URL=https://demolay.bg` and the other
+  settings of WEBSITE.md, and Web Analytics enabled in the project. Then the owner points `demolay.bg` and `www` at it. **Mail records are not
+  touched.** The old hosting stays on for two weeks.
+- [ ] 9. **Old addresses** that search engines know redirect to the nearest new page or the home page.
+  Only the addresses are taken from the old sitemap, nothing else.
+- [ ] 10. **The old form's outside service** (FormSubmit) is switched off and its stored messages are
+  deleted.
+- [ ] 11. The new address is submitted to Google Search Console, and one real enquiry is sent and
+  answered as a test. Check the headers and that pages are indexable (`robots.txt` allows).
+
+The website's gate (`npm run web:gate`) is for staging only: it needs the fictional fixtures.
+
 ## Email code only, and turning SMS on later
 
 At launch the project has no SMS provider. Members confirm their identity (sign-up, claiming a pre-loaded record,

@@ -24,7 +24,7 @@ select cron.unschedule(j.jobid) from cron.job j
  where j.jobname in (
    'dm-outbox', 'dm-digest-daily', 'dm-digest-weekly', 'dm-digest-daily-retry', 'dm-digest-weekly-retry',
    'dm-purge', 'dm-sweep-storage', 'dm-auth-orphans', 'dm-audit-checkpoint', 'dm-senior-transition', 'dm-dues-daily',
-   'dm-image-scrub', 'dm-usage-rollup', 'dm-usage-purge');
+   'dm-enquiries-daily', 'dm-image-scrub', 'dm-usage-rollup', 'dm-usage-purge');
 -- A migration schedules this one where pg_cron already exists; dm-purge does the same work and records it.
 select cron.unschedule(j.jobid) from cron.job j where j.jobname = 'accounts-purge';
 
@@ -130,6 +130,17 @@ select cron.schedule('dm-dues-daily', '0 5 * * *', $job$
     headers := jsonb_build_object('Content-Type', 'application/json',
       'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key')),
     body := '{"job":"dues-daily"}'::jsonb,
+    timeout_milliseconds := 60000)
+$job$);
+
+-- M5.3: enquiries from the website: deletes those past 12 months and sends one reminder for those still new after 7
+-- days. 05:30 UTC (07:30 or 08:30 in Sofia), so a reminder arrives in the morning.
+select cron.schedule('dm-enquiries-daily', '30 5 * * *', $job$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/scheduled',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key')),
+    body := '{"job":"enquiries-daily"}'::jsonb,
     timeout_milliseconds := 60000)
 $job$);
 

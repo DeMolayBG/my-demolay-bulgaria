@@ -1,0 +1,17 @@
+{
+  "eventsPublicDb": {
+    "errors": {
+      "invalidInput": "Check the highlighted fields.",
+      "adultOnly": "Only a person aged 18 or over can put an event on the public website.",
+      "notPublished": "Only a published event that is not cancelled can be put on the public website.",
+      "notPublicCeremony": "Only a public ceremony can be put on the public website.",
+      "titleMissing": "The event needs a title in Bulgarian and in English.",
+      "cityRequired": "Enter the city.",
+      "cityTooLong": "The city can be up to 80 characters."
+    },
+    "audit": {
+      "approved": "Put the event {{title}} on the public website",
+      "withdrawn": "Removed the event {{title}} from the public website"
+    }
+  }
+}

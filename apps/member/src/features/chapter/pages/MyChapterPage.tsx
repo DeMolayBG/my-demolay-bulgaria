@@ -19,6 +19,7 @@ import {
 import type { ChapterSummary } from '@/domain';
 import { useLocalized } from '@/i18n/public';
 
+import { ChapterBylawsCard } from '../components/ChapterBylawsCard';
 import { ChapterDetails } from '../components/ChapterDetails';
 import { ChapterDirectory } from '../components/ChapterDirectory';
 import { ChapterLeaders } from '../components/ChapterLeaders';
@@ -139,6 +140,7 @@ export default function MyChapterPage() {
           <ChapterSummaryPanel summary={summary} />
         </div>
         <ChapterLeaders leaders={chapter.data.leaders} />
+        {selected ? <ChapterBylawsCard key={`bylaws-${selected}`} chapterId={selected} /> : null}
         <ChapterDirectory key={selected} entries={directory.data} />
         {selected ? <ChapterSetupCard key={`setup-${selected}`} chapterId={selected} /> : null}
         {selected ? <PointsChapterCard key={`points-${selected}`} chapterId={selected} /> : null}

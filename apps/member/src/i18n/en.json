@@ -383,7 +383,8 @@
     "parents": "Parents",
     "minutes": "Minutes",
     "messages": "Messages",
-    "applications": "Applications"
+    "applications": "Applications",
+    "enquiries": "Enquiries"
   },
   "chapterTerm": {
     "singular": "Chapter",
@@ -907,6 +908,12 @@
           "label": "Edit the obligatory-day guidance",
           "description": "Changes the date window and the ideas of the seven obligatory days, and approves or rejects the ideas members propose."
         }
+      },
+      "enquiry": {
+        "manage": {
+          "label": "Answer website enquiries",
+          "description": "Read enquiries from the public website, mark them as answered and delete them on request."
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -953,6 +960,7 @@
     "leadership": "Leadership",
     "forms": "Forms",
     "branding": "Branding",
+    "bylaws": "Chapter by-laws",
     "rituals": "Rituals",
     "parents": "Parents"
   },
@@ -1089,9 +1097,14 @@
     "application": "Membership application",
     "points_entry": "Points entry",
     "points_proposal": "Exceptional credit proposal",
-    "points_plan": "Weekly plan"
+    "points_plan": "Weekly plan",
+    "enquiry": "Website enquiry",
+    "storage_object": "Stored file"
   },
   "auditActions": {
+    "image_scrub": {
+      "retried": "Sent a stuck picture back to the cleaning sweep"
+    },
     "auth": {
       "login": "Signed in",
       "logout": "Signed out",
@@ -1126,7 +1139,9 @@
       "added": "Added event",
       "details_filled": "Filled in a placeholder event",
       "placeholder_dismissed": "Dismissed a placeholder event",
-      "guests_changed": "Changed the guests per member"
+      "guests_changed": "Changed the guests per member",
+      "public_approved": "Approved an event for the public website",
+      "public_withdrawn": "Removed an event from the public website"
     },
     "attendance": {
       "recorded": "Recorded attendance"
@@ -1141,7 +1156,8 @@
       "submitted": "Submitted a file to the library",
       "approved": "Approved a library submission",
       "rejected": "Rejected a library submission",
-      "withdrawn": "Withdrew a library submission"
+      "withdrawn": "Withdrew a library submission",
+      "scrubbed": "Cleaned a library file (new size)"
     },
     "member": {
       "status_changed": "Changed account status",
@@ -1366,6 +1382,12 @@
       "plan_updated": "Updated the weekly plan",
       "catalogue_changed": "Changed the points catalogue",
       "inactive_contacted": "Marked an inactive brother as contacted"
+    },
+    "enquiry": {
+      "answered": "Marked an enquiry as answered",
+      "reopened": "Reopened an enquiry",
+      "closed": "Closed an enquiry",
+      "deleted": "Deleted an enquiry"
     }
   },
   "languages": {

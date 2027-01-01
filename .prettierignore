@@ -14,3 +14,5 @@ public
 supabase/generated
 supabase/tests/golden
 .db-slots
+.next
+next-env.d.ts

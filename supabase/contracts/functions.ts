@@ -36,6 +36,7 @@ export const FUNCTION_NAMES = [
   'usage-session',
   'image-scrub',
   'application-submit',
+  'enquiry-submit',
 ] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
@@ -368,6 +369,7 @@ export const SCHEDULED_JOBS = [
   'auth-orphans',
   'senior-transition',
   'dues-daily',
+  'enquiries-daily',
 ] as const;
 export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
 export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });
@@ -561,12 +563,68 @@ export const applicationFunctionResponseSchema = z.union([
 export type ApplicationTokenResponse = z.infer<typeof applicationTokenResponseSchema>;
 export type ApplicationSubmitResponse = z.infer<typeof applicationSubmitResponseSchema>;
 
+// ---- enquiry-submit (anonymous: the enquiry form of the public website, M5.3) -------------------
+
+export const ENQUIRERS = ['young_man', 'parent', 'organisation', 'other'] as const;
+export const ENQUIRY_AGE_BANDS = ['12_13', '14_17', '18_21'] as const;
+
+/**
+ * The form's fields exactly: unknown keys are refused. SQL (`service_enquiry_submit`) checks every
+ * rule between fields (age band for a young man only, one way to reach the person, a parent's contact
+ * for `12_13`); this schema bounds the shape and the sizes.
+ */
+export const enquiryInputSchema = z.strictObject({
+  enquirer: z.enum(ENQUIRERS),
+  ageBand: z.enum(ENQUIRY_AGE_BANDS).optional(),
+  parentEmail: shortText(254),
+  parentPhone: shortText(40),
+  /** Absent: "I'm not sure". */
+  chapterId: uuid.optional(),
+  firstName: z.string().max(80),
+  lastName: shortText(80),
+  email: shortText(254),
+  phone: shortText(40),
+  message: shortText(1000),
+  locale: z.enum(MESSAGE_LANGUAGES),
+  privacyAccepted: z.boolean(),
+});
+export type EnquiryInput = z.infer<typeof enquiryInputSchema>;
+
+/** The same two steps as `application-submit`. Every refusal of the guard is the same `invalid` answer. */
+export const enquirySubmitRequestSchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('token') }),
+  z.strictObject({
+    action: z.literal('submit'),
+    token: z.string().min(1).max(200),
+    website: z.string().max(200),
+    turnstileToken: z.string().max(2048).optional(),
+    input: enquiryInputSchema,
+  }),
+]);
+export type EnquirySubmitRequest = z.infer<typeof enquirySubmitRequestSchema>;
+
+/** `under14`: whether a boy of 12 or 13 may write himself (the function's ENQUIRY_UNDER_14 setting). */
+export const enquiryTokenResponseSchema = z.strictObject({
+  token: z.string().min(1).max(200),
+  under14: z.boolean(),
+});
+export const enquirySubmitResponseSchema = z.strictObject({ received: z.literal(true) });
+export const enquiryFunctionResponseSchema = z.union([
+  enquiryTokenResponseSchema,
+  enquirySubmitResponseSchema,
+]);
+export type EnquiryTokenResponse = z.infer<typeof enquiryTokenResponseSchema>;
+
 /** Request and success-response schemas per function (`dev-sink`: its query; `health` takes none). */
 export const FUNCTION_CONTRACTS = {
   signup: { request: signupRequestSchema },
   'application-submit': {
     request: applicationSubmitRequestSchema,
     response: applicationFunctionResponseSchema,
+  },
+  'enquiry-submit': {
+    request: enquirySubmitRequestSchema,
+    response: enquiryFunctionResponseSchema,
   },
   'resource-download': {
     request: resourceDownloadRequestSchema,

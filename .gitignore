@@ -63,3 +63,7 @@ scripts/calendar-import/local/
 scripts/calendar-import/out/
 /.calendar-import-out/
 scripts/library-import/*.local.json
+
+# Next.js (apps/web)
+.next
+next-env.d.ts

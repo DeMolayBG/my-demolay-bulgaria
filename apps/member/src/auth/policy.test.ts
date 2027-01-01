@@ -797,6 +797,7 @@ describe('navigation visibility per persona', () => {
         'content',
         'members',
         'applications',
+        'enquiries',
         'invitations',
         'minutes',
         'admin',
@@ -850,6 +851,7 @@ describe('navigation visibility per persona', () => {
         'content',
         'members',
         'applications',
+        'enquiries',
         'invitations',
         'verification',
         'helpdeskQueue',
@@ -1072,7 +1074,7 @@ describe('integration.* holders', () => {
 });
 
 describe('obligatory_day.manage holders (owner 2026-12-29)', () => {
-  it('the sysadmin, the Executive Officer (EO) and the national staff hold it; no chapter role and no member type does', () => {
+  it('the sysadmin, the Executive Officer (EO), the national staff, the National Master Councillor and the National Treasurer hold it; no chapter role and no member type does', () => {
     const holders = (levels: string[]) =>
       ROLES.filter((role) =>
         effectivePermissions(
@@ -1083,8 +1085,10 @@ describe('obligatory_day.manage holders (owner 2026-12-29)', () => {
     expect(holders(['national', 'system'])).toEqual([
       'exec_director',
       'nat_coord',
+      'nat_mc',
       'nat_rep',
       'nat_sec',
+      'nat_treas',
       'sysadmin',
     ]);
     expect(holders(['chapter', 'multi_chapter', 'self'])).toEqual([]);

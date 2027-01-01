@@ -112,6 +112,8 @@ export const ENTITY_TYPES = [
   'points_entry',
   'points_proposal',
   'points_plan',
+  'enquiry',
+  'storage_object',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 

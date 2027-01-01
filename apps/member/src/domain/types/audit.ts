@@ -131,6 +131,8 @@ export const AUDIT_ACTIONS = [
   'resource.approved',
   'resource.rejected',
   'resource.withdrawn',
+  'resource.scrubbed',
+  'image_scrub.retried',
   'usage.user_viewed',
   'parent_post.submitted',
   'parent_post.approved',
@@ -197,6 +199,12 @@ export const AUDIT_ACTIONS = [
   'points.after_close_applied',
   'points.plan_updated',
   'points.catalogue_changed',
+  'enquiry.answered',
+  'enquiry.reopened',
+  'enquiry.closed',
+  'enquiry.deleted',
+  'event.public_approved',
+  'event.public_withdrawn',
   'points.inactive_contacted',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

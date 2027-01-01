@@ -1,0 +1,11 @@
+{
+  "name": "@demolay-bg/domain",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Facts about DeMolay Bulgaria that more than one app needs. Pure TypeScript, no React.",
+  "type": "module",
+  "exports": {
+    "./foundation": "./src/foundation.ts",
+    "./package.json": "./package.json"
+  }
+}

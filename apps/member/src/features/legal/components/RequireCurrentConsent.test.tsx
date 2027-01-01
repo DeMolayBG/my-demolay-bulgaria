@@ -108,8 +108,11 @@ describe('RequireCurrentConsent', () => {
       </RequireCurrentConsent>,
       { route: '/events', persona: 'chapter_secretary' },
     );
-    expect(await screen.findByText('at /accept-terms?next=%2Fevents')).toBeInTheDocument();
+    // Either gate's data can arrive first. When the wizard's does, the page to go on to is the wizard,
+    // which keeps the page that was asked for.
+    const accept = /^at \/accept-terms\?next=(%2Fevents|%2Fwelcome%3Fredirect%3D%252Fevents)$/;
+    expect(await screen.findByText(accept)).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(screen.getByText('at /accept-terms?next=%2Fevents')).toBeInTheDocument();
+    expect(screen.getByText(accept)).toBeInTheDocument();
   });
 });

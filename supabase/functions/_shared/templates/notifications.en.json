@@ -406,5 +406,21 @@
   "donationsDb.notifications.thanksReceiptParent": {
     "title": "Thank you for your donation",
     "body": "We received your donation of {{amount}} EUR. Your receipt is {{receiptNumber}}."
+  },
+  "enquiriesDb.notifications.received": {
+    "title": "New enquiry from the website",
+    "body": "A new enquiry for {{chapter}} is waiting for an answer."
+  },
+  "enquiriesDb.notifications.receivedNoChapter": {
+    "title": "New enquiry from the website",
+    "body": "A new enquiry without a chapter is waiting for an answer."
+  },
+  "enquiriesDb.notifications.reminder": {
+    "title": "An enquiry is still waiting",
+    "body": "An enquiry for {{chapter}} has had no answer for 7 days."
+  },
+  "enquiriesDb.notifications.reminderNoChapter": {
+    "title": "An enquiry is still waiting",
+    "body": "An enquiry without a chapter has had no answer for 7 days."
   }
 }

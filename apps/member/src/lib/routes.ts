@@ -121,6 +121,9 @@ export const ROUTE_PATTERNS = {
   /** The chapter Chairman's applications (M2h). */
   applications: '/applications',
   applicationDetail: '/applications/:applicationId',
+  /** Enquiries from the public website (M5.7): `?status=new|answered|closed&chapter=`. */
+  enquiries: '/enquiries',
+  enquiryDetail: '/enquiries/:enquiryId',
 } as const;
 
 export type RouteId = keyof typeof ROUTE_PATTERNS;
@@ -177,8 +180,13 @@ export const paths = {
   legalIndex: () => ROUTE_PATTERNS.legalIndex,
   legalDocument: (slug: string) => `/legal/${enc(slug)}`,
   acceptTerms: (redirectTo?: string) => withQuery(ROUTE_PATTERNS.acceptTerms, { next: redirectTo }),
-  resources: (query?: { category?: string; q?: string; view?: 'library' | 'mine' | 'review' }) =>
-    withQuery(ROUTE_PATTERNS.resources, query),
+  resources: (query?: {
+    category?: string;
+    q?: string;
+    view?: 'library' | 'mine' | 'review';
+    scope?: 'national' | 'chapter';
+    new?: '1';
+  }) => withQuery(ROUTE_PATTERNS.resources, query),
   notifications: () => ROUTE_PATTERNS.notifications,
   profile: (section?: string) =>
     section ? `${ROUTE_PATTERNS.profile}#${section}` : ROUTE_PATTERNS.profile,
@@ -246,6 +254,9 @@ export const paths = {
   applications: (query?: { status?: string; chapter?: string }) =>
     withQuery(ROUTE_PATTERNS.applications, query),
   applicationDetail: (applicationId: string) => `/applications/${enc(applicationId)}`,
+  enquiries: (query?: { status?: 'new' | 'answered' | 'closed'; chapter?: string }) =>
+    withQuery(ROUTE_PATTERNS.enquiries, query),
+  enquiryDetail: (enquiryId: string) => `/enquiries/${enc(enquiryId)}`,
   admin: () => ROUTE_PATTERNS.admin,
   adminSection: (section: AdminSection) => `/admin/${section}`,
 } as const;

@@ -1,0 +1,106 @@
+{
+  "enquiries": {
+    "list": {
+      "title": "Enquiries",
+      "description": "Messages from the public website. Answer them by e-mail or phone, then mark them as answered.",
+      "caption": "Enquiries from the website",
+      "tabs": "Show",
+      "status": {
+        "new": "New",
+        "answered": "Answered",
+        "closed": "Closed"
+      },
+      "chapter": "Chapter",
+      "allChapters": "All chapters",
+      "columns": {
+        "name": "Name",
+        "enquirer": "Who is writing",
+        "chapter": "Chapter",
+        "received": "Received",
+        "waiting": "Waiting"
+      },
+      "waiting_one": "Waiting for {{count}} day",
+      "waiting_other": "Waiting for {{count}} days",
+      "empty": {
+        "new": "No new enquiries",
+        "answered": "No answered enquiries",
+        "closed": "No closed enquiries"
+      },
+      "loadMore": "Show older"
+    },
+    "enquirer": {
+      "young_man": "Young man",
+      "parent": "Parent",
+      "organisation": "Organisation",
+      "other": "Someone else"
+    },
+    "ageBand": {
+      "12_13": "12 or 13",
+      "14_17": "14 to 17",
+      "18_21": "18 to 21"
+    },
+    "status": {
+      "new": "New",
+      "answered": "Answered",
+      "closed": "Closed"
+    },
+    "noChapter": "Not sure which chapter",
+    "detail": {
+      "back": "Back to enquiries",
+      "title": "Enquiry",
+      "notFound": "This enquiry could not be opened",
+      "under14": "Under 14: contact the parent",
+      "details": "Details",
+      "message": "Message",
+      "noMessage": "No message was written.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "enquirer": "Who is writing",
+      "ageBand": "Age group",
+      "chapter": "Chapter",
+      "email": "E-mail",
+      "phone": "Phone",
+      "parentEmail": "Parent's e-mail",
+      "parentPhone": "Parent's phone",
+      "language": "Language",
+      "languages": {
+        "bg": "Bulgarian",
+        "en": "English"
+      },
+      "received": "Received",
+      "answeredAt": "Answered",
+      "answeredBy": "Answered by",
+      "writeEmail": "Write an email",
+      "call": "Call",
+      "markAnswered": "Mark as answered",
+      "close": "Close",
+      "reopen": "Reopen",
+      "delete": "Delete",
+      "deleteTitle": "Delete this enquiry?",
+      "deleteDescription": "Use this when a person asks to be forgotten. The message and contact details are removed for good.",
+      "markedAnswered": "Marked as answered",
+      "markedClosed": "Enquiry closed",
+      "reopened": "Enquiry reopened",
+      "deleted": "Enquiry deleted",
+      "undo": "Undo"
+    },
+    "mail": {
+      "subject": "Your enquiry to DeMolay Bulgaria",
+      "youth": {
+        "greeting": "Hello {{name}},",
+        "intro": "Thank you for writing to DeMolay Bulgaria.",
+        "apply": "When you are ready, the full application is here:"
+      },
+      "adult": {
+        "greeting": "Hello {{name}},",
+        "intro": "Thank you for writing to DeMolay Bulgaria.",
+        "apply": "The full application to join is here:"
+      },
+      "parent": {
+        "greeting": "Hello,",
+        "intro": "{{name}} wrote to DeMolay Bulgaria and gave us your contact, so we are writing to you first.",
+        "apply": "If you agree, the full application is here:"
+      }
+    }
+  }
+}

@@ -12,6 +12,7 @@ import {
 } from '@/domain/rules/translations';
 import {
   LIBRARY_FILE_TYPES,
+  LIBRARY_BYLAWS_CATEGORY,
   LIBRARY_MEMBER_CATEGORIES,
   type AuditAction,
   type FileType,
@@ -225,10 +226,19 @@ export function createMockSubmissionMethods(): SubmissionMethods {
         if (parent && input.category !== 'parents') {
           throw new ValidationError({ category: 'libraryDb.errors.categoryNotAllowed' });
         }
-        if (!parent && !(LIBRARY_MEMBER_CATEGORIES as readonly string[]).includes(input.category)) {
+        const chapterId = targetChapter(subject);
+        // A chapter's by-laws: holders of chapter.setup.answer at their own chapter (SQL 20260101985320).
+        const bylaws =
+          input.category === LIBRARY_BYLAWS_CATEGORY &&
+          !!chapterId &&
+          can(subject, 'chapter.setup.answer', { chapterId });
+        if (
+          !parent &&
+          !bylaws &&
+          !(LIBRARY_MEMBER_CATEGORIES as readonly string[]).includes(input.category)
+        ) {
           throw new ValidationError({ category: 'libraryDb.errors.categoryNotAllowed' });
         }
-        const chapterId = targetChapter(subject);
         if (
           !can(subject, 'resource.submit', chapterId ? resourceTarget({ chapterId }) : undefined)
         ) {

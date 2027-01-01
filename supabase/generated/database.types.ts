@@ -83,6 +83,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'attendance_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'attendance_recorded_by_fkey';
             columns: ['recorded_by'];
             isOneToOne: false;
@@ -398,6 +405,13 @@ export type Database = {
             columns: ['event_id'];
             isOneToOne: false;
             referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_minutes_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
             referencedColumns: ['id'];
           },
           {
@@ -2019,6 +2033,95 @@ export type Database = {
           },
         ];
       };
+      enquiries: {
+        Row: {
+          age_band: string | null;
+          answered_at: string | null;
+          answered_by: string | null;
+          chapter_id: string | null;
+          created_at: string;
+          email: string | null;
+          enquirer: string;
+          first_name: string;
+          id: string;
+          last_name: string | null;
+          locale: string;
+          message: string | null;
+          parent_email: string | null;
+          parent_phone: string | null;
+          phone: string | null;
+          privacy_accepted_at: string;
+          purge_after: string;
+          reminded_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_band?: string | null;
+          answered_at?: string | null;
+          answered_by?: string | null;
+          chapter_id?: string | null;
+          created_at?: string;
+          email?: string | null;
+          enquirer: string;
+          first_name: string;
+          id?: string;
+          last_name?: string | null;
+          locale: string;
+          message?: string | null;
+          parent_email?: string | null;
+          parent_phone?: string | null;
+          phone?: string | null;
+          privacy_accepted_at: string;
+          purge_after?: string;
+          reminded_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          age_band?: string | null;
+          answered_at?: string | null;
+          answered_by?: string | null;
+          chapter_id?: string | null;
+          created_at?: string;
+          email?: string | null;
+          enquirer?: string;
+          first_name?: string;
+          id?: string;
+          last_name?: string | null;
+          locale?: string;
+          message?: string | null;
+          parent_email?: string | null;
+          parent_phone?: string | null;
+          phone?: string | null;
+          privacy_accepted_at?: string;
+          purge_after?: string;
+          reminded_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'enquiries_answered_by_fkey';
+            columns: ['answered_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'enquiries_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'enquiries_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       event_fills: {
         Row: {
           event_id: string;
@@ -2045,6 +2148,13 @@ export type Database = {
             columns: ['event_id'];
             isOneToOne: true;
             referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_fills_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: true;
+            referencedRelation: 'public_events';
             referencedColumns: ['id'];
           },
           {
@@ -2100,6 +2210,13 @@ export type Database = {
             referencedRelation: 'events';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'event_notes_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
         ];
       };
       event_photos: {
@@ -2139,6 +2256,13 @@ export type Database = {
             referencedRelation: 'events';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'event_photos_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
         ];
       };
       events: {
@@ -2172,6 +2296,10 @@ export type Database = {
           organizer_id: string;
           participant_visibility: string;
           points_activity: string | null;
+          public_approved_at: string | null;
+          public_approved_by: string | null;
+          public_city_bg: string;
+          public_city_en: string;
           published_at: string | null;
           registration_deadline: string | null;
           revision: number;
@@ -2218,6 +2346,10 @@ export type Database = {
           organizer_id: string;
           participant_visibility?: string;
           points_activity?: string | null;
+          public_approved_at?: string | null;
+          public_approved_by?: string | null;
+          public_city_bg?: string;
+          public_city_en?: string;
           published_at?: string | null;
           registration_deadline?: string | null;
           revision?: number;
@@ -2263,6 +2395,10 @@ export type Database = {
           organizer_id?: string;
           participant_visibility?: string;
           points_activity?: string | null;
+          public_approved_at?: string | null;
+          public_approved_by?: string | null;
+          public_city_bg?: string;
+          public_city_en?: string;
           published_at?: string | null;
           registration_deadline?: string | null;
           revision?: number;
@@ -2303,6 +2439,13 @@ export type Database = {
           {
             foreignKeyName: 'events_organizer_id_fkey';
             columns: ['organizer_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'events_public_approved_by_fkey';
+            columns: ['public_approved_by'];
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
@@ -2539,6 +2682,34 @@ export type Database = {
             referencedColumns: ['user_id'];
           },
         ];
+      };
+      image_scrub_failures: {
+        Row: {
+          attempts: number;
+          bucket: string;
+          first_failed_at: string;
+          last_error: string;
+          last_failed_at: string;
+          object_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          bucket: string;
+          first_failed_at?: string;
+          last_error: string;
+          last_failed_at?: string;
+          object_name: string;
+        };
+        Update: {
+          attempts?: number;
+          bucket?: string;
+          first_failed_at?: string;
+          last_error?: string;
+          last_failed_at?: string;
+          object_name?: string;
+        };
+        Relationships: [];
       };
       image_scrub_marks: {
         Row: {
@@ -4917,6 +5088,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'polls_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'polls_post_id_fkey';
             columns: ['post_id'];
             isOneToOne: false;
@@ -6427,6 +6605,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'rsvps_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_events';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'rsvps_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
@@ -7138,6 +7323,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      public_events: {
+        Row: {
+          cancelled: boolean | null;
+          chapter_id: string | null;
+          city_bg: string;
+          city_en: string;
+          date_precision: string;
+          ends_at: string | null;
+          id: string;
+          obligatory_day: string | null;
+          scope: string;
+          starts_at: string | null;
+          title_bg: string;
+          title_en: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled?: never;
+          chapter_id?: string | null;
+          city_bg?: string | null;
+          city_en?: string | null;
+          date_precision?: string | null;
+          ends_at?: never;
+          id?: string | null;
+          obligatory_day?: string | null;
+          scope?: string | null;
+          starts_at?: never;
+          title_bg?: string | null;
+          title_en?: string | null;
+        };
+        Update: {
+          cancelled?: never;
+          chapter_id?: string | null;
+          city_bg?: string | null;
+          city_en?: string | null;
+          date_precision?: string | null;
+          ends_at?: never;
+          id?: string | null;
+          obligatory_day?: string | null;
+          scope?: string | null;
+          starts_at?: never;
+          title_bg?: string | null;
+          title_en?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       public_posts: {
         Row: {
           audience_scope: string;
@@ -7684,6 +7930,16 @@ export type Database = {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
       };
+      enquiry_delete: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      enquiry_get: { Args: { p_id: string }; Returns: Json };
+      enquiry_list: {
+        Args: { p_before?: string; p_chapter?: string; p_limit?: number; p_status?: string };
+        Returns: Json;
+      };
+      enquiry_set_status: {
+        Args: { p_id: string; p_request_id?: string; p_status: string };
+        Returns: Json;
+      };
       enrichment_list: { Args: { p_query?: Json }; Returns: Json };
       enrichment_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       enrichment_skip: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -7694,6 +7950,11 @@ export type Database = {
       event_points_activity: { Args: { p_event: string }; Returns: Json };
       event_points_activity_set: {
         Args: { p_activity: string; p_event: string; p_request_id?: string };
+        Returns: Json;
+      };
+      event_public_get: { Args: { p_event_id: string }; Returns: Json };
+      event_public_set: {
+        Args: { p_city?: Json; p_event_id: string; p_on: boolean; p_request_id?: string };
         Returns: Json;
       };
       faq_delete: { Args: { p_id: string; p_request_id?: string }; Returns: undefined };
@@ -7737,6 +7998,11 @@ export type Database = {
         Args: { p_id: string; p_note: string; p_request_id?: string };
         Returns: Json;
       };
+      image_scrub_retry: {
+        Args: { p_bucket: string; p_name: string; p_request_id?: string };
+        Returns: undefined;
+      };
+      image_scrub_stuck: { Args: Record<PropertyKey, never>; Returns: Json };
       important_cap_left: { Args: { p_chapter_ids: string[]; p_scope: string }; Returns: Json };
       invitation_create: { Args: { p: Json; p_request_id?: string }; Returns: Json };
       invitation_list: { Args: { p_query?: Json }; Returns: Json };
@@ -8244,11 +8510,17 @@ export type Database = {
         Args: { p_provider_session_id: string; p_session: string };
         Returns: Json;
       };
+      service_enquiries_daily: { Args: Record<PropertyKey, never>; Returns: Json };
+      service_enquiry_submit: { Args: { p_client_hash: string; p_input: Json }; Returns: Json };
       service_event_import: {
         Args: { p: Json; p_actor: string; p_request_id?: string };
         Returns: Json;
       };
       service_gate_probe: { Args: { p_user_id: string }; Returns: Json };
+      service_image_scrub_failed: {
+        Args: { p_bucket: string; p_error?: string; p_name: string };
+        Returns: number;
+      };
       service_image_scrub_mark: { Args: { p_bucket: string; p_name: string }; Returns: undefined };
       service_images_unscrubbed: {
         Args: { p_bucket: string; p_limit?: number; p_min_age?: string };

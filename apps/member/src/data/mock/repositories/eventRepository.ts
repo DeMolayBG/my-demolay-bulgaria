@@ -76,6 +76,7 @@ import { dateText, participantVisibilityLabel } from '../services/labels';
 import { notifyUsers } from '../services/notify';
 import { activeUserSubjects } from '../services/subjects';
 import { toEventView, totalsForEvent } from '../services/views';
+import { createMockEventPublicMethods } from './eventPublic';
 
 /**
  * Events, RSVPs, attendance and organizer notes — emulated FastAPI endpoints with server-side
@@ -460,6 +461,8 @@ function requestLanguage(): 'en' | 'bg' {
 
 export function createMockEventRepository(): EventRepository {
   return {
+    ...createMockEventPublicMethods(),
+
     list: (query = {}) =>
       mockCall((): EventView[] => {
         const subject = requireSubject();

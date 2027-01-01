@@ -43,6 +43,8 @@ const NAMESPACES = [
   'calendarDb',
   'engagementDb',
   'pointsDb',
+  'enquiriesDb',
+  'eventsPublicDb',
   'messages',
   'events',
   'signup',

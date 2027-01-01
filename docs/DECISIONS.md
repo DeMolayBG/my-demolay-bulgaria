@@ -1050,3 +1050,62 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 16. The site shows no chapter meeting place or time, no email address and no photo of a person.
 17. Page text is a draft until approved, and a production build refuses drafts and figures without a source.
 18. The site has its own short privacy notice about enquiries, because the member app's legal texts are not published yet.
+
+## 2026-12-31: M5 review fixes (Claude, open to correction by the product owner)
+
+1. **The logo on Oxford Blue.** DESIGN-SYSTEM.md §2 and §6 ask for DeMolay International's white lockup in the header and the footer. The file §2 links (`DeMolay-Logo_White.png`, checked 2026-12-31) holds only the seven stars and the shield, without the name. The public site therefore keeps the full-colour lockup on a white plate. To replace the plate we need a white lockup with the name, from DeMolay International's brand pack.
+2. **A repeated enquiry.** Within 24 hours an enquiry is dropped as a repeat only when it brings nothing new: same chapter, sender, names and message, and no new contact. Before, any second message with the same email or phone was dropped, so a request to delete sent the way `/privacy` says was lost.
+
+## 2026-12-31: Visitor statistics on the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):** the public website uses Vercel Web Analytics (`@vercel/analytics`). This replaces "no visitor statistics" in point 12 of "2026-12-30: M5 public website scope". There are still no cookies.
+
+**Claude, open to correction by the product owner:**
+
+1. The public website only. The member area does not load it.
+2. The script loads only on Vercel, because it exists only there. Local runs and tests count nothing.
+3. `/privacy` says in both languages what is counted. Both texts are drafts, and counsel checks them with the rest of the page.
+4. It counts only after **Web Analytics is enabled for the website's Vercel project** (the project, Analytics, Enable) and the site is deployed again.
+
+## 2026-12-31: Answers about the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):**
+
+1. **Social pages:** the site links to the Facebook page only.
+2. **Freemasonry:** the site does not mention the link with it.
+3. **The figures** (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction in 2023): `gio-atp` is asked for their sources and periods. Until then they stay `pending`, which a production build refuses.
+4. **Counsel** gets one document with the draft of `/privacy` and the open questions. It also asks two questions that were not listed before: how a parent whose contact a child gave us is informed, and whether a young man of 14 to 17 may write without a parent.
+5. **Money:** both statements in the drafts are right: what donations pay for, and that members pay a membership fee whose amount the chapter gives.
+6. **The seven precepts:** the Bulgarian names in the draft of `/about` are the ones the chapters use.
+7. **Vercel plan (Q4):** the free plan for staging, and Pro from just before `demolay.bg` points to the new site. Vercel's terms (read 2026-12-31) allow the free plan for "personal or non-commercial use" only and let Vercel remove a site on it without notice.
+8. **Logo:** the website keeps the logo it has now, in full colour on a white plate.
+
+**Claude, open to correction by the product owner:**
+
+1. The Facebook link is in the footer, in the data for search engines, and on `/join` for visitors without JavaScript.
+2. DeMolay International already publishes the white lockup with the name, in the logo library its Brand Center links to (https://app.air.inc/a/bOcxGluEE, seen 2026-12-31). This corrects point 1 of "2026-12-31: M5 review fixes", which knew only the file in DESIGN-SYSTEM.md §2. It is not used, because the owner keeps the current logo.
+
+## 2026-12-29: Hardening: chat tests, the generic setting writer, the scrub follow-ups and the chapter by-laws (Claude, open to correction by the product owner)
+
+1. **Chat pgTAP.** The four missing M2h.1 files are added: `97_chat_privileges`, `97_chat_moderation`, `97_chat_send_block` and `97_chat_purge` (`97_chat_groups` comes with the cross-chapter group work). They found no bug. Two notes:
+   - The spec says `PT429` for the chat limits. The code raises `PT409 chatDb.errors.rateLimited`, hint `rate_limited`, as `97_chat_direct_rules` already pins. The tests follow the code.
+   - When the purge empties a direct conversation whose report was closed less than 30 days ago, the conversation and the report go in the same run. Nothing is left to read by then, so this is kept as it is.
+2. **`set_setting` writes only its own keys** (`20260101985300`). It is the help center's generic writer, and its allowlist is `internal.set_setting_keys()`, which today holds only `support_email`. Until now it would also write the following keys and skip their own writers' checks:
+   - `europe_coordinator_email`, past the address check of `set_europe_coordinator_email`;
+   - `points_enabled`;
+   - the sixteen `welcome_*` texts.
+
+   Any other key is refused like an unknown key (`PT422 faqDb.errors.invalidInput`). The key is now checked before the request-id replay, so a replay can no longer return another key's value.
+3. **Scrub follow-ups (M2g item 20)** (`20260101985310`).
+   - When the sweep cleans a library file that is already submitted or published, its `resources.file_size` takes the clean size. Each changed item gets one system audit row, `resource.scrubbed`, with the old and new size, which satisfies the commit-time guard on `resources`. `checksum_sha256` is the import source's checksum and is left as it is.
+   - The sweep records each failure (`service_image_scrub_failed`, with the error key only). After three failures `service_images_unscrubbed` stops listing the object.
+   - A system administrator (`system.manage`) lists such objects with `image_scrub_stuck()` and sends one back with `image_scrub_retry(bucket, name)`, which is audited as `image_scrub.retried` with the bucket only. There is no screen for this yet; the functions are ready for one.
+   - `service_library_expired_objects` lists only objects that still exist. Before, deleted objects kept coming back, and a caller paging with a limit would never have reached newer ones. Scheduling its deleter stays with the scheduler work.
+4. **Chapter by-laws** (`20260101985320`, M2e-reverify "Library dependency"). This is the simplest reading of M2e.5 ("a chapter by-laws file may be attached; it goes to the library as a pending chapter document"):
+   - The library gains the category `bylaws`.
+   - A holder of `chapter.setup.answer` (the Chairman, the Master Councillor, an advisor of the chapter) submits it for their own chapter. Anyone else gets `libraryDb.errors.categoryNotAllowed`.
+   - It is reviewed like any chapter submission.
+   - My Chapter shows a "By-laws" card that lists the chapter's approved by-laws, links to them in the library, and opens the submission dialog on that category.
+   - The first sign-in wizard's "attach a file" step is not built.
+5. **Obligatory-day guidance editors (owner, 2026-12-29).** The National Master Councillor and the National Treasurer also hold `obligatory_day.manage` at national scope. With them, the holders are the EO, the National Representative, the National Secretary, the National Coordinator, these two, and the sysadmin. The authz reference is regenerated as `20260101000916`.
+6. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98), plus the regenerated authz reference `20260101000916` (after main's M5 `000915`). New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.
