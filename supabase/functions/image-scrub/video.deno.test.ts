@@ -66,6 +66,15 @@ interface MovieOptions {
   timedChunkAt?: number;
   /** Claim one sample more in the first timed track's `stsz` than its chunks hold. */
   badSampleCount?: boolean;
+  /**
+   * How sample sizes are stored: a `stsz` table (default), one fixed `stsz` size where a track's
+   * samples are all alike, or a compact `stz2` table with 4, 8 or 16-bit fields.
+   */
+  sizes?: 'table' | 'fixed' | 4 | 8 | 16;
+  /** The first timed track claims 2^32 - 1 samples of one byte each, all in its first chunk. */
+  hugeSampleCount?: boolean;
+  /** The first timed track has no samples and no chunks. */
+  emptyTimed?: boolean;
 }
 
 const HANDLER: Record<Kind, string> = {
@@ -107,13 +116,16 @@ function plans(options: MovieOptions): TrackPlan[] {
     },
   ];
   (options.timed ?? []).forEach((kind, n) => {
-    const size = timedSample(kind, 0).length;
+    // A 4-bit size holds at most 15.
+    const cut = options.sizes === 4 ? 15 : Infinity;
+    const size = Math.min(cut, timedSample(kind, 0).length);
+    const empty = n === 0 && options.emptyTimed;
     out.push({
       id: 3 + n,
       kind,
-      chunks: [[size], [size], [size]],
-      runs: [[1, 1]],
-      sample: (i) => timedSample(kind, i),
+      chunks: empty ? [] : [[size], [size], [size]],
+      runs: empty ? [] : [[1, 1]],
+      sample: (i) => timedSample(kind, i).slice(0, cut),
     });
   });
   return out;
@@ -138,6 +150,7 @@ function movie(options: MovieOptions = {}): Movie {
   let at = 0;
   for (let k = 0; k < 3; k += 1) {
     for (const track of tracks) {
+      if (k >= track.chunks.length) continue;
       const sizes = track.chunks[k] ?? [];
       chunkAt.set(track.id, [...(chunkAt.get(track.id) ?? []), at]);
       const before = track.chunks.slice(0, k).flat().length;
@@ -179,7 +192,29 @@ function movie(options: MovieOptions = {}): Movie {
       track.kind === 'vide' && options.videoReference && first
         ? [box('tref', box('chap', u32be(first.id)))]
         : [];
-    const count = sizes.length + (track === first && options.badSampleCount ? 1 : 0);
+    const huge = track === first && options.hugeSampleCount;
+    const count = huge
+      ? 0xffffffff
+      : sizes.length + (track === first && options.badSampleCount ? 1 : 0);
+    const runs: Array<[number, number]> = huge ? [[1, 0xffffffff]] : track.runs;
+    const alike = sizes.every((size) => size === sizes[0]);
+    let sizeTable: Uint8Array;
+    if (huge) {
+      sizeTable = fullBox('stsz', u32be(1), u32be(count));
+    } else if (typeof options.sizes === 'number') {
+      const field = options.sizes;
+      const packed =
+        field === 4
+          ? Uint8Array.from({ length: Math.ceil(sizes.length / 2) }, (_, i) => {
+              return ((sizes[2 * i] ?? 0) << 4) | (sizes[2 * i + 1] ?? 0);
+            })
+          : concat(...sizes.map((size) => (field === 8 ? new Uint8Array([size]) : u16be(size))));
+      sizeTable = fullBox('stz2', new Uint8Array([0, 0, 0, field]), u32be(count), packed);
+    } else if (options.sizes === 'fixed' && alike && sizes.length > 0) {
+      sizeTable = fullBox('stsz', u32be(sizes[0]!), u32be(count));
+    } else {
+      sizeTable = fullBox('stsz', u32be(0), u32be(count), ...sizes.map((size) => u32be(size)));
+    }
     return box(
       'trak',
       tkhd,
@@ -199,10 +234,10 @@ function movie(options: MovieOptions = {}): Movie {
             fullBox('stts', u32be(0)),
             fullBox(
               'stsc',
-              u32be(track.runs.length),
-              ...track.runs.map(([chunk, per]) => concat(u32be(chunk), u32be(per), u32be(1))),
+              u32be(runs.length),
+              ...runs.map(([chunk, per]) => concat(u32be(chunk), u32be(per), u32be(1))),
             ),
-            fullBox('stsz', u32be(0), u32be(count), ...sizes.map((size) => u32be(size))),
+            sizeTable,
             options.co64
               ? fullBox('co64', u32be(offsets.length), ...offsets.map((o) => u64be(o)))
               : fullBox('stco', u32be(offsets.length), ...offsets.map((o) => u32be(o))),
@@ -401,6 +436,25 @@ Deno.test(
   },
 );
 
+for (const sizes of ['fixed', 4, 8, 16] as const) {
+  Deno.test(
+    `samples sized by ${sizes === 'fixed' ? 'a fixed stsz size' : `a ${sizes}-bit stz2 table`} are found and zeroed`,
+    async () => {
+      const fixture = movie({ timed: ['mebx', 'gpmd'], sizes });
+      const result = await scrubbed(fixture.bytes);
+      assertEquals(result.droppedTracks, 2);
+      assertDropped(fixture, result.bytes, [3, 4]);
+    },
+  );
+}
+
+Deno.test('an empty timed track (no samples, no chunks) is dropped, not refused', async () => {
+  const fixture = movie({ timed: ['mebx'], emptyTimed: true });
+  const result = await scrubbed(fixture.bytes);
+  assertEquals(result.droppedTracks, 1);
+  assertDropped(fixture, result.bytes, [3]);
+});
+
 Deno.test('a movie with no timed metadata is only stripped of its tags', async () => {
   const fixture = movie();
   const result = await scrubbed(fixture.bytes);
@@ -447,6 +501,15 @@ Deno.test('sample tables that do not add up are refused', async () => {
     ok: false,
     reason: 'cannotVerify',
   });
+});
+
+Deno.test('a fixed sample size claiming 2^32 - 1 samples is refused at once', async () => {
+  const started = performance.now();
+  assertEquals(await refused({ timed: ['mebx'], hugeSampleCount: true }), {
+    ok: false,
+    reason: 'cannotVerify',
+  });
+  assert(performance.now() - started < 1000, 'no loop over the claimed samples');
 });
 
 Deno.test('the server answers videoUnverifiable for a movie it cannot prove clean', async () => {

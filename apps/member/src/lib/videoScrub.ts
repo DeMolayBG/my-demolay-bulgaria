@@ -323,13 +323,15 @@ function sampleRanges(bytes: Uint8Array, track: Track): Range[] {
 
   let sampleCount: number;
   let sizeOf: (index: number) => number;
+  /** Set when every sample has this size: a chunk is sized without a loop over its samples. */
+  let fixed = 0;
   if (stsz) {
     const { at, end } = fullBoxBody(stsz);
     fits(at, 2, 4, end);
-    const fixed = u32(bytes, at);
+    fixed = u32(bytes, at);
     sampleCount = u32(bytes, at + 4);
     if (fixed === 0) fits(at + 8, sampleCount, 4, end);
-    sizeOf = fixed === 0 ? (index) => u32(bytes, at + 8 + index * 4) : () => fixed;
+    sizeOf = (index) => u32(bytes, at + 8 + index * 4);
   } else if (stz2) {
     const { at, end } = fullBoxBody(stz2);
     fits(at, 2, 4, end);
@@ -374,8 +376,9 @@ function sampleRanges(bytes: Uint8Array, track: Track): Range[] {
     }
     for (let chunk = first; chunk < next; chunk += 1) {
       if (sample + perChunk > sampleCount) throw new Unverifiable();
-      let size = 0;
-      for (let k = 0; k < perChunk; k += 1) size += sizeOf(sample + k);
+      // A fixed size may claim billions of samples in a few bytes; a size table holds each one.
+      let size = fixed * perChunk;
+      if (fixed === 0) for (let k = 0; k < perChunk; k += 1) size += sizeOf(sample + k);
       sample += perChunk;
       const offset = chunkOffset(chunk - 1);
       if (size > 0) ranges.push([offset, offset + size]);
