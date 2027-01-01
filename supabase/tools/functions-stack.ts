@@ -204,7 +204,16 @@ export function applicant(label: string): Applicant {
     email: `fn-${run}-${counter}@example.org`,
     phone: `+3590003${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`,
     demId: `DEM-FN-${run.toUpperCase()}-${counter}`,
-    birthDate: `${new Date().getUTCFullYear() - 19}-03-20`,
+    // 19 years and 30 days ago, so the age is exactly 19 on any day of the year.
+    birthDate: new Date(
+      Date.UTC(
+        new Date().getUTCFullYear() - 19,
+        new Date().getUTCMonth(),
+        new Date().getUTCDate() - 30,
+      ),
+    )
+      .toISOString()
+      .slice(0, 10),
   };
 }
 
