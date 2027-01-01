@@ -1,18 +1,19 @@
 ---
-title: Become someone others can rely on
+title: The Road Begins Here
 description: DeMolay Bulgaria is an organisation for young men aged 12 to 21: friendship, leadership and service to the community.
 status: draft
-reviewedOn: 2026-12-30
+reviewedOn: 2026-12-31
 sources:
   - 12, 21 | docs/DECISIONS.md, 2026-12-22, and the product owner's answers of 2026-12-30 (docs/milestones/M5.md)
   - 1919 | https://beademolay.org/how-it-all-started/ (checked 2026-12-30)
+  - the slogan | https://beademolay.org/brand-center/ (checked 2026-12-31) and docs/DECISIONS.md, 2026-12-31
   - docs/BRIEF.md
   - https://beademolay.org/about/our-mission/ (checked 2026-12-30)
   - https://beademolay.org/about/ (checked 2026-12-30)
   - the member app, apps/member/src/i18n/fragments/apply
 ---
 
-DeMolay is an organisation for young men aged 12 to 21. Here you make friends, learn to lead and do good for the people around you.
+Become someone others can rely on. DeMolay is an organisation for young men aged 12 to 21. Here you make friends, learn to lead and do good for the people around you.
 
 ## What DeMolay is {#what}
 
