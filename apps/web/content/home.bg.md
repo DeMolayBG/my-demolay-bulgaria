@@ -1,18 +1,19 @@
 ---
-title: Стани човек, на когото другите разчитат
+title: Пътят започва тук
 description: Дьо Моле България е организация за младежи от 12 до 21 години: приятелство, лидерство и служба на общността.
 status: draft
-reviewedOn: 2026-12-30
+reviewedOn: 2026-12-31
 sources:
   - 12, 21 | docs/DECISIONS.md, 2026-12-22, and the product owner's answers of 2026-12-30 (docs/milestones/M5.md)
   - 1919 | https://beademolay.org/how-it-all-started/ (checked 2026-12-30)
+  - the slogan | https://beademolay.org/brand-center/ (checked 2026-12-31) and docs/DECISIONS.md, 2026-12-31
   - docs/BRIEF.md
   - https://beademolay.org/about/our-mission/ (checked 2026-12-30)
   - https://beademolay.org/about/ (checked 2026-12-30)
   - the member app, apps/member/src/i18n/fragments/apply
 ---
 
-Дьо Моле е организация за младежи от 12 до 21 години. Тук намираш приятели, учиш се да водиш и правиш добро за хората около теб.
+Стани човек, на когото другите разчитат. Дьо Моле е организация за младежи от 12 до 21 години. Тук намираш приятели, учиш се да водиш и правиш добро за хората около теб.
 
 ## Какво е Дьо Моле {#what}
 

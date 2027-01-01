@@ -12,9 +12,12 @@ concurrency:
 permissions:
   contents: read
 
+# The rules of `main` require the checks `quality` and `e2e` by name. Each is a last job that passes only
+# when all of its parts passed. It needs `if: always()`: without it a failed part would skip the job, and
+# GitHub counts a skipped required check as passed.
 jobs:
-  quality:
-    name: quality
+  checks:
+    name: types, lint, format, other unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,13 +30,48 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
-      - run: npm test
       - run: npm run check:no-real-data
+      - run: scripts/other-workspaces.sh test
 
-  e2e:
-    name: e2e
+  unit-member:
+    name: member unit tests (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test -w @demolay-bg/member -- --shard=${{ matrix.shard }}/2
+
+  quality:
+    name: quality
+    needs: [checks, unit-member]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "checks, unit-member: $RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
+
+  e2e-member:
+    name: member e2e (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,17 +80,51 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run e2e:install
-      - run: npm run test:e2e
+      - run: npm run test:e2e -w @demolay-bg/member -- --shard=${{ matrix.shard }}/3
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
-          path: |
-            apps/member/playwright-report
-            apps/web/playwright-report
+          name: playwright-report-member-${{ matrix.shard }}
+          path: apps/member/playwright-report
           if-no-files-found: ignore
           retention-days: 7
+
+  e2e-other:
+    name: website e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e:install
+      - run: scripts/other-workspaces.sh test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-other
+          path: apps/*/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  e2e:
+    name: e2e
+    needs: [e2e-member, e2e-other]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "e2e-member, e2e-other: $RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
 
   bundle:
     name: bundle
