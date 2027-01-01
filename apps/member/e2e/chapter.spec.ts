@@ -110,3 +110,19 @@ test('the Bulgarian toggle shows the Bulgarian name and meeting schedule', async
   await noHorizontalScroll(page);
   expect(problems).toEqual([]);
 });
+
+test('the Chairman opens the by-laws upload from My Chapter', async ({ page }) => {
+  const problems = collectConsoleProblems(page);
+  await signIn(page, 'advisor.demo', 'Demo!Advisor2026');
+  await page.goto('/chapter');
+  const card = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'By-laws' }) });
+  await expect(card.getByText('The library holds no by-laws for this chapter yet.')).toBeVisible();
+  await card.getByRole('link', { name: 'Send the by-laws' }).click();
+  await expect(page).toHaveURL(/\/resources\?view=mine&new=1&category=bylaws/);
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('combobox', { name: 'Section' })).toHaveText(/Chapter by-laws/);
+  expect(problems).toEqual([]);
+});

@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { useCan, useSubject } from '@/auth';
 import { FilterSelect } from '@/components/common/FilterSelect';
 import { ResponsiveDialog } from '@/components/common/ResponsiveDialog';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { errorMessageKey, isValidationError } from '@/data/errors';
 import { useSubmitResource } from '@/data/hooks';
 import {
+  LIBRARY_BYLAWS_CATEGORY,
   LIBRARY_MEMBER_CATEGORIES,
   RESOURCE_LANGUAGES,
   type ResourceCategory,
@@ -30,6 +32,8 @@ export interface SubmitResourceDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Fixed for a parent (the parents' section, M2g.9); otherwise the member picks one of four. */
   fixedCategory?: ResourceCategory;
+  /** The category chosen first (the chapter page opens the dialog on the by-laws). */
+  initialCategory?: ResourceCategory;
 }
 
 /**
@@ -42,15 +46,29 @@ export function SubmitResourceDialog({
   open,
   onOpenChange,
   fixedCategory,
+  initialCategory,
 }: SubmitResourceDialogProps) {
   const { t } = useTranslation();
+  const subject = useSubject();
+  // The chapter's by-laws: the people who answer "About your chapter", for their own chapter (the server re-checks).
+  const mayBylaws = useCan('chapter.setup.answer', { chapterId: subject?.homeChapterId ?? '' });
   const { lang } = useLocale();
   const ids = useId();
   const submit = useSubmitResource();
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<ResourceCategory>(fixedCategory ?? 'events');
+  const categories: readonly ResourceCategory[] = fixedCategory
+    ? [fixedCategory]
+    : mayBylaws
+      ? [...LIBRARY_MEMBER_CATEGORIES, LIBRARY_BYLAWS_CATEGORY]
+      : LIBRARY_MEMBER_CATEGORIES;
+  // A category the caller may not use (a library filter such as Policies) falls back to the first one offered.
+  const [category, setCategory] = useState<ResourceCategory>(
+    initialCategory && categories.includes(initialCategory)
+      ? initialCategory
+      : (categories[0] ?? 'events'),
+  );
   const [language, setLanguage] = useState<ResourceLanguage>(lang);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState<'idle' | 'preparing' | 'sending'>('idle');
@@ -113,10 +131,6 @@ export function SubmitResourceDialog({
       }
     }
   };
-
-  const categories: readonly ResourceCategory[] = fixedCategory
-    ? [fixedCategory]
-    : LIBRARY_MEMBER_CATEGORIES;
 
   return (
     <ResponsiveDialog

@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "52ba4324afe1e8863eade9533e76abcf8c8dd4ef49939e6d8a2054a26d55a82a",
+  "grantsSha256": "33ad7acef16274a114993bfd2b692ffaefcae9c1acfadc50db5f817026308ad1",
   "limits": {
     "ADULT_AGE": 18,
     "APPLICATION_RETENTION_MONTHS": 12,
@@ -2706,6 +2706,13 @@
     },
     {
       "linked": false,
+      "nationalOnly": false,
+      "permission": "obligatory_day.manage",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
       "nationalOnly": true,
       "permission": "post.archive",
       "role": "nat_mc",
@@ -3422,6 +3429,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "minutes.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "obligatory_day.manage",
       "role": "nat_treas",
       "scopeLevel": "national"
     },
