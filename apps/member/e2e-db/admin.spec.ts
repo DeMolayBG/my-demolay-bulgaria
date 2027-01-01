@@ -119,7 +119,7 @@ test.describe('desktop flows', () => {
 
     const row = page.getByRole('row', { name: new RegExp(target) });
     await expect(row.first()).toBeVisible();
-    await page.getByRole('button', { name: new RegExp(`End the role .* of ${target}`) }).click();
+    await page.getByRole('button', { name: new RegExp(`End role: .*, ${target}`) }).click();
     const end = page.getByRole('dialog', { name: 'End this role' });
     await end.getByRole('textbox', { name: 'Reason' }).fill(`Done: ${reason}`);
     await end.getByRole('button', { name: 'End role' }).click();

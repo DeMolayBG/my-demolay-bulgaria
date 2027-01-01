@@ -103,7 +103,7 @@ describe('PositionMappingPage table', () => {
       const row = rows.find((r) => within(r).queryByText(code));
       expect(within(row as HTMLElement).getByText('Unmapped')).toBeInTheDocument();
       expect(
-        within(row as HTMLElement).getByRole('button', { name: `Create a mapping for ${code}` }),
+        within(row as HTMLElement).getByRole('button', { name: `Create mapping for ${code}` }),
       ).toBeInTheDocument();
     }
     expect(screen.queryByText('CH_JUNIOR_STEWARD')).not.toBeInTheDocument();
@@ -115,7 +115,7 @@ describe('PositionMappingPage create, edit, delete and re-apply', () => {
     const { user } = renderPage();
     await mappingRows();
     await user.click(
-      await screen.findByRole('button', { name: 'Create a mapping for NAT_INSPECTOR' }),
+      await screen.findByRole('button', { name: 'Create mapping for NAT_INSPECTOR' }),
     );
     const dialog = await screen.findByRole('dialog', { name: 'New mapping' });
     expect(within(dialog).getByLabelText(/^Position code/)).toHaveValue('NAT_INSPECTOR');
@@ -232,7 +232,7 @@ describe('PositionMappingPage create, edit, delete and re-apply', () => {
     await mappingRows();
     // A mapping for the inspector that nobody has applied yet.
     await user.click(
-      await screen.findByRole('button', { name: 'Create a mapping for NAT_INSPECTOR' }),
+      await screen.findByRole('button', { name: 'Create mapping for NAT_INSPECTOR' }),
     );
     await screen.findByRole('dialog', { name: 'New mapping' });
     await chooseOption(user, 'Role', 'National Coordinator');

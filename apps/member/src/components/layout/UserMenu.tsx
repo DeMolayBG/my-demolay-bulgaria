@@ -31,14 +31,16 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          className="h-10 gap-2 px-1.5 lg:pr-2"
-          aria-label={t('shell.userMenu.label', { name })}
-        >
+        {/* The name comes from the content, so it holds what wide screens show (WCAG 2.5.3 Label in
+            Name): "Account menu", then the name and role, visible on xl and read out on narrower screens. */}
+        <Button variant="ghost" className="h-10 gap-2 px-1.5 lg:pr-2">
           <UserAvatar name={member.displayName} seed={member.userId} size="sm" />
+          <span className="sr-only">{t('common.a11y.userMenu')} </span>
+          <span className="sr-only xl:hidden">
+            {name}, {roleLabel}
+          </span>
           <span className="hidden min-w-0 flex-col items-start text-left leading-tight xl:flex">
-            <span className="max-w-40 truncate text-sm font-semibold">{name}</span>
+            <span className="max-w-40 truncate text-sm font-semibold">{name} </span>
             <span className="max-w-40 truncate text-xs font-normal text-muted-foreground">
               {roleLabel}
             </span>

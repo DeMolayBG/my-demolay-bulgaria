@@ -111,7 +111,7 @@ test('the administrator assigns a manual role by keyboard and ends it with a rea
   await expect(row).toContainText('Chapter Treasurer');
   await expect(row).toContainText('Assigned manually');
 
-  await row.getByRole('button', { name: /^End the role/ }).click();
+  await row.getByRole('button', { name: /^End role/ }).click();
   const end = page.getByRole('dialog', { name: 'End this role' });
   await end.getByLabel(/^Reason/).fill('The term has ended.');
   await end.getByRole('button', { name: 'End role', exact: true }).click();
@@ -206,7 +206,7 @@ test('a special permission takes effect for the member and ends when it is revok
   await expect(page.getByRole('link', { name: 'New event' })).toBeVisible();
   await page.goto('/events/new');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /don.t have access/i })).toHaveCount(0);
   await signOut(page);
 
   await signIn(page, ...ADMIN);
@@ -223,7 +223,7 @@ test('a special permission takes effect for the member and ends when it is revok
   await page.goto('/events');
   await expect(page.getByRole('link', { name: 'New event' })).toHaveCount(0);
   await page.goto('/events/new');
-  await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /don.t have access/i })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -254,7 +254,7 @@ test('the advisor sees only ch-1 rows and no actions; the Secretary is denied', 
   await expect(table).not.toContainText('Plovdiv');
   await expect(page.getByText(/You can see role holders in your scope/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Assign role' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^End the role/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^End role/ })).toHaveCount(0);
   await expect(page.getByRole('columnheader', { name: 'Reason' })).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('/admin/roles?tab=special');
@@ -264,6 +264,6 @@ test('the advisor sees only ch-1 rows and no actions; the Secretary is denied', 
 
   await signIn(page, 'officer.demo', 'Demo!Officer2026');
   await page.goto('/admin/roles');
-  await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /don.t have access/i })).toBeVisible();
   expect(problems).toEqual([]);
 });

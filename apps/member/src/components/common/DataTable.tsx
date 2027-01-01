@@ -385,6 +385,9 @@ export function DataTable<T>({
                           )
                         }
                         aria-label={t('shell.table.selectRow', { name: rowLabel })}
+                        // On a phone card the box sits next to the card's own button: 24 px keeps
+                        // it a target of its own (WCAG 2.5.8).
+                        className="max-md:size-6"
                       />
                     </TableCell>
                   ) : null}

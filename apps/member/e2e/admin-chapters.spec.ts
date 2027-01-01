@@ -172,7 +172,7 @@ test('the National Coordinator is denied the Chapters section', async ({ page })
   const problems = collectConsoleProblems(page);
   await signIn(page, 'national.officer.demo', 'Demo!National2026');
   await page.goto('/admin/chapters');
-  await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /don.t have access/i })).toBeVisible();
   await expect(page.getByRole('button', { name: 'New chapter' })).toHaveCount(0);
   expect(problems).toEqual([]);
 });

@@ -80,12 +80,14 @@ export function RouteView({
     </ErrorBoundary>
   );
   if (!route.access) return content;
+  // An Administration section renders inside AdminLayout, which already owns the page <h1>.
+  const denied = <PermissionDenied variant={route.admin ? 'section' : 'page'} />;
   return 'routeId' in route.access ? (
-    <RequirePermission routeId={route.access.routeId} deniedFallback={<PermissionDenied />}>
+    <RequirePermission routeId={route.access.routeId} deniedFallback={denied}>
       {content}
     </RequirePermission>
   ) : (
-    <RequirePermission anyOf={route.access.anyOf} deniedFallback={<PermissionDenied />}>
+    <RequirePermission anyOf={route.access.anyOf} deniedFallback={denied}>
       {content}
     </RequirePermission>
   );

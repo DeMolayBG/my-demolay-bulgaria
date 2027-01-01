@@ -27,7 +27,7 @@ export default function AdminReportsPage() {
   const list = useMessageReports(state.status);
   const all = useMessageReports('all');
 
-  if (!allowed) return <PermissionDenied />;
+  if (!allowed) return <PermissionDenied variant="section" />;
 
   const update = (patch: Partial<ReportsUrlState>, options?: { replace?: boolean }) =>
     setParams(serializeReportsQuery({ ...state, ...patch }), options);

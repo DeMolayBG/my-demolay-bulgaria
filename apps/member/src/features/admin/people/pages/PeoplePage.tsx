@@ -40,7 +40,7 @@ export default function PeoplePage() {
   const [assigning, setAssigning] = useState<ID[] | null>(null);
   const [editing, setEditing] = useState<{ id: ID; emailOnly: boolean } | null>(null);
 
-  if (!allowed) return <PermissionDenied />;
+  if (!allowed) return <PermissionDenied variant="section" />;
 
   const update = (patch: Partial<PeopleUrlState>, options?: { replace?: boolean }) =>
     setParams(serializePeopleQuery({ ...state, ...patch }), { replace: true, ...options });

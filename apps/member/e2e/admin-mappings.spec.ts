@@ -56,7 +56,7 @@ test('the administrator creates the NAT_INSPECTOR mapping from the unmapped pane
   await noHorizontalScroll(page);
 
   // Keyboard: the dialog traps focus and Escape returns it to the button that opened it.
-  const create = page.getByRole('button', { name: 'Create a mapping for NAT_INSPECTOR' });
+  const create = page.getByRole('button', { name: 'Create mapping for NAT_INSPECTOR' });
   await expect(create).toBeVisible();
   await create.focus();
   await page.keyboard.press('Enter');
@@ -86,9 +86,9 @@ test('the administrator creates the NAT_INSPECTOR mapping from the unmapped pane
   await expect(page.getByText('Mapping created')).toBeVisible();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('table').first()).toContainText('NAT_INSPECTOR');
-  await expect(
-    page.getByRole('button', { name: 'Create a mapping for NAT_INSPECTOR' }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Create mapping for NAT_INSPECTOR' })).toHaveCount(
+    0,
+  );
 
   // Re-apply: the confirmation, then the number of changed roles.
   await page.getByRole('button', { name: 'Re-apply mappings' }).click();
@@ -140,7 +140,7 @@ test('the advisor is denied the Mappings section', async ({ page }) => {
   const problems = collectConsoleProblems(page);
   await signIn(page, 'advisor.demo', 'Demo!Advisor2026');
   await page.goto('/admin/mappings');
-  await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /don.t have access/i })).toBeVisible();
   await expect(page.getByRole('button', { name: 'New mapping' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Position mapping', exact: true })).toHaveCount(0);
   expect(problems).toEqual([]);

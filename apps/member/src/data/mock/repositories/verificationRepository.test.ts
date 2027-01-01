@@ -14,7 +14,13 @@ const verifications = createMockVerificationRepository();
 const signup = createMockSignupRepository();
 const auth = createMockAuthRepository();
 
-const bornYearsAgo = (years: number) => `${clock.now().getUTCFullYear() - years}-01-15`;
+/** A birth date exactly `years` years and one day ago, so the age is `years` on any day of the year. */
+const bornYearsAgo = (years: number) => {
+  const d = new Date(clock.now().getTime());
+  d.setUTCFullYear(d.getUTCFullYear() - years);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
 
 /** Runs a full signup (signed out) and returns the new pending user id. */
 async function signUp(overrides: Partial<SignupInput> = {}): Promise<string> {

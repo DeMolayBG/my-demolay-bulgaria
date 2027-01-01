@@ -54,7 +54,7 @@
       "unknownPerson": "Name not available",
       "open": "Still held",
       "end": "End role",
-      "endLabel": "End the role {{role}} of {{name}}",
+      "endLabel": "End role: {{role}}, {{name}}",
       "revoke": "Revoke",
       "revokeLabel": "Revoke {{permission}} of {{name}}",
       "fromPosition": "Comes from the position {{title}}. Change the position or the mapping.",

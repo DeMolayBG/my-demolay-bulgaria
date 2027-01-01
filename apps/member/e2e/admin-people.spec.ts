@@ -117,7 +117,9 @@ test('the No email view lists people with an Add email action, and filters live 
 test('a chapter chairman is refused at the route', async ({ page }) => {
   await signIn(page, 'advisor.demo', 'Demo!Advisor2026');
   await page.goto('/admin/people');
-  await expect(page.getByRole('heading', { level: 1, name: /don.t have access/i })).toBeVisible();
+  // The chairman reads Roles, so the Administration frame keeps the only h1.
+  await expect(page.getByRole('heading', { level: 2, name: /don.t have access/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Administration');
   await expect(page.getByRole('table')).toHaveCount(0);
 });
 

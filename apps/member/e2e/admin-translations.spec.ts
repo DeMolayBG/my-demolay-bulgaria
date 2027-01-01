@@ -142,7 +142,7 @@ test('an officer is denied at the translation queue', async ({ page }) => {
   await signIn(page, ...OFFICER);
   await page.goto('/admin/translations');
   await expect(
-    page.getByRole('heading', { level: 1, name: "You don't have access to this page" }),
+    page.getByRole('heading', { name: "You don't have access to this page" }),
   ).toBeVisible();
   expect(problems).toEqual([]);
 });

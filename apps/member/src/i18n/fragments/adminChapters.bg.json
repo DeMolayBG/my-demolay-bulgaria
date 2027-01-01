@@ -36,11 +36,11 @@
       "description": "Създай първата обител, за да започнеш."
     },
     "actions": {
-      "edit": "Редактиране на {{name}}",
-      "deactivate": "Деактивиране на {{name}}",
-      "activate": "Активиране на {{name}}",
-      "openChapter": "Към страницата на {{name}}",
-      "openRoster": "Към списъка с членове за {{name}}"
+      "edit": "Редактирай {{name}}",
+      "deactivate": "Деактивирай {{name}}",
+      "activate": "Активирай {{name}}",
+      "openChapter": "Отвори страницата на {{name}}",
+      "openRoster": "Членове на {{name}}"
     },
     "form": {
       "createTitle": "Нова обител",

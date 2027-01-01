@@ -40,7 +40,7 @@
       "deactivate": "Deactivate {{name}}",
       "activate": "Activate {{name}}",
       "openChapter": "Open the page of {{name}}",
-      "openRoster": "Open the roster for {{name}}"
+      "openRoster": "Members of {{name}}"
     },
     "form": {
       "createTitle": "New chapter",

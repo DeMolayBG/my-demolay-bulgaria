@@ -69,8 +69,8 @@
     },
     "notifications": {
       "bellLabel": "Notifications",
-      "bellLabelUnread_one": "Notifications ({{count}} unread)",
-      "bellLabelUnread_other": "Notifications ({{count}} unread)",
+      "bellLabelUnread_one": "Notifications: {{count}} unread",
+      "bellLabelUnread_other": "Notifications: {{count}} unread",
       "unread": "Unread",
       "allRead": "All notifications are marked as read.",
       "emptyTitle": "You're all caught up",
@@ -91,7 +91,6 @@
       "menuLabel": "Theme: {{theme}}"
     },
     "userMenu": {
-      "label": "Account menu: {{name}}",
       "demoRoleActive": "Demo role active"
     },
     "signOut": {

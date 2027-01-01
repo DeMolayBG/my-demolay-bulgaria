@@ -19,7 +19,7 @@
       "listLabel": "Всички въпроси",
       "published": "Публикуван",
       "unpublished": "Непубликуван",
-      "publishedToggle": "Покажи „{{question}}“ на членовете",
+      "publishedToggle": "Публикуван: {{question}}",
       "moveUp": "Нагоре",
       "moveDown": "Надолу",
       "edit": "Редактирай",
