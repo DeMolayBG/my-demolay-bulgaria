@@ -274,7 +274,7 @@ export async function runSql(values, ref, sql, { root = ROOT } = {}) {
   });
   await client.connect();
   try {
-    await client.query(sql);
+    return (await client.query(sql)).rows ?? [];
   } finally {
     await client.end();
   }
