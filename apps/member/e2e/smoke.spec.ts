@@ -1,3 +1,4 @@
+import { bornYearsAgo } from '../src/test/birthDate';
 import { expect, test, type Page } from './fixtures';
 
 /**
@@ -111,14 +112,13 @@ test('member reads a post and changes an event reply', async ({ page }) => {
 
 test('a new member signs up, is verified by a coordinator and signs in', async ({ page }) => {
   const problems = collectConsoleProblems(page);
-  const year = new Date().getFullYear() - 19;
 
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create an account' }).click();
   await page.getByRole('radio', { name: /Active member/ }).click();
   await page.getByLabel('First name').fill('Kalin');
   await page.getByLabel('Last name').fill('Petrov');
-  await page.getByLabel('Date of birth').fill(`${year}-03-20`);
+  await page.getByLabel('Date of birth').fill(bornYearsAgo(19, new Date()));
   await page.getByRole('combobox', { name: 'Chapter' }).click();
   await page.getByRole('option', { name: 'Sveta Sofia Chapter' }).click();
   await page.getByRole('textbox', { name: 'DeM ID', exact: true }).fill('DEM-BG-20001');

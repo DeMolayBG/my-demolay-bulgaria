@@ -3,16 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
 import { db } from '@/data/store';
 import type { InvitationInput, SignupInput } from '@/domain';
-import { clock, setClock } from '@/lib/clock';
+import { setClock } from '@/lib/clock';
 
 import { auditEntries, notificationsOf, signInAs } from '../testing';
 import { createMockInvitationRepository } from './invitationRepository';
 import { createMockSignupRepository } from './signupRepository';
+import { bornYearsAgo } from '@/test/birthDate';
 
 const invitations = createMockInvitationRepository();
 const signup = createMockSignupRepository();
-
-const bornYearsAgo = (years: number) => `${clock.now().getUTCFullYear() - years}-01-15`;
 
 function invite(overrides: Partial<InvitationInput> = {}) {
   return invitations.create({

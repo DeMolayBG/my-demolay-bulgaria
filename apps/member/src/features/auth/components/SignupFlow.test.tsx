@@ -13,6 +13,7 @@ import {
 } from '@/test';
 
 import InvitationSignupPage from '../pages/InvitationSignupPage';
+import { bornYearsAgo } from '@/test/birthDate';
 
 function renderClaim(token: string, lang: 'en' | 'bg' = 'en') {
   return renderWithProviders(<InvitationSignupPage />, {
@@ -29,7 +30,6 @@ type User = View['user'];
 const invitationOf = (token: string) => db.list('invitations').find((i) => i.token === token)!;
 const personOf = (token: string) =>
   db.require('personRecords', invitationOf(token).personId!, 'person');
-const yearsAgo = (years: number) => `${clock.now().getUTCFullYear() - years}-03-20`;
 
 const PASSWORD = 'Test!Claim2026';
 
@@ -130,20 +130,20 @@ describe('claim at the first link click', () => {
     expect(await screen.findByText('This field is required.')).toBeInTheDocument();
     expect(screen.getByLabelText(/Date of birth/)).toHaveFocus();
 
-    await user.type(screen.getByLabelText(/Date of birth/), yearsAgo(19));
+    await user.type(screen.getByLabelText(/Date of birth/), bornYearsAgo(19));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await throughAccount(user);
     await tickAndCreate(user);
     await confirmCodes(user);
     expect(await screen.findByText('Your account is ready')).toBeInTheDocument();
     const person = personOf(DEMO_CLAIM_TOKENS.noBirthDate);
-    expect(person.birthDate).toBe(yearsAgo(19));
+    expect(person.birthDate).toBe(bornYearsAgo(19));
     expect(person.birthDateSelfDeclared).toBe(true);
   });
 
   it('shows the parent field once a typed date makes the person a minor', async () => {
     const { user } = renderClaim(DEMO_CLAIM_TOKENS.noBirthDate);
-    await user.type(await screen.findByLabelText(/Date of birth/), yearsAgo(16));
+    await user.type(await screen.findByLabelText(/Date of birth/), bornYearsAgo(16));
     expect(await screen.findByLabelText(/Parent's email/)).toBeInTheDocument();
     expect(screen.getByText(/a parent will get an email from us/)).toBeInTheDocument();
   });
@@ -292,7 +292,7 @@ describe('claim at the first link click', () => {
       const { user, container, unmount } = renderClaim(DEMO_CLAIM_TOKENS.noBirthDate, lang);
       await user.type(
         await screen.findByLabelText(/\d|Date|Дата/, { selector: 'input[type=date]' }),
-        yearsAgo(15),
+        bornYearsAgo(15),
       );
       await screen.findByLabelText(/Parent|родител/i);
       expect(summarizeViolations(await axeViolations(container))).toEqual([]);

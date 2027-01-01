@@ -3,25 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { ConflictError, ForbiddenError, NotFoundError, type ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
 import type { SignupInput } from '@/domain';
-import { clock } from '@/lib/clock';
 
 import { auditEntries, notificationsOf, signInAs } from '../testing';
 import { createMockAuthRepository } from './authRepository';
 import { createMockSignupRepository } from './signupRepository';
 import { createMockVerificationRepository } from './verificationRepository';
+import { bornYearsAgo } from '@/test/birthDate';
 
 const verifications = createMockVerificationRepository();
 const signup = createMockSignupRepository();
 const auth = createMockAuthRepository();
-
-/** A birth date `years` years and 30 days before now, so the age is exactly `years` on any day. */
-const bornYearsAgo = (years: number) => {
-  const now = clock.now();
-  const born = new Date(
-    Date.UTC(now.getUTCFullYear() - years, now.getUTCMonth(), now.getUTCDate() - 30),
-  );
-  return born.toISOString().slice(0, 10);
-};
 
 /** Runs a full signup (signed out) and returns the new pending user id. */
 async function signUp(overrides: Partial<SignupInput> = {}): Promise<string> {
