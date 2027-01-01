@@ -211,12 +211,21 @@ async function sweep(
         await scrubObject(service, codecs, bucket, item.name);
         swept += 1;
       } catch (error) {
-        // Left unmarked: counted here and tried again by the next run. No name in the log.
+        // Left unmarked: counted here and tried again by the next run, at most three times in all
+        // (`service_image_scrub_failed`); then it waits for a system administrator. No name in the log.
         failed += 1;
-        log.warn('scrub_failed', {
-          bucket,
-          error: error instanceof EdgeError ? error.key : 'unknown',
-        });
+        const key = error instanceof EdgeError ? error.key : 'unknown';
+        log.warn('scrub_failed', { bucket, error: key });
+        try {
+          await callRpc(service, 'service_image_scrub_failed', {
+            p_bucket: bucket,
+            p_name: item.name,
+            p_error: key,
+          });
+        } catch {
+          // Best effort: an unrecorded failure is only retried once more than it would be.
+          log.warn('scrub_failure_not_recorded', { bucket });
+        }
       }
     }
   }

@@ -2,7 +2,7 @@
 -- (obligatory_day.manage), no day has a responsible office, every active person proposes ideas, editors approve
 -- (the idea joins the day's ideas, at most 12) or reject; decisions are audited and the proposer is notified.
 begin;
-select plan(42);
+select plan(43);
 select tests.set_now('2026-06-01 09:00:00+00');
 
 create function pg_temp.err(p text, q text) returns text language plpgsql as $$
@@ -67,8 +67,11 @@ select is(pg_temp.set_guide('u-admin'), 'no error', 'a system administrator edit
 select is(pg_temp.set_guide('x-test-exec'), 'no error', 'the Executive Officer (EO) edits the guidance');
 select is(pg_temp.set_guide('x-nat-officer'), 'no error', 'the National Secretary edits the guidance');
 select is(pg_temp.set_guide('u-national-officer'), 'no error', 'the National Coordinator edits the guidance');
-select is(pg_temp.set_guide('x-test-natmc'), 'PT403|dbCore.errors.forbidden', 'the National Master Councilor does not');
-select is(pg_temp.set_guide('x-test-nattreas'), 'PT403|dbCore.errors.forbidden', 'the National Treasurer does not');
+select is(pg_temp.set_guide('x-test-natmc'), 'no error', 'the National Master Councilor edits the guidance (owner, 2026-12-29)');
+select is(pg_temp.set_guide('x-test-nattreas'), 'no error', 'the National Treasurer edits the guidance (owner, 2026-12-29)');
+select ok(internal.can_for(tests.uid('x-test-natmc'), 'obligatory_day.manage', '{"chapterId":null,"level":"national"}'::jsonb, internal.now())
+          and internal.can_for(tests.uid('x-test-nattreas'), 'obligatory_day.manage', '{"chapterId":null,"level":"national"}'::jsonb, internal.now()),
+  'both hold obligatory_day.manage at national scope');
 select is(pg_temp.set_guide('u-advisor'), 'PT403|dbCore.errors.forbidden', 'a Chairman does not');
 select is(pg_temp.set_guide('u-member'), 'PT403|dbCore.errors.forbidden', 'a member does not');
 select is((select metadata from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'obligatory_day.guide_changed'

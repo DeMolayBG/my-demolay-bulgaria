@@ -49,3 +49,15 @@ export const unscrubbedObjectsSchema = z.array(
 export const expiredLibraryObjectsSchema = z.array(
   z.strictObject({ resourceId: z.uuid(), bucket: z.string(), path: z.string() }),
 );
+
+/** `image_scrub_stuck` (system administrators): objects the scrub sweep gave up on after three failures. */
+export const imageScrubStuckSchema = z.array(
+  z.strictObject({
+    bucket: z.string(),
+    name: z.string(),
+    attempts: z.number().int().positive(),
+    lastError: z.string(),
+    firstFailedAt: iso,
+    lastFailedAt: iso,
+  }),
+);

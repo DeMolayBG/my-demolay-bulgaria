@@ -20361,7 +20361,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "obligatory_day.manage",
       "subject": "role:nat_mc"
     },
@@ -20841,7 +20841,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "obligatory_day.manage",
       "subject": "role:nat_treas"
     },
@@ -32361,7 +32361,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1010000001100010001000",
       "permission": "obligatory_day.manage",
       "subject": "odd:nat_mc-chapter"
     },
@@ -42013,14 +42013,14 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 37,
-      "md5": "add567ef29e9ed39da92e9cb42dc49ef",
+      "count": 38,
+      "md5": "add34528f37373bbac91591e43124485",
       "subject": "role:nat_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "b91192ee412f48613a90e2a17df77cbd",
+      "count": 34,
+      "md5": "dc2766361f480205960f89e6ae2c589a",
       "subject": "role:nat_treas"
     },
     {
@@ -42163,8 +42163,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 37,
-      "md5": "011a6364d7f49f0388af344b7301ef26",
+      "count": 38,
+      "md5": "83a35f12981c585980ef9db5df46d9b9",
       "subject": "odd:nat_mc-chapter"
     },
     {
