@@ -14,15 +14,10 @@ import {
   MAX_SIGNUP_RESENDS,
   SIGNUP_RESEND_COOLDOWN_SECONDS,
 } from './signupRepository';
+import { bornYearsAgo } from '@/test/birthDate';
 
 const signup = createMockSignupRepository();
 const auth = createMockAuthRepository();
-
-/** A birth date `years` years before today (Sofia calendar is irrelevant at this granularity). */
-function bornYearsAgo(years: number): string {
-  const now = clock.now();
-  return `${now.getUTCFullYear() - years}-01-15`;
-}
 
 function input(overrides: Partial<SignupInput> = {}): SignupInput {
   return {

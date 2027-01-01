@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { bornYearsAgo } from '../src/test/birthDate';
 import { collectConsoleProblems } from './support/console';
 import { apiAs } from './support/session';
 import {
@@ -53,7 +54,7 @@ async function signUp(a: Applicant, kind: Kind, over: Record<string, unknown>): 
   return id;
 }
 
-const yearsAgo = (years: number) => `${new Date().getUTCFullYear() - years}-01-02`;
+const yearsAgo = (years: number) => bornYearsAgo(years, new Date());
 
 test.describe('a pending parent of a child waiting for consent', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop');

@@ -11,6 +11,7 @@ import { createMockMemberRepository } from './memberRepository';
 import { createMockMinorRepository } from './minorRepository';
 import { pendingParentAwaitsConsent } from '../services/minors';
 import { createMockSignupRepository } from './signupRepository';
+import { bornYearsAgo } from '@/test/birthDate';
 
 const auth = createMockAuthRepository();
 const members = createMockMemberRepository();
@@ -192,13 +193,12 @@ describe('a pending parent of a child under 14 (restricted session)', () => {
     // A 13-year-old signs up with no invitation: no person record, no parent address.
     db.setMeta('session', null);
     const childDemId = 'SS-MOCK13';
-    const born = new Date().getUTCFullYear() - 13;
     await signUpWith('', {
       firstName: 'Selfsignup',
       lastName: 'Child',
       email: 'self.child@example.test',
       chapterId: 'ch-1',
-      birthDate: `${born}-01-02`,
+      birthDate: bornYearsAgo(13, new Date()),
       demId: childDemId,
     });
     await signUpWith('', {
