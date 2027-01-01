@@ -55,6 +55,7 @@ import { EventKindBadge } from '../components/EventKindBadge';
 import { EventActionsBar } from '../components/EventActionsBar';
 import { EventPhotoGallery } from '../components/EventPhotoGallery';
 import { GuestStepper } from '../components/GuestStepper';
+import { PublicSiteCard } from '../components/PublicSiteCard';
 import { eventCover } from '../eventPhotos';
 import { eventUrgency } from '../eventUrgency';
 
@@ -528,6 +529,8 @@ export default function EventDetailPage() {
             <KeyValueList items={facts} layout="stacked" />
           </SectionCard>
         </div>
+
+        <PublicSiteCard event={event} />
 
         <EventPhotoGallery photos={event.photos} eventTitle={content.value?.title ?? ''} />
 

@@ -1,0 +1,43 @@
+{
+  "eventsPublic": {
+    "title": "Public site",
+    "description": "Whether visitors of the public website see this event, and how.",
+    "status": {
+      "shown": "This event is on the public website.",
+      "notShown": "This event is not on the public website.",
+      "over": "The event is over, so the website no longer lists it.",
+      "overNotShown": "The event is over. The website lists upcoming events only."
+    },
+    "approvedBy": "Approved by {{name}} on",
+    "removedByEdit": "A change to the event removed it from the public website. Check it and show it again.",
+    "preview": "What the public will see",
+    "previewHint": "The venue, address, description and people are never shown.",
+    "city": {
+      "bg": "City (Bulgarian)",
+      "en": "City (English)"
+    },
+    "missing": "Before it can be shown:",
+    "show": "Show on the public website",
+    "remove": "Remove from the public website",
+    "toasts": {
+      "shown": "The event is now on the public website.",
+      "removed": "The event was removed from the public website."
+    },
+    "site": {
+      "national": "National",
+      "chapter": "A chapter",
+      "cancelled": "Cancelled",
+      "noTitle": "No title yet",
+      "obligatoryDay": "Obligatory day: {{name}}",
+      "obligatoryDays": {
+        "frank_land": "Frank S. Land Memorial Day",
+        "comfort": "Day of Comfort",
+        "patriots": "Patriots' Day",
+        "devotional": "Devotional Day",
+        "educational": "Educational Day",
+        "parents": "Parents' Day",
+        "government": "My Government Day"
+      }
+    }
+  }
+}

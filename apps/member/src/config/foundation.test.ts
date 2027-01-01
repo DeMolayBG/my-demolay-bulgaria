@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -12,10 +12,15 @@ import {
   foundationAddressLine,
 } from './foundation';
 
-const SRC = path.join(import.meta.dirname, '..');
+const ROOT = path.join(import.meta.dirname, '../../../..');
+const SEARCHED = ['apps/member/src', 'apps/web', 'packages'].map((dir) => path.join(ROOT, dir));
+const HOME = path.join('packages', 'domain', 'src', 'foundation.ts');
+const SKIPPED = new Set(['node_modules', '.next', 'dist', 'test-results', 'playwright-report']);
 
 function files(dir: string): string[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
+    if (SKIPPED.has(name)) return [];
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? files(full) : [full];
   });
@@ -31,14 +36,11 @@ describe('the Foundation configuration', () => {
     );
   });
 
-  it('is the only file in src that names the IBAN', () => {
+  it('names the IBAN in one file only, across both apps and the packages', () => {
     const iban = FOUNDATION_PAYMENT_DETAILS.iban;
     const grouped = iban.replace(/(.{4})/g, '$1 ').trim();
-    const offenders = files(SRC)
-      .filter(
-        (f) =>
-          /\.(ts|tsx|json|css|html)$/.test(f) && !f.endsWith(path.join('config', 'foundation.ts')),
-      )
+    const offenders = SEARCHED.flatMap(files)
+      .filter((f) => /\.(ts|tsx|json|css|html|md|mdx)$/.test(f) && !f.endsWith(HOME))
       .filter((f) => {
         const text = readFileSync(f, 'utf8');
         return text.includes(iban) || text.includes(grouped);

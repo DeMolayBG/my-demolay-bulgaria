@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "21ef27dd2ece690dbd4235f804b852bc9b6f3156883be315396408534f41bd85",
+  "grantsSha256": "33ad7acef16274a114993bfd2b692ffaefcae9c1acfadc50db5f817026308ad1",
   "limits": {
     "ADULT_AGE": 18,
     "APPLICATION_RETENTION_MONTHS": 12,
@@ -692,6 +692,17 @@
       ]
     },
     {
+      "code": "enquiry.manage",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
       "code": "event.add",
       "grp": "events",
       "plannedPhase": null,
@@ -1374,6 +1385,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "chat.moderate",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "enquiry.manage",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
     },
@@ -2116,6 +2134,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "email.send.mass",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "enquiry.manage",
       "role": "exec_director",
       "scopeLevel": "national"
     },
@@ -3116,6 +3141,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "enquiry.manage",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.approve",
       "role": "nat_sec",
       "scopeLevel": "national"
@@ -3558,6 +3590,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "email.send.mass",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "enquiry.manage",
       "role": "sysadmin",
       "scopeLevel": "system"
     },

@@ -33,6 +33,7 @@ import { createSupabaseEngagementRepository } from './repositories/engagementRep
 import { createSupabasePointsRepository } from './repositories/pointsRepository';
 import { createSupabaseFaqRepository } from './repositories/faqRepository';
 import { createSupabaseApplicationRepository } from './repositories/applicationRepository';
+import { createSupabaseEnquiryRepository } from './repositories/enquiryRepository';
 import { createSupabaseTourRepository } from './repositories/tourRepository';
 import { createSupabaseUsageRepository } from './repositories/usageRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
@@ -93,6 +94,7 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     comments: createSupabaseCommentRepository(deps),
     engagement: createSupabaseEngagementRepository(deps),
     applications: createSupabaseApplicationRepository(deps),
+    enquiries: createSupabaseEnquiryRepository(deps),
     points: createSupabasePointsRepository(deps),
     donations: createSupabaseDonationRepository(deps),
   };

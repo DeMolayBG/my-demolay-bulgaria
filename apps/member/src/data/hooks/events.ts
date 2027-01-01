@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import type { EventPublicState } from '@/data/repositories/eventRepository';
 import { idempotent } from '@/data/requestId';
 import type {
   AttendanceEntry,
@@ -12,6 +13,7 @@ import type {
   EventPromptList,
   EventView,
   ID,
+  LocalizedText,
   ObligatoryDayEvent,
   ObligatoryDayGuide,
   ObligatoryDayGuideInput,
@@ -27,6 +29,8 @@ import type {
 
 import { queryKeys } from './queryKeys';
 import { invalidateDomains, type QueryOptions } from './utils';
+
+export type { EventPublicState };
 
 /** Events list. Key: events.list(query) */
 export function useEvents(query: EventListQuery = {}, options?: QueryOptions<EventView[]>) {
@@ -313,5 +317,26 @@ export function useAddEventNote() {
 export function useExportEventCalendar() {
   return useMutation({
     mutationFn: (eventId: ID) => repositories.events.exportCalendar(eventId),
+  });
+}
+
+/** Whether the event is on the public website (M5.10). Key: events.publicSite(eventId) */
+export function useEventPublicSite(eventId: ID, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.events.publicSite(eventId),
+    queryFn: () => repositories.events.publicSiteState(eventId),
+    enabled,
+  });
+}
+
+export function useSetEventPublicSite(eventId: ID) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ on, city }: { on: boolean; city?: LocalizedText }) =>
+      idempotent(() => repositories.events.setPublicSite(eventId, on, city)),
+    onSuccess: (state) => {
+      client.setQueryData(queryKeys.events.publicSite(eventId), state);
+      return invalidateDomains(client, ['audit']);
+    },
   });
 }

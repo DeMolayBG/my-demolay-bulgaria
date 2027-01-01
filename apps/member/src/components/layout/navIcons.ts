@@ -16,6 +16,7 @@ import {
   LandmarkIcon,
   LifeBuoyIcon,
   MailPlusIcon,
+  MailQuestionMarkIcon,
   MessagesSquareIcon,
   NewspaperIcon,
   Settings2Icon,
@@ -51,6 +52,7 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   minutes: ScrollTextIcon,
   messages: MessagesSquareIcon,
   applications: ClipboardPenIcon,
+  enquiries: MailQuestionMarkIcon,
   admin: Settings2Icon,
 };
 

@@ -26,7 +26,8 @@
 
     "paths": {
       "@/*": ["./src/*"],
-      "@db/*": ["../../supabase/*"]
+      "@db/*": ["../../supabase/*"],
+      "@web/*": ["../web/src/*"]
     }
   },
   "include": ["src"]

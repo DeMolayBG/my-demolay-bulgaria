@@ -1,0 +1,46 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "event_public_get (may change)",
+      "persona": "u-s12",
+      "sql": "select public.event_public_get('e2000000-0000-4000-8000-000000000002')",
+      "contract": "eventsPublic",
+      "schema": "eventPublicStateSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "event_public_get (member)",
+      "persona": "u-member",
+      "sql": "select public.event_public_get('e2000000-0000-4000-8000-000000000002')",
+      "contract": "eventsPublic",
+      "schema": "eventPublicStateSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "event_public_set (on)",
+      "persona": "u-s12",
+      "sql": "select public.event_public_set('e2000000-0000-4000-8000-000000000002', true, '{\"en\":\"Sofia\",\"bg\":\"София\"}')",
+      "contract": "eventsPublic",
+      "schema": "eventPublicStateSchema"
+    },
+    {
+      "kind": "view",
+      "name": "public_events",
+      "expectedColumns": [
+        "id",
+        "title_en",
+        "title_bg",
+        "starts_at",
+        "ends_at",
+        "date_precision",
+        "city_en",
+        "city_bg",
+        "chapter_id",
+        "scope",
+        "obligatory_day",
+        "cancelled"
+      ]
+    }
+  ]
+}

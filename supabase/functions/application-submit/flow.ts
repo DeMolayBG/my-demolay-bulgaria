@@ -16,20 +16,19 @@ import {
   type ApplicationSubmitResponse,
   type ApplicationTokenResponse,
 } from '../../contracts/functions.ts';
-import type { Config } from '../_shared/core/config.ts';
 import { EdgeError } from '../_shared/core/errors.ts';
-import { constantTimeEqual, hmacHex } from '../_shared/core/hmac.ts';
-import { callRpc, takeCounter, type RpcClient } from '../_shared/core/signupCounters.ts';
+import { formFields, formTokenOk, issueFormToken } from '../_shared/core/formGuard.ts';
+import { hmacHex } from '../_shared/core/hmac.ts';
+import { callRpc, type RpcClient } from '../_shared/core/signupCounters.ts';
 import { verifyHuman, type Fetch } from '../_shared/core/turnstile.ts';
-import { clientIp } from '../_shared/deno/clients.ts';
-import { allowedOrigins, loadConfig, type Env } from '../_shared/deno/env.ts';
+import { allowedOrigins, type Env } from '../_shared/deno/env.ts';
+import { countFormCall, formSetup } from '../_shared/deno/formGuard.ts';
 import { handle } from '../_shared/deno/serve.ts';
 
 /** The fastest a person fills the form, and how long a token lives. */
 export const MIN_FILL_MS = 20_000;
 export const TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
-const IP_CALLS_PER_HOUR = 30;
-const TOKEN_PURPOSE = 'application-form';
+const RULES = { purpose: 'application-form', minFillMs: MIN_FILL_MS, ttlMs: TOKEN_TTL_MS };
 const FORM_EXPIRED = 'applyDb.errors.formExpired';
 
 export interface ApplicationSubmitDeps {
@@ -40,31 +39,15 @@ export interface ApplicationSubmitDeps {
   fetch?: Fetch;
 }
 
-/** `<issued ms>.<hmac>`: the server's own clock, signed, so the browser cannot move it. */
-export async function issueToken(pepper: string, now: number): Promise<string> {
-  const issued = String(Math.floor(now));
-  return `${issued}.${await hmacHex(pepper, `${TOKEN_PURPOSE}:${issued}`)}`;
-}
+export const issueToken = (pepper: string, now: number): Promise<string> =>
+  issueFormToken(pepper, RULES, now);
 
-/** Whether the token is ours and the form was open for a human time. */
-export async function tokenOk(pepper: string, token: string, now: number): Promise<boolean> {
-  const match = /^(\d{10,16})\.([0-9a-f]{64})$/.exec(token);
-  if (!match) return false;
-  const [, issued, signature] = match as unknown as [string, string, string];
-  const expected = await hmacHex(pepper, `${TOKEN_PURPOSE}:${issued}`);
-  if (!constantTimeEqual(signature, expected)) return false;
-  const age = now - Number(issued);
-  return age >= MIN_FILL_MS && age <= TOKEN_TTL_MS;
-}
+export const tokenOk = (pepper: string, token: string, now: number): Promise<boolean> =>
+  formTokenOk(pepper, RULES, token, now);
 
 /** The form as `service_application_submit` reads it (camelCase keys, empty fields left out). */
 export function sqlInput(input: ApplicationFunctionInput): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(input)) {
-    if (value === undefined) continue;
-    out[key] = typeof value === 'string' ? value.trim() : value;
-  }
-  return out;
+  return formFields(input);
 }
 
 export function applicationSubmitHandler(env: Env, deps: ApplicationSubmitDeps) {
@@ -78,27 +61,9 @@ export function applicationSubmitHandler(env: Env, deps: ApplicationSubmitDeps) 
       ...(deps.write && { write: deps.write }),
     },
     async ({ req, body, log }): Promise<ApplicationTokenResponse | ApplicationSubmitResponse> => {
-      let config: Config;
-      let pepper: string;
-      let service: RpcClient;
-      try {
-        config = loadConfig(env);
-        if (!config.CODE_HMAC_PEPPER) throw new Error('CODE_HMAC_PEPPER');
-        pepper = config.CODE_HMAC_PEPPER;
-        service = deps.service();
-      } catch {
-        log.error('configuration_invalid');
-        throw new EdgeError('edgeErrors.errors.notConfigured', 503);
-      }
-      const ip = clientIp(req, env);
-      if (ip) {
-        await takeCounter(
-          service,
-          pepper,
-          { kind: 'fn_ip', subject: ip, max: IP_CALLS_PER_HOUR, unit: 'hour' },
-          now,
-        );
-      }
+      const call = formSetup(env, req, deps.service, log);
+      const { config, pepper, service, ip } = call;
+      await countFormCall(call, (address) => address, now);
       if (body.action === 'token') return { token: await issueToken(pepper, now()) };
 
       // The honeypot and the token get one answer, so a robot learns nothing of which failed.

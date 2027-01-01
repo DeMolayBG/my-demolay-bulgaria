@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 34 repositories', () => {
+describe('all 35 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 34 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(340);
+    expect(count).toBe(346);
   });
 
   const implemented = new Set([
@@ -198,6 +198,8 @@ describe('all 34 repositories', () => {
     'events.listAttendance',
     'events.recordAttendance',
     'events.addNote',
+    'events.publicSiteState',
+    'events.setPublicSite',
     'events.exportCalendar',
     // M4a.10: roles, registry import and translations
     'roles.listRoleDefinitions',
@@ -399,6 +401,10 @@ describe('all 34 repositories', () => {
     'applications.recordBallot',
     'applications.initiate',
     'applications.withdraw',
+    'enquiries.list',
+    'enquiries.get',
+    'enquiries.setStatus',
+    'enquiries.delete',
     'comments.list',
     'comments.counts',
     'comments.add',

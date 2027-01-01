@@ -1023,6 +1023,68 @@ The owner answered the four open questions of the entry above: (1) naming and re
    - Should consenting people who never donated be in the campaign list? Default: yes, with zero totals; the "never gave" filter separates them.
    - Should anyone besides the treasurer and national staff (`payment.read.all`) see the campaign list? Default: no.
 
+## 2026-12-30: M5 public website scope (product owner; the rest Claude, open to correction by the product owner)
+
+Recorded with the spec, before the build. The reasoning, the defaults and the open questions are in [milestones/M5.md](milestones/M5.md).
+
+**Answers of the product owner (`kOkO34344`):**
+
+1. **The current demolay.bg is replaced, and nothing from it is used:** no text, picture, figure, calendar entry, layout or code. This replaces the line "the one-pager is the content base" of "2026-09-22: Review of the one-page HTML draft" as far as the live site is concerned.
+2. **Enquiries go to an inbox in the member app, plus email.** The chosen chapter's Chairman and the national office are told, they mark the enquiry as answered, and it is deleted after 12 months. This answers the brief's open item on the enquiry form.
+3. **Public copy says 12 to 21.** This confirms point 1 of "2026-12-22: Owner decisions for launch". BRIEF.md (constraint 1) and DESIGN-SYSTEM.md (§9.4) still read 14 to 21 and are not edited, because they are imported.
+4. **Donations at launch are by bank transfer,** with a link for members to donate in the app. Card donations without an account wait for Stripe.
+5. **Text:** Claude drafts both languages, and the product owner approves every page. This replaces "copy is rewritten by members in their own voice" (2026-09-22) for the launch.
+6. **Figures:** 500+ volunteer hours, 20,000+ EUR donated and "second fastest growing jurisdiction, 2023" may be stated. Each needs its source and period first.
+7. **The Executive Officer and the National Secretary** see and answer enquiries nationally.
+8. **The site goes live as soon as it is ready,** without waiting for the member area. The product owner has access to the domain and the old hosting.
+9. **The main picture** is a Bulgarian landmark photo without people.
+10. **Upcoming events are shown,** each approved for the site by an approver. Title, date and city only, never the address.
+11. **A boy of 12 or 13 may send an enquiry himself,** with a parent's email or phone. Counsel checks this first.
+
+**Claude, open to correction by the product owner:**
+
+12. The site reads only `public_chapters`, `public_posts` and the new `public_events`, holds no service key, and has no sign-in, no cookies and no visitor statistics.
+13. Enquiries have their own table and the permission `enquiry.manage` (Chapter Chairman for the own chapter, Executive Officer and National Secretary nationally). System administrators hold it by rule, but are notified only when nobody else can be.
+14. For a 12 or 13-year-old the parent is contacted first. A setting keeps this path off in production until counsel agrees; until then the form asks a parent to write.
+15. An event can be shown only when it is a public ceremony and an adult who may approve it has approved it. A change to its title, dates, kind or chapter removes the approval.
+16. The site shows no chapter meeting place or time, no email address and no photo of a person.
+17. Page text is a draft until approved, and a production build refuses drafts and figures without a source.
+18. The site has its own short privacy notice about enquiries, because the member app's legal texts are not published yet.
+
+## 2026-12-31: M5 review fixes (Claude, open to correction by the product owner)
+
+1. **The logo on Oxford Blue.** DESIGN-SYSTEM.md §2 and §6 ask for DeMolay International's white lockup in the header and the footer. The file §2 links (`DeMolay-Logo_White.png`, checked 2026-12-31) holds only the seven stars and the shield, without the name. The public site therefore keeps the full-colour lockup on a white plate. To replace the plate we need a white lockup with the name, from DeMolay International's brand pack.
+2. **A repeated enquiry.** Within 24 hours an enquiry is dropped as a repeat only when it brings nothing new: same chapter, sender, names and message, and no new contact. Before, any second message with the same email or phone was dropped, so a request to delete sent the way `/privacy` says was lost.
+
+## 2026-12-31: Visitor statistics on the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):** the public website uses Vercel Web Analytics (`@vercel/analytics`). This replaces "no visitor statistics" in point 12 of "2026-12-30: M5 public website scope". There are still no cookies.
+
+**Claude, open to correction by the product owner:**
+
+1. The public website only. The member area does not load it.
+2. The script loads only on Vercel, because it exists only there. Local runs and tests count nothing.
+3. `/privacy` says in both languages what is counted. Both texts are drafts, and counsel checks them with the rest of the page.
+4. It counts only after **Web Analytics is enabled for the website's Vercel project** (the project, Analytics, Enable) and the site is deployed again.
+
+## 2026-12-31: Answers about the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):**
+
+1. **Social pages:** the site links to the Facebook page only.
+2. **Freemasonry:** the site does not mention the link with it.
+3. **The figures** (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction in 2023): `gio-atp` is asked for their sources and periods. Until then they stay `pending`, which a production build refuses.
+4. **Counsel** gets one document with the draft of `/privacy` and the open questions. It also asks two questions that were not listed before: how a parent whose contact a child gave us is informed, and whether a young man of 14 to 17 may write without a parent.
+5. **Money:** both statements in the drafts are right: what donations pay for, and that members pay a membership fee whose amount the chapter gives.
+6. **The seven precepts:** the Bulgarian names in the draft of `/about` are the ones the chapters use.
+7. **Vercel plan (Q4):** the free plan for staging, and Pro from just before `demolay.bg` points to the new site. Vercel's terms (read 2026-12-31) allow the free plan for "personal or non-commercial use" only and let Vercel remove a site on it without notice.
+8. **Logo:** the website keeps the logo it has now, in full colour on a white plate.
+
+**Claude, open to correction by the product owner:**
+
+1. The Facebook link is in the footer, in the data for search engines, and on `/join` for visitors without JavaScript.
+2. DeMolay International already publishes the white lockup with the name, in the logo library its Brand Center links to (https://app.air.inc/a/bOcxGluEE, seen 2026-12-31). This corrects point 1 of "2026-12-31: M5 review fixes", which knew only the file in DESIGN-SYSTEM.md §2. It is not used, because the owner keeps the current logo.
+
 ## 2026-12-29: Hardening: chat tests, the generic setting writer, the scrub follow-ups and the chapter by-laws (Claude, open to correction by the product owner)
 
 1. **Chat pgTAP.** The four missing M2h.1 files are added: `97_chat_privileges`, `97_chat_moderation`, `97_chat_send_block` and `97_chat_purge` (`97_chat_groups` comes with the cross-chapter group work). They found no bug. Two notes:
@@ -1045,5 +1107,5 @@ The owner answered the four open questions of the entry above: (1) naming and re
    - It is reviewed like any chapter submission.
    - My Chapter shows a "By-laws" card that lists the chapter's approved by-laws, links to them in the library, and opens the submission dialog on that category.
    - The first sign-in wizard's "attach a file" step is not built.
-5. **Obligatory-day guidance editors (owner, 2026-12-29).** The National Master Councillor and the National Treasurer also hold `obligatory_day.manage` at national scope. With them, the holders are the EO, the National Representative, the National Secretary, the National Coordinator, these two, and the sysadmin. The authz reference is regenerated as `20260101000915`.
-6. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98), plus the regenerated authz reference `20260101000915`. New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.
+5. **Obligatory-day guidance editors (owner, 2026-12-29).** The National Master Councillor and the National Treasurer also hold `obligatory_day.manage` at national scope. With them, the holders are the EO, the National Representative, the National Secretary, the National Coordinator, these two, and the sysadmin. The authz reference is regenerated as `20260101000916`.
+6. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98), plus the regenerated authz reference `20260101000916` (after main's M5 `000915`). New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.

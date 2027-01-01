@@ -25,6 +25,7 @@ export const SECTION_META: Record<NavSection, { labelKey: string; path: string }
   minutes: { labelKey: 'nav.minutes', path: ROUTE_PATTERNS.minutes },
   messages: { labelKey: 'nav.messages', path: ROUTE_PATTERNS.messages },
   applications: { labelKey: 'nav.applications', path: ROUTE_PATTERNS.applications },
+  enquiries: { labelKey: 'nav.enquiries', path: ROUTE_PATTERNS.enquiries },
   admin: { labelKey: 'nav.administration', path: ROUTE_PATTERNS.admin },
 };
 

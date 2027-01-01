@@ -96,6 +96,7 @@
   "functions": {
     "signup": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "application-submit": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "enquiry-submit": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "resource-download": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "invitation-email": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "claim-send": { "verify_jwt": false, "import_map": "./functions/deno.json" },

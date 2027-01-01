@@ -49,6 +49,7 @@ jobs:
       - run: npm run test:integration
       - run: npm run test:e2e:db
       - run: npm run functions:integration
+      - run: npm run test:e2e:stack -w @demolay-bg/web
       - run: node scripts/staging-gate.mjs --local
 
       - name: Upload Playwright report

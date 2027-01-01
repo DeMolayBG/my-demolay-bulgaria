@@ -166,6 +166,9 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   /** The Chairman reviews; holders of `person.restricted.read` read every chapter's, read-only. */
   applications: { anyOf: ['application.review', 'person.restricted.read'] },
   applicationDetail: { anyOf: ['application.review', 'person.restricted.read'] },
+  /** Enquiries from the public website (M5). */
+  enquiries: { allOf: ['enquiry.manage'] },
+  enquiryDetail: { allOf: ['enquiry.manage'] },
 };
 
 /** The only signed-in route a restricted session (a pending parent) may open. */
@@ -286,6 +289,13 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'applications',
     path: ROUTE_PATTERNS.applications,
     labelKey: 'nav.applications',
+    group: 'workspace',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'enquiries',
+    path: ROUTE_PATTERNS.enquiries,
+    labelKey: 'nav.enquiries',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
   },

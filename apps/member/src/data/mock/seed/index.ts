@@ -8,6 +8,7 @@ import {
 } from '@/data/store/schema';
 
 import { seedApplications } from './applications';
+import { seedEnquiries } from './enquiries';
 import { seedChapters } from './chapters';
 import { seedChat } from './chat';
 import { seedContent } from './content';
@@ -201,6 +202,7 @@ export function buildSeedState(now: Date): DatabaseState {
   put('obligatoryDayGuides', seedObligatoryDayGuides(ctx));
   put('obligatoryDayIdeas', seedObligatoryDayIdeas(ctx));
   put('applications', seedApplications(ctx));
+  put('enquiries', seedEnquiries(ctx));
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

@@ -3,11 +3,11 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { fakeFetch, repo, script, type Request } from './staging-fakes';
+import { fakeFetch, REF, repo, script, type Request } from './staging-fakes';
 
 const urls = await script<{
   check: (base: string, deps: Record<string, unknown>) => Promise<string[]>;
-  expectedCsp: () => string;
+  expectedCsp: (root?: string, projectRef?: string) => string;
 }>('staging-urls-check.mjs');
 
 const jwt = (role: string) =>
@@ -62,6 +62,19 @@ describe('staging-urls-check', () => {
       expect(problems.join('\n')).toContain(text);
     }
     expect((await check({ status: 401 })).join('\n')).toContain('Vercel Authentication');
+  });
+
+  it('expects the staging project in the policy, not the production one of vercel.json', async () => {
+    const staging = urls.expectedCsp(undefined, REF);
+    expect(staging).toContain(`https://${REF}.supabase.co`);
+    expect(staging.match(/[a-z]{20}(?=\.supabase\.co)/g)?.every((ref) => ref === REF)).toBe(true);
+    const deployed = (csp: string) =>
+      urls.check('https://app.example.org', {
+        fetch: site({ headers: { ...HEADERS, 'content-security-policy': csp } }),
+        projectRef: REF,
+      });
+    await expect(deployed(staging)).resolves.toEqual([]);
+    expect((await deployed(urls.expectedCsp())).join('\n')).toContain('step 9a');
   });
 
   it('refuses a service key in a lazy chunk and a build without a key', async () => {

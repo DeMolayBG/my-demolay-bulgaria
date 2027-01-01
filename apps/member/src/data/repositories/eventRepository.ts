@@ -1,3 +1,5 @@
+import type { EventPublicState } from '@db/contracts/eventsPublic';
+
 import type {
   AttendanceEntry,
   AttendanceInput,
@@ -21,7 +23,10 @@ import type {
   ParticipantVisibility,
   RSVP,
   RsvpStatus,
+  LocalizedText,
 } from '@/domain';
+
+export type { EventPublicState };
 
 /** Events, RSVPs, attendance and organizer notes. */
 export interface EventRepository {
@@ -166,4 +171,18 @@ export interface EventRepository {
 
   /** GET /api/v1/events/{event_id}/calendar.ics — mock .ics text for "Add to calendar". */
   exportCalendar(eventId: ID): Promise<CalendarExport>;
+
+  /**
+   * RPC `event_public_get` (M5.10): whether the event is on the public website, and for a holder of
+   * `event.approve` what stands in the way. @throws NotFoundError when not visible
+   */
+  publicSiteState(eventId: ID): Promise<EventPublicState>;
+
+  /**
+   * RPC `event_public_set` (M5.10): shows the event on the public website or removes it; audited. 403
+   * without `event.approve`; turning on also needs an adult (403), a published public ceremony with
+   * both titles (409 `eventsPublicDb.errors.*`) and `city` in both languages (422 `city.en`,
+   * `city.bg`). Turning off needs no adult.
+   */
+  setPublicSite(eventId: ID, on: boolean, city?: LocalizedText): Promise<EventPublicState>;
 }

@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "enquiry_list",
+      "persona": "u-advisor",
+      "sql": "select public.enquiry_list()",
+      "contract": "enquiries",
+      "schema": "enquiryListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enquiry_list (system administrator)",
+      "persona": "u-admin",
+      "sql": "select public.enquiry_list()",
+      "contract": "enquiries",
+      "schema": "enquiryListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enquiry_get (12 or 13)",
+      "persona": "u-advisor",
+      "sql": "select public.enquiry_get('e9900000-0000-4000-8000-000000000002')",
+      "contract": "enquiries",
+      "schema": "enquiryDetailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enquiry_get (answered)",
+      "persona": "u-advisor",
+      "sql": "select public.enquiry_get('e9900000-0000-4000-8000-000000000003')",
+      "contract": "enquiries",
+      "schema": "enquiryDetailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enquiry_set_status",
+      "persona": "u-advisor",
+      "sql": "select public.enquiry_set_status('e9900000-0000-4000-8000-000000000001', 'answered')",
+      "contract": "enquiries",
+      "schema": "enquiryDetailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enquiry_delete",
+      "persona": "u-advisor",
+      "sql": "select public.enquiry_delete('e9900000-0000-4000-8000-000000000001')",
+      "contract": "enquiries",
+      "schema": "enquiryDeletedSchema"
+    }
+  ]
+}

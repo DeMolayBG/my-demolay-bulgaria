@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import type { TourKey } from '@/domain';
 import { usePwaInstall } from '@/features/shell/pwa/usePwaInstall';
 import { KEEP_FOCUS_ON_NAVIGATION } from '@/lib/focus';
+import { useToastsAbove } from '@/lib/toastFloor';
 import { cn } from '@/lib/utils';
 
 import { cardTitleKey, type TourCard as TourCardDefinition } from '../tourSets';
@@ -53,6 +54,7 @@ export function TourDialog({
   const [index, setIndex] = useState(0);
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
+  useToastsAbove(panelRef);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onKeyDownRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
   const shownFirst = useRef(false);

@@ -89,7 +89,7 @@ describe.skipIf(!running)('scheduled jobs', () => {
       "select jobname, command from cron.job where jobname like 'dm-%'",
     );
     // 11 function calls of M4b and M2f, plus the image-scrub sweep and the usage roll-up and purge (M2g.7).
-    expect(jobs).toHaveLength(14);
+    expect(jobs).toHaveLength(15);
     // The two usage jobs are SQL and run as they are.
     for (const name of ['dm-usage-rollup', 'dm-usage-purge']) {
       await query(jobs.find((job) => job.jobname === name)?.command ?? 'select 1/0');
