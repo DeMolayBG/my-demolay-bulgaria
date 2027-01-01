@@ -46,6 +46,13 @@
       "viewEvents": "See events",
       "viewNews": "See news"
     },
-    "loadError": "The chapter could not be loaded."
+    "loadError": "The chapter could not be loaded.",
+    "bylaws": {
+      "title": "By-laws",
+      "description": "The chapter's own by-laws, kept in the library.",
+      "empty": "The library holds no by-laws for this chapter yet.",
+      "open": "Open in the library",
+      "upload": "Send the by-laws"
+    }
   }
 }

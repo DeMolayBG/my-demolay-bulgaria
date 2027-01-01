@@ -73,6 +73,7 @@ describe('page metadata', () => {
   it.each(LANGS)('describes the organisation in %s without an address to collect', (lang) => {
     const organization = organizationData(lang);
     expect(organization['@type']).toBe('Organization');
+    expect(organization.sameAs).toEqual(['https://www.facebook.com/demolaybulgaria/']);
     expect(JSON.stringify(organization)).not.toMatch(/email|telephone|[\w.]+@\w+/);
   });
 });

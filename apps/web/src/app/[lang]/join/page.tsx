@@ -6,7 +6,7 @@ import { webEnv } from '@web/lib/env';
 import { pageLang } from '@web/lib/pageLang';
 import { publicData } from '@web/lib/publicData';
 import { localized } from '@web/lib/publicFormat';
-import { pageMetadata } from '@web/lib/seo';
+import { FACEBOOK_URL, pageMetadata } from '@web/lib/seo';
 
 import { EnquiryForm } from './EnquiryForm';
 
@@ -44,6 +44,11 @@ export default async function Page({ params, searchParams }: Props) {
               <noscript>
                 <Notice tone="warning">
                   <p>{t.noScript}</p>
+                  <p className="mt-2">
+                    <a href={FACEBOOK_URL} rel="noreferrer" className="font-bold underline">
+                      {t.noScriptFacebook}
+                    </a>
+                  </p>
                 </Notice>
               </noscript>
               {read?.ok === false ? (

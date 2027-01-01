@@ -129,16 +129,17 @@ describe.each(LANGS)('the frame in %s', (lang) => {
     expect(details.open).toBe(false);
   });
 
-  it('footer: the DI site, parents, donations, privacy and contact, and no address', () => {
+  it('footer: the DI site, parents, donations, privacy, contact and Facebook, and no address', () => {
     const { container } = render(<SiteFooter lang={lang} />);
     expect(screen.getByRole('link', { name: t.footer.international })).toHaveAttribute(
       'href',
       'https://beademolay.org/',
     );
     const links = within(screen.getByRole('navigation', { name: t.footer.label }));
-    expect(links.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
-      ['/parents', '/donate', '/privacy', '/join'].map((path) => `/${lang}${path}`),
-    );
+    expect(links.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      ...['/parents', '/donate', '/privacy', '/join'].map((path) => `/${lang}${path}`),
+      'https://www.facebook.com/demolaybulgaria/',
+    ]);
     expect(container.innerHTML).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w+/);
   });
 
