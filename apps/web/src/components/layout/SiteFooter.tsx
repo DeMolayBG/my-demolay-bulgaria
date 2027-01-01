@@ -1,7 +1,7 @@
 import { SevenBars } from '@web/components/blocks/SevenBars';
 import { dictionary } from '@web/i18n';
 import { href, type Lang } from '@web/lib/routes';
-import { DI_SITE_URL } from '@web/lib/seo';
+import { DI_SITE_URL, FACEBOOK_URL } from '@web/lib/seo';
 
 import { LogoPlate } from './Brand';
 
@@ -13,6 +13,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
     [href(lang, '/donate'), t.footer.donate],
     [href(lang, '/privacy'), t.footer.privacy],
     [href(lang, '/join'), t.footer.contact],
+    [FACEBOOK_URL, t.footer.facebook],
   ] as const;
   return (
     <footer className="bg-brand-oxford-shade text-white [&_:focus-visible]:outline-gold">
@@ -31,6 +32,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               <li key={address}>
                 <a
                   href={address}
+                  rel={address === FACEBOOK_URL ? 'noreferrer' : undefined}
                   className="inline-flex min-h-11 items-center underline-offset-4 hover:underline hover:decoration-gold hover:decoration-2"
                 >
                   {label}

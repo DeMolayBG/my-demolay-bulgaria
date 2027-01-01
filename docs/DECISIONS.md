@@ -1066,3 +1066,21 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
 2. The script loads only on Vercel, because it exists only there. Local runs and tests count nothing.
 3. `/privacy` says in both languages what is counted. Both texts are drafts, and counsel checks them with the rest of the page.
 4. It counts only after **Web Analytics is enabled for the website's Vercel project** (the project, Analytics, Enable) and the site is deployed again.
+
+## 2026-12-31: Answers about the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):**
+
+1. **Social pages:** the site links to the Facebook page only.
+2. **Freemasonry:** the site does not mention the link with it.
+3. **The figures** (500+ volunteer hours, 20,000+ EUR donated, second fastest growing jurisdiction in 2023): `gio-atp` is asked for their sources and periods. Until then they stay `pending`, which a production build refuses.
+4. **Counsel** gets one document with the draft of `/privacy` and the open questions. It also asks two questions that were not listed before: how a parent whose contact a child gave us is informed, and whether a young man of 14 to 17 may write without a parent.
+5. **Money:** both statements in the drafts are right: what donations pay for, and that members pay a membership fee whose amount the chapter gives.
+6. **The seven precepts:** the Bulgarian names in the draft of `/about` are the ones the chapters use.
+7. **Vercel plan (Q4):** the free plan for staging, and Pro from just before `demolay.bg` points to the new site. Vercel's terms (read 2026-12-31) allow the free plan for "personal or non-commercial use" only and let Vercel remove a site on it without notice.
+8. **Logo:** the website keeps the logo it has now, in full colour on a white plate.
+
+**Claude, open to correction by the product owner:**
+
+1. The Facebook link is in the footer, in the data for search engines, and on `/join` for visitors without JavaScript.
+2. DeMolay International already publishes the white lockup with the name, in the logo library its Brand Center links to (https://app.air.inc/a/bOcxGluEE, seen 2026-12-31). This corrects point 1 of "2026-12-31: M5 review fixes", which knew only the file in DESIGN-SYSTEM.md §2. It is not used, because the owner keeps the current logo.
