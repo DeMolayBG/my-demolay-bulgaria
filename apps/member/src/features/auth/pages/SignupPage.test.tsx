@@ -16,6 +16,7 @@ import {
 } from '@/test';
 
 import SignupPage from './SignupPage';
+import { bornYearsAgo } from '@/test/birthDate';
 
 type User = ReturnType<typeof renderSignup>['user'];
 
@@ -27,8 +28,6 @@ function renderSignup(lang: 'en' | 'bg' = 'en') {
     lang,
   });
 }
-
-const bornYearsAgo = (years: number) => `${clock.now().getUTCFullYear() - years}-03-20`;
 
 async function fillDetails(user: User, options: { birthDate?: string } = {}) {
   await user.click(screen.getByRole('radio', { name: /Active member/ }));

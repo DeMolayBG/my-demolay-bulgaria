@@ -1,10 +1,10 @@
 import type * as EnvModule from '@/lib/env';
 import { describe, expect, it, vi } from 'vitest';
 
-import { clock } from '@/lib/clock';
 import { renderWithProviders, screen } from '@/test';
 
 import SignupPage from './SignupPage';
+import { bornYearsAgo } from '@/test/birthDate';
 
 // A supabase build: people sign in by email and the database gives out its own usernames. The
 // registry reads the flag while it loads and must still choose the mock; the screens read it later.
@@ -33,10 +33,7 @@ describe('SignupPage in a supabase build', () => {
     await user.click(screen.getByRole('radio', { name: /Active member/ }));
     await user.type(screen.getByLabelText('First name'), 'Kalin');
     await user.type(screen.getByLabelText('Last name'), 'Petrov');
-    await user.type(
-      screen.getByLabelText(/Date of birth/),
-      `${clock.now().getUTCFullYear() - 16}-03-20`,
-    );
+    await user.type(screen.getByLabelText(/Date of birth/), bornYearsAgo(16));
     await user.click(screen.getByRole('combobox', { name: 'Chapter' }));
     await user.click(await screen.findByRole('option', { name: 'Sveta Sofia Chapter' }));
     await user.type(screen.getByLabelText('DeM ID'), 'dem-bg-20001');

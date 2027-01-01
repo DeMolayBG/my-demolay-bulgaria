@@ -18,6 +18,7 @@ import {
 import type { Repositories } from '@/data/repositories';
 import { idempotent } from '@/data/requestId';
 import type { InvitationInput, SignupInput } from '@/domain';
+import { bornYearsAgo } from '@/test/birthDate';
 import { e2eCredentials, personaTable, stackEnv } from '@/test/stack/env';
 
 import { resetFunctionLimits } from '@/test/stack/limits';
@@ -82,7 +83,7 @@ function signupInput(overrides: Partial<SignupInput> = {}): SignupInput {
     lastName: `Signup${counter}`,
     email: `signup-${run}-${counter}@example.org`,
     phone: nextSmsPhone(),
-    birthDate: `${new Date().getUTCFullYear() - 19}-03-20`,
+    birthDate: bornYearsAgo(19, new Date()),
     chapterId: CH1,
     demId: `DEM-SU-${run.toUpperCase()}-${counter}`,
     childDemId: null,
@@ -292,7 +293,7 @@ describe('signup against the stack', () => {
       demId: 'DEM-FOREIGN-1',
       childDemId: 'DEM-FOREIGN-2',
       invitationToken: invitation.token ?? '',
-      birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
+      birthDate: bornYearsAgo(16, new Date()),
     });
     const repo = applicant();
     const ticket = await repo.signup.start({ ...typed, memberType: 'active' });

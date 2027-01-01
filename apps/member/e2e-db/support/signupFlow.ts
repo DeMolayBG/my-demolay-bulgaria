@@ -1,6 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
+import { bornYearsAgo } from '../../src/test/birthDate';
 import { stackEnv } from '../../src/test/stack/env';
 import { uniqueName } from './data';
 import { apiAs, signInAs as signInAsPersona } from './session';
@@ -42,7 +43,7 @@ export function newApplicant(label = 'Signup'): Applicant {
     email: `${slug}@example.org`,
     phone: nextSmsPhone(),
     demId: `DEM-E2E-${slug.slice(-14).replace(/^-+/, '').toUpperCase()}`,
-    birthDate: `${new Date().getUTCFullYear() - 19}-03-20`,
+    birthDate: bornYearsAgo(19, new Date()),
   };
 }
 
