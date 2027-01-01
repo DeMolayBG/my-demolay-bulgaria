@@ -298,7 +298,13 @@ export default function ResourcesPage() {
         ) : null}
       </PageStack>
 
-      {canSubmit && submitting ? <SubmitResourceDialog open onOpenChange={setSubmitting} /> : null}
+      {canSubmit && submitting ? (
+        <SubmitResourceDialog
+          open
+          onOpenChange={setSubmitting}
+          initialCategory={filters.category === 'all' ? undefined : filters.category}
+        />
+      ) : null}
 
       {reading ? (
         <Suspense fallback={null}>

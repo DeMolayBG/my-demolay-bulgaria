@@ -140,7 +140,10 @@ describe('seed data', () => {
     expect(new Set(events.map((e) => e.category))).toEqual(new Set(EVENT_CATEGORIES));
     const resources = values(c.resources);
     expect(resources.length).toBeGreaterThanOrEqual(18);
-    expect(new Set(resources.map((r) => r.category))).toEqual(new Set(RESOURCE_CATEGORIES));
+    // `bylaws` holds each chapter's own by-laws, which the chapters send themselves: the demo starts without any.
+    expect(new Set(resources.map((r) => r.category))).toEqual(
+      new Set(RESOURCE_CATEGORIES.filter((c) => c !== 'bylaws')),
+    );
     const notifications = values(c.notifications);
     expect(notifications.length).toBeGreaterThanOrEqual(60);
     expect(new Set(notifications.map((n) => n.category))).toEqual(new Set(NOTIFICATION_CATEGORIES));

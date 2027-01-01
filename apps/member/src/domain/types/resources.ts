@@ -18,6 +18,8 @@ export const RESOURCE_CATEGORIES = [
   'rituals',
   'forms',
   'branding',
+  /** A chapter's own by-laws (hardening 2026-12-29): submitted by holders of chapter.setup.answer. */
+  'bylaws',
   /** The parents' section of the library (M2g.3): parents submit here only. */
   'parents',
 ] as const;
@@ -113,6 +115,9 @@ export type ReviewState = (typeof REVIEW_STATES)[number];
 
 /** Categories a member may submit into (Decision 5); a parent submits into `parents` only. */
 export const LIBRARY_MEMBER_CATEGORIES = ['events', 'forms', 'new_members', 'meetings'] as const;
+
+/** The category of a chapter's by-laws: only holders of `chapter.setup.answer` submit into it. */
+export const LIBRARY_BYLAWS_CATEGORY = 'bylaws' as const;
 
 /** File types a member may submit (Decision 5): no svg and no zip. */
 export const LIBRARY_FILE_TYPES = [

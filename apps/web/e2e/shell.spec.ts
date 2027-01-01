@@ -94,4 +94,14 @@ test.describe('without JavaScript', () => {
     await page.locator('header summary').click();
     await expect(page.getByRole('link', { name: 'Charity' })).toBeVisible();
   });
+
+  test('the join page says why there is no form and offers Facebook', async ({ page }) => {
+    await page.goto('/en/join');
+    // Playwright's text and role locators skip what is inside <noscript>.
+    await expect(page.locator('noscript p').first()).toContainText('The form needs JavaScript.');
+    const link = page.locator('noscript a');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText('You can also write to us on Facebook');
+    await expect(link).toHaveAttribute('href', 'https://www.facebook.com/demolaybulgaria/');
+  });
 });
