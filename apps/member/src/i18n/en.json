@@ -960,6 +960,7 @@
     "leadership": "Leadership",
     "forms": "Forms",
     "branding": "Branding",
+    "bylaws": "Chapter by-laws",
     "rituals": "Rituals",
     "parents": "Parents"
   },
@@ -1097,9 +1098,13 @@
     "points_entry": "Points entry",
     "points_proposal": "Exceptional credit proposal",
     "points_plan": "Weekly plan",
-    "enquiry": "Website enquiry"
+    "enquiry": "Website enquiry",
+    "storage_object": "Stored file"
   },
   "auditActions": {
+    "image_scrub": {
+      "retried": "Sent a stuck picture back to the cleaning sweep"
+    },
     "auth": {
       "login": "Signed in",
       "logout": "Signed out",
@@ -1151,7 +1156,8 @@
       "submitted": "Submitted a file to the library",
       "approved": "Approved a library submission",
       "rejected": "Rejected a library submission",
-      "withdrawn": "Withdrew a library submission"
+      "withdrawn": "Withdrew a library submission",
+      "scrubbed": "Cleaned a library file (new size)"
     },
     "member": {
       "status_changed": "Changed account status",

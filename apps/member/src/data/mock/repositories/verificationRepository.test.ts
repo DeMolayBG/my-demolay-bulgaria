@@ -14,12 +14,13 @@ const verifications = createMockVerificationRepository();
 const signup = createMockSignupRepository();
 const auth = createMockAuthRepository();
 
-/** A birth date exactly `years` years and one day ago, so the age is `years` on any day of the year. */
+/** A birth date `years` years and 30 days before now, so the age is exactly `years` on any day. */
 const bornYearsAgo = (years: number) => {
-  const d = new Date(clock.now().getTime());
-  d.setUTCFullYear(d.getUTCFullYear() - years);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
+  const now = clock.now();
+  const born = new Date(
+    Date.UTC(now.getUTCFullYear() - years, now.getUTCMonth(), now.getUTCDate() - 30),
+  );
+  return born.toISOString().slice(0, 10);
 };
 
 /** Runs a full signup (signed out) and returns the new pending user id. */

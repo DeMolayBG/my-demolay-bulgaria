@@ -131,6 +131,8 @@ export const AUDIT_ACTIONS = [
   'resource.approved',
   'resource.rejected',
   'resource.withdrawn',
+  'resource.scrubbed',
+  'image_scrub.retried',
   'usage.user_viewed',
   'parent_post.submitted',
   'parent_post.approved',

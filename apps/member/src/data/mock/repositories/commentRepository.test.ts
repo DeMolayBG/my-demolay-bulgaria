@@ -83,7 +83,8 @@ describe('mock comment repository', () => {
     const hidden = auditEntries('comment.hidden', 'cmt-hike-2');
     expect(hidden).toHaveLength(1);
     expect(auditEntries('comment.unhidden', 'cmt-hike-2')).toHaveLength(1);
-    expect(JSON.stringify(hidden[0])).not.toContain('8:30');
+    // The comment says "8:30", and so may the entry's own time.
+    expect(JSON.stringify({ ...hidden[0], at: '' })).not.toContain('8:30');
     signInAs('sysadmin');
     await expect(repo.hide('cmt-hike-2', 'other')).resolves.toMatchObject({ hidden: true });
   });

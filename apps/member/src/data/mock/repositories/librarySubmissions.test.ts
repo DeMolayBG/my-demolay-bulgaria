@@ -43,6 +43,20 @@ describe('mock library submissions', () => {
     }
   });
 
+  it('takes the chapter by-laws from the people who answer "About your chapter", not from a member', async () => {
+    signInAs('active_member');
+    await expect(
+      resources.submit(input({ category: 'bylaws' }), pdf('bylaws.pdf')),
+    ).rejects.toMatchObject({ fieldErrors: { category: 'libraryDb.errors.categoryNotAllowed' } });
+    const session = signInAs('chapter_chairman');
+    const item = await resources.submit(input({ category: 'bylaws' }), pdf('bylaws.pdf'));
+    expect(item).toMatchObject({
+      status: 'pending',
+      category: 'bylaws',
+      chapterId: session.subject.homeChapterId,
+    });
+  });
+
   it('hides a pending item from other members and the library list', async () => {
     signInAs('active_member');
     const item = await resources.submit(input(), pdf());
