@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ForbiddenError, RateLimitedError, UnauthorizedError } from '@/data/errors';
 import { repositories } from '@/data/registry';
-import { axeViolations, renderWithProviders, screen, summarizeViolations } from '@/test';
+import { act, axeViolations, renderWithProviders, screen, summarizeViolations } from '@/test';
 
 import LoginPage from './LoginPage';
 
@@ -36,6 +36,9 @@ function renderLogin(options: { lang?: 'en' | 'bg'; route?: string } = {}) {
     { persona: null, route: options.route ?? '/login', lang: options.lang, demoMode: false },
   );
 }
+
+/** The form library moves focus in a timer: let it run before looking at where the focus is. */
+const focusSettled = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -130,6 +133,35 @@ describe('LoginPage in a supabase build', () => {
     expect(notice).toHaveTextContent('Your session has ended');
     // Focus is on the notice, so a screen reader reads it on arrival.
     expect(notice).toHaveFocus();
+  });
+
+  describe('on a computer', () => {
+    beforeEach(() => {
+      const original = window.matchMedia.bind(window);
+      vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+        ...original(query),
+        matches: query === '(hover: hover) and (pointer: fine)',
+      }));
+    });
+
+    it('starts in the email field, in a form named by the heading', async () => {
+      renderLogin();
+      await focusSettled();
+      expect(screen.getByLabelText('Email address')).toHaveFocus();
+      expect(screen.getByRole('form', { name: 'Sign in' })).toBeInTheDocument();
+    });
+
+    it('keeps the focus on the notice when the session ended', async () => {
+      renderLogin({ route: '/login?reason=session_ended' });
+      await focusSettled();
+      expect(screen.getByText('You were signed out').closest('[role="status"]')).toHaveFocus();
+    });
+  });
+
+  it('does not open the keyboard of a phone', async () => {
+    renderLogin();
+    await focusSettled();
+    expect(screen.getByLabelText('Email address')).not.toHaveFocus();
   });
 
   it('is accessible in both languages', async () => {
