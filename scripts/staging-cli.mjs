@@ -37,6 +37,9 @@ import {
 } from './staging-personas.mjs';
 import { main as urlsCheck } from './staging-urls-check.mjs';
 
+/** The Storage API takes at most 1000 names in one call. */
+const FILES_PER_CALL = 500;
+
 export const SUBCOMMANDS = [
   'check',
   'link',
@@ -216,6 +219,47 @@ function compareMigrations(context) {
   context.io.out(`apply: ${local.length} migrations on staging match the local files.`);
 }
 
+/**
+ * `db reset` leaves the rows of `storage.objects`, and the seeds then fail on the same names. So the files go
+ * first, through the Storage API: it removes the stored file with its row, which SQL cannot.
+ */
+async function clearFiles(context, ref) {
+  const { values, io } = context;
+  const list = () => context.sql('select bucket_id, name from storage.objects order by 1, 2');
+  const files = await list();
+  if (files.length === 0) return;
+  const { service } = await projectKeys(values, ref, { fetch: context.fetch });
+  for (const bucket of new Set(files.map((file) => file.bucket_id))) {
+    const names = files.filter((file) => file.bucket_id === bucket).map((file) => file.name);
+    for (let from = 0; from < names.length; from += FILES_PER_CALL) {
+      const answer = await (context.fetch ?? fetch)(
+        `https://${ref}.supabase.co/storage/v1/object/${encodeURIComponent(bucket)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            apikey: service,
+            authorization: `Bearer ${service}`,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ prefixes: names.slice(from, from + FILES_PER_CALL) }),
+        },
+      );
+      if (!answer.ok) {
+        throw new StagingError(
+          `Removing the stored files of ${bucket} answered HTTP ${answer.status}; the database was not reset.`,
+        );
+      }
+    }
+  }
+  const left = (await list()).length;
+  if (left > 0) {
+    throw new StagingError(
+      `${left} stored files could not be removed; the database was not reset.`,
+    );
+  }
+  io.out(`apply: ${files.length} stored files removed.`);
+}
+
 /** The caller names the project, so that the CLI can be told `--yes`: it cannot ask through a pipe. */
 async function confirmProject(context, ref, given, warning) {
   let confirmation = given;
@@ -248,9 +292,10 @@ async function apply(context, argv) {
     context,
     ref,
     found['--confirm'],
-    'This DELETES everything in the staging database and loads it again.',
+    'This DELETES everything in the staging database, its stored files too, and loads it again.',
   );
 
+  await clearFiles(context, ref);
   mustRun(supabase(context, ['db', 'reset', '--linked', '--yes']), 'supabase db reset');
   compareMigrations(context);
   const code = await context.personas(found['--rotate'] ? ['--rotate'] : [], {
