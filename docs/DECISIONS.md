@@ -1109,3 +1109,14 @@ Recorded with the spec, before the build. The reasoning, the defaults and the op
    - The first sign-in wizard's "attach a file" step is not built.
 5. **Obligatory-day guidance editors (owner, 2026-12-29).** The National Master Councillor and the National Treasurer also hold `obligatory_day.manage` at national scope. With them, the holders are the EO, the National Representative, the National Secretary, the National Coordinator, these two, and the sysadmin. The authz reference is regenerated as `20260101000916`.
 6. **Numbers.** Migrations `20260101985300`, `985310` and `985320` (band 98), plus the regenerated authz reference `20260101000916` (after main's M5 `000915`). New pgTAP files: the four chat files, `96_library_scrub_followups`, `96_library_bylaws` and `97_help_settings_keys`.
+
+## 2026-12-31: The slogan (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):**
+
+1. Bulgaria adopts DeMolay International's slogan "The Road Begins Here". In Bulgarian it is **„Пътят започва тук“**, everywhere and always in these words (DESIGN-SYSTEM.md §5 and §11.3).
+2. It is the headline of the website's home page.
+3. A partners section comes later. The launch goes without it.
+4. DeMolay International is asked for an approved logo for Bulgaria. Until they answer, the website keeps the logo it has.
+
+**Claude, open to correction by the product owner:** the earlier headline, „Стани човек, на когото другите разчитат“ ("Become someone others can rely on"), is now the first sentence under the slogan.
