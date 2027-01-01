@@ -110,6 +110,7 @@ type Fault =
   | 'phoneCodesOff'
   | 'textsAnyway'
   | 'recoverSilent'
+  | 'noticeAfterCode'
   | 'chainBroken'
   | 'jobFails'
   | 'ritualFails'
@@ -151,8 +152,10 @@ function fakeProject(config: Config, faults: Fault[] = []) {
   const next = (prefix: string) => `${prefix}-${++sequence}`;
   const send = (channel: Message['channel'], to: string, text: string, subject = 'message') =>
     messages.push({ id: ++sequence, channel, to, subject, text });
-  const sendCode = (channel: Message['channel'], to: string) =>
+  const sendCode = (channel: Message['channel'], to: string) => {
     send(channel, to, `Your code is ${++code}.`);
+    if (has('noticeAfterCode')) send(channel, to, 'Your profile is approved.');
+  };
 
   for (const [key, persona] of Object.entries(config.personas)) {
     users.set(persona.id, {
@@ -544,6 +547,12 @@ describe('staging gate', () => {
     expect(result.failed + result.skipped).toBe(0);
     expect(output).toContain('phone saved without one (phone codes are off)');
     expect(project.writes).toContain('rpc:member_phone_set');
+  });
+
+  it('finds the code when an ordinary message arrives right after it', async () => {
+    const { result, output } = await run(['noticeAfterCode']);
+    expect(failedSteps(output.split('\n'))).toEqual([]);
+    expect(result.failed + result.skipped).toBe(0);
   });
 
   it('keeps the text messages tested on the local stack', async () => {

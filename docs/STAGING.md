@@ -22,7 +22,7 @@ Nothing here needs a paid plan. All commands run from the repository folder.
 |---|---|
 | `scripts/staging.sh check` | says what is present and what is missing, and tests the database connection |
 | `scripts/staging.sh link` | links the Supabase CLI to the staging project |
-| `scripts/staging.sh apply` | **deletes** the staging database and loads the migrations and the fictional seeds again, then gives every fictional member a random password. Asks you to type the project reference (`--confirm <reference>` answers it). `--rotate` replaces all passwords |
+| `scripts/staging.sh apply` | **deletes** the staging database and its stored files and loads the migrations and the fictional seeds again, then gives every fictional member a random password. Asks you to type the project reference (`--confirm <reference>` answers it). `--rotate` replaces all passwords |
 | `scripts/staging.sh functions` | deploys the edge functions. Asks you to type the project reference (`--confirm <reference>` answers it) |
 | `scripts/staging.sh secrets` | sends the function settings to Supabase. `--generate` creates the random secrets |
 | `scripts/staging.sh auth-config` | applies the sign-in settings. `--dry-run` only shows the differences |
@@ -128,7 +128,9 @@ this once, after the steps above.
 
 1. Vercel, Add New Project, the same repository. **Root Directory** `apps/web`, framework Next.js.
    **Production Branch** `staging`. `apps/web/vercel.json` sets the region (Frankfurt) and builds only
-   that branch. Turn **Vercel Authentication off** and note the address.
+   that branch. Turn **Vercel Authentication off** and note the address. Settings, Build and Deployment,
+   Root Directory: set **Skip deployment** to **Disabled**. The newest commit of `staging` touches only
+   `apps/member`, so Vercel would otherwise skip the website every time.
 2. Environment variables (Production scope), none of them secret:
 
    ```
@@ -217,6 +219,7 @@ writes the old ones back, and sign-in codes and scheduled jobs stop working.
 | Functions fail to deploy | start Docker and run `functions` again |
 | `schedules` says `psql` is missing | `brew install libpq`, or use `--dry-run` and the SQL editor |
 | The gate shows FAIL | send Claude the line; for a ritual download failure the gate says to lower `RITUAL_MAX_BYTES` |
+| Vercel says "Skipped - Not affected" for the website | set **Skip deployment** to **Disabled** (The public website, step 1), then push `staging` again |
 | "answered HTTP 401" on the address | turn Vercel Authentication off (step 4) |
 | The gate says "signup start answered 429" | the daily limit of codes for one address was reached: every run sends three texts and `SMS_IP_DAILY_MAX` is 5. Set `SMS_IP_DAILY_MAX=50` in `.env.staging.local` while SMS is a sink, run `secrets`, then `gate` again |
 | The gate says "signup start answered 429" and "announcement email did not reach the sink" on a second run | the day's email limit is used up: the seed's backlog and one run take about 50, which is `EMAIL_DAILY_MAX` (90) minus the reserve (40). Set `EMAIL_DAILY_MAX=1000` in `.env.staging.local` while email is a sink, run `secrets`, then `gate` again. Remove the line before turning on Gmail |
