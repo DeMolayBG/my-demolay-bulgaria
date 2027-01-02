@@ -95,6 +95,7 @@ export const PERMISSIONS = [
   'points.admin',
   'enquiry.manage',
   'obligatory_day.manage',
+  'data.browse',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

@@ -39,6 +39,7 @@ import type {
 } from './enquiryRepository';
 import type { TourRepository } from './tourRepository';
 import type { UsageRepository } from './usageRepository';
+import type { DataBrowserRepository } from './dataBrowserRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
 import type { WaveRepository } from './waveRepository';
@@ -78,6 +79,7 @@ export type {
   SyncRepository,
   TourRepository,
   UsageRepository,
+  DataBrowserRepository,
   ChatRepository,
   FaqRepository,
   CommentRepository,
@@ -121,6 +123,8 @@ export interface Repositories {
   parents: ParentRepository;
   /** Usage analytics (M2g.1, M2g.4). */
   usage: UsageRepository;
+  /** The system administrators' read-only data screen (owner 2027-01-02). */
+  dataBrowser: DataBrowserRepository;
   /** Chapter offices and their terms (M2e.2). */
   offices: OfficeRepository;
   /** Meeting minutes and their attendance list (M2e.3, M2e.4). */

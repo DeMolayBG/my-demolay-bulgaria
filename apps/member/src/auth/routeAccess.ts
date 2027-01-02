@@ -123,6 +123,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminChapterQuestionnaire',
       'adminUsage',
       'adminReports',
+      'adminData',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -161,6 +162,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   messages: { allOf: ['chat.use'] },
   /** The reports queue: only the reviewers of reports (the system administrators). */
   adminReports: { allOf: ['chat.report.review'] },
+  /** The read-only data screen: system administrators only (owner 2027-01-02). */
+  adminData: { allOf: ['data.browse'] },
   /** The application form is public and also opens for a signed-in person (M2h). */
   apply: { public: true },
   /** The Chairman reviews; holders of `person.restricted.read` read every chapter's, read-only. */
@@ -433,6 +436,7 @@ export const ADMIN_TABS: AdminTab[] = [
   },
   { section: 'usage', routeId: 'adminUsage', labelKey: 'nav.admin.usage' },
   { section: 'reports', routeId: 'adminReports', labelKey: 'nav.admin.reports' },
+  { section: 'data', routeId: 'adminData', labelKey: 'nav.admin.data' },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

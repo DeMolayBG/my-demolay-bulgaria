@@ -7801,6 +7801,11 @@ export type Database = {
       };
       create_ticket: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      data_browse: { Args: { p_page?: number; p_query?: Json; p_table: string }; Returns: Json };
+      data_browse_export: {
+        Args: { p_confirm_minors?: boolean; p_query?: Json; p_table: string };
+        Returns: Json;
+      };
       decide_obligatory_day_idea: {
         Args: { p_decision: string; p_id: string; p_input?: Json; p_request_id?: string };
         Returns: Json;

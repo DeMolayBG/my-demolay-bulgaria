@@ -1349,3 +1349,45 @@ Rules for the member app when it runs installed on a phone (many members use it 
    - A parent whose last link ends keeps the last chapter, and keeps reading it, like a parent who was never linked.
    - The people import updates `person_records.chapter_id` but not `members.chapter_id`, so a transfer in the DeMolay International registry does not move an account. This gap predates this change.
 8. **Numbers.** Migrations `20260101986110_parent_chapter_follows_child.sql`, `20260101986120_questionnaire_parent_chapters.sql`, `20260101986130_signup_parent_chapter.sql` and `20260101986140_parent_chapter_audiences.sql` (band 98). New pgTAP `98_owner_parent_chapter.sql`. No permission or limit in the authz reference changes, so it is not regenerated.
+
+## 2027-01-02: A read-only data screen for the system administrators (product owner; the details Claude, open to correction by the product owner)
+
+The owner chose a screen in the app instead of giving the system administrators access to the Supabase dashboard.
+
+1. **Who.** A new permission, `data.browse` (group system, system scope only), is held by the system administrator alone. It is not special-assignable, so no one else can be given it. National staff and chapter officers are refused by the database. The two-step sign-in rule applies as it does to every other grant.
+2. **What.** `/admin/data` ("Данни") shows one table at a time, 25 rows per page, with search, a chapter filter and one status filter:
+   - people (the registry)
+   - accounts and their status
+   - chapters
+   - parent links
+   - events
+   - posts
+   - dues charges
+   - dues payments
+   - donations
+   - invitations
+   - profile claims
+
+   The audit log is not repeated: the screen links to `/admin/audit`.
+3. **Strictly read-only.** The screen has no write path. The two database functions, `data_browse` and `data_browse_export`, read through one static query per table with an explicit column list, so the page and the export cannot drift and nothing outside the list can leave.
+4. **Never shown:**
+   - passwords, password and code hashes
+   - invitation and claim link tokens
+   - MFA factors
+   - push endpoints and keys
+   - provider (Stripe) payment ids, session ids and request ids
+   - import keys and source hashes
+   - free-text notes of dues payments
+
+   `person_restricted` (belief, Masonic and family data, with its own permission) and `signup_drafts` cannot be browsed at all. The app's contract refuses a row whose columns differ from the list.
+5. **Donors.** A donor who did not choose to be named (`donation_preferences.show_name`) stays unnamed here too, as in the treasurer's report. Donations have no chapter filter and their search looks only at named donors, because either would reveal an unnamed donor.
+6. **Audit.** Every page load and every export writes one row, `data.browsed` or `data.exported`, with entity type `data_table`. The row holds:
+   - the table
+   - the names of the filters used (never their values, and never the search text)
+   - the page
+   - the row counts
+
+   Because each load is audited, the app does not reload a page when the window regains focus.
+7. **Minors.** Administrators see minors' rows, because they already hold full rights. A minor here is an active member under 18 or of unknown age. An export that holds a minor's row is refused by the database unless the caller confirms. The app's confirmation then names it ("Изнеси, включително непълнолетните"), and the audit row carries `minors: true`.
+8. **Export.** At most 5000 rows, like the audit log. The CSV is built in the browser, with formula-safe cells and a BOM for Cyrillic.
+9. **Numbers.** Migration `20260101986410_data_browser.sql` and the regenerated authz reference `20260101000917_authz_reference_cbe76d12.sql`. pgTAP `98_owner_data_browser.sql` and the shape manifest `dataBrowser.json`. The page is a lazy admin chunk, and the first screen grows by about 5 kB gzip (the Bulgarian labels and the column lists), within the 640 kB budget.

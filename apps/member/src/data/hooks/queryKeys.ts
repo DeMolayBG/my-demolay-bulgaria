@@ -4,6 +4,8 @@ import type {
   ApplicationFilter,
   AudienceInsightsQuery,
   AuditQuery,
+  DataBrowseQuery,
+  DataTable,
   EntityType,
   EventListQuery,
   ID,
@@ -224,6 +226,12 @@ export const queryKeys = {
     user: (userId: ID, from: string, to: string) =>
       [...root, 'usage', 'user', userId, from, to] as const,
     recent: (limit: number) => [...root, 'usage', 'recent', limit] as const,
+  },
+  /** The read-only data screen (in memory only; never persisted). */
+  dataBrowser: {
+    all: [...root, 'dataBrowser'] as const,
+    page: (table: DataTable, query: DataBrowseQuery, page: number) =>
+      [...root, 'dataBrowser', table, query, page] as const,
   },
   /** Chapter governance (M2e). Keys carry ids and codes only, never names. */
   offices: {

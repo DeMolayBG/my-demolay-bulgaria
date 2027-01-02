@@ -118,7 +118,8 @@
       "obligatory_day": "Obligatory days",
       "points": "All: Points",
       "enquiry": "All: Enquiries",
-      "image_scrub": "All: Picture cleaning"
+      "image_scrub": "All: Picture cleaning",
+      "data": "All: Data screen"
     },
     "metadata": {
       "role": "Role",

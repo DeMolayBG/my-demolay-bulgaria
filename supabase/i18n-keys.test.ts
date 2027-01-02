@@ -45,6 +45,7 @@ const NAMESPACES = [
   'pointsDb',
   'enquiriesDb',
   'eventsPublicDb',
+  'dataBrowserDb',
   'messages',
   'events',
   'signup',

@@ -34,6 +34,7 @@ import { createMockApplicationRepository } from './repositories/applicationRepos
 import { createMockEnquiryRepository } from './repositories/enquiryRepository';
 import { createMockTourRepository } from './repositories/tourRepository';
 import { createMockUsageRepository } from './repositories/usageRepository';
+import { createMockDataBrowserRepository } from './repositories/dataBrowserRepository';
 import { createMockTranslationRepository } from './repositories/translationRepository';
 import { createMockVerificationRepository } from './repositories/verificationRepository';
 import { createMockWaveRepository } from './repositories/waveRepository';
@@ -67,6 +68,7 @@ export function createMockRepositories(): Repositories {
     tours: createMockTourRepository(),
     parents: createMockParentRepository(),
     usage: createMockUsageRepository(),
+    dataBrowser: createMockDataBrowserRepository(),
     offices: createMockOfficeRepository(),
     minutes: createMockMinutesRepository(),
     chapterSetup: createMockChapterSetupRepository(),
