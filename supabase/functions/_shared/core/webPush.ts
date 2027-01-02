@@ -158,6 +158,26 @@ export function outcomeOf(status: number): PushOutcome {
   return 'permanent';
 }
 
+/**
+ * Whether the server may POST to this endpoint. Members register their own endpoints, so only a
+ * public https host on the default port is reached: never an address literal, a local name or a
+ * single-label host (the push services of the browsers all have public names).
+ */
+export function pushEndpointAllowed(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  if (url.protocol !== 'https:' || url.port !== '' || url.username !== '' || url.password !== '') {
+    return false;
+  }
+  if (host.startsWith('[') || /^[0-9.]+$/.test(host) || !host.includes('.')) return false;
+  return !/(^|\.)(localhost|local|internal|localdomain|home|lan)$/.test(host);
+}
+
 /** Sends one message; the push service's answer becomes an outcome (a network failure is transient). */
 export async function sendPush(
   target: PushTarget,
@@ -165,11 +185,15 @@ export async function sendPush(
   keys: VapidKeys,
   deps: { fetch: typeof fetch; nowSeconds: number; ttlSeconds?: number },
 ): Promise<{ outcome: PushOutcome; status: number | null }> {
+  // An endpoint the server must not reach is treated as gone: SQL deletes the device.
+  if (!pushEndpointAllowed(target.endpoint)) return { outcome: 'gone', status: null };
   const body = await encryptPayload(target, encoder.encode(JSON.stringify(payload)));
   let response: Response;
   try {
     response = await deps.fetch(target.endpoint, {
       method: 'POST',
+      // A push service answers itself; a redirect is never followed (it counts as a permanent failure).
+      redirect: 'manual',
       headers: {
         Authorization: await vapidAuthorization(target.endpoint, keys, deps.nowSeconds),
         'Content-Encoding': 'aes128gcm',
