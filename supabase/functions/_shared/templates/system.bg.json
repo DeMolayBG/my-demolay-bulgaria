@@ -20,6 +20,11 @@
     "button": "Приеми поканата",
     "footer": "My DeMolay Bulgaria"
   },
+  "parentInvite": {
+    "button": "Приемете поканата",
+    "ignore": "Ако не очаквате тази покана, пренебрегнете съобщението.",
+    "footer": "My DeMolay Bulgaria"
+  },
   "auth.recovery": {
     "subject": "Нова парола",
     "preheader": "Код за възстановяване на паролата",
