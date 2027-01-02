@@ -1,16 +1,25 @@
 import { assert, assertEquals } from '@std/assert';
 
-import { claimSendResponseSchema } from '../../contracts/functions.ts';
+import {
+  claimSendLaunchResponseSchema,
+  claimSendResponseSchema,
+} from '../../contracts/functions.ts';
 import { createProviders } from '../_shared/core/providers/factory.ts';
 import type { RpcClient } from '../_shared/core/signupCounters.ts';
 import { MemorySinkStore } from '../_shared/core/sinkStore.ts';
-import { claimSendHandler, type ServiceDb } from './flow.ts';
+import { claimSendHandler, launchDailyMax, type ServiceDb } from './flow.ts';
+import { loadConfig } from '../_shared/deno/env.ts';
 
 const ENV = {
   DM_ENV: 'local',
   APP_ORIGINS: 'http://localhost:5010,http://127.0.0.1:5010',
   CODE_HMAC_PEPPER: 'test-pepper',
+  CRON_SECRET: 'operator-secret-0123456789',
+  SCHEDULER_KEY: 'scheduler-key-0123456789',
+  EMAIL_DAILY_MAX: '300',
+  EMAIL_SYSTEM_RESERVE: '100',
 };
+const OPERATOR = { 'x-dm-cron-key': ENV.CRON_SECRET };
 const NOW = Date.parse('2027-01-05T10:00:00Z');
 const ADMIN = '33333333-3333-4333-8333-333333333333';
 const OFFICER = '44444444-4444-4444-8444-444444444444';
@@ -34,6 +43,12 @@ interface Options {
   waves?: Record<string, number | null>;
   /** A database refusal of the batch. */
   batchError?: { code: string; message: string };
+  /** Eligible people left after the launch chunk (default 0). */
+  launchRemaining?: number;
+  /** Invitations whose mail fails because the sending side is down. */
+  senderDownFor?: number[];
+  /** The delivery report fails. */
+  reportError?: boolean;
 }
 
 function world(options: Options = {}) {
@@ -42,6 +57,7 @@ function world(options: Options = {}) {
   const lines: string[] = [];
   const ok = (data: unknown) => Promise.resolve({ data, error: null });
   const seen = new Set<string>();
+  const deliveries: Array<Array<{ personId: string; invitationId: string; outcome: string }>> = [];
   let emailCalls = 0;
 
   const service: ServiceDb = {
@@ -68,6 +84,30 @@ function world(options: Options = {}) {
             personId: filter.personIds?.[i] ?? person(i + 1),
           })),
         );
+      }
+      if (fn === 'service_launch_claim_batch') {
+        if (options.batchError) return Promise.resolve({ data: null, error: options.batchError });
+        const key = args.p_request_id as string;
+        if (seen.has(key)) return ok({ items: [], remaining: 0, replay: true });
+        seen.add(key);
+        const limit = (args.p_options as { limit: number }).limit;
+        const count = Math.min(options.links ?? 3, limit);
+        return ok({
+          items: Array.from({ length: count }, (_, i) => ({
+            invitationId: invitationId(i + 1),
+            token: tokenOf(i + 1),
+            personId: person(i + 1),
+          })),
+          remaining: options.launchRemaining ?? 0,
+        });
+      }
+      if (fn === 'service_claim_delivery') {
+        if (options.reportError) {
+          return Promise.resolve({ data: null, error: { code: 'PT500', message: 'boom' } });
+        }
+        const items = args.p_items as (typeof deliveries)[number];
+        deliveries.push(items);
+        return ok(items.length);
       }
       if (fn === 'service_invitation_get') {
         const n = Number((args.p_id as string).slice(-12));
@@ -121,6 +161,12 @@ function world(options: Options = {}) {
             send: (message) => {
               emailCalls += 1;
               const n = Number((message.idempotencyKey as string).split(':')[1]!.slice(-12));
+              if (options.senderDownFor?.includes(n)) {
+                return Promise.resolve({
+                  ok: false as const,
+                  error: { class: 'transient' as const, code: 'smtp_auth', senderFault: true },
+                });
+              }
               return options.failFor?.includes(n)
                 ? Promise.resolve({
                     ok: false as const,
@@ -139,18 +185,19 @@ function world(options: Options = {}) {
   async function post(
     body: unknown = { wave: 1, requestId: REQUEST },
     jwt: string | null = 'admin',
+    headers: Record<string, string> = {},
   ) {
     const response = await handler(
       new Request('http://localhost/claim-send', {
         method: 'POST',
-        headers: jwt ? { authorization: `Bearer ${jwt}` } : {},
+        headers: { ...(jwt ? { authorization: `Bearer ${jwt}` } : {}), ...headers },
         body: JSON.stringify(body),
       }),
     );
     return { status: response.status, body: await response.json() };
   }
 
-  return { post, calls, sink, lines, emails: () => emailCalls };
+  return { post, calls, sink, lines, deliveries, emails: () => emailCalls };
 }
 
 Deno.test(
@@ -332,4 +379,191 @@ Deno.test('a database refusal (a closed wave) keeps its key and status', async (
 Deno.test('missing configuration answers notConfigured', async () => {
   const w = world({ env: { CODE_HMAC_PEPPER: '' } });
   assertEquals((await w.post()).status, 503);
+});
+
+// ---- launch invitations (2027-01-02) ------------------------------------------------------------
+
+const launch = (over: Record<string, unknown> = {}) => ({
+  launch: true,
+  requestId: REQUEST,
+  limit: 25,
+  actorId: ADMIN,
+  ...over,
+});
+
+Deno.test('the launch budget leaves the system reserve and the sign-up slice free', () => {
+  // 300 a day, 100 reserved, 60 for sign-up codes: 140 links a day.
+  assertEquals(launchDailyMax(loadConfig(ENV)), 140);
+  assertEquals(
+    launchDailyMax(loadConfig({ ...ENV, EMAIL_DAILY_MAX: '90', EMAIL_SYSTEM_RESERVE: '40' })),
+    0,
+  );
+});
+
+Deno.test(
+  'the operator sends a launch chunk: mails, reports each outcome, answers counts only',
+  async () => {
+    const w = world({ launchRemaining: 7 });
+    const answer = await w.post(launch(), null, OPERATOR);
+    assertEquals(answer.status, 200);
+    claimSendLaunchResponseSchema.parse(answer.body);
+    assertEquals(answer.body, {
+      launch: true,
+      sent: 3,
+      failed: 0,
+      released: 0,
+      remaining: 7,
+      capped: false,
+      delivery: 'email',
+    });
+    assertEquals(w.sink.items.length, 3);
+    assert(w.sink.items[0]!.text.includes(`http://localhost:5010/invite/${tokenOf(1)}`));
+    const batch = w.calls.find((call) => call.fn === 'service_launch_claim_batch')!;
+    assertEquals(batch.args, { p_actor: ADMIN, p_options: { limit: 25 }, p_request_id: REQUEST });
+    assertEquals(
+      w.deliveries[0]!.map((item) => item.outcome),
+      ['sent', 'sent', 'sent'],
+    );
+    assertEquals(w.deliveries[0]![1], {
+      personId: person(2),
+      invitationId: invitationId(2),
+      outcome: 'sent',
+    });
+    const everything = `${w.lines.join('\n')}\n${JSON.stringify(answer.body)}`;
+    for (const secret of ['example.org', '/invite/', 'token-secret', 'Ivan', 'Иван']) {
+      assert(!everything.includes(secret), secret);
+    }
+  },
+);
+
+Deno.test(
+  'launch options pass through; the actor is never taken from the body of a user',
+  async () => {
+    const w = world();
+    const chapterId = 'c0a00000-0000-4000-8000-000000000001';
+    await w.post(
+      launch({ limit: 10, days: 7, resend: true, force: true, chapterId, personId: person(4) }),
+      null,
+      OPERATOR,
+    );
+    const batch = w.calls.find((call) => call.fn === 'service_launch_claim_batch')!;
+    assertEquals(batch.args.p_options, {
+      limit: 10,
+      days: 7,
+      resend: true,
+      force: true,
+      chapterId,
+      personId: person(4),
+    });
+
+    // A signed-in system administrator is the actor and may not name one.
+    const u = world();
+    assertEquals((await u.post(launch(), 'admin')).status, 422);
+    const own = await u.post(launch({ actorId: undefined }), 'admin');
+    assertEquals(own.status, 200);
+    const mine = u.calls.find((call) => call.fn === 'service_launch_claim_batch')!;
+    assertEquals(mine.args.p_actor, ADMIN);
+    assert(u.calls.some((call) => call.fn === 'can_i' && call.as === 'user'));
+  },
+);
+
+Deno.test(
+  'the operator key: the scheduler key, a wrong key and a missing actor are refused',
+  async () => {
+    const w = world();
+    for (const key of [ENV.SCHEDULER_KEY, 'wrong']) {
+      const answer = await w.post(launch(), null, { 'x-dm-cron-key': key });
+      assertEquals(answer.status, 401);
+    }
+    assertEquals((await w.post(launch({ actorId: undefined }), null, OPERATOR)).status, 422);
+    // Waves stay with a signed-in administrator.
+    assertEquals((await w.post({ wave: 1, requestId: REQUEST }, null, OPERATOR)).status, 403);
+    assert(
+      !w.calls.some(
+        (call) => call.fn.startsWith('service_launch') || call.fn.startsWith('service_wave'),
+      ),
+    );
+  },
+);
+
+Deno.test('a launch chunk is at most 25 links', async () => {
+  const w = world();
+  assertEquals((await w.post(launch({ limit: 26 }), null, OPERATOR)).status, 422);
+  assertEquals((await w.post(launch({ limit: 0 }), null, OPERATOR)).status, 422);
+  assertEquals(w.calls, []);
+});
+
+Deno.test(
+  "the day's launch budget stops the chunk: the rest is released and reported failed",
+  async () => {
+    const w = world({ refuse: ['email_day_launch'], launchRemaining: 4 });
+    const answer = await w.post(launch(), null, OPERATOR);
+    assertEquals(answer.status, 200);
+    assertEquals(answer.body.sent, 0);
+    assertEquals(answer.body.released, 3);
+    assertEquals(answer.body.capped, true);
+    assertEquals(answer.body.remaining, 4);
+    assertEquals(w.emails(), 0);
+    assertEquals(
+      w.deliveries[0]!.map((item) => item.outcome),
+      ['failed', 'failed', 'failed'],
+    );
+  },
+);
+
+Deno.test('a sender fault stops the chunk after the first mail that hit it', async () => {
+  const w = world({ senderDownFor: [1] });
+  const answer = await w.post(launch(), null, OPERATOR);
+  assertEquals(answer.body, {
+    launch: true,
+    sent: 0,
+    failed: 1,
+    released: 2,
+    remaining: 0,
+    capped: true,
+    delivery: 'email',
+  });
+  assertEquals(w.emails(), 1);
+});
+
+Deno.test('one refused address does not stop the chunk', async () => {
+  const w = world({ failFor: [2] });
+  const answer = await w.post(launch(), null, OPERATOR);
+  assertEquals([answer.body.sent, answer.body.failed, answer.body.capped], [2, 1, false]);
+  assertEquals(
+    w.deliveries[0]!.map((item) => item.outcome),
+    ['sent', 'failed', 'sent'],
+  );
+});
+
+Deno.test('a repeated launch request id is a replay: no mail', async () => {
+  const w = world();
+  assertEquals((await w.post(launch(), null, OPERATOR)).body.sent, 3);
+  const again = await w.post(launch(), null, OPERATOR);
+  assertEquals([again.body.sent, again.body.remaining], [0, 0]);
+  assertEquals(w.sink.items.length, 3);
+});
+
+Deno.test(
+  'a failed delivery report still answers, and is logged without ids of people',
+  async () => {
+    const w = world({ reportError: true });
+    const answer = await w.post(launch(), null, OPERATOR);
+    assertEquals(answer.status, 200);
+    assertEquals(answer.body.sent, 3);
+    assert(w.lines.some((line) => line.includes('delivery_report_failed')));
+  },
+);
+
+Deno.test('the wave path reports its outcomes too, and keeps the system reserve', async () => {
+  const w = world({ failFor: [3] });
+  await w.post();
+  assertEquals(
+    w.deliveries[0]!.map((item) => item.outcome),
+    ['sent', 'sent', 'failed'],
+  );
+  const total = w.calls.find(
+    (call) => call.fn === 'service_counter_take' && call.args.p_kind === 'email_day_total',
+  )!;
+  assertEquals(total.args.p_max, 200);
 });

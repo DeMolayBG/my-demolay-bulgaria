@@ -1,5 +1,5 @@
 import { wavePreviewSchema, waveCloseSchema, wavesListSchema } from '@db/contracts/people';
-import { claimSendResponseSchema, type ClaimSendRequest } from '@db/contracts/functions';
+import { claimSendResponseSchema, type ClaimSendWaveRequest } from '@db/contracts/functions';
 
 import { NotFoundError } from '@/data/errors';
 import type { WaveRepository } from '@/data/repositories';
@@ -23,7 +23,7 @@ export function createSupabaseWaveRepository(deps: SupabaseDeps): WaveRepository
   };
 
   async function send(
-    request: Omit<ClaimSendRequest, 'requestId'>,
+    request: Omit<ClaimSendWaveRequest, 'requestId'>,
     requestId: string,
   ): Promise<WaveSendResult> {
     const answer = await invokeFunction(
@@ -44,7 +44,7 @@ export function createSupabaseWaveRepository(deps: SupabaseDeps): WaveRepository
     wave: WaveNumber,
     filter: WaveFilter | undefined,
     reminder: boolean,
-  ): Omit<ClaimSendRequest, 'requestId'> => ({
+  ): Omit<ClaimSendWaveRequest, 'requestId'> => ({
     wave,
     ...(reminder ? { reminder: true } : {}),
     ...(filter?.chapterId ? { chapterId: filter.chapterId } : {}),
