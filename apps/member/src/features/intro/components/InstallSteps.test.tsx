@@ -38,7 +38,8 @@ describe('InstallSteps', () => {
     expect(steps).toHaveLength(4);
     expect(steps[0]).toHaveTextContent('Натисни бутона „Сподели“');
     expect(steps[1]).toHaveTextContent('„Добави към началния екран“');
-    expect(steps[2]).toHaveTextContent('Натисни „Добави“ горе вдясно.');
+    expect(steps[2]).toHaveTextContent('натисни „Добави“ горе вдясно.');
+    expect(steps[0]).toHaveTextContent('трите точки (•••)');
     expect(screen.getByTestId('ios-share-icon')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);

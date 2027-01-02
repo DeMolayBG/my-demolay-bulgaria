@@ -16,7 +16,7 @@ import {
   useMembers,
   useResources,
 } from '@/data/hooks';
-import { useLocalized } from '@/i18n/public';
+import { useAllLanguages, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
 import {
@@ -92,6 +92,7 @@ function combinedState(primary: QueryLike, ...others: QueryLike[]): SearchGroupP
  */
 export default function SearchPage() {
   const { t, i18n } = useTranslation();
+  useAllLanguages();
   const { text, pick } = useLocalized();
   const policy = usePolicy();
   const subject = useSubject();

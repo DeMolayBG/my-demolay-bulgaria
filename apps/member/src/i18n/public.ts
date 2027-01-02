@@ -36,6 +36,7 @@ export { formatMessage } from './message';
 export { vmsg, translateValidationMessage, decodeValidationMessage } from './validation';
 export { labelKeys } from './labels';
 export {
+  useAllLanguages,
   useLocale,
   useLocalized,
   useFormatters,

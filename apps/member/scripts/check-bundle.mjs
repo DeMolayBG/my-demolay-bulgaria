@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fails when demo data, mock code or a service-role secret ends up in a non-mock bundle.
+ * Fails when demo data, mock code or a service-role secret ends up in a non-mock bundle, or when the
+ * supabase build's first screen grows past its size budget (bundleBudget.mjs).
  *
  *   npm run check:bundle -w @demolay-bg/member   supabase build; must be clean
  *   node scripts/check-bundle.mjs --sanity        default mock build; must DETECT the demo strings
@@ -9,11 +10,13 @@
  * The scanner (needles, the `sb_secret_` pattern and the JWT decode) is in bundleScan.mjs.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
+import { checkBudget, firstScreenFiles } from './bundleBudget.mjs';
 import { DEMO_NEEDLES, FORBIDDEN, scanFiles } from './bundleScan.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,7 +68,30 @@ try {
       `check:bundle: ${label} contains none of: ${FORBIDDEN.join(', ')}, sb_secret_<key>, a service-role JWT`,
     );
   }
-  const failed = sanity ? found.length === 0 : found.length > 0;
+  let failed = sanity ? found.length === 0 : found.length > 0;
+
+  if (!sanity) {
+    const assets = path.join(outDir, 'assets');
+    const read = (file) => {
+      const full = path.join(assets, file);
+      return existsSync(full) ? readFileSync(full, 'utf8') : null;
+    };
+    const html = readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    const sizes = firstScreenFiles(html, read).map((file) => {
+      const bytes = readFileSync(path.join(assets, file));
+      return { file, gzip: gzipSync(bytes, { level: 9 }).length, text: bytes.toString('utf8') };
+    });
+    const budget = checkBudget(sizes);
+    if (budget.problems.length > 0) {
+      console.log('check:bundle: first-screen budget exceeded:');
+      for (const problem of budget.problems) console.log(`  ${problem}`);
+      failed = true;
+    } else {
+      console.log(
+        `check:bundle: first screen within budget (${budget.summary}, ${sizes.length} files)`,
+      );
+    }
+  }
   process.exit(failed ? 1 : 0);
 } finally {
   rmSync(outDir, { recursive: true, force: true });

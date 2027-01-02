@@ -1,17 +1,19 @@
 import bg from './bg.json';
 import { SUPPORTED_LOCALES, type Locale } from './config';
 import en from './en.json';
+import { deepMerge, type TranslationTree } from './tree';
 
-/** A nested translation tree as stored in the JSON files. */
-export interface TranslationTree {
-  [key: string]: string | TranslationTree;
-}
+export { deepMerge, type TranslationTree };
 
 interface JsonModule {
   default: TranslationTree;
 }
 
 /**
+ * Every translation source, for the parity and content tests. The app itself loads one language at a
+ * time from bundles/bg.ts and bundles/en.ts (same files, same merge order), so this module must not
+ * be imported by app code: it would put both languages in the first screen's JavaScript.
+ *
  * Fragment files let parallel feature teams own their strings without editing the central files:
  *   src/i18n/fragments/<feature>.en.json   and   src/i18n/fragments/<feature>.bg.json
  * Each fragment has exactly ONE top-level key: the feature namespace (e.g. { "news": { … } }).
@@ -22,16 +24,6 @@ const bgFragments = import.meta.glob<JsonModule>('./fragments/*.bg.json', { eage
 
 function isTree(value: unknown): value is TranslationTree {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** Deep-merges `source` into a copy of `target`. Leaves in `source` win. */
-export function deepMerge(target: TranslationTree, source: TranslationTree): TranslationTree {
-  const out: TranslationTree = { ...target };
-  for (const [key, value] of Object.entries(source)) {
-    const existing = out[key];
-    out[key] = isTree(existing) && isTree(value) ? deepMerge(existing, value) : value;
-  }
-  return out;
 }
 
 export interface ResourceSource {
