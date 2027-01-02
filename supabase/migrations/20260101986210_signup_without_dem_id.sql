@@ -24,13 +24,13 @@
 -- No new permission: account.verify is national and system only.
 
 insert into app.audit_actions (code) values ('member.dem_id_set'), ('person.account_linked') on conflict do nothing;
--- The list of 20260101930400_production_bootstrap.sql, repeated in full (register_require_audit replaces it), plus
--- member.dem_id_set.
+-- The list of 20260101986110_parent_chapter_follows_child.sql, repeated in full (register_require_audit replaces it),
+-- plus member.dem_id_set.
 select internal.register_require_audit('public.members', 'member', 'user_id',
   array['member.status_changed', 'member.profile_updated', 'member.phone_changed', 'member.email_changed',
         'member.consent_changed', 'account.signup_submitted', 'account.approved', 'account.rejected',
         'invitation.accepted', 'member.promoted_senior', 'person.chapter_picked', 'member.admin_bootstrapped',
-        'member.dem_id_set']);
+        'member.chapter_followed_child', 'member.dem_id_set']);
 
 -- ---- May this invitation leave the DeM ID empty? ---------------------------------------------------------------------
 create function internal.invitation_dem_id_optional(p_inv public.invitations) returns boolean

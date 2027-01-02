@@ -2,7 +2,7 @@
 -- add the ID later (audited, unique, never from a name), and a later DeMolay International import does not add a second
 -- person. Self-signup and a chapter officer's invitation still need an ID. Fictional subjects only.
 begin;
-select plan(39);
+select plan(40);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
@@ -116,6 +116,8 @@ select is(pg_temp.err(pg_temp.set_sql(tests.uid('u-parent'), 'DEM-ND-0009'), 'u-
 select is(pg_temp.err(pg_temp.set_sql(tests.uid('u-member'), 'DEM-ND-0009'), 'u-admin'), 'PT409:accounts.errors.demIdAlreadySet', 'an ID is never replaced here');
 
 -- 1) no record holds the ID: a manual record keyed by the ID is created and linked
+-- (the members guard is on again for this write: the check below runs it as a commit would)
+alter table public.members enable trigger require_audit;
 select is(pg_temp.call('u-national-officer', format('public.member_dem_id_set(%L, %L, false, %L)', '70000000-0000-4000-8000-00000000d001', ' dem-nd-0001 ',
   '70000000-0000-4000-8000-0000000d0001')) - 'personId', '{"userId":"70000000-0000-4000-8000-00000000d001","demId":"DEM-ND-0001","linked":false}'::jsonb,
   'a national coordinator adds the ID (trimmed, upper case)');
@@ -128,6 +130,9 @@ select is((select actor_id = tests.uid('u-national-officer') and request_id = '7
             where action = 'member.dem_id_set' and subject_user_id = '70000000-0000-4000-8000-00000000d001'), true, 'by the caller, with the request id');
 select is(pg_temp.call('u-national-officer', format('public.member_dem_id_set(%L, %L, false, %L)', '70000000-0000-4000-8000-00000000d001', 'DEM-ND-0001',
   '70000000-0000-4000-8000-0000000d0001')) ->> 'demId', 'DEM-ND-0001', 'a replay writes nothing and answers the ID');
+select lives_ok('set constraints all immediate', 'the audit guard accepts the DeM ID write');
+set constraints all deferred;
+alter table public.members disable trigger require_audit;
 select is((select count(*)::int from pg_temp.call('u-national-officer', 'public.member_dem_id_pending_list()') r, jsonb_array_elements(r -> 'items') e
             where e ->> 'userId' = '70000000-0000-4000-8000-00000000d001'), 0, 'the member leaves the DeM ID pending list');
 
