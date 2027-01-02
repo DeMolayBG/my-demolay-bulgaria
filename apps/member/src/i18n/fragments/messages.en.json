@@ -203,6 +203,10 @@
         "title": "New account to verify: {{name}}",
         "body": "Someone signed up for {{chapter}}. Check them against the member list."
       },
+      "inactiveAccessRequested": {
+        "title": "Access request to review",
+        "body": "A member listed as inactive by DeMolay International asks for access. Check the request."
+      },
       "accountVerified": {
         "title": "Your account has been verified",
         "body": "Welcome to My DeMolay Bulgaria. The member area is now open to you."

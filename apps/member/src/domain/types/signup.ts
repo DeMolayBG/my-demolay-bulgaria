@@ -131,6 +131,8 @@ export interface VerificationChecks {
    * that member is in the verifier's scope (the person and chapter only show inside the scope).
    */
   child: VerificationChildCheck | null;
+  /** A claim of a record DeMolay International lists as inactive: a request for access, not an ordinary signup. */
+  registryInactive: boolean;
 }
 
 /** One pending account in the verification queue. */

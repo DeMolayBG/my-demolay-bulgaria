@@ -30,6 +30,7 @@
       "demIdFree": "No other account uses this DeM ID.",
       "demIdInUse": "This DeM ID already belongs to {{name}}.",
       "minorReview": "Under 18: a parent must be linked and the review of minors approves them.",
+      "registryInactive": "Listed as inactive by DeMolay International: this is a request for access. Approving makes it an ordinary member account; earlier roles are not restored.",
       "childFound": "Child found: {{name}}, same chapter.",
       "childOtherChapter": "Child found: {{name}}, but in {{chapter}}.",
       "childNotFound": "No member has this child's DeM ID.",

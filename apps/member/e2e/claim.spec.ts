@@ -175,3 +175,52 @@ for (const width of [390, 320]) {
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   });
 }
+
+test('a person listed as inactive requests access and the administrator approves it', async ({
+  page,
+}) => {
+  const problems = collectConsoleProblems(page);
+  await page.goto(`/invite/${TOKENS.adult}`);
+  await expect(page.getByText(/Hello, /)).toBeVisible();
+  // The registry status is changed in the tab's mock database (fictional data).
+  await page.evaluate((token) => {
+    const raw = JSON.parse(sessionStorage.getItem('mdb.db') ?? '{}') as {
+      state: { collections: Record<string, Record<string, Record<string, unknown>>> };
+    };
+    const { invitations = {}, personRecords = {} } = raw.state.collections;
+    const invitation = Object.values(invitations).find((row) => row.token === token);
+    const person = personRecords[String(invitation?.personId)];
+    if (person) person.diStatus = 'Inactive';
+    sessionStorage.setItem('mdb.db', JSON.stringify(raw));
+  }, TOKENS.adult);
+  // The link leaves the address bar once read, so it is opened again rather than reloaded.
+  await page.goto(`/invite/${TOKENS.adult}`);
+  await expect(page.getByText(/Hello, /)).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await throughAccount(page);
+  await acceptAndCreate(page);
+  await confirmCodes(page);
+  await expect(page.getByText('Your request is waiting for review')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open the app' })).toHaveCount(0);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+
+  await page.goto('/login');
+  await page.getByLabel('Username').fill('admin.demo');
+  await page.getByRole('textbox', { name: 'Password' }).fill('Demo!Admin2026');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/verification');
+  const card = page
+    .getByRole('article')
+    .filter({ hasText: 'Listed as inactive by DeMolay International' });
+  await expect(card).toHaveCount(1);
+  await card.getByRole('button', { name: /^Review / }).click();
+  const drawer = page.getByRole('dialog');
+  await drawer.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(page.getByText(/ approved\.$/)).toBeVisible();
+  await expect(
+    page.getByRole('article').filter({ hasText: 'Listed as inactive by DeMolay International' }),
+  ).toHaveCount(0);
+  expect(problems).toEqual([]);
+});

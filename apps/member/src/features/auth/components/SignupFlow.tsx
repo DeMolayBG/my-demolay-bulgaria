@@ -980,6 +980,12 @@ export function SignupFlow({
               <SuccessCheck size="md">{t('invitations.accept.readyTitle')}</SuccessCheck>
               <p>{t('invitations.accept.readyBody')}</p>
             </>
+          ) : claim ? (
+            // A claim the link did not open (the record is listed as inactive): a request for review.
+            <>
+              <SuccessCheck size="md">{t('claim.done.reviewTitle')}</SuccessCheck>
+              <p>{t('claim.done.reviewBody')}</p>
+            </>
           ) : invitation?.kind === 'minor_claim' ? (
             <>
               <SuccessCheck size="md">{t('signup.done.confirmation')}</SuccessCheck>

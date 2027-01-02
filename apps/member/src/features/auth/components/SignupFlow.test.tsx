@@ -120,6 +120,24 @@ describe('claim at the first link click', () => {
     expect(consents[0]?.batchId).toBeTruthy();
   });
 
+  it('ends the claim of a person listed as inactive as a request waiting for review, not signed in', async () => {
+    db.upsert('personRecords', { ...personOf(DEMO_CLAIM_TOKENS.adult), diStatus: 'Inactive' });
+    const { user, container } = renderClaim(DEMO_CLAIM_TOKENS.adult);
+    await throughDetails(user);
+    await throughAccount(user);
+    await tickAndCreate(user);
+    await confirmCodes(user);
+
+    expect(await screen.findByText('Your request is waiting for review')).toBeInTheDocument();
+    expect(screen.queryByText('Your account is ready')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/login');
+    expect(db.get('users', personOf(DEMO_CLAIM_TOKENS.adult).claimedUserId!)?.status).toBe(
+      'pending',
+    );
+    expect(db.getMeta('session')).toBeNull();
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
   it('asks for a birth date the record lacks, requires it, and flags it self-declared', async () => {
     const { user } = renderClaim(DEMO_CLAIM_TOKENS.noBirthDate);
     await screen.findByRole('heading', { level: 2, name: 'Your link' });
