@@ -12,7 +12,7 @@
     "addEmail": "Добави имейл",
     "addEmailFor": "Добави имейл за {{name}}",
     "sendLink": "Изпрати връзка сега",
-    "sendLinkFor": "Изпрати връзката за регистрация сега на {{name}}",
+    "sendLinkFor": "Изпрати връзка сега на {{name}}",
     "columns": {
       "name": "Име",
       "demId": "DeM ID",

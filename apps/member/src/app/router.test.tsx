@@ -116,13 +116,17 @@ describe('route guards', () => {
   it('guards each Administration section', async () => {
     // The chairman may read Roles, so the layout opens, but not the registry import.
     renderApp('/admin/sync', 'chapter_chairman');
+    // One main heading: the frame's "Administration"; the denial is the section's heading.
     expect(
       await screen.findByRole(
         'heading',
-        { level: 1, name: "You don't have access to this page" },
+        { level: 2, name: "You don't have access to this page" },
         PAGE_LOAD,
       ),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
+      'Administration',
+    ]);
     expect(screen.getByRole('link', { name: 'Roles' })).toBeInTheDocument();
   });
 
@@ -131,7 +135,7 @@ describe('route guards', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { level: 1, name: "You don't have access to this page" },
+        { level: 2, name: "You don't have access to this page" },
         PAGE_LOAD,
       ),
     ).toBeInTheDocument();
@@ -170,19 +174,21 @@ describe('route guards', () => {
     );
   });
 
-  it.each(['chapter_chairman', 'chapter_secretary'] as const)(
-    'denies /admin/translations to %s',
-    async (persona) => {
-      renderApp('/admin/translations', persona);
-      expect(
-        await screen.findByRole(
-          'heading',
-          { level: 1, name: "You don't have access to this page" },
-          PAGE_LOAD,
-        ),
-      ).toBeInTheDocument();
-    },
-  );
+  // The chairman may read Roles, so the frame opens and the denial is a section heading; the
+  // secretary may not open Administration at all.
+  it.each([
+    ['chapter_chairman', 2],
+    ['chapter_secretary', 1],
+  ] as const)('denies /admin/translations to %s', async (persona, level) => {
+    renderApp('/admin/translations', persona);
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level, name: "You don't have access to this page" },
+        PAGE_LOAD,
+      ),
+    ).toBeInTheDocument();
+  });
 
   it('denies /admin to officers without role.read', async () => {
     renderApp('/admin', 'chapter_secretary');

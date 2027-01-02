@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { Link } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
+import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
 import { clock } from '@/lib/clock';
 import {
@@ -40,10 +42,20 @@ function renderPage(
     persona?: 'chapter_secretary' | 'chapter_chairman' | 'parent';
     route?: string;
     lang?: 'en' | 'bg';
+    /** Render a plain link to a bare /welcome next to the page (a Back to the wizard's start). */
+    withBareLink?: boolean;
   } = {},
 ) {
-  const { persona = 'chapter_secretary', route = '/welcome', lang = 'en' } = options;
-  return renderWithProviders(<WelcomePage />, {
+  const { persona = 'chapter_secretary', route = '/welcome', lang = 'en', withBareLink } = options;
+  const ui = withBareLink ? (
+    <>
+      <WelcomePage />
+      <Link to="/welcome">Bare welcome</Link>
+    </>
+  ) : (
+    <WelcomePage />
+  );
+  return renderWithProviders(ui, {
     route,
     path: '/welcome',
     persona,
@@ -56,6 +68,10 @@ function renderPage(
 }
 
 const stepHeading = (name: RegExp | string) => screen.findByRole('heading', { level: 2, name });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('WelcomePage', () => {
   it('walks an adult through the steps in order, moving focus to each heading', async () => {
@@ -178,6 +194,37 @@ describe('WelcomePage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Ask me later' }));
     expect(await screen.findByText('Questionnaire page')).toBeInTheDocument();
+  });
+
+  it('forgets "About your chapter" once the address carries it, so a bare /welcome resumes', async () => {
+    const chairman = DEMO_USER_IDS.chapter_chairman;
+    bindPerson(chairman, { step: 'enrichment' });
+    db.remove('onboarding', chairman);
+    const { user } = renderPage({ persona: 'chapter_chairman', withBareLink: true });
+    await stepHeading('Tell us about yourself');
+    await user.click(await screen.findByRole('button', { name: 'Skip for now' }));
+    expect(await stepHeading('About your chapter')).toBeInTheDocument();
+
+    // Back to a bare /welcome: the stored step (past the chapter step) wins, as on a reload.
+    await user.click(screen.getByRole('link', { name: 'Bare welcome' }));
+    expect(await screen.findByText('Questionnaire page')).toBeInTheDocument();
+  });
+
+  it('stays on the current step and says so when the step change cannot be saved', async () => {
+    const chairman = DEMO_USER_IDS.chapter_chairman;
+    bindPerson(chairman, { step: 'enrichment' });
+    db.remove('onboarding', chairman);
+    vi.spyOn(repositories.claims, 'setStep').mockRejectedValue(new Error('offline'));
+    const { user } = renderPage({ persona: 'chapter_chairman' });
+    await stepHeading('Tell us about yourself');
+
+    await user.click(await screen.findByRole('button', { name: 'Skip for now' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Tell us about yourself');
+    expect(screen.queryByRole('heading', { name: 'About your chapter' })).not.toBeInTheDocument();
+    expect(db.list('personRecords').find((p) => p.claimedUserId === chairman)!.claimStep).toBe(
+      'enrichment',
+    );
   });
 
   it('resumes at the saved step after a reload', async () => {

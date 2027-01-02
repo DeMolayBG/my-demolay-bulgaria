@@ -209,7 +209,7 @@ describe('HelpdeskPage', () => {
     );
     await waitFor(() => expect(auditEntries('faq.reordered')).toHaveLength(1));
     await user.click(
-      within(list).getByRole('switch', { name: 'Show "I forgot my password." to members' }),
+      within(list).getByRole('switch', { name: 'Published: I forgot my password.' }),
     );
     await waitFor(() => expect(auditEntries('faq.updated')).toHaveLength(1));
     await user.click(within(list).getByRole('button', { name: 'Edit: My details are wrong.' }));

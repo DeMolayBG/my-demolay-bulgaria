@@ -234,7 +234,7 @@ export default function ChapterQuestionnaireReviewPage() {
   const allowed = useCan('system.manage');
   const [params] = useSearchParams();
   const chapterId = params.get('chapter');
-  if (!allowed) return <PermissionDenied />;
+  if (!allowed) return <PermissionDenied variant="section" />;
   return chapterId ? (
     <Review chapterId={chapterId} />
   ) : (

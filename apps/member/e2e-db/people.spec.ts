@@ -111,8 +111,9 @@ test.describe('the registry', () => {
     await signInAs(page, 'u-advisor');
     for (const url of ['/admin/people', '/admin/waves']) {
       await page.goto(url);
+      // The chairman reads Roles, so the Administration frame keeps the only h1.
       await expect(
-        page.getByRole('heading', { level: 1, name: /don.t have access/i }),
+        page.getByRole('heading', { level: 2, name: /don.t have access/i }),
       ).toBeVisible();
       await expect(page.getByRole('table')).toHaveCount(0);
     }

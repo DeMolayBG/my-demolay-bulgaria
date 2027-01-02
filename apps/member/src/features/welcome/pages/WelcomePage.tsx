@@ -3,7 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 
 import { permissionSet, useSubject } from '@/auth';
-import { ErrorState, FormSkeleton, InfoNotice, PageHeader, PageStack } from '@/components/common';
+import {
+  ErrorState,
+  FormErrorAlert,
+  FormSkeleton,
+  InfoNotice,
+  PageHeader,
+  PageStack,
+} from '@/components/common';
+import { errorMessageKey } from '@/data/errors';
 import { useCurrentMember, useMyOnboarding, useMyPerson, useSetClaimStep } from '@/data/hooks';
 import { ParentConsentStep } from '@/features/minors/components/ParentConsentStep';
 import { paths } from '@/lib/routes';
@@ -48,7 +56,14 @@ export default function WelcomePage() {
   // A local step (`LOCAL_STEPS`) being entered: `go` stores the step after it first, and the person
   // query can refetch and render before `?step=` lands in the URL. Without this the stored step wins
   // that race and the wizard skips the local step on a slower device.
+  // Cleared once `?step=` carries the step (the URL wins from then on), so a later bare /welcome
+  // resumes at the stored step instead of showing the local step again, and cleared when the save fails.
   const [enteringLocal, setEnteringLocal] = useState<WelcomeStepId | null>(null);
+  // A step change that could not be saved: shown above the step, announced as an alert.
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const urlStep = params.get('step');
+  // Adjusted while rendering rather than in an effect (React's pattern for state that follows input).
+  if (enteringLocal !== null && urlStep === enteringLocal) setEnteringLocal(null);
 
   const record = person.data ?? null;
   const currentMember = member.data;
@@ -72,7 +87,7 @@ export default function WelcomePage() {
     [record, currentMember?.memberType, extras],
   );
 
-  const asked = params.get('step') ?? enteringLocal;
+  const asked = urlStep ?? enteringLocal;
   const parentConsent = asked === 'parent-consent';
   const current: WelcomeStepId = record
     ? (record.step === 'confirm' &&
@@ -122,9 +137,7 @@ export default function WelcomePage() {
     return <Navigate to={done ? paths.home() : paths.onboarding()} replace />;
   }
 
-  const go = async (from: WelcomeStepId) => {
-    const next = nextStep(steps, from);
-    setEnteringLocal(record && LOCAL_STEPS.includes(next) ? next : null);
+  const advance = async (next: WelcomeStepId) => {
     if (record) {
       if (CONFIRM_SUBSTEPS.includes(next)) {
         setParams({ step: next }, { replace: true });
@@ -142,6 +155,19 @@ export default function WelcomePage() {
       void navigate(paths.onboarding(), { replace: true });
     } else {
       setParams({ step: next }, { replace: true });
+    }
+  };
+  const go = async (from: WelcomeStepId) => {
+    const next = nextStep(steps, from);
+    setSaveError(null);
+    setEnteringLocal(record && LOCAL_STEPS.includes(next) ? next : null);
+    try {
+      await advance(next);
+    } catch (caught) {
+      // The step was not stored: stay on the current step and say so.
+      setEnteringLocal(null);
+      const { key, params: messageParams } = errorMessageKey(caught);
+      setSaveError(t(key, messageParams));
     }
   };
   const extra = extras.find((candidate) => candidate.id === shown);
@@ -196,6 +222,7 @@ export default function WelcomePage() {
         >
           {t(`welcome.steps.${shown}.title`)}
         </h2>
+        <FormErrorAlert message={saveError} />
         {body}
       </section>
     </PageStack>

@@ -19,7 +19,7 @@
       "listLabel": "All questions",
       "published": "Published",
       "unpublished": "Not published",
-      "publishedToggle": "Show \"{{question}}\" to members",
+      "publishedToggle": "Published: {{question}}",
       "moveUp": "Move up",
       "moveDown": "Move down",
       "edit": "Edit",

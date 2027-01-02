@@ -101,13 +101,11 @@ describe('RolesPage assignments', () => {
     renderPage();
     const rows = await tableRows();
     const officer = rowFor(rows, 'Chapter Scribe');
-    expect(
-      within(officer).queryByRole('button', { name: /^End the role/ }),
-    ).not.toBeInTheDocument();
+    expect(within(officer).queryByRole('button', { name: /^End role/ })).not.toBeInTheDocument();
     expect(within(officer).getByText(/Comes from the position/)).toBeInTheDocument();
     const own = rows.find((r) => within(r).queryByText('System administrator'));
     expect(own).toBeDefined();
-    const end = within(own as HTMLElement).getByRole('button', { name: /^End the role/ });
+    const end = within(own as HTMLElement).getByRole('button', { name: /^End role/ });
     expect(end).toBeDisabled();
     expect(end).toHaveAccessibleDescription('You cannot change your own roles.');
   });
@@ -181,7 +179,7 @@ describe('RolesPage assignments', () => {
     const manual = db.require('roleAssignments', 'ra-u-v03-ch_sec', 'role');
     const name = db.require('members', manual.userId, 'member').displayName.en;
     const target = rowFor(await tableRows(), name);
-    await user.click(within(target).getByRole('button', { name: /^End the role/ }));
+    await user.click(within(target).getByRole('button', { name: /^End role/ }));
     const dialog = await screen.findByRole('dialog', { name: 'End this role' });
     expect(within(dialog).getByText(/notified/)).toBeInTheDocument();
     fill(/^Reason/, 'ok');
@@ -298,7 +296,7 @@ describe('RolesPage read-only views', () => {
     }
     expect(screen.getByText(/You can see role holders in your scope/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Assign role' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^End the role/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^End role/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Reason' })).not.toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Assigned by' })).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

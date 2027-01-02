@@ -90,7 +90,7 @@
       "mapping": "Mapping",
       "unmapped": "Unmapped",
       "create": "Create mapping",
-      "createFor": "Create a mapping for {{code}}",
+      "createFor": "Create mapping for {{code}}",
       "empty": {
         "title": "No positions in the registry",
         "description": "Positions appear here after a registry import is applied."

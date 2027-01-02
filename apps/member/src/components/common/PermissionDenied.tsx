@@ -17,9 +17,11 @@ export interface PermissionDeniedProps {
   description?: ReactNode;
   /**
    * - `page`:   full content-area state with an h1 (route guards, 403 page loads)
+   * - `section`: full content-area state under a frame that already owns the page h1 (an Administration
+   *   section); the title is an h2, so the page keeps a single main heading
    * - `inline`: inside a section/card (an action or panel the user may not use); title is a paragraph
    */
-  variant?: 'page' | 'inline';
+  variant?: 'page' | 'section' | 'inline';
   /** Show the "Go to Home" link (default true for `page`). */
   showHomeLink?: boolean;
   className?: string;
@@ -39,8 +41,9 @@ export function PermissionDenied({
   const { t } = useTranslation();
   const { demoOverride, switchDemoRole, isSwitchingRole } = useAuth();
   const isPage = variant === 'page';
-  const withHome = showHomeLink ?? isPage;
-  const TitleTag = isPage ? 'h1' : 'p';
+  const isFull = variant !== 'inline';
+  const withHome = showHomeLink ?? isFull;
+  const TitleTag = isPage ? 'h1' : variant === 'section' ? 'h2' : 'p';
 
   const returnToMyRole = async () => {
     try {
@@ -57,7 +60,7 @@ export function PermissionDenied({
       data-slot="permission-denied"
       className={cn(
         'flex flex-col items-center gap-3 text-center',
-        isPage ? 'mx-auto max-w-lg px-4 py-14 md:py-20' : 'rounded-lg border bg-card px-4 py-8',
+        isFull ? 'mx-auto max-w-lg px-4 py-14 md:py-20' : 'rounded-lg border bg-card px-4 py-8',
         className,
       )}
     >
@@ -69,7 +72,7 @@ export function PermissionDenied({
         data-page-heading={isPage ? '' : undefined}
         className={cn(
           'text-balance text-foreground outline-none',
-          isPage ? 'text-2xl md:text-3xl' : 'font-heading text-lg font-bold',
+          isFull ? 'text-2xl md:text-3xl' : 'font-heading text-lg font-bold',
         )}
       >
         {title ?? t('common.states.permissionDeniedTitle')}

@@ -91,7 +91,11 @@ describe('PeoplePage permissions', () => {
       },
     });
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    // Inside the Administration frame, which owns the page's h1.
+    expect(
+      screen.getByRole('heading', { level: 2, name: "You don't have access to this page" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 });
 

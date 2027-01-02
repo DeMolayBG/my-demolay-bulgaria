@@ -12,7 +12,7 @@
     "addEmail": "Add email",
     "addEmailFor": "Add email for {{name}}",
     "sendLink": "Send link now",
-    "sendLinkFor": "Send the sign-up link now to {{name}}",
+    "sendLinkFor": "Send link now to {{name}}",
     "columns": {
       "name": "Name",
       "demId": "DeM ID",

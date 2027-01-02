@@ -110,9 +110,11 @@ test('an advisor is denied at the route and has no Permissions tab', async ({ pa
   const problems = collectConsoleProblems(page);
   await signIn(page, 'advisor.demo', 'Demo!Advisor2026');
   await page.goto('/admin/permissions');
+  // The advisor reads Roles, so the Administration frame keeps the h1; the denial is its section.
   await expect(
-    page.getByRole('heading', { level: 1, name: PERMISSION_DENIED_TITLE }),
+    page.getByRole('heading', { level: 2, name: PERMISSION_DENIED_TITLE }),
   ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Administration');
   await expect(page.getByRole('heading', { level: 2, name: 'Permissions' })).toHaveCount(0);
   expect(problems).toEqual([]);
 });

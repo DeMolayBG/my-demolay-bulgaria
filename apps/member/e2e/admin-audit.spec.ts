@@ -144,7 +144,7 @@ for (const who of [
   test(`${who[0]} is denied at /admin/audit and has no Audit tab`, async ({ page }) => {
     await signIn(page, who[0], who[1]);
     await page.goto('/admin/audit');
-    await expect(page.getByRole('heading', { level: 1, name: /have access/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /have access/ })).toBeVisible();
     await page.goto('/admin');
     await expect(page.getByRole('link', { name: 'Audit log', exact: true })).toHaveCount(0);
   });

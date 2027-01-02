@@ -44,7 +44,7 @@ export default function WavesPage() {
   const [action, setAction] = useState<Action | null>(null);
   const [result, setResult] = useState<WaveSendResult | null>(null);
 
-  if (!allowed) return <PermissionDenied />;
+  if (!allowed) return <PermissionDenied variant="section" />;
 
   const counts = { 1: preview1.data, 2: preview2.data, 3: preview3.data } as const;
   /** Non-blocking: wave 2 or 3 while the wave before it has nobody signed up. */

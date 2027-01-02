@@ -246,7 +246,8 @@ export function ScopeBadge({ scope, className }: { scope: Scope; className?: str
     label = `${t(labelKeys.scopeLevel(scope.level))}: ${t('scopes.chaptersCount', { count: ids.length })}`;
   }
   return (
-    <Badge variant="neutral" className={className}>
+    // A long chapter name wraps instead of widening a 320 px screen.
+    <Badge variant="neutral" className={cn('max-w-full whitespace-normal', className)}>
       <Icon aria-hidden="true" />
       {label}
     </Badge>
@@ -278,8 +279,9 @@ export function AudienceBadge({
   const named = audience.scope === 'chapter' ? chapterName(audience.chapterIds[0]) : null;
   const Icon = AUDIENCE_ICONS[audience.scope];
   return (
-    <span className={cn('inline-flex flex-wrap items-center gap-1.5', className)}>
-      <Badge variant="neutral">
+    <span className={cn('inline-flex max-w-full flex-wrap items-center gap-1.5', className)}>
+      {/* A long chapter name wraps instead of widening a 320 px screen. */}
+      <Badge variant="neutral" className="max-w-full whitespace-normal">
         <Icon aria-hidden="true" />
         {named ?? t(labelKeys.audienceScope(audience.scope))}
       </Badge>

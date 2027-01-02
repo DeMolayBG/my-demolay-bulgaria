@@ -178,7 +178,8 @@ test.describe('desktop flows', () => {
     const problems = collectConsoleProblems(page);
     await signInAs(page, 'u-advisor');
     await page.goto('/admin/audit');
-    await expect(page.getByRole('heading', { level: 1, name: /have access/ })).toBeVisible();
+    // The advisor reads Roles, so the Administration frame keeps the h1; the denial is its section.
+    await expect(page.getByRole('heading', { level: 2, name: /have access/ })).toBeVisible();
     await page.goto('/admin');
     await expect(page.getByRole('link', { name: 'Audit log', exact: true })).toHaveCount(0);
     expect(problems).toEqual([]);

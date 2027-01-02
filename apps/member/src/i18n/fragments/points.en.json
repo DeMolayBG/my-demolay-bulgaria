@@ -240,7 +240,7 @@
       "lastPresent": "Last present",
       "never": "Not yet",
       "reached": "Mark as reached",
-      "reachedFor": "Mark {{name}} as reached",
+      "reachedFor": "Mark as reached: {{name}}",
       "reachedDone": "Marked as reached.",
       "empty": "Every brother has been present lately."
     },
