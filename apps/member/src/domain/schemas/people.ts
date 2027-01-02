@@ -148,7 +148,7 @@ export const enrichmentInputSchema = z
       value.skillsToDevelop !== null ||
       value.preferredEventType !== null ||
       value.socialMedia.length > 0,
-    { error: 'validation.required', path: ['interestsText'] },
+    { error: 'validation.atLeastOneField', path: ['interestsText'] },
   );
 
 export const minorDecisionSchema = z

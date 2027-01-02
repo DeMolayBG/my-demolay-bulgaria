@@ -105,6 +105,11 @@ export interface AppRouteDefinition {
   access?: { routeId: RouteId } | { anyOf: readonly Permission[] };
   /** Lives under /admin (rendered inside AdminLayout). */
   admin?: boolean;
+  /**
+   * The phone top bar names the section by default; `'page'` shows the page title instead, for a
+   * step-by-step flow that sits in a section without being that section's page (/welcome).
+   */
+  topBarTitle?: 'page';
 }
 
 const P = ROUTE_PATTERNS;
@@ -381,6 +386,7 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     titleKey: 'onboarding.title',
     section: 'profile',
     owner: 'profile',
+    topBarTitle: 'page',
     file: 'src/features/onboarding/pages/OnboardingPage.tsx',
     load: () => import('@/features/onboarding/pages/OnboardingPage'),
     skeleton: 'form',
@@ -389,9 +395,10 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
   {
     id: 'welcome',
     path: P.welcome,
-    titleKey: 'nav.profile',
+    titleKey: 'welcome.title',
     section: 'profile',
     owner: 'profile',
+    topBarTitle: 'page',
     file: 'src/features/welcome/pages/WelcomePage.tsx',
     load: () => import('@/features/welcome/pages/WelcomePage'),
     skeleton: 'form',

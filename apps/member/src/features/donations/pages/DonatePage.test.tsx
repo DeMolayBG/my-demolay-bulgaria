@@ -127,7 +127,10 @@ describe('DonatePage', () => {
     vi.stubEnv('VITE_PAYMENTS_STRIPE', 'on');
     vi.spyOn(checkoutNavigation, 'go').mockImplementation(() => undefined);
     const { user } = renderDonate({ persona: 'chapter_treasurer' });
-    const choices = await screen.findByRole('group', { name: 'Your choices' });
+    const choices = await screen.findByRole('region', { name: 'Your choices' });
+    // The choices show once (owner QA, 2027-01-02): their own card, above the donate form.
+    expect(screen.getAllByText('Your choices')).toHaveLength(1);
+    expect(screen.queryByRole('group', { name: 'Your choices' })).not.toBeInTheDocument();
     const named = within(choices).getByRole('checkbox', {
       name: 'The treasurer may see my name with my donations',
     });
@@ -145,6 +148,20 @@ describe('DonatePage', () => {
       wantsReceipt: true,
     });
     expect(db.list('donationReceipts')).toHaveLength(2);
+  });
+
+  it('keeps the amount picked in the form when the choices are saved', async () => {
+    vi.stubEnv('VITE_PAYMENTS_STRIPE', 'on');
+    const { user } = renderDonate({ persona: 'chapter_treasurer' });
+    await user.click(await screen.findByRole('radio', { name: '€50.00' }));
+    const choices = screen.getByRole('region', { name: 'Your choices' });
+    await user.click(
+      within(choices).getByRole('checkbox', { name: 'I want a receipt for every donation' }),
+    );
+    await user.click(within(choices).getByRole('button', { name: 'Save choices' }));
+    await waitFor(() => expect(auditEntries('donation.preferences_changed')).toHaveLength(1));
+    expect(screen.getByRole('radio', { name: '€50.00' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Donate €50.00' })).toBeInTheDocument();
   });
 
   it('shows how each gift came and its receipt, and changes the choices later', async () => {

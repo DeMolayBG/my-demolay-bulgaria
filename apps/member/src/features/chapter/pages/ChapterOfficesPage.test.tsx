@@ -35,6 +35,13 @@ describe('ChapterOfficesPage', () => {
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });
 
+  it('shows the page title and description once (the page header, not the panel again)', async () => {
+    renderOffices('active_member');
+    await table();
+    expect(screen.getAllByText('Chapter officers', { selector: 'h1, h2, h3' })).toHaveLength(1);
+    expect(screen.getAllByText(/Who holds each office of the chapter/)).toHaveLength(1);
+  });
+
   it('denies a parent', async () => {
     renderOffices('parent');
     expect(await screen.findByRole('heading', { level: 1 })).toBeVisible();

@@ -1239,6 +1239,15 @@ This fixes item 8 of "Launch invitations" above: the parent of a minor who claim
 5. **Not done, owner decision:** parent invitations that were queued before the fix ended as `skipped / no_address` and stay that way. Their invitation still blocks a new one for the same address until it expires (30 days). They were not re-queued, because that would email real people at deploy time. An administrator can invite those parents from the Invitations screen once the old invitation is revoked, or link them (`parent_link_add`).
 6. **Seen, not changed:** `peopleDb.notifications.seniorCongrats` also says "open the link" and carries `params.link`, but the outbox email shows only the general "Отвори My DeMolay" button.
 
+## 2027-01-02: QA polish: the chapter questionnaire is for members, the donor's choices show once (product owner's QA round; the details Claude, open to correction by the product owner)
+
+1. **The beta chapter questionnaire is for members, not parents.** This replaces points 1 and 7 of "2026-12-24: Beta chapter questionnaire" for parents only (that entry is not edited). Members, seniors and advisors are still offered it.
+   - A parent never sees the Home card, and the app fetches nothing about the questionnaire for a parent.
+   - A parent who types `/chapter/questionnaire` sees "This questionnaire is for the members of the chapter." ("Този въпросник е за членовете на обителта.") and a link back to Home, instead of "not open, or you do not belong to a chapter". The route stays open to every signed-in person, so that the parent gets this message rather than the generic "no access" page.
+   - The parent-only copy (`titleParent`, `introParent`, `card.titleParent`, `card.bodyParent`) is removed. The administrator's review keeps the "Parent" label, because answers given earlier may come from parents.
+   - This is a screen change only. The save RPC (`chapter_questionnaire_save`) still accepts a parent's answers. If parents must be refused, the database needs a migration of its own.
+2. **The donor's choices show once.** The donate page showed "Your choices" twice: as checkboxes inside the donate form and as their own card further down. Point 1 of "2026-12-29: donations follow-up" asks for the choices on the donate form and at any time later on the same page. Both now come from one card placed directly above the donate form. "Save choices" saves them on their own, which also works while card payments are off. A donation started with unsaved changes in the card still saves them with the donation, as the form did before.
+
 ## 2027-01-02: Links and voice in the e-mail templates (Claude, open to correction by the product owner)
 
 An audit of every e-mail template (the outbox renderer, `invitation-email`, `claim-send`, the sign-up and auth codes, the digests). It follows item 6 of "Parent invitations are delivered" above.
