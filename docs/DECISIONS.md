@@ -1138,3 +1138,13 @@ This supersedes the last sentence of item 21 of the M2g owner answers ("A video 
    More than 16 MiB of dropped samples is refused as `tooLarge`. The error texts are still accurate and are unchanged.
 4. **The phone does the same for MP4 and H.264 `.mov`**, because it runs the same code. An HEVC `.mov` still goes to the server unchanged (`serverOnly`).
 5. **Videos refused before this change** are not retried by themselves: the sweep stops after three failures. A system administrator can send one back with `image_scrub_retry(bucket, name)`, or the member can upload it again.
+
+## 2027-01-02: Loading times of the public website (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`kOkO34344`):** the public website uses Vercel Speed Insights (`@vercel/speed-insights`), next to Vercel Web Analytics.
+
+**Claude, open to correction by the product owner:**
+
+1. The same rules as for the visitor statistics (2026-12-31): the public website only, never the member area, and the script loads only on Vercel. There are still no cookies: Vercel's script was read on 2027-01-02, and it uses none and keeps nothing in the browser.
+2. `/privacy` says in both languages what is recorded, from Vercel's own list. Both texts are drafts, and counsel checks them with the rest of the page.
+3. The free allowance is enough for now: 10,000 measurements in 30 days, shared by all projects of the Vercel account. Over it Vercel stops measuring for at least 14 days; the site keeps working and nothing is charged. It shows one overall score and 7 days; the detailed measurements are a paid extra (10 dollars a month for each project, on the Pro plan).

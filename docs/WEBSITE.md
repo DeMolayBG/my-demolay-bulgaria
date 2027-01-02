@@ -30,12 +30,14 @@ None of them is secret. They are read on the server; the security policy is buil
 
 Function settings: `WEB_ORIGINS` (the site's address) and `ENQUIRY_UNDER_14` (`on` or `off`).
 
-## Visitor statistics
+## Visitor statistics and loading times
 
-Vercel Web Analytics, without cookies (DECISIONS 2026-12-31). The script loads only on Vercel, from the
-site's own address, and counts only after **Analytics, Enable** in the Vercel project and a new
-deployment. `src/proxy.ts` lets its addresses through (`src/lib/analytics.ts`). What is counted is
-written in `/privacy`; change both languages if that changes.
+Vercel Web Analytics counts the visits (DECISIONS 2026-12-31) and Vercel Speed Insights measures how fast
+the pages load for real visitors (DECISIONS 2027-01-02), both without cookies. The scripts load only on
+Vercel, from the site's own address. Each one records only after it is switched on in the Vercel project
+(**Analytics, Enable** and **Speed Insights, Enable**) and the site is deployed again. `src/proxy.ts` lets
+their addresses through (`src/lib/analytics.ts`). What is recorded is written in `/privacy`; change both
+languages if that changes.
 
 ## Commands (from the repository root)
 
