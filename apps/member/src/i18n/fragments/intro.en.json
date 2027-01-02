@@ -46,9 +46,9 @@
       },
       "steps": {
         "iosSafari": {
-          "1": "Tap the Share button – the square with an arrow pointing up. On iPhone it is at the bottom of the screen, on iPad at the top right.",
+          "1": "Tap the Share button – the square with an arrow pointing up. On iOS 26 and later, first tap the three dots (•••) next to the address bar, then “Share”. On older iPhones Share is at the bottom of the screen, on iPad at the top right.",
           "2": "Scroll the menu down and tap “Add to Home Screen”.",
-          "3": "Tap “Add” at the top right.",
+          "3": "Leave “Open as Web App” on, if you see it, and tap “Add” at the top right.",
           "4": "Open My DeMolay from the new icon on your home screen."
         },
         "iosChrome": {
@@ -71,9 +71,9 @@
       },
       "stepsFormal": {
         "iosSafari": {
-          "1": "Tap the Share button – the square with an arrow pointing up. On iPhone it is at the bottom of the screen, on iPad at the top right.",
+          "1": "Tap the Share button – the square with an arrow pointing up. On iOS 26 and later, first tap the three dots (•••) next to the address bar, then “Share”. On older iPhones Share is at the bottom of the screen, on iPad at the top right.",
           "2": "Scroll the menu down and tap “Add to Home Screen”.",
-          "3": "Tap “Add” at the top right.",
+          "3": "Leave “Open as Web App” on, if you see it, and tap “Add” at the top right.",
           "4": "Open My DeMolay from the new icon on your home screen."
         },
         "iosChrome": {
