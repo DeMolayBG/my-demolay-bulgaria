@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleAlertIcon, InfoIcon, LockKeyholeIcon } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -44,6 +44,12 @@ function currentTime(): number {
   return Date.now();
 }
 
+/**
+ * A computer, where a focused field is ready for typing. On a phone it could open the keyboard over
+ * half of the page before the person has read it.
+ */
+const KEYBOARD_DEVICE = '(hover: hover) and (pointer: fine)';
+
 type LoginFailure =
   | {
       kind: 'message';
@@ -70,6 +76,7 @@ export default function LoginPage() {
   const isEmail = identifierKind === 'email';
   const loginSchema = useMemo(() => createLoginSchema(identifierKind), [identifierKind]);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const headingId = useId();
   const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [now, setNow] = useState(0);
   const [filledRole, setFilledRole] = useState<string | null>(null);
@@ -134,16 +141,20 @@ export default function LoginPage() {
   const redirect = searchParams.get('redirect');
   const sessionEnded = searchParams.get('reason') === 'session_ended';
   const sessionEndedRef = useRef<HTMLDivElement>(null);
+  const { setFocus } = form;
   useEffect(() => {
     // The page opens by itself here, and a live region that arrives with its text is often not
     // announced: moving focus to the notice makes a screen reader say why (WCAG 4.1.3).
     if (sessionEnded) sessionEndedRef.current?.focus();
-  }, [sessionEnded]);
+    // Runs after the layout has moved focus to the heading (useRouteFocus). The form is named by
+    // the heading, so a screen reader still says which page this is.
+    else if (window.matchMedia(KEYBOARD_DEVICE).matches) setFocus('username');
+  }, [sessionEnded, setFocus]);
 
   return (
     <AuthLayout>
       <div className="mb-7 flex flex-col gap-2">
-        <h1 className="text-3xl" data-page-heading="" tabIndex={-1}>
+        <h1 id={headingId} className="text-3xl" data-page-heading="" tabIndex={-1}>
           {t('auth.login.title')}
         </h1>
         <p className="text-muted-foreground">
@@ -156,7 +167,12 @@ export default function LoginPage() {
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+        <form
+          aria-labelledby={headingId}
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="flex flex-col gap-5"
+        >
           {sessionEnded ? (
             <Alert ref={sessionEndedRef} role="status" tabIndex={-1} className="focus-ring">
               <InfoIcon aria-hidden="true" />
