@@ -19,6 +19,7 @@ import {
   getDateFnsLocale,
   getDateParts,
 } from './format';
+import { loadLanguage } from './index';
 import { localize, localizeText, type Localized } from './localize';
 import { formatMessage } from './message';
 
@@ -29,6 +30,8 @@ export function useLocale() {
   const lang: Locale = isLocale(resolved) ? resolved : DEFAULT_LOCALE;
   const setLanguage = useCallback(
     async (next: Locale) => {
+      // English is a separate chunk (src/i18n/index.ts): load it before switching.
+      await loadLanguage(next);
       await i18n.changeLanguage(next);
     },
     [i18n],

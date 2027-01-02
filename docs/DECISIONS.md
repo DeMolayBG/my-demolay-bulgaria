@@ -1238,3 +1238,18 @@ This fixes item 8 of "Launch invitations" above: the parent of a minor who claim
 4. **Deploy order:** deploy `send-outbox` first, then apply migration `20260101985900_outbox_parent_invite.sql`. If the migration ran under the old function, a parent invitation would be sent without its link, and the link would then be removed.
 5. **Not done, owner decision:** parent invitations that were queued before the fix ended as `skipped / no_address` and stay that way. Their invitation still blocks a new one for the same address until it expires (30 days). They were not re-queued, because that would email real people at deploy time. An administrator can invite those parents from the Invitations screen once the old invitation is revoked, or link them (`parent_link_add`).
 6. **Seen, not changed:** `peopleDb.notifications.seniorCongrats` also says "open the link" and carries `params.link`, but the outbox email shows only the general "Отвори My DeMolay" button.
+
+## 2027-01-02: Member app load budgets (Claude, open to correction by the product owner)
+
+Most members are teenagers on phones, so the member app's first screen (sign-in, or home after sign-in) was measured on a production-like supabase build and made lighter.
+
+1. **One language per chunk.** The Bulgarian strings ship with the first screen; the English ones (about 90 kB gzip) load when English is the stored choice (before the first render) or a few seconds after the page has loaded, so the screens that show both languages have them. Switching languages waits for the chunk. `src/i18n/resources.ts` (both languages) stays for the parity tests only; `bundles/bg.ts` and `bundles/en.ts` merge the same files in the same order, and a test checks they are equal.
+2. **Sign-in images.** The photo panel (shown at lg+ only) no longer downloads on phones, and the wordmark and seal use 2x WebP copies (26 kB and 11 kB instead of 228 kB and 72 kB). The original PNG and JPEG files stay in `public/` for other uses.
+3. **Preloads.** `index.html` now preloads the Supabase adapter chunk, the sign-in and home page chunks and the Lato 400 font, so they download with the entry instead of one round trip after it. Only `<link>` tags are added; the CSP hash of the inline script is unchanged.
+4. **Sentry** (when `VITE_SENTRY_DSN` is set) starts after the page has loaded; errors reported before then are queued (at most 10).
+5. **Service worker precache.** Chunks that only the /admin section uses (admin, access and sync pages and what only they import) are not precached, nor is Sentry in a build without a DSN, nor the extended-Cyrillic font subset. They load from the network when needed. A stale admin chunk after a deployment shows the existing "new version" page with its reload button.
+6. **Budgets, checked in CI by `npm run check:bundle -w @demolay-bg/member`** (the existing `bundle` job, on the supabase build; `apps/member/scripts/bundleBudget.mjs`):
+   - first-screen JavaScript at most **640 kB gzip** (measured 594 kB; 685 kB before this change). "First screen" is the entry, every modulepreload in `index.html` and everything they import statically.
+   - first-screen CSS at most **30 kB gzip** (measured 23 kB).
+   - the English strings must not be in the first screen.
+   A change that needs more should split code first; raising a budget is a decision for this file.
