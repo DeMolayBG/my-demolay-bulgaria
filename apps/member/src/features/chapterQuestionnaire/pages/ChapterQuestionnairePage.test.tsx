@@ -116,16 +116,20 @@ describe('chapter questionnaire', () => {
     ).toBeInTheDocument();
   });
 
-  it('speaks to a parent with "вие" and to a member with "ти"', async () => {
+  it('is for members: a parent sees no Home card, and the address says the page is for members', async () => {
     switchOn();
     const parent = renderApp('/', 'parent', 'bg');
-    expect(
-      await screen.findByRole('heading', {
-        level: 2,
-        name: 'Помогнете ни да допълним данните на обителта',
-      }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Отговори' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Помогн.* ни да допълним данните/)).not.toBeInTheDocument();
     parent.unmount();
+    const direct = renderApp('/chapter/questionnaire', 'parent', 'bg');
+    expect(
+      await screen.findByText('Този въпросник е за членовете на обителта.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/не принадлежиш към обител/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Запази отговорите' })).not.toBeInTheDocument();
+    direct.unmount();
     renderApp('/', 'active_member', 'bg');
     expect(
       await screen.findByRole('heading', {

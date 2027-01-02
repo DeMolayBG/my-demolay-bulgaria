@@ -185,13 +185,12 @@ export default function EventsPage() {
               ...(canSeeDrafts ? [{ value: 'drafts', label: t('eventEditor.list.drafts') }] : []),
             ]}
           />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-end">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-end">
             <SearchInput
               label={t('events.list.searchLabel')}
               placeholder={t('events.list.searchPlaceholder')}
               value={search}
               onChange={(value) => setParam('q', value.trim() || null)}
-              className="col-span-2 sm:col-span-1"
             />
             <FilterSelect
               label={t('common.labels.scope')}
@@ -235,7 +234,6 @@ export default function EventsPage() {
               options={chapterOptions}
               disabled={chapters.isPending}
               triggerClassName="min-w-0 sm:w-52"
-              className="col-span-2 sm:col-span-1"
             />
             <FilterSelect
               label={t('common.labels.category')}

@@ -1441,7 +1441,8 @@
     "invalidCode": "Enter the 6-digit code.",
     "translationMissingEn": "Add the English version.",
     "translationMissingBg": "Add the Bulgarian version.",
-    "atLeastOneChapter": "Select at least one chapter."
+    "atLeastOneChapter": "Select at least one chapter.",
+    "atLeastOneField": "Fill in at least one field."
   },
   "roleNone": "No role",
   "memberTypes": {

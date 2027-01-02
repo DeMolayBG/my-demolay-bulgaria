@@ -1,12 +1,11 @@
 {
   "chapterQuestionnaire": {
     "title": "Help us complete your chapter's details",
-    "titleParent": "Help us complete the chapter's details",
     "documentTitle": "Chapter questionnaire",
     "description": "A few short questions. Every one is optional, and you can change your answers later.",
     "intro": "This is a beta. The app does not yet have everything about {{chapter}}. Tell us what you know and the administrators will compare the answers and fix the app. Please do not write personal phone numbers.",
-    "introParent": "This is a beta. The app does not yet have everything about {{chapter}}. Tell us what you know and the administrators will compare the answers and fix the app. Please do not write personal phone numbers.",
     "unavailable": "The questionnaire is not open right now, or you do not belong to a chapter yet.",
+    "forMembers": "This questionnaire is for the members of the chapter.",
     "backHome": "Back to Home",
     "noAnswer": "No answer",
     "save": "Save my answers",
@@ -56,9 +55,7 @@
     },
     "card": {
       "title": "Help us complete the details of your chapter",
-      "titleParent": "Help us complete the details of the chapter",
       "body": "A few short, optional questions about your chapter, its events and what the app is missing.",
-      "bodyParent": "A few short, optional questions about the chapter, its events and what the app is missing.",
       "later": "Later",
       "action": "Answer"
     },

@@ -24,9 +24,11 @@ export function MobileTopBar() {
   const unread = useUnreadCount();
   const route = matchAppRoute(location.pathname);
   const title =
-    route.section && route.section !== 'home'
-      ? t(SECTION_META[route.section].labelKey)
-      : t('app.shortName');
+    route.topBarTitle === 'page'
+      ? t(route.titleKey)
+      : route.section && route.section !== 'home'
+        ? t(SECTION_META[route.section].labelKey)
+        : t('app.shortName');
 
   return (
     <header
