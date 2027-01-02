@@ -199,7 +199,7 @@ export type InvitationEmailResponse = z.infer<typeof invitationEmailResponseSche
  * Not in `FUNCTION_NAMES` and `FUNCTION_CONTRACTS` yet: those lists are pinned to `config.jsonc`,
  * which is M4b's. Add the name there with `"verify_jwt": false` and these two schemas as its entry.
  */
-export const claimSendRequestSchema = z
+export const claimSendWaveRequestSchema = z
   .strictObject({
     wave: z.number().int().min(1).max(3).optional(),
     requestId: uuid,
@@ -208,6 +208,31 @@ export const claimSendRequestSchema = z
     personIds: z.array(uuid).min(1).max(5).optional(),
   })
   .refine((value) => value.wave !== undefined || value.personIds !== undefined);
+/** At most this many links per launch call (`LAUNCH_CHUNK_MAX` in SQL), so a lost call strands few. */
+export const LAUNCH_CHUNK_MAX = 25;
+/**
+ * Launch invitations (2027-01-02, docs/PRODUCTION-RUNBOOK.md "Launch invitations"): one chunk of claim links to
+ * the pre-loaded people, independent of the waves, from `service_launch_claim_batch`. Sent by the operator's script
+ * (`x-dm-cron-key` with `CRON_SECRET`, and `actorId`, a system administrator that SQL re-checks) or by a signed-in
+ * system administrator (no `actorId`: the caller is the actor). `days`: never again within that many days of the last
+ * delivered link unless `force`; `resend`: also renew and re-send links that are still valid; `personId`: one
+ * record only.
+ */
+export const claimSendLaunchRequestSchema = z.strictObject({
+  launch: z.literal(true),
+  requestId: uuid,
+  limit: z.number().int().min(1).max(LAUNCH_CHUNK_MAX),
+  days: z.number().int().min(1).max(365).optional(),
+  resend: z.boolean().optional(),
+  force: z.boolean().optional(),
+  chapterId: uuid.optional(),
+  personId: uuid.optional(),
+  actorId: uuid.optional(),
+});
+export const claimSendRequestSchema = z.union([
+  claimSendLaunchRequestSchema,
+  claimSendWaveRequestSchema,
+]);
 export const claimSendResponseSchema = z.strictObject({
   wave: z.number().int().min(1).max(3),
   sent: z.number().int().nonnegative(),
@@ -215,8 +240,30 @@ export const claimSendResponseSchema = z.strictObject({
   skipped: z.number().int().nonnegative(),
   delivery: z.literal('email'),
 });
+/**
+ * Counts only. `failed`: mails the provider refused; `released`: links not mailed because the daily budget or the
+ * sender stopped the chunk (a run that starts 15 minutes later or more re-sends both); `remaining`: people still
+ * eligible after this chunk; `capped`:
+ * the day's launch budget or the sender stopped the chunk, so the caller stops until tomorrow or the sender is fixed.
+ */
+export const claimSendLaunchResponseSchema = z.strictObject({
+  launch: z.literal(true),
+  sent: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(),
+  released: z.number().int().nonnegative(),
+  remaining: z.number().int().nonnegative(),
+  capped: z.boolean(),
+  delivery: z.literal('email'),
+});
+export const claimSendAnyResponseSchema = z.union([
+  claimSendLaunchResponseSchema,
+  claimSendResponseSchema,
+]);
 export type ClaimSendRequest = z.infer<typeof claimSendRequestSchema>;
 export type ClaimSendResponse = z.infer<typeof claimSendResponseSchema>;
+export type ClaimSendWaveRequest = z.infer<typeof claimSendWaveRequestSchema>;
+export type ClaimSendLaunchRequest = z.infer<typeof claimSendLaunchRequestSchema>;
+export type ClaimSendLaunchResponse = z.infer<typeof claimSendLaunchResponseSchema>;
 
 // ---- avatar-resize (signed-in member) ---------------------------------------------------------
 
@@ -635,7 +682,7 @@ export const FUNCTION_CONTRACTS = {
     request: invitationEmailRequestSchema,
     response: invitationEmailResponseSchema,
   },
-  'claim-send': { request: claimSendRequestSchema, response: claimSendResponseSchema },
+  'claim-send': { request: claimSendRequestSchema, response: claimSendAnyResponseSchema },
   'avatar-resize': { request: avatarResizeRequestSchema, response: avatarResizeResponseSchema },
   'send-email': { request: sendEmailHookSchema, response: hookResponseSchema },
   'send-sms': { request: sendSmsHookSchema, response: hookResponseSchema },
