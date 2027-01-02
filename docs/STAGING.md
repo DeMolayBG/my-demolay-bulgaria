@@ -9,7 +9,7 @@ Nothing here needs a paid plan. All commands run from the repository folder.
 
 | | Local | Staging | Production (later, M6) |
 |---|---|---|---|
-| Address | `http://localhost:5173` | the Vercel project address | `my.demolay.bg` (to be confirmed) |
+| Address | `http://localhost:5173` | the Vercel project address | `my.demolay.bg` (DECISIONS 2027-01-02) |
 | Supabase project | a Docker stack per slot | `my-demolay-bulgaria`, Frankfurt, Free | a second project (Pro) |
 | Vercel project | none | one, Production Branch `staging` | a second one, from `main` |
 | `DM_ENV` | `local` | `staging` | `production` |

@@ -111,8 +111,8 @@ dashboard, one by one, then verify each. The values come from `supabase/config.j
 
 | Setting | Value | Where | API field |
 |---|---|---|---|
-| Site URL | the first production origin, https, for example `https://my.demolay.bg` (to be confirmed) | URL Configuration | `site_url` |
-| Redirect URLs | the same origins as `APP_ORIGINS`, comma separated, https only, no wildcard | URL Configuration | `uri_allow_list` |
+| Site URL | `https://my.demolay.bg` (DECISIONS 2027-01-02), the first entry of `APP_ORIGINS` | URL Configuration | `site_url` |
+| Redirect URLs | the same origins as `APP_ORIGINS` (at launch only `https://my.demolay.bg`), comma separated, https only, no wildcard | URL Configuration | `uri_allow_list` |
 | Allow new users to sign up | off (members join through the `signup` function) | Sign In / Providers | `disable_signup` = true |
 | Confirm email | on | Sign In / Providers, Email | `mailer_autoconfirm` = false |
 | Secure email change (confirm on both addresses) | on | Sign In / Providers, Email | `mailer_secure_email_change_enabled` = true |
@@ -177,7 +177,7 @@ Then delete the file or keep it only in the password manager. Names, with no val
 | `EMAIL_FROM` | the display sender; the From address is always `GMAIL_USER` | owner |
 | `SMS_PROVIDER` | **`none` at launch** (email code only, DECISIONS 2026-12-23: no SMS provider exists, no text is ever sent). `twilio` once SMS is turned on (see "Turning SMS on later") | fixed at launch |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | leave unset while `SMS_PROVIDER=none`; Twilio's credentials once the provider and its data processing agreement exist | owner, later |
-| `APP_ORIGINS` | the production origins, https, comma separated; the first is the base of every email link | owner |
+| `APP_ORIGINS` | `https://my.demolay.bg` (no trailing slash, no path). The first entry is the base of every email link; see "The member app goes live at my.demolay.bg" | fixed |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` | fixed |
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY` | each `openssl rand -hex 32` | you, once |
 | `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | the `v1,whsec_...` values of step 4 | dashboard |
@@ -361,6 +361,127 @@ PASS. Every other line, including "health ok with real providers", must PASS on 
 needs the Gmail secrets (step 5). At launch the SMS provider is `none`, which the check accepts **only while the
 database switch is off** (the line "phone verification switch" shows it); with the switch on it needs `twilio`.
 
+## The member app goes live at my.demolay.bg
+
+The member app's production address is **`https://my.demolay.bg`**, a subdomain of the owner's domain
+`demolay.bg` (DECISIONS 2027-01-02). No new domain is bought. The public website is at `demolay.bg` and
+`www.demolay.bg` and links to the app through `NEXT_PUBLIC_MEMBER_URL` (M5, below).
+
+**Why a subdomain and not `demolay.bg/app`.** The member app and the website are two separate programs
+(a Vite app and a Next.js site) in two Vercel projects. On its own host each one keeps its own security
+policy (CSP), its own cookies and storage, and its own service worker: the app is installable (PWA) with
+scope `/`, which only works when it owns the whole host, and phone notifications are tied to the host. Each
+is deployed, rolled back and switched off on its own. A path rewrite would put both behind one project,
+share the origin (a website script could read the signed-in member's session) and force one policy on both.
+The subdomain costs nothing: one DNS record.
+
+**Before you start.** Steps 1 to 8 are done: the database is migrated, the sign-in settings and the function
+secrets are set, the functions are deployed and the first system administrator has an account (the smoke
+test below needs a real sign-in). Database changes always go first: once this project exists, every merge
+to `main` deploys the app at once, while migrations are applied by hand.
+
+Run these in order:
+
+- [ ] 1. **The Supabase host in the security policy.** `apps/member/vercel.json` names exactly one Supabase
+  project in `connect-src` and `img-src` (today `acysokrrrlhdkurbooqu.supabase.co`, DECISIONS 2026-12-23,
+  "CSP narrowed"). Check that it equals `$PRODUCTION_PROJECT_REF`:
+  `grep -o '[a-z0-9]*\.supabase\.co' apps/member/vercel.json | sort -u`. If it differs, change it in a PR
+  to `main` first; otherwise the app loads but sign-in and images are blocked by the browser.
+- [ ] 2. **The Vercel project.** On the owner's Vercel account: Add New Project, the same GitHub repository,
+  **Root Directory** `apps/member`, framework Vite (`apps/member/vercel.json` sets the build). Settings:
+  - Git: **Production Branch** `main`; Ignored Build Step `[ "$VERCEL_GIT_COMMIT_REF" != "main" ]`, so only
+    `main` builds (no preview builds of other branches).
+  - Functions, region: Frankfurt (`fra1`). The app is static files served from Vercel's edge, so this only
+    keeps the project consistent with the website; no code is needed for it.
+  - Deployment Protection: **Vercel Authentication off** for production (members must reach the page).
+  - The staging project stays as it is (Production Branch `staging`, STAGING.md); never point this one at
+    the staging Supabase project.
+- [ ] 3. **Environment variables**, scope **Production** only. None is secret; all ship to the browser.
+
+  | Name | Value |
+  |---|---|
+  | `VITE_DATA_SOURCE` | `supabase`. **Unset builds the demo with fictional data** (the mock is the default) |
+  | `VITE_DEMO_MODE` | `false` |
+  | `VITE_FUNCTIONS_ENABLED` | `true` (without it sign-up, downloads and invitations say "not connected yet") |
+  | `VITE_SUPABASE_URL` | `https://<PRODUCTION_PROJECT_REF>.supabase.co` |
+  | `VITE_SUPABASE_ANON_KEY` | the **publishable** key (Dashboard, Project Settings, API Keys). Never the secret or service-role key: the build refuses it |
+  | `VITE_TURNSTILE_SITE_KEY` | the site key of the one Turnstile widget ("Turnstile", below), whose hostnames include `my.demolay.bg` |
+  | `VITE_VAPID_PUBLIC_KEY` | the public half of the VAPID pair of step 5 (`VAPID_PUBLIC_KEY`) |
+  | `VITE_LEGAL_PRIVACY_CONTACT`, `VITE_LEGAL_YOUTH_CONTACT` | the contacts of the privacy notice; `npm run check:legal -- --env` checks them |
+  | `VITE_SENTRY_DSN`, `VITE_SENTRY_ENVIRONMENT` | optional, only if error reporting is used (`production`); the CSP allows `*.ingest.de.sentry.io` |
+
+  Leave unset: `VITE_PHONE_VERIFICATION` (email code only at launch, "Email code only" below) and
+  `VITE_PAYMENTS_STRIPE` (`off` until the Stripe account exists). Every change to a `VITE_` variable needs a
+  new deployment (Deployments, Redeploy), because Vite writes the values into the build.
+- [ ] 4. **Deploy once** (Deployments, Redeploy of the newest `main` build) and open the project's own
+  `*.vercel.app` address in a private window: the sign-in page loads with no Vercel login page and no console
+  error.
+- [ ] 5. **Add the domain in Vercel first.** Project, Settings, Domains, Add: `my.demolay.bg`. Vercel shows
+  "Invalid Configuration" and the record it wants. Add it here **before** the DNS record: a DNS record that
+  points at Vercel while no project claims the name could be claimed by someone else. If Vercel also asks
+  for a `TXT` record named `_vercel` (it does when the domain is already used in another Vercel account),
+  add that too; keeping the website and the app in the same Vercel account avoids it.
+- [ ] 6. **The one DNS record (the owner).** DNS for `demolay.bg` is at the registrar's basic name servers
+  (`redirns1.bgdns.net`, `redirns2.bgdns.net`). Today there is no `my` record and no wildcard, so this adds a
+  new record and replaces nothing. In the registrar's DNS panel add:
+
+  | Type | Name (host) | Value | TTL |
+  |---|---|---|---|
+  | `CNAME` | `my` | exactly the target Vercel shows on the Domains page (usually `cname.vercel-dns.com.`, sometimes a project-specific `….vercel-dns-0xx.com.`) | 300 or the panel's default |
+
+  Some panels want the full name `my.demolay.bg.` instead of `my`, and a trailing dot on the value. **Do
+  not touch** the apex `A` record (`109.228.44.57`, the old WordPress host, until the website moves), the
+  `www` record or the `MX` record (`20 mx2.bgdns.net`); mail must keep working.
+
+  If the panel cannot hold a `CNAME` for a subdomain:
+  - **Fallback 1:** an `A` record, name `my`, value the IP address Vercel shows for an A record on the same
+    Domains page. Use exactly what Vercel shows; do not copy an address from elsewhere.
+  - **Fallback 2:** move DNS to a full DNS host (for example Cloudflare DNS, free, DNS only, no proxy). First
+    copy **every** record from the registrar's panel, the `MX` record above all, then `A` for the apex and
+    `www`, and any `TXT` (SPF, verification) records. Check them on the new host, and only then change the
+    name servers at the registrar. Then add the `CNAME` there. With Cloudflare, set the `my` record to
+    "DNS only" (grey cloud), or Vercel cannot issue its certificate.
+- [ ] 7. **Verify the DNS and the certificate.**
+  - `dig +short my.demolay.bg CNAME @redirns1.bgdns.net` prints the target (for the A fallback,
+    `dig +short my.demolay.bg A` prints Vercel's address). Public resolvers follow within the TTL.
+  - `dig +short demolay.bg MX` still prints `20 mx2.bgdns.net.`
+  - The Domains page in Vercel shows "Valid Configuration"; Vercel then issues the certificate itself
+    (Let's Encrypt; `demolay.bg` has no `CAA` record, so nothing blocks it), usually within minutes.
+  - `curl -sSI https://my.demolay.bg/ | grep -iE '^(HTTP|content-security-policy|x-robots-tag|strict-transport)'`:
+    `200`, the CSP of `apps/member/vercel.json`, `X-Robots-Tag: noindex, nofollow` and HSTS.
+  - Optionally, in Vercel Domains, add the project's `*.vercel.app` address as a redirect to
+    `https://my.demolay.bg`, so nobody installs the app or subscribes to notifications on the wrong host
+    (both are tied to the host, and `APP_ORIGINS` refuses the other one).
+- [ ] 8. **Supabase Auth URL settings** (step 4): Site URL `https://my.demolay.bg`, Redirect URLs
+  `https://my.demolay.bg`. Re-run the read-back of step 4 and compare `site_url` and `uri_allow_list`.
+  Sign-in emails carry a code, not a link, and the app sends no `redirectTo`, so these do not build any
+  email link; they are set so GoTrue never falls back to a default address.
+- [ ] 9. **Function secrets** (step 5): `APP_ORIGINS=https://my.demolay.bg`, exactly that: https, no
+  trailing slash, no path (with anything else the functions refuse their configuration and every call fails). It is the one list the
+  browser app may call from (CORS), and its first entry is the base of every link the functions write:
+  invitation and claim links (`/invite/…`), notification and digest emails (`/events/…`,
+  `/notifications`), and the return pages of card payments (`/donate`, `/dues`). `WEB_ORIGINS` stays the
+  website's list (`https://demolay.bg,https://www.demolay.bg`) and is only read by `enquiry-submit`; never
+  put the website into `APP_ORIGINS` or the app into `WEB_ORIGINS`. Keep `VAPID_SUBJECT` as `mailto:` and the
+  DeMolay Gmail address; it does not depend on the host. Set them with
+  `supabase secrets set --env-file … --project-ref "$PRODUCTION_PROJECT_REF"`. Secrets take effect on the
+  next call of a function, so no function needs a redeploy for a changed secret ("Rotating secrets"). Deploy
+  functions (step 6, every function except `dev-sink`) only when their code changed.
+- [ ] 10. **Smoke test** on a phone and a computer, in a private window at `https://my.demolay.bg`:
+  - Sign in as the system administrator; no console error, and the browser's address stays on
+    `my.demolay.bg`.
+  - Send a **new** invitation to a mailbox you can read; its link starts with `https://my.demolay.bg/invite/`
+    and opens the invitation page. (An invitation sent before `APP_ORIGINS` was set carries the old address;
+    send it again.)
+  - Sign-up page: the Turnstile "Security check" box appears and the button works once it is solved.
+  - In the notification settings turn on phone notifications (on iPhone only after "Add to Home Screen"),
+    allow them, and have something send you a notification (for example a chat message from a second
+    account); the phone shows it and tapping it opens `my.demolay.bg`.
+  - `curl -sS "https://$PRODUCTION_PROJECT_REF.supabase.co/functions/v1/health"` answers `{"ok":true}`.
+
+Rollback: remove the domain from the Vercel project, or the `my` record at the registrar. Nothing else
+depends on it; the database and the website are not affected.
+
 ## The public website goes live (M5)
 
 The owner's decision is to publish as soon as the site is ready, without waiting for M6. The site
@@ -374,13 +495,15 @@ not point the domain before step 8.
 - [ ] 2. **People to answer.** The Executive Officer, the National Secretary and, as far as possible,
   the Chairmen have production accounts and can open the inbox. `npm run web:recipients` passes
   ([WEBSITE.md](WEBSITE.md)). Without this nobody would see an enquiry.
-- [ ] 3. **A production address for the member app** on the owner's Vercel account, so those people can
-  sign in. While the member area is not open to everyone, leave `NEXT_PUBLIC_MEMBER_URL` empty.
+- [ ] 3. **A production address for the member app**, `https://my.demolay.bg`, on the owner's Vercel
+  account, so those people can sign in ("The member app goes live at my.demolay.bg", below). While the member
+  area is not open to everyone, leave `NEXT_PUBLIC_MEMBER_URL` empty; once it is, set
+  `NEXT_PUBLIC_MEMBER_URL=https://my.demolay.bg` in the website's project and redeploy it.
 - [ ] 4. **Text.** Every file in `apps/web/content` is `approved`, the figures have their sources, and
   `WEB_ENV=production npm run check:web-content` passes (the production build runs it).
 - [ ] 5. **Counsel** has approved `/privacy`. `ENQUIRY_UNDER_14=on` only if counsel agreed.
-- [ ] 6. **Turnstile** keys for `demolay.bg` (site key in the website's project first, then the secret;
-  production refuses enquiries without it). The Vercel plan question (M5, Q4) is settled.
+- [ ] 6. **Turnstile**: the one widget of "Turnstile" below, with `demolay.bg` and `www.demolay.bg` among its
+  hostnames (site key in the website's project first, then the secret; production refuses enquiries without it). The Vercel plan question (M5, Q4) is settled.
 - [ ] 7. **Old site.** A full backup of the old WordPress site and its database is kept outside the
   repository, encrypted: it has a member login, so it may hold personal data. The owner decides what is
   kept and for how long.
@@ -457,8 +580,12 @@ The administrator reads every answer there, compares them with the chapter as it
 Cloudflare Turnstile keeps automatic sign-ups out. It is free and needs a Cloudflare account, not a Cloudflare
 website. The owner does this once:
 
-1. Cloudflare dashboard, Turnstile, Add widget. Name: `My DeMolay Bulgaria`. Hostnames: the production address
-   (for example `my.demolay.bg`) and, if you want to test it there, `localhost`. Widget mode: Managed.
+1. Cloudflare dashboard, Turnstile, Add widget. Name: `My DeMolay Bulgaria`. Hostnames: `my.demolay.bg`,
+   `demolay.bg` and `www.demolay.bg` and, if you want to test it there, `localhost`. Widget mode: Managed.
+   **One widget for the member app and the website.** The functions hold one `TURNSTILE_SECRET_KEY`, used by
+   `signup` and `application-submit` (member app) and by `enquiry-submit` (website). A token is only accepted with
+   the secret of the widget that issued it, so a second widget would break one of the forms. The same site key
+   goes into the app (`VITE_TURNSTILE_SITE_KEY`) and the website (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`).
 2. Copy the **site key** (public) and the **secret key** into the password manager.
 3. Secret key to the functions: add `TURNSTILE_SECRET_KEY=<secret key>` to the secrets file of step 5 and run
    `supabase secrets set --env-file ... --project-ref "$PRODUCTION_PROJECT_REF"` again. No redeploy is needed.
@@ -561,9 +688,8 @@ email and a sign-up reach their inbox.
 
 ## Not covered here
 
-The Vercel production project (variables and branch, `docs/STAGING.md` step 4 and 6 for the shape; production
-builds from `main`), the production domain and its DNS, and backups on the paid plan. Add them when the
-owner has decided.
+Backups on the paid plan. Add them when the owner has decided. The member app's Vercel project, domain and
+DNS are in "The member app goes live at my.demolay.bg"; the website's in "The public website goes live (M5)".
 
 ## Decisions pending
 

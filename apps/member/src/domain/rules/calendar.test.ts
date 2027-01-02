@@ -32,6 +32,8 @@ describe('buildCalendar', () => {
     expect(ics.content).toContain(`SEQUENCE:${Date.parse(event.updatedAt) / 1000}\r\n`);
     expect(ics.content).toContain('LOCATION:Hall\\, 1 Street\r\n');
     expect(ics.content).toContain('URL:https://meet.example.org/x\r\n');
+    // The UID names the production address, not a placeholder domain, so calendars keep one entry per event.
+    expect(ics.content).toContain('UID:ev-1@my.demolay.bg\r\n');
     expect(ics.content).toContain('STATUS:CONFIRMED');
   });
 

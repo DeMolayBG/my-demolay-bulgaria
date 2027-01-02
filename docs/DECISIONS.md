@@ -1138,3 +1138,15 @@ This supersedes the last sentence of item 21 of the M2g owner answers ("A video 
    More than 16 MiB of dropped samples is refused as `tooLarge`. The error texts are still accurate and are unchanged.
 4. **The phone does the same for MP4 and H.264 `.mov`**, because it runs the same code. An HEVC `.mov` still goes to the server unchanged (`serverOnly`).
 5. **Videos refused before this change** are not retried by themselves: the sweep stops after three failures. A system administrator can send one back with `image_scrub_retry(bucket, name)`, or the member can upload it again.
+
+## 2027-01-02: The member app's address is my.demolay.bg (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner:** the member app goes live at **`https://my.demolay.bg`**, a subdomain of the owner's domain `demolay.bg`. No separate domain is bought. The public website stays at `demolay.bg` and `www.demolay.bg` and links to the app.
+
+**Claude, open to correction by the product owner:**
+
+1. **A subdomain, not `demolay.bg/app`.** The app and the website are separate programs in separate Vercel projects. On its own host the app keeps its own security policy, session storage, installable-app scope (`/`) and phone-notification host, and each is deployed and rolled back on its own. The cost is one DNS record.
+2. **One DNS record.** `CNAME my` to the target Vercel shows, added at the registrar's basic DNS after the domain is added to the Vercel project. An `A` record to Vercel's address is the fallback, and moving DNS to a full DNS host (after copying every record, the `MX` first) the last resort. The apex, `www` and mail records are not touched by this step.
+3. **Where the address is set:** the Vercel project's domain; Supabase Auth Site URL and Redirect URLs; the function secret `APP_ORIGINS=https://my.demolay.bg` (CORS and the base of every emailed link); the Turnstile widget's hostnames; and, once the member area is open to everyone, the website's `NEXT_PUBLIC_MEMBER_URL`. The app itself holds no origin: its manifest, service worker and links are relative to the host. The steps are in PRODUCTION-RUNBOOK.md, "The member app goes live at my.demolay.bg".
+4. **One Turnstile widget** for the app and the website (hostnames `my.demolay.bg`, `demolay.bg`, `www.demolay.bg`), because the functions hold one `TURNSTILE_SECRET_KEY` for `signup`, `application-submit` and `enquiry-submit`.
+5. **Calendar files** name the event as `<id>@my.demolay.bg` instead of a placeholder domain.
