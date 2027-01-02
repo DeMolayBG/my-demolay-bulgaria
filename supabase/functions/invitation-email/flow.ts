@@ -50,10 +50,15 @@ async function listedFor(user: RpcClient, invitation: Invitation): Promise<boole
   }
 }
 
-/** Bulgarian first, English under it: an invitee has no member row and so no language yet. */
+/**
+ * Bulgarian first, English under it: an invitee has no member row and so no language yet. A parent is
+ * addressed in the formal form (`invitation.parent`); a member, or an answer without `memberType`, in
+ * the member's.
+ */
 function renderInvitation(invitation: Invitation, link: string) {
+  const key = invitation.memberType === 'parent' ? 'invitation.parent' : 'invitation';
   const block = (language: Language) => {
-    const template = renderSystem('invitation', language, {
+    const template = renderSystem(key, language, {
       inviter: pickLocalized(invitation.inviterName, language),
       chapter: pickLocalized(invitation.chapterName, language),
       days: VALID_DAYS,

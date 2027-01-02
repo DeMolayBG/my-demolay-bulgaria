@@ -76,6 +76,8 @@ export const serviceInvitationSchema = z
     status: z.enum(['pending', 'accepted', 'revoked', 'expired']),
     expiresAt: isoDateTime,
     tokenOk: z.boolean(),
+    /** Since 20260101986010; optional so the function still reads the answer of an older database. */
+    memberType: z.enum(['active', 'senior', 'advisor', 'parent']).optional(),
   })
   .nullable();
 export type ServiceInvitation = z.infer<typeof serviceInvitationSchema>;
