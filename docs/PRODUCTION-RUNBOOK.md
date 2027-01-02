@@ -501,7 +501,11 @@ keeps working as before.
 dry run lists those records by record id (and DeM ID), so the owner can fix them in the registry. Never give a
 record a DeM ID by matching names: IDs come only from DeMolay International. People who are **not in the
 registry** (the owner's extra list) are invited one by one from the app's Invitations screen. That list stays in
-the intake folder and never goes into the repository.
+the intake folder and never goes into the repository. **But a person without a DeM ID cannot finish signing up
+today:** `signup_start` asks every member who is not a parent for a DeM ID (`signup.errors.demIdRequired`). This
+applies to an invitation too. The owner must decide how these people join before they are invited (DECISIONS
+2027-01-02 "Launch invitations", item 6). A record whose address or DeM ID is already held by another invitation
+(a sibling sharing a parent's address, a staff invitation) is counted and listed, not sent.
 
 **Prerequisites** (all of them, in this order):
 
@@ -553,15 +557,15 @@ node scripts/launch-invites/index.ts --actor-email <...> --max 140 --apply --con
   budget ran out, is sent again by the next run that starts 15 minutes later or more.
 - **Unknown delivery:** if a chunk is lost between creating the links and recording the outcome (a function
   crash or timeout), its people are listed as "unknown delivery" after 15 minutes and are **not** sent again on
-  their own. Check the Gmail "Sent" folder for them. Then resend with `--force` limited to their chapter, or leave
-  them.
+  their own. Check the Gmail "Sent" folder, then resend one person at a time with
+  `--person <record id> --force --apply ...`, or leave them.
 
 **3. Watch:**
 
 - The Foundation Gmail account: **Sent** shows each link. **Inbox** gets the bounces ("Address not found",
-  "Delivery Status Notification"). A bounce names the address; find the person in `/admin/people`, fix or clear
-  the email, and the next run sends a new link to the corrected address (after `--days`, or with `--force` for that
-  chapter).
+  "Delivery Status Notification"). A bounce names the address. Find the person in `/admin/people` and fix or
+  clear the email. Then send the new link with `--person <record id> --force --apply ...`. The link to the old
+  address is revoked, and the new one goes to the corrected address.
 - `supabase functions logs claim-send --project-ref "$PRODUCTION_PROJECT_REF"`: one `launch_batch` line per
   chunk, with counts only, and `email_failed` lines with a reason code (`smtp_auth_failed` is the app password,
   `smtp_quota` is Gmail's daily limit).
@@ -582,8 +586,7 @@ node scripts/launch-invites/index.ts --actor-email <...> --resend --max 140 --ap
 
 `--resend` includes people whose link is still valid, if it was delivered more than `--days` ago. `--force`
 ignores `--days` and the unknown state and re-sends to **everyone** not claimed, so use it only with
-`--chapter` and after a dry run. One person's link can also be sent again from `/admin/people` ("Send link
-now", which needs the person's wave to be open).
+`--person <record id>` (one record) and after a dry run with the same options. The dry run prints record ids.
 
 ## The public website goes live (M5)
 

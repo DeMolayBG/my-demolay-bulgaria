@@ -278,6 +278,7 @@ export const launchPreviewSchema = z.strictObject({
     resend: z.boolean(),
     force: z.boolean(),
     chapterId: z.guid().nullable(),
+    personId: z.guid().nullable(),
   }),
   totals: z.strictObject({
     ...launchCountShape,

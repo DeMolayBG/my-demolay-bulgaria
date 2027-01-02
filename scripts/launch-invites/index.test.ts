@@ -24,7 +24,7 @@ function fakeWorld(over: { eligible?: number; budget?: number; failEvery?: boole
   const bodies: Record<string, unknown>[] = [];
   const rpcs: { fn: string; args: Record<string, unknown> }[] = [];
   const preview = (limit: number) => ({
-    options: { days: 14, limit, resend: false, force: false, chapterId: null },
+    options: { days: 14, limit, resend: false, force: false, chapterId: null, personId: null },
     totals: {
       eligible,
       claimed: 3,
@@ -119,6 +119,7 @@ describe('launch-invites settings', () => {
       ['--max', '1001'],
       ['--days', '0'],
       ['--chapter', 'x'],
+      ['--person', 'x'],
       ['--max', '2.5'],
     ]) {
       expect(() => parseSettings(['--actor-email', 'a@example.org', ...bad])).toThrow(LaunchAbort);
@@ -217,13 +218,29 @@ describe('launch-invites apply', () => {
     expect(second.totals).toMatchObject({ sent: 20, stopReason: 'done' });
   });
 
-  it('passes --resend, --force, --days and --chapter through', async () => {
+  it('passes --resend, --force, --days, --chapter and --person through', async () => {
     const w = fakeWorld({ eligible: 1 });
     await run(
-      [...APPLY, '--resend', '--force', '--days', '3', '--chapter', CHAPTER],
+      [
+        ...APPLY,
+        '--resend',
+        '--force',
+        '--days',
+        '3',
+        '--chapter',
+        CHAPTER,
+        '--person',
+        recordId(7),
+      ],
       deps(w.client),
     );
-    expect(w.bodies[0]).toMatchObject({ resend: true, force: true, days: 3, chapterId: CHAPTER });
+    expect(w.bodies[0]).toMatchObject({
+      resend: true,
+      force: true,
+      days: 3,
+      chapterId: CHAPTER,
+      personId: recordId(7),
+    });
   });
 
   it('ends with exit code 1 after three chunks that deliver nothing', async () => {

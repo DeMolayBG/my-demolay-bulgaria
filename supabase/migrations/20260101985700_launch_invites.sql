@@ -12,8 +12,9 @@
 --    both use it, so the dry run and the send cannot drift.
 --  * A person is never mailed twice within p_days (default 14) of the last delivered link, or of the last link of the
 --    wave path (claim_sent_at, before this change), unless forced. A failed delivery is retried by the next run.
---  * Every link is audited: one person.claim_sent row per person (ids only). The request id sits on the first row
---    of a call, so a repeated call is a replay and creates nothing.
+--  * Every link is audited when it is created for mailing: one person.claim_sent row per person (ids only); whether the
+--    mail went out is claim_delivery. The request id sits on the first row of a call, so a repeated call is a replay
+--    and creates nothing. A corrected address gets a new invitation: the link to the old address is revoked.
 --  * No DeM ID means no link: signup_start refuses a claim of a record without one. Those records are listed by
 --    record id for the owner.
 
@@ -66,10 +67,14 @@ begin
       return 'unknown';
     end if;
   end if;
-  -- another live invitation holds the address (a sibling's record, a staff invitation): one address, one invitation
+  -- another invitation holds the address or the DeM ID (a sibling's record, a staff invitation): one pending invitation
+  -- per address and per DeM ID (invitations_pending_email_key, invitations_pending_dem_id_key). A lapsed one is closed by
+  -- the batch, except a staff invitation, which keeps its row until an administrator revokes it.
   if exists (select 1 from public.invitations i
-              where i.status = 'pending' and i.expires_at > internal.now() and i.email = p.email
-                and not (i.kind = 'claim' and i.person_id = p.id)) then
+              where i.status = 'pending'
+                and (i.email = p.email or pg_catalog.upper(i.dem_id) = pg_catalog.upper(p.dem_id))
+                and not (i.kind = 'claim' and i.person_id = p.id)
+                and (i.expires_at > internal.now() or i.kind = 'staff')) then
     return 'address_in_use';
   end if;
   v_last := case
@@ -86,7 +91,8 @@ begin
   return 'eligible';
 end $$;
 
--- The options of both service functions, checked once: {days?, resend?, force?, chapterId?, limit?}.
+-- The options of both service functions, checked once: {days?, resend?, force?, chapterId?, personId?, limit?}. personId
+-- narrows a run to one record (a bounce fixed, an unknown delivery checked).
 create function internal.launch_options(p jsonb, p_limit_max int) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
@@ -94,14 +100,15 @@ declare
   v_limit int;
 begin
   if p is null or pg_catalog.jsonb_typeof(p) <> 'object'
-     or exists (select 1 from pg_catalog.jsonb_object_keys(p) k where k not in ('days', 'resend', 'force', 'chapterId', 'limit')) then
+     or exists (select 1 from pg_catalog.jsonb_object_keys(p) k where k not in ('days', 'resend', 'force', 'chapterId', 'personId', 'limit')) then
     perform internal.raise_validation('dbCore.errors.invalidInput', pg_catalog.jsonb_build_object('options', 'object'));
   end if;
   if (p ? 'days' and pg_catalog.jsonb_typeof(p -> 'days') <> 'number')
      or (p ? 'limit' and pg_catalog.jsonb_typeof(p -> 'limit') <> 'number')
      or (p ? 'resend' and pg_catalog.jsonb_typeof(p -> 'resend') <> 'boolean')
      or (p ? 'force' and pg_catalog.jsonb_typeof(p -> 'force') <> 'boolean')
-     or (p ? 'chapterId' and internal.try_uuid(p ->> 'chapterId') is null) then
+     or (p ? 'chapterId' and internal.try_uuid(p ->> 'chapterId') is null)
+     or (p ? 'personId' and internal.try_uuid(p ->> 'personId') is null) then
     perform internal.raise_validation('dbCore.errors.invalidInput', pg_catalog.jsonb_build_object('options', 'invalid'));
   end if;
   v_days := coalesce((p ->> 'days')::numeric, internal.launch_const('LAUNCH_DAYS_DEFAULT'))::int;
@@ -116,7 +123,8 @@ begin
     'days', v_days, 'limit', v_limit,
     'resend', coalesce((p ->> 'resend')::boolean, false),
     'force', coalesce((p ->> 'force')::boolean, false),
-    'chapterId', internal.try_uuid(p ->> 'chapterId'));
+    'chapterId', internal.try_uuid(p ->> 'chapterId'),
+    'personId', internal.try_uuid(p ->> 'personId'));
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -129,6 +137,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare
   o jsonb;
   v_chapter uuid;
+  v_person uuid;
   p public.person_records%rowtype;
   v_class text;
   v_age int;
@@ -149,7 +158,10 @@ begin
   end if;
   o := internal.launch_options(p_options, internal.launch_const('LAUNCH_PREVIEW_LIMIT_MAX'));
   v_chapter := (o ->> 'chapterId')::uuid;
-  for p in select * from public.person_records x where v_chapter is null or x.chapter_id = v_chapter order by x.id loop
+  v_person := (o ->> 'personId')::uuid;
+  for p in select * from public.person_records x
+            where (v_chapter is null or x.chapter_id = v_chapter) and (v_person is null or x.id = v_person)
+            order by x.id loop
     v_class := internal.launch_class(p, (o ->> 'days')::int, (o ->> 'resend')::boolean, (o ->> 'force')::boolean);
     v_totals := pg_catalog.jsonb_set(v_totals, array[v_class], pg_catalog.to_jsonb(coalesce((v_totals ->> v_class)::int, 0) + 1), true);
     v_per := pg_catalog.jsonb_set(v_per, array[p.chapter_id::text],
@@ -204,6 +216,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   o jsonb;
   v_chapter uuid;
+  v_person uuid;
   v_days int;
   v_resend boolean;
   v_force boolean;
@@ -227,6 +240,7 @@ begin
     return pg_catalog.jsonb_build_object('items', '[]'::jsonb, 'remaining', 0, 'replay', true);
   end if;
   v_chapter := (o ->> 'chapterId')::uuid;
+  v_person := (o ->> 'personId')::uuid;
   v_days := (o ->> 'days')::int;
   v_resend := (o ->> 'resend')::boolean;
   v_force := (o ->> 'force')::boolean;
@@ -235,7 +249,7 @@ begin
 
   for p in
     select * from public.person_records x
-     where v_chapter is null or x.chapter_id = v_chapter
+     where (v_chapter is null or x.chapter_id = v_chapter) and (v_person is null or x.id = v_person)
      order by x.id
        for update skip locked
   loop
@@ -245,9 +259,14 @@ begin
       continue;
     end if;
     v_token := internal.new_invitation_token();
-    -- a lapsed invitation of this person or address is closed (a staff one keeps its row, as in the wave batch)
+    -- a lapsed invitation of this person, address or DeM ID is closed (a staff one keeps its row, as in the wave batch)
     update public.invitations set status = 'revoked', revoked_at = internal.now()
-     where status = 'pending' and expires_at <= internal.now() and kind <> 'staff' and (person_id = p.id or email = p.email);
+     where status = 'pending' and expires_at <= internal.now() and kind <> 'staff'
+       and (person_id = p.id or email = p.email or pg_catalog.upper(dem_id) = pg_catalog.upper(p.dem_id));
+    -- the person's own link to an address (or DeM ID) the record no longer has is closed: the new one goes to the record's
+    update public.invitations set status = 'revoked', revoked_at = internal.now()
+     where person_id = p.id and kind = 'claim' and status = 'pending'
+       and (email is distinct from p.email or pg_catalog.upper(dem_id) is distinct from pg_catalog.upper(p.dem_id));
     update public.invitations set token_hash = internal.invitation_token_hash(v_token), expires_at = v_expires
      where person_id = p.id and kind = 'claim' and status = 'pending'
     returning * into v_inv;

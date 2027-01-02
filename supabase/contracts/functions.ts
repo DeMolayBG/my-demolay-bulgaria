@@ -215,7 +215,8 @@ export const LAUNCH_CHUNK_MAX = 25;
  * the pre-loaded people, independent of the waves, from `service_launch_claim_batch`. Sent by the operator's script
  * (`x-dm-cron-key` with `CRON_SECRET`, and `actorId`, a system administrator that SQL re-checks) or by a signed-in
  * system administrator (no `actorId`: the caller is the actor). `days`: never again within that many days of the last
- * delivered link unless `force`; `resend`: also renew and re-send links that are still valid.
+ * delivered link unless `force`; `resend`: also renew and re-send links that are still valid; `personId`: one
+ * record only.
  */
 export const claimSendLaunchRequestSchema = z.strictObject({
   launch: z.literal(true),
@@ -225,6 +226,7 @@ export const claimSendLaunchRequestSchema = z.strictObject({
   resend: z.boolean().optional(),
   force: z.boolean().optional(),
   chapterId: uuid.optional(),
+  personId: uuid.optional(),
   actorId: uuid.optional(),
 });
 export const claimSendRequestSchema = z.union([

@@ -3,7 +3,7 @@
 -- link is re-sent by a later run, an unknown one only when forced, never twice within the days given). Fictional people
 -- in two fixture chapters that hold no other record.
 begin;
-select plan(51);
+select plan(60);
 select tests.set_now('2027-01-10 09:00:00+00');
 
 create function pg_temp.err_as(p text, q text) returns text language plpgsql as $$
@@ -179,6 +179,36 @@ select is((tests.rows_as('service', format('select public.service_claim_delivery
   jsonb_build_array(jsonb_build_object('personId', tests.uid('l-a'), 'invitationId', gen_random_uuid(), 'outcome', 'failed')))) -> 0 ->> 'r')::int, 0,
   'a report about another invitation changes nothing');
 select is((select claim_delivery from public.person_records where id = tests.uid('l-claimed')), null, 'a claimed record was never touched');
+
+-- ---- held addresses and DeM IDs, a corrected address, one record (chapter 5) -----------------------
+alter table public.invitations disable trigger require_audit;
+select pg_temp.person('l-staff-exp', '{"chapter":"c0a00000-0000-4000-8000-000000000005"}');
+select pg_temp.person('l-staff-dem', '{"chapter":"c0a00000-0000-4000-8000-000000000005"}');
+select pg_temp.person('l-fix', '{"chapter":"c0a00000-0000-4000-8000-000000000005"}');
+-- a staff invitation that lapsed but was never revoked still holds its address
+insert into public.invitations (token_hash, email, first_name, last_name, member_type, chapter_id, invited_by, inviter_name, expires_at, kind, pre_approved)
+values (sha256('staff-exp'::bytea), 'l-staff-exp@launch.example.org', 'Launchfirst', 'Staff', 'active', 'c0a00000-0000-4000-8000-000000000005', tests.uid('u-admin'),
+        '{"en":"Admin","bg":"Админ"}'::jsonb, '2027-01-01 09:00:00+00', 'staff', false);
+-- a live staff invitation to another address holds the DeM ID
+insert into public.invitations (token_hash, email, first_name, last_name, member_type, chapter_id, invited_by, inviter_name, expires_at, kind, dem_id, pre_approved)
+values (sha256('staff-dem'::bytea), 'other-address@launch.example.org', 'Launchfirst', 'Staff', 'active', 'c0a00000-0000-4000-8000-000000000005', tests.uid('u-admin'),
+        '{"en":"Admin","bg":"Админ"}'::jsonb, '2027-02-20 09:00:00+00', 'staff', pg_temp.dem('l-staff-dem'), true);
+create temp table c5 as select pg_temp.preview('{"chapterId":"c0a00000-0000-4000-8000-000000000005"}') as r;
+select is((select r -> 'totals' ->> 'address_in_use' from c5), '2', 'a lapsed staff invitation on the address and a live one on the DeM ID hold their records');
+select is((select r -> 'totals' ->> 'eligible' from c5), '2', 'the other two are to send');
+create temp table b5 as select pg_temp.batch('{"chapterId":"c0a00000-0000-4000-8000-000000000005","limit":25}') as r;
+select is((select jsonb_array_length(r -> 'items') from b5), 2, 'the held records do not stop the chunk: two links');
+select is((select status from public.invitations where email = 'l-staff-exp@launch.example.org'), 'pending', 'the staff invitation keeps its row');
+select pg_temp.deliver(r -> 'items', array['sent', 'sent']) from b5;
+-- the address bounced and was corrected in the registry
+update public.person_records set email = 'l-fix-new@launch.example.org' where id = tests.uid('l-fix');
+select is(pg_temp.err(format('select public.service_launch_preview(%L::uuid, %L::jsonb)', tests.uid('u-admin'), '{"personId":"x"}')), 'PT422|dbCore.errors.invalidInput', 'a malformed record id is refused');
+create temp table b6 as select pg_temp.batch(jsonb_build_object('chapterId', 'c0a00000-0000-4000-8000-000000000005', 'personId', tests.uid('l-fix'), 'force', true, 'limit', 25)) as r;
+select is((select jsonb_array_length(r -> 'items') from b6), 1, 'force with one record id sends one link');
+select is((select pg_temp.person_of(r -> 'items', 0) from b6), tests.uid('l-fix'), 'to that record');
+select is((select email::text from public.invitations where person_id = tests.uid('l-fix') and status = 'pending'), 'l-fix-new@launch.example.org', 'at the corrected address');
+select is((select count(*)::int from public.invitations where person_id = tests.uid('l-fix') and status = 'revoked' and email = 'l-fix@launch.example.org'), 1,
+  'and the link to the old address is revoked');
 
 select * from finish();
 rollback;

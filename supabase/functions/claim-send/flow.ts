@@ -268,6 +268,7 @@ export function claimSendHandler(env: Env, deps: ClaimSendDeps) {
           ...(request.resend ? { resend: true } : {}),
           ...(request.force ? { force: true } : {}),
           ...(request.chapterId ? { chapterId: request.chapterId } : {}),
+          ...(request.personId ? { personId: request.personId } : {}),
         };
         // SQL re-checks the actor (system.manage, active) and replays a repeated request id.
         const batch = launchBatchSchema.parse(

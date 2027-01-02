@@ -442,7 +442,7 @@ Deno.test(
     const w = world();
     const chapterId = 'c0a00000-0000-4000-8000-000000000001';
     await w.post(
-      launch({ limit: 10, days: 7, resend: true, force: true, chapterId }),
+      launch({ limit: 10, days: 7, resend: true, force: true, chapterId, personId: person(4) }),
       null,
       OPERATOR,
     );
@@ -453,6 +453,7 @@ Deno.test(
       resend: true,
       force: true,
       chapterId,
+      personId: person(4),
     });
 
     // A signed-in system administrator is the actor and may not name one.

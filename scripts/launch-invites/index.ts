@@ -3,7 +3,7 @@
  * person with an email address and a DeM ID, in throttled chunks, independent of the rollout waves.
  *
  *   node scripts/launch-invites/index.ts --actor-email <sysadmin email>
- *        [--max 100] [--days 14] [--resend] [--force] [--chapter <uuid>] [--pause 5]
+ *        [--max 100] [--days 14] [--resend] [--force] [--chapter <uuid>] [--person <record id>] [--pause 5]
  *        [--apply --confirm-project <ref>]
  *
  * Without --apply it is a dry run: it reads `service_launch_preview` (counts per chapter, DeM IDs and record ids)
@@ -75,6 +75,7 @@ const OPTIONS = {
   resend: { type: 'boolean', default: false },
   force: { type: 'boolean', default: false },
   chapter: { type: 'string' },
+  person: { type: 'string' },
   pause: { type: 'string' },
   apply: { type: 'boolean', default: false },
   'confirm-project': { type: 'string' },
@@ -96,6 +97,7 @@ export interface Settings {
   resend: boolean;
   force: boolean;
   chapterId: string | null;
+  personId: string | null;
   pauseMs: number;
   apply: boolean;
   confirmProject: string | null;
@@ -109,6 +111,10 @@ export function parseSettings(argv: string[]): Settings {
   if (chapterId !== null && !UUID.test(chapterId)) {
     throw new LaunchAbort('--chapter must be a chapter id (uuid)');
   }
+  const personId = values.person?.trim() || null;
+  if (personId !== null && !UUID.test(personId)) {
+    throw new LaunchAbort('--person must be a record id (uuid)');
+  }
   return {
     actorEmail,
     max: intOption(values.max, 'max', MAX_DEFAULT, 1, MAX_LIMIT),
@@ -116,6 +122,7 @@ export function parseSettings(argv: string[]): Settings {
     resend: values.resend === true,
     force: values.force === true,
     chapterId,
+    personId,
     pauseMs: intOption(values.pause, 'pause', 5, 0, 600) * 1000,
     apply: values.apply === true,
     confirmProject: values['confirm-project']?.trim() || null,
@@ -129,6 +136,7 @@ function optionsOf(settings: Settings, limit: number): Record<string, unknown> {
     ...(settings.resend ? { resend: true } : {}),
     ...(settings.force ? { force: true } : {}),
     ...(settings.chapterId ? { chapterId: settings.chapterId } : {}),
+    ...(settings.personId ? { personId: settings.personId } : {}),
   };
 }
 
@@ -140,7 +148,7 @@ const LABELS: Record<(typeof LAUNCH_CLASSES)[number], string> = {
   retry_later: 'failed, retried by the next run',
   in_flight: 'being sent',
   unknown: 'unknown delivery',
-  address_in_use: 'address in use',
+  address_in_use: 'address or DeM ID in use by another invitation',
   no_email: 'no email',
   no_dem_id: 'no DeM ID',
 };
@@ -174,10 +182,10 @@ export function printPreview(preview: LaunchPreview, log: (line: string) => void
   );
   log(`No DeM ID, not sent (record id): ${list(preview.withoutDemId.map((r) => r.recordId))}`);
   log(
-    `Address used by another live invitation (record id / DeM ID): ${list(preview.addressInUse.map((r) => `${r.recordId} / ${r.demId}`))}`,
+    `Address or DeM ID held by another invitation (record id / DeM ID): ${list(preview.addressInUse.map((r) => `${r.recordId} / ${r.demId}`))}`,
   );
   log(
-    `Unknown delivery, re-sent only with --force (record id / DeM ID): ${list(preview.unknown.map((r) => `${r.recordId} / ${r.demId}`))}`,
+    `Unknown delivery, re-sent only with --person <record id> --force (record id / DeM ID): ${list(preview.unknown.map((r) => `${r.recordId} / ${r.demId}`))}`,
   );
 }
 
@@ -212,7 +220,8 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
   log(
     `Project ${projectRef(env.url)}, actor ${maskEmail(settings.actorEmail)} (${actor}). ` +
       `Days ${settings.days}${settings.resend ? ', resend' : ''}${settings.force ? ', FORCE' : ''}` +
-      `${settings.chapterId ? `, chapter ${settings.chapterId}` : ''}, at most ${settings.max} links.`,
+      `${settings.chapterId ? `, chapter ${settings.chapterId}` : ''}` +
+      `${settings.personId ? `, record ${settings.personId}` : ''}, at most ${settings.max} links.`,
   );
   const before = await preview(client, actor, settings, settings.max);
   printPreview(before, log, settings.max);
