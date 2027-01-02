@@ -92,6 +92,7 @@ export const verificationRequestSchema = z.strictObject({
     ageProblem: z.string().nullable(),
     demIdHolder: personRefSchema.nullable(),
     child: verificationChild,
+    registryInactive: z.boolean(),
   }),
 });
 export const verificationListSchema = z.array(verificationRequestSchema);
