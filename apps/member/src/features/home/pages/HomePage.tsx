@@ -74,11 +74,13 @@ function HomeSection({
 
 function KeyDates() {
   const { t } = useTranslation();
+  const policy = usePolicy();
   const query = useEvents({ when: 'upcoming' });
   const events = query.data?.filter((event) => event.status === 'published') ?? [];
   const now = clock.now();
   const awaitingReply = events.filter(
-    (event) => event.myRsvp === null && isRegistrationOpen(event, now),
+    // Only events this person may reply to: a parent reads the calendar but never replies.
+    (event) => event.myRsvp === null && isRegistrationOpen(event, now) && policy.canRsvp(event),
   ).length;
 
   return (
