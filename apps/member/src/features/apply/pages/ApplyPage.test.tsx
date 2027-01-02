@@ -43,7 +43,7 @@ describe('ApplyPage', () => {
   it('is in Bulgarian too', async () => {
     renderApply('bg');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Кандидатствай за DeMolay' }),
+      await screen.findByRole('heading', { level: 1, name: 'Кандидатствай за Дьо Моле' }),
     ).toBeVisible();
   });
 
