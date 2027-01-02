@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
@@ -9,35 +9,48 @@ import { ErrorState, OfflineState } from '@/components/common/ErrorState';
 import { PageSkeleton } from '@/components/common/LoadingSkeletons';
 import { PermissionDenied } from '@/components/common/PermissionDenied';
 import { useTrackPage } from '@/data/hooks';
+import { claimAutoRecovery, isChunkLoadError, reloadToLatest } from '@/features/shell/pwa/recovery';
 import { reportError } from '@/lib/monitoring';
 
-/** Lazy chunk failed to download (offline, or a new deployment replaced the hashed file). */
-function isChunkLoadError(error: unknown): boolean {
+/**
+ * A page chunk that cannot load: offline → the offline state, whose "Try again" reloads (the app
+ * shell is precached, and a failed lazy import is not retried by React); online → one automatic
+ * recovery to the latest version (recovery.ts), then a manual "Reload" if it happens again soon.
+ */
+function ChunkErrorFallback() {
+  const { t } = useTranslation();
+  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const [recovering, setRecovering] = useState(false);
+  // In an effect, not in render: React may render a fallback and throw that render away.
+  useEffect(() => {
+    if (offline || !claimAutoRecovery()) return;
+    void Promise.resolve().then(() => {
+      setRecovering(true);
+      return reloadToLatest();
+    });
+  }, [offline]);
+  if (offline) {
+    return <OfflineState variant="page" onRetry={() => window.location.reload()} />;
+  }
   return (
-    error instanceof Error &&
-    /dynamically imported module|Importing a module script failed|error loading dynamically|Failed to fetch/i.test(
-      error.message,
-    )
+    <ErrorState
+      variant="page"
+      title={t('shell.errors.updateTitle')}
+      description={t('shell.errors.updateDescription')}
+      mapStatus={false}
+      isRetrying={recovering}
+      onRetry={() => {
+        setRecovering(true);
+        void reloadToLatest();
+      }}
+    />
   );
 }
 
 /** Route-level error boundary fallback: never a blank screen. */
 export function RouteErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   const { t } = useTranslation();
-  if (isChunkLoadError(error)) {
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      return <OfflineState variant="page" onRetry={resetErrorBoundary} />;
-    }
-    return (
-      <ErrorState
-        variant="page"
-        title={t('shell.errors.updateTitle')}
-        description={t('shell.errors.updateDescription')}
-        mapStatus={false}
-        onRetry={() => window.location.reload()}
-      />
-    );
-  }
+  if (isChunkLoadError(error)) return <ChunkErrorFallback />;
   return (
     <ErrorState
       variant="page"

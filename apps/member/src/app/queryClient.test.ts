@@ -1,12 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ForbiddenError, UnauthorizedError } from '@/data/errors';
+import { onlineManager } from '@tanstack/react-query';
+
+import { ForbiddenError, NetworkError, UnauthorizedError } from '@/data/errors';
 import { queryKeys } from '@/data/hooks/queryKeys';
 import { repositories } from '@/data/registry';
 
 import { createQueryClient } from './queryClient';
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  onlineManager.setOnline(true);
+});
 
 function setup(signedIn: boolean) {
   const logout = vi.spyOn(repositories.auth, 'logout').mockResolvedValue(undefined);
@@ -45,5 +50,37 @@ describe('a query the server refuses because the session is gone', () => {
     await fail(new ForbiddenError('permission_denied'));
     expect(client.getQueryData(queryKeys.auth.session())).not.toBeNull();
     expect(logout).not.toHaveBeenCalled();
+  });
+});
+
+describe('offline (the installed app on a dropped connection)', () => {
+  it('fails a write made offline with its error instead of pausing it', async () => {
+    onlineManager.setOnline(false);
+    const client = createQueryClient();
+    const mutation = client.getMutationCache().build(client, {
+      mutationFn: () => Promise.reject(new NetworkError()),
+    });
+    await expect(mutation.execute(undefined)).rejects.toBeInstanceOf(NetworkError);
+    expect(mutation.state.status).toBe('error');
+    expect(mutation.state.isPaused).toBe(false);
+  });
+
+  it('settles a read made offline (error state, no endless skeleton)', async () => {
+    onlineManager.setOnline(false);
+    const client = createQueryClient();
+    await expect(
+      client.fetchQuery({
+        queryKey: ['offline-probe'],
+        queryFn: () => Promise.reject(new NetworkError()),
+        retry: false,
+      }),
+    ).rejects.toBeInstanceOf(NetworkError);
+    expect(client.getQueryState(['offline-probe'])?.fetchStatus).toBe('idle');
+  });
+
+  it('keeps refetching on reconnect for queries without data', () => {
+    const defaults = createQueryClient().getDefaultOptions().queries;
+    expect(defaults?.networkMode).toBe('always');
+    expect(defaults?.refetchOnReconnect).toBe(true);
   });
 });
