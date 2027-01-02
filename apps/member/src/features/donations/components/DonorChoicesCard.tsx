@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -14,12 +14,21 @@ import { ChoiceCheckbox } from './ChoiceCheckbox';
 /**
  * The donor's choices (owner, 2026-12-29: "depends on what the donor wants"): whether the treasurer may see the name with
  * the gifts, and whether every gift gets a receipt. Both are off until the donor turns them on; they can change any time.
+ * The page shows them once, above the donate form: "Save choices" saves them alone, and a donation started with unsaved
+ * changes saves them with it (the page passes the draft to the form through `draft` / `onDraftChange`).
  */
-export function DonorChoicesCard({ preferences }: { preferences: DonationPreferences }) {
+export function DonorChoicesCard({
+  preferences,
+  draft,
+  onDraftChange: setDraft,
+}: {
+  preferences: DonationPreferences;
+  draft: DonationPreferences;
+  onDraftChange: Dispatch<SetStateAction<DonationPreferences>>;
+}) {
   const { t } = useTranslation();
   const voice = useDonorVoice();
   const save = useSetDonationPreferences();
-  const [draft, setDraft] = useState(preferences);
   const dirty =
     draft.showName !== preferences.showName || draft.wantsReceipt !== preferences.wantsReceipt;
 
@@ -36,7 +45,10 @@ export function DonorChoicesCard({ preferences }: { preferences: DonationPrefere
   };
 
   return (
-    <SectionCard title={t('donate.choices.title', voice)}>
+    <SectionCard
+      title={t('donate.choices.title', voice)}
+      description={t('donate.choices.formNote', voice)}
+    >
       <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
         <ChoiceCheckbox
           checked={draft.showName}

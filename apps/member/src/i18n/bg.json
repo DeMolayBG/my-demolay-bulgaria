@@ -1441,7 +1441,8 @@
     "invalidCode": "Въведи 6-цифрения код.",
     "translationMissingEn": "Добави английската версия.",
     "translationMissingBg": "Добави българската версия.",
-    "atLeastOneChapter": "Избери поне една обител."
+    "atLeastOneChapter": "Избери поне една обител.",
+    "atLeastOneField": "Попълни поне едно поле."
   },
   "roleNone": "Без роля",
   "memberTypes": {
