@@ -1349,3 +1349,10 @@ Rules for the member app when it runs installed on a phone (many members use it 
    - A parent whose last link ends keeps the last chapter, and keeps reading it, like a parent who was never linked.
    - The people import updates `person_records.chapter_id` but not `members.chapter_id`, so a transfer in the DeMolay International registry does not move an account. This gap predates this change.
 8. **Numbers.** Migrations `20260101986110_parent_chapter_follows_child.sql`, `20260101986120_questionnaire_parent_chapters.sql`, `20260101986130_signup_parent_chapter.sql` and `20260101986140_parent_chapter_audiences.sql` (band 98). New pgTAP `98_owner_parent_chapter.sql`. No permission or limit in the authz reference changes, so it is not regenerated.
+
+## 2027-01-02: "Remember me" is ticked by default in the installed app (product owner; the details Claude, open to correction by the product owner)
+
+1. **The installed app ticks "Запомни ме" / "Remember me" by default.** When the member app runs installed (`display-mode: standalone`, or Safari's `navigator.standalone` for an iOS home-screen app), the box on the sign-in form starts ticked. iOS closes an installed app whenever it likes, and a session kept in `sessionStorage` went with it, so a member who had not ticked the box was signed out again and again.
+2. **A browser tab keeps the box unticked**, because a browser may be a shared or borrowed computer. The member can tick or untick the box in either case.
+3. **Where the session is kept does not change** (M2d, question Q6): ticked keeps it in `localStorage`, unticked in `sessionStorage`. Only the starting value of the box changes.
+4. **Numbers.** No migration, no function, no permission change. The check is `isInstalledApp()` in `apps/member/src/lib/displayMode.ts`. Vitest covers both defaults and unticking; `e2e/pwa.spec.ts` covers them in the built app.

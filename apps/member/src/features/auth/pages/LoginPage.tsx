@@ -22,6 +22,7 @@ import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 import { errorMessageKey, isForbidden, isRateLimited, UnauthorizedError } from '@/data/errors';
 import { useLocalized } from '@/i18n/public';
+import { isInstalledApp } from '@/lib/displayMode';
 import { paths } from '@/lib/routes';
 
 import { AuthLayout } from '../components/AuthLayout';
@@ -62,8 +63,8 @@ type LoginFailure =
 
 /**
  * Sign-in (spec §1 + demo authentication). Production-like by default: username, password with
- * show/hide, "Remember me" (keeps the session after the browser closes; visual only on the mock
- * backend), forgot password, loading state, generic invalid-credentials alert and a lockout countdown after repeated
+ * show/hide, "Remember me" (keeps the session after the browser closes; ticked by default in the
+ * installed app; visual only on the mock backend), forgot password, loading state, generic invalid-credentials alert and a lockout countdown after repeated
  * failures. "Demo access" (closed by default) fills in one of the five fictional accounts.
  * On success the public-route guard redirects to the validated `?redirect=` target or Home.
  */
@@ -85,7 +86,10 @@ export default function LoginPage() {
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { username: '', password: '', remember: false },
+    // Ticked in the installed app, where iOS closes the app (and a `sessionStorage` session with it)
+    // whenever it likes; unticked in a browser tab, which may be a shared computer. The member can
+    // change it either way (DECISIONS, remember me in the installed app).
+    defaultValues: { username: '', password: '', remember: isInstalledApp() },
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   });
