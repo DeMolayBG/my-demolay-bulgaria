@@ -334,6 +334,8 @@ export default function EventDetailPage() {
     {
       id: 'where',
       label: t('common.labels.location'),
+      // A placeholder from the calendar import has no place yet.
+      hidden: !event.location.online && !text(event.location.name).trim(),
       value: event.location.online ? (
         <span className="flex flex-col">
           <span>{t('common.labels.online')}</span>

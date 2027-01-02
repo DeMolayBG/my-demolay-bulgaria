@@ -114,6 +114,16 @@ describe('EventDetailPage: creator controls and placeholders', () => {
     expect(screen.queryByRole('button', { name: 'Cancel event' })).not.toBeInTheDocument();
   });
 
+  it('leaves out the empty Location line of a placeholder that has no place yet', async () => {
+    const withPlace = renderDetail(OPEN_ADDED, 'active_member');
+    await screen.findByRole('heading', { level: 1, name: 'Friendly football game' });
+    expect(screen.getByText('Location')).toBeInTheDocument();
+    withPlace.unmount();
+    renderDetail(PLACEHOLDER, 'active_member');
+    await screen.findByRole('heading', { level: 1, name: 'Пролетна среща на обителта' });
+    expect(screen.queryByText('Location')).not.toBeInTheDocument();
+  });
+
   it('shows “Details to be confirmed” to everybody and the Complete link only to those who may fill', async () => {
     const holder = renderDetail(PLACEHOLDER, 'chapter_secretary');
     expect(await screen.findByRole('link', { name: 'Complete this event' })).toHaveAttribute(
