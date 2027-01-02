@@ -1169,6 +1169,7 @@
     },
     "member": {
       "chapter_followed_child": "Moved a parent to the child’s chapter",
+      "chapter_moved_by_import": "Moved an account to the chapter from the DeMolay International data",
       "status_changed": "Changed account status",
       "profile_updated": "Updated profile",
       "private_viewed": "Viewed private details",
