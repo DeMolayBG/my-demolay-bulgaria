@@ -65,6 +65,27 @@ describe('phone notifications (M2j.5)', () => {
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });
 
+  it('says chat messages always reach the phone, even when a parent turned everything off (owner 2027-01-02)', async () => {
+    db.upsert('minorPushControls', {
+      id: 'u-member',
+      allOff: true,
+      offCategories: [],
+      updatedBy: 'u-parent',
+      updatedAt: '2026-06-01T09:00:00.000Z',
+    });
+    renderWithProviders(<PushDeviceSection />, { persona: 'active_member' });
+    expect(
+      await screen.findByText(
+        'Your parent turned off phone notifications for you. Chat messages, in-app notifications and e-mails continue.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Important posts and chat messages always reach you, even with the switches off.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('says so when the browser blocks notifications', async () => {
     FakeNotification.requestPermission.mockResolvedValueOnce('denied');
     const { user } = renderWithProviders(<PushDeviceSection />);

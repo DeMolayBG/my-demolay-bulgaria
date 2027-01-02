@@ -1163,3 +1163,27 @@ This supersedes the last sentence of item 21 of the M2g owner answers ("A video 
 4. **A minor whose record is inactive** goes the same way. The review of minors (`minor_review_decide`) approves the minor together with the parent, as before.
 5. **Accounts already suspended** with reason `inactive_in_registry` are not changed by the migration. A national administrator reinstates them with the existing status change (`set_member_status` to `active`). Their roles stay ended.
 6. **Numbers.** Migration `20260101985570_inactive_access_requests.sql` (band 98). pgTAP: `93_people_first_signin.sql` (the inactive block rewritten) and `85_accounts_verification.sql` (the new check key).
+
+## 2027-01-02: Chat phone notifications always on; ten sign-up starts an hour per address (product owner; the details Claude, open to correction by the product owner)
+
+**Product owner (2027-01-02):**
+
+1. Chat phone notifications are always on.
+2. Sign-ups from one network: raise the starts per address to 10 an hour. (Chapter halls have no Wi-Fi, so this is about several people on one phone hotspot or one mobile network.)
+
+**Claude, open to correction by the product owner:**
+
+1. **Chat push (`20260101985600`).** Before this change a chat message never produced a phone notification. A direct message wrote only the in-app notification, and a group message wrote nothing. Now `internal.chat_notify_message` also queues a phone notification for every new message, direct or group:
+   - **Who gets it:** every device of every recipient. That is the other participant of a direct conversation, or every member of the group (`internal.chat_group_member`). It never goes to the sender, to an inactive member, or to a recipient who blocked the sender. Moderators who are not members of a group, and parents, are not in a group and get nothing from it.
+   - **No switch turns it off:**
+     - It ignores the member's in-app switch and the stored chat `push` key. That key stays `false` in the defaults and still governs the chat notices sent through `notify_users` (a hidden message, a closed report, a mute). Those notices do not push.
+     - It also ignores a parent's phone switch for a minor (`minor_push_controls`, M2j decision 7), including "all off". That switch still stops every other category. The parent's screen and the minor's settings now say that chat messages always reach the phone ("Turn off all phone notifications except chat messages").
+     - This supersedes "Chat stays off" in the 2026-12-28 owner rules (`20260101990100`) and the M2h.1 rule that groups send no per-message notification, for phone notifications only. Groups still write no in-app notification per message.
+   - **Payload:** the fixed title `push.titles.chat` ("Ново съобщение в My DeMolay" / "New message in My DeMolay") and the link `/messages?c=<conversation id>`. It carries no message text, no sender and no chapter.
+   - **Burst guard:** a recipient gets at most one chat phone notification per conversation every 5 minutes, whatever the number of senders.
+   - **Timing:** the rows go out on the every-minute `push-send` run, so a chat notification can arrive up to about a minute late.
+2. **Sign-up starts per address (`20260101985610`).** `public.signup_start` now allows 10 starts an hour per client address (was 6). These stay as they were:
+   - 6 starts an hour per e-mail and per phone;
+   - the signup function's 30 calls an hour per address;
+   - its `SIGNUP_IP_DAILY_MAX` (default 20 starts a day per address).
+3. **Numbers.** Migrations `20260101985600` and `20260101985610` (band 98). New pgTAP files `99_push_chat_messages` and `98_owner_signup_ip_limit`. No permission or limit in the authz reference changes.
