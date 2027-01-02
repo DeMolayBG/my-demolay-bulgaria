@@ -197,6 +197,18 @@ describe('ContentManagementPage', () => {
 });
 
 describe('AnnouncementEditorPage', () => {
+  it('shows no empty Options section to a parent, who may neither pin nor ask for the public page', async () => {
+    renderEditor('/content/new', 'parent');
+    expect(await screen.findByRole('heading', { level: 1, name: 'New post' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Photos' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Options' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the Options section for an officer who may pin or ask for the public page', async () => {
+    renderEditor('/content/new', 'chapter_chairman');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Options' })).toBeInTheDocument();
+  });
+
   it('saves a draft, then submits it once both languages are written', async () => {
     const { user } = renderEditor('/content/new');
     expect(await screen.findByRole('heading', { level: 1, name: 'New post' })).toBeInTheDocument();
