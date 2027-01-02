@@ -1187,3 +1187,19 @@ This supersedes the last sentence of item 21 of the M2g owner answers ("A video 
    - the signup function's 30 calls an hour per address;
    - its `SIGNUP_IP_DAILY_MAX` (default 20 starts a day per address).
 3. **Numbers.** Migrations `20260101985600` and `20260101985610` (band 98). New pgTAP files `99_push_chat_messages` and `98_owner_signup_ip_limit`. No permission or limit in the authz reference changes.
+
+## 2027-01-02: Bulgarian wording of the member app: one term per thing (Claude, open to correction by the product owner)
+
+A review of every Bulgarian string of the member app and of the e-mail, notification and push templates against the owner's voice rules (members ти, parents вие, chapter = обител). Where the app used two words for one thing, one was chosen:
+
+1. **Organisation name.** In Bulgarian sentences it is "Дьо Моле" / "Дьо Моле България", as `app.organization` already says. Latin stays only in the app name "My DeMolay", "DeMolay International", "DeMolay Europe", "DeM ID" and the legal name "Фондация DeMolay България". "ДеМолей"/"ДеМолай" are gone.
+2. **Treasurer** is "ковчежник" everywhere (the office name), not "касиер".
+3. **Senior DeMolay** is "сеньор" (the member type), as a title "сеньор Дьо Моле", not "старши член", "старши Дьо Моле" or "Senior DeMolay".
+4. **DeMolay ID** is "DeM ID" (the most used form), not "DeMolay ID", "DeM номер" or "ДеМолей номер".
+5. **Post** is "публикация" (the news feed, permissions, audit actions, notification titles and the notification category), not "съобщение", which stays for chat messages. The e-mail digest heading of the category follows (`category.announcements` in `system.bg.json`).
+6. **Position** from the registry is "длъжност", not "позиция"; the position-to-role rule is "съответствие", not "съпоставяне".
+7. **Audit log** is "одитен журнал", as the menu says, not "одитен дневник" or "журнал за одит".
+8. **Help desk request** is "заявка", as the help desk screens say; "запитване" stays for the public-site enquiry.
+9. **Texts that members and parents both read** (legal page intros, parts of the donation page, the labels of the parents page, which reviewers also open, and the code, recovery, e-mail change and digest e-mails in `system.bg.json`) are worded impersonally, with no ти and no вие, like the `approvals` notice for obligatory-day ideas (2026-12-29).
+
+Not changed and left to the owner: "акаунт" vs "профил" for the login (both are used), the ти wording of shared screens that parents also reach without a parent variant (sign-up steps, profile, account notifications, the invitation e-mail), "закрила на младите" vs "защита на младежите" in the consent texts, "офицери" vs "длъжностни лица" for chapter officers (both are used), and "Ден на комфорта".

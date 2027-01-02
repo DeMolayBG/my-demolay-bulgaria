@@ -213,7 +213,7 @@ describe('ObligatoryDaysPanel', () => {
     ]) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
-    expect(screen.getByRole('link', { name: 'Прочети съобщението' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Прочети публикацията' })).toHaveAttribute(
       'href',
       expect.stringContaining('q='),
     );

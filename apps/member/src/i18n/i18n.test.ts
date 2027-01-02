@@ -137,6 +137,7 @@ describe('i18n resources', () => {
       'treasury.members.demId',
       'treasury.drawer.demId',
       'profile.summary.demId',
+      'welcome.confirm.demId',
       'receipts.payerWithId',
       'duesPage.bank.iban',
       'duesPage.bank.bic',

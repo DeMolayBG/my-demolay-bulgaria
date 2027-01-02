@@ -127,7 +127,7 @@ Deno.test('each member is written in their own language and the row is marked se
   assertEquals(
     f.sent.map((m) => [m.to, m.subject, m.idempotencyKey]),
     [
-      ['member@example.org', 'My DeMolay: Ново съобщение: Сбирка', `outbox:${bg.id}`],
+      ['member@example.org', 'My DeMolay: Нова публикация: Сбирка', `outbox:${bg.id}`],
       ['parent@example.org', 'My DeMolay: New announcement: Meeting', `outbox:${en.id}`],
     ],
   );
