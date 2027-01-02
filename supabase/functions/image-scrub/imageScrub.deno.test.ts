@@ -109,7 +109,8 @@ const box = (type: string, ...payload: Uint8Array[]) => {
 };
 /**
  * An MP4 box tree with a fictional ©xyz, loci and camera (©mak, ©mod) under moov/udta, or a gpmd
- * sample entry; `iphone` makes it a QuickTime file with HEVC.
+ * track and nothing else (no video left once it is dropped); `iphone` makes it a QuickTime file with
+ * HEVC. The timed-metadata tracks that are dropped are tested in `video.deno.test.ts`.
  */
 function mp4(options: { location?: boolean; gpmd?: boolean; iphone?: boolean } = {}): Uint8Array {
   const brand = options.iphone ? 'qt  ' : 'isom';
@@ -120,7 +121,15 @@ function mp4(options: { location?: boolean; gpmd?: boolean; iphone?: boolean } =
     u32be(1),
     box(options.gpmd ? 'gpmd' : options.iphone ? 'hvc1' : 'avc1', new Uint8Array(8)),
   );
-  const trak = box('trak', box('mdia', box('minf', box('stbl', stsd))));
+  // The handler type follows the version and flags and a pre-defined zero.
+  const hdlr = box(
+    'hdlr',
+    u32be(0),
+    u32be(0),
+    enc(options.gpmd ? 'meta' : 'vide'),
+    new Uint8Array(13),
+  );
+  const trak = box('trak', box('mdia', hdlr, box('minf', box('stbl', stsd))));
   const udta = options.location
     ? box(
         'udta',
@@ -356,17 +365,20 @@ Deno.test('an iPhone .mov with HEVC is cleaned here, not refused', async () => {
   assertEquals(w.marks, [{ p_bucket: 'resources', p_name: path }]);
 });
 
-Deno.test('an MP4 with a gpmd track, or a non-MP4 named .mp4, stays unmarked', async () => {
-  const gpmd = world({ file: mp4({ gpmd: true }) });
-  const answer = await gpmd.call({ bucket: 'resources', path: `${PATH}.mp4` });
-  assertEquals(
-    [answer.status, answer.body.error.key],
-    [422, 'edgeErrors.errors.videoUnverifiable'],
-  );
-  const text = world({ file: enc('not a video at all, only text') });
-  assertEquals((await text.call({ bucket: 'resources', path: `${PATH}.mp4` })).status, 422);
-  assertEquals([gpmd.marks.length, text.marks.length, gpmd.uploads.size], [0, 0, 0]);
-});
+Deno.test(
+  'an MP4 with nothing but a gpmd track, or a non-MP4 named .mp4, stays unmarked',
+  async () => {
+    const gpmd = world({ file: mp4({ gpmd: true }) });
+    const answer = await gpmd.call({ bucket: 'resources', path: `${PATH}.mp4` });
+    assertEquals(
+      [answer.status, answer.body.error.key],
+      [422, 'edgeErrors.errors.videoUnverifiable'],
+    );
+    const text = world({ file: enc('not a video at all, only text') });
+    assertEquals((await text.call({ bucket: 'resources', path: `${PATH}.mp4` })).status, 422);
+    assertEquals([gpmd.marks.length, text.marks.length, gpmd.uploads.size], [0, 0, 0]);
+  },
+);
 
 // ---- the sweep -------------------------------------------------------------------------------------
 

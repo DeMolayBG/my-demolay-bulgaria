@@ -102,8 +102,23 @@ describe('staging.sh refusals', () => {
 });
 
 describe('apply', () => {
+  const noFiles = () => Promise.resolve([]);
   const apply = (f: Fixture, argv: string[] = ['--confirm', REF], deps = {}) =>
-    run(f, ['apply', ...argv], { personas: noPersonas, ...deps });
+    run(f, ['apply', ...argv], { personas: noPersonas, sql: noFiles, ...deps });
+
+  /** A project with stored files: the list SQL gives, and a Storage API that takes names off it. */
+  function storage(names: string[], { stuck = false, status = 200 } = {}) {
+    let files = names.map((name) => ({ bucket_id: name.split('/')[0] ?? '', name }));
+    const { fetch, requests } = fakeFetch((request) => {
+      if (request.url.pathname.endsWith('/api-keys')) return apiKeys;
+      if (status !== 200) return new Response('{}', { status });
+      const { prefixes } = request.body as { prefixes: string[] };
+      if (!stuck) files = files.filter((file) => !prefixes.includes(file.name));
+      return prefixes.map((name) => ({ name }));
+    });
+    const deletes = () => requests.filter((request) => request.method === 'DELETE');
+    return { deps: { sql: () => Promise.resolve(files), fetch }, deletes };
+  }
 
   it('rebuilds with db reset --linked after the checks, never db push', async () => {
     const f = setup();
@@ -132,6 +147,50 @@ describe('apply', () => {
     expect(text).toContain('schedules');
     expect(leaked(text)).toEqual([]);
     expect(existsSync(path.join(f.root, 'supabase/.remote-applied'))).toBe(false);
+  });
+
+  it('removes the stored files of the last load before the reset', async () => {
+    const f = setup();
+    const many = Array.from({ length: 501 }, (_, i) => `resources/${i}.pdf`);
+    const project = storage([...many, 'post-photos/a.jpg']);
+    await apply(f, undefined, project.deps);
+    expect(
+      project
+        .deletes()
+        .map((r) => [
+          r.url.host,
+          r.url.pathname,
+          (r.body as { prefixes: string[] }).prefixes.length,
+        ]),
+    ).toEqual([
+      [`${REF}.supabase.co`, '/storage/v1/object/resources', 500],
+      [`${REF}.supabase.co`, '/storage/v1/object/resources', 1],
+      [`${REF}.supabase.co`, '/storage/v1/object/post-photos', 1],
+    ]);
+    const text = f.out.join('\n');
+    expect(text).toContain('502 stored files removed');
+    expect(leaked(text)).toEqual([]);
+    expect(f.calls().join('\n')).toContain('db reset');
+  });
+
+  it.each([
+    ['the files stay', { stuck: true }, '1 stored files could not be removed'],
+    ['the Storage API refuses', { status: 500 }, 'answered HTTP 500'],
+  ])('does not reset the database when %s', async (_, fault, message) => {
+    const f = setup();
+    await expect(apply(f, undefined, storage(['resources/a.pdf'], fault).deps)).rejects.toThrow(
+      message,
+    );
+    expect(f.calls().join('\n')).not.toContain('db reset');
+  });
+
+  it('removes no file before the reference is confirmed', async () => {
+    const f = setup();
+    const project = storage(['resources/a.pdf']);
+    await expect(apply(f, ['--confirm', OTHER_REF], project.deps)).rejects.toThrow(
+      'does not match',
+    );
+    expect(project.deletes()).toEqual([]);
   });
 
   it('asks for the reference and changes nothing on a wrong or missing one', async () => {

@@ -341,6 +341,14 @@ export function createContext(config, deps) {
       throw new GateError('no message arrived in the sink');
     },
 
+    /**
+     * The code of the newest message that has one. The outbox job sends ordinary emails every minute, and one
+     * of them can arrive right after the code.
+     */
+    async waitForCode(to, after = 0, match = () => true) {
+      return codeIn(await context.waitForMessage(to, after, (m) => match(m) && codeIn(m) !== ''));
+    },
+
     async newestId(to) {
       return (await api.sink(to))[0]?.id ?? 0;
     },
@@ -408,9 +416,9 @@ export async function signUp(context, person, { token = null, language = 'bg' } 
     context.phoneCodes || !context.config.local,
     'the phone codes are off on the local stack (npm run stack:prepare turns them on)',
   );
-  const emailCode = codeIn(await context.waitForMessage(email, before.email));
+  const emailCode = await context.waitForCode(email, before.email);
   const phoneCode = context.phoneCodes
-    ? codeIn(await context.waitForMessage(person.phone, before.phone))
+    ? await context.waitForCode(person.phone, before.phone)
     : null;
   check(emailCode && (phoneCode || !context.phoneCodes), 'the codes are not in the messages');
   check(
@@ -755,8 +763,8 @@ export const STEPS = {
     };
     const changed = await api.auth('user', { method: 'PUT', token, body: { email: newEmail } });
     check(changed.status === 200, `the email change answered ${changed.status}`);
-    const oldCode = codeIn(await context.waitForMessage(person.signInEmail, before.old));
-    const newCode = codeIn(await context.waitForMessage(newEmail, before.new));
+    const oldCode = await context.waitForCode(person.signInEmail, before.old);
+    const newCode = await context.waitForCode(newEmail, before.new);
     await verify('email_change', { email: person.signInEmail }, oldCode);
     await verify('email_change', { email: newEmail }, newCode);
     person.signInEmail = newEmail;
@@ -769,8 +777,8 @@ export const STEPS = {
         body: { phone: newPhone },
       });
       check(phoneAnswer.status === 200, `the phone change answered ${phoneAnswer.status}`);
-      const sms = await context.waitForMessage(newPhone, smsBefore, (m) => m.channel === 'sms');
-      await verify('phone_change', { phone: newPhone }, codeIn(sms));
+      const smsCode = await context.waitForCode(newPhone, smsBefore, (m) => m.channel === 'sms');
+      await verify('phone_change', { phone: newPhone }, smsCode);
     } else {
       // Email code only (DECISIONS 2026-12-23): the number is saved at once, unverified.
       const saved = await api.ok('member_phone_set', { p_phone: newPhone }, token);
@@ -796,7 +804,7 @@ export const STEPS = {
     const before = await context.newestId(person.signInEmail);
     const sent = await api.auth('recover', { method: 'POST', body: { email: person.signInEmail } });
     check(sent.status === 200, `recover answered ${sent.status}`);
-    const code = codeIn(await context.waitForMessage(person.signInEmail, before));
+    const code = await context.waitForCode(person.signInEmail, before);
     const verified = await api.auth('verify', {
       method: 'POST',
       body: { type: 'recovery', email: person.signInEmail, token: code },

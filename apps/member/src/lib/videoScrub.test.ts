@@ -106,10 +106,29 @@ describe('scrubVideoLocation', () => {
   });
 
   it.each(['gpmd', 'mebx', 'text'] as const)(
-    'refuses a video with a %s timed-metadata track as cannotVerify',
+    'drops a %s timed-metadata track and zeroes its samples in place',
     async (timedMetadata) => {
-      const result = await scrubVideoLocation(mp4WithLocation({ timedMetadata }).blob);
-      expect(result).toEqual({ ok: false, reason: 'cannotVerify' });
+      const fixture = mp4WithLocation({ timedMetadata, moovFirst: true });
+      const before = await blobBytes(fixture.blob);
+      const sample = fixture.timedSample!;
+      expect(includesText(before.subarray(sample.start), FICTIONAL_ISO6709)).toBe(true);
+
+      const result = await scrubVideoLocation(fixture.blob);
+      if (!result.ok) throw new Error(`refused: ${result.reason}`);
+      expect(result.droppedTracks).toBe(1);
+      expect(result.removed).toBe(fixture.locations + 1);
+      const after = await blobBytes(result.blob);
+      expect(after.length).toBe(before.length);
+      expect(includesText(after, FICTIONAL_ISO6709)).toBe(false);
+      expect(hasBoxType(after, timedMetadata)).toBe(false);
+      expect(after.subarray(sample.start, sample.start + sample.size).every((b) => b === 0)).toBe(
+        true,
+      );
+      // The video's media bytes before the timed sample are untouched.
+      const mediaStart = fixture.mdat.start + 8;
+      expect(after.subarray(mediaStart, sample.start)).toEqual(
+        before.subarray(mediaStart, sample.start),
+      );
     },
   );
 
