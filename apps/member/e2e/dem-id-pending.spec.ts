@@ -3,7 +3,7 @@ import { expect, test, type Page } from './fixtures';
 /**
  * Owner decision 2027-01-02: members invited by the national staff may sign up without a DeM ID. The
  * system administrator (`admin.demo`, also a national verifier) opens "DeM ID pending" from
- * Administration › Members and adds the ID DeMolay International issued. Fictional data only.
+ * Administration › Members and, once the account is approved, adds the ID DeMolay International issued. Fictional data only.
  */
 
 function collectConsoleProblems(page: Page): string[] {
@@ -81,6 +81,13 @@ test('a person invited by the national staff signs up without a DeM ID; the ID i
   await signUpWithoutDemId(page, link);
 
   await signInAsAdmin(page);
+  // The account is approved first: the ID is added only to an active account.
+  await page.goto('/verification');
+  await page.getByRole('button', { name: 'Review Nova Nodem' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(page.getByText('Nova Nodem approved.')).toBeVisible();
+
   await page.goto('/admin/members');
   await page.getByRole('link', { name: 'DeM ID pending' }).click();
   await expect(page).toHaveURL(/\/verification\?view=demId/);

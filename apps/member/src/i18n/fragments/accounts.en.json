@@ -7,7 +7,8 @@
       "demIdAlreadySet": "This member already has a DeM ID. A wrong ID is corrected in the registry.",
       "demIdRecordExists": "A registry record already holds this DeM ID. Confirm to link it to this account.",
       "demIdRecordClaimed": "Another account has already claimed the registry record with this DeM ID.",
-      "demIdOtherRecord": "This account is linked to a different registry record. Correct the ID in the registry."
+      "demIdOtherRecord": "This account is linked to a different registry record. Correct the ID in the registry.",
+      "demIdNotActive": "Approve the account first. A DeM ID can be added only to an active or suspended account."
     },
     "audit": {
       "signupSubmitted": "Account request submitted",

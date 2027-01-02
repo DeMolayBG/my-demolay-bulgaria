@@ -219,7 +219,7 @@ export function createMockVerificationRepository(): VerificationRepository {
           .flatMap((member): DemIdPendingRow[] => {
             const user = db.get('users', member.userId);
             const status = user?.status;
-            if (!user || (status !== 'active' && status !== 'suspended' && status !== 'pending')) {
+            if (!user || (status !== 'active' && status !== 'suspended')) {
               return [];
             }
             return [
@@ -258,6 +258,10 @@ export function createMockVerificationRepository(): VerificationRepository {
           throw new ValidationError({ demId: 'accounts.errors.demIdParent' });
         }
         if (member.demId) throw new ConflictError('accounts.errors.demIdAlreadySet');
+        const accountStatus = db.get('users', member.userId)?.status;
+        if (accountStatus !== 'active' && accountStatus !== 'suspended') {
+          throw new ConflictError('accounts.errors.demIdNotActive');
+        }
         if (
           memberWithDemId(demId, member.userId) ||
           db.find(

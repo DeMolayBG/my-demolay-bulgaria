@@ -151,7 +151,7 @@ export const demIdPendingRowSchema = z.strictObject({
   displayName: localized,
   chapterId: z.uuid(),
   memberType: z.enum(['active', 'senior', 'advisor']),
-  status: z.enum(['active', 'suspended', 'pending']),
+  status: z.enum(['active', 'suspended']),
   createdAt: iso,
   viaInvitation: z.boolean(),
 });

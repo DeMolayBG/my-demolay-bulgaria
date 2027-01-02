@@ -181,7 +181,7 @@ export interface DemIdPendingRow {
   displayName: LocalizedText;
   chapterId: ID;
   memberType: Exclude<MemberType, 'parent'>;
-  status: 'active' | 'suspended' | 'pending';
+  status: 'active' | 'suspended';
   createdAt: ISODateTime;
   viaInvitation: boolean;
 }

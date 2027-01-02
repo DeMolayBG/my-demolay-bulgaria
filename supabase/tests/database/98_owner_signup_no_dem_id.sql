@@ -2,7 +2,7 @@
 -- add the ID later (audited, unique, never from a name), and a later DeMolay International import does not add a second
 -- person. Self-signup and a chapter officer's invitation still need an ID. Fictional subjects only.
 begin;
-select plan(37);
+select plan(39);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
@@ -86,6 +86,10 @@ select is((select dem_id is null and invitation_id is not null from public.signu
   'the draft of a national invitation holds no DeM ID');
 select is(pg_temp.finish((select id from d), '70000000-0000-4000-8000-00000000d001', 'nodem.national@example.org') ->> 'status',
   'pending_verification', 'the account waits for a verifier');
+select is((select count(*)::int from pg_temp.call('u-national-officer', 'public.member_dem_id_pending_list()') r, jsonb_array_elements(r -> 'items') e
+            where e ->> 'userId' = '70000000-0000-4000-8000-00000000d001'), 0, 'a pending account is not listed yet (approval comes first)');
+select is(pg_temp.err(pg_temp.set_sql('70000000-0000-4000-8000-00000000d001', 'DEM-ND-0001'), 'u-admin'), 'PT409:accounts.errors.demIdNotActive',
+  'no ID is added before approval (approval copies the signup''s claimed ID over it)');
 select is(pg_temp.err(format('select public.verification_decide(%L, %L, null)', '70000000-0000-4000-8000-00000000d001', 'approve'), 'u-national-officer'),
   'ok', 'a national verifier approves it without a DeM ID');
 select is((select status || '/' || coalesce(dem_id, 'none') from public.members where user_id = '70000000-0000-4000-8000-00000000d001'),

@@ -101,6 +101,19 @@ describe('DeM ID pending (owner 2027-01-02)', () => {
     return userId;
   }
 
+  it('waits for approval: a pending account is neither listed nor given an ID', async () => {
+    signInAs('national_coordinator');
+    const created = await invite();
+    await acceptWith(created.token ?? '');
+    const userId = userByEmail('nova.nodem@example.org');
+    signInAs('national_coordinator');
+    expect((await verifications.listDemIdPending()).some((r) => r.userId === userId)).toBe(false);
+    const early = await verifications
+      .setDemId({ userId, demId: 'DEM-ND-0001' })
+      .catch((e: unknown) => e);
+    expect((early as ConflictError).reasonKey).toBe('accounts.errors.demIdNotActive');
+  });
+
   it('is for national verifiers only', async () => {
     signInAs('chapter_secretary');
     expect(await verifications.listDemIdPending().catch((e: unknown) => e)).toBeInstanceOf(

@@ -37,7 +37,8 @@ export interface VerificationRepository {
    * @throws ForbiddenError, NotFoundError, ValidationError({ demId }),
    *   ConflictError('accounts.errors.demIdTaken' | 'accounts.errors.demIdAlreadySet' |
    *   'accounts.errors.demIdRecordExists' | 'accounts.errors.demIdRecordClaimed' |
-   *   'accounts.errors.demIdOtherRecord' | 'invitations.errors.alreadyInvited').
+   *   'accounts.errors.demIdOtherRecord' | 'accounts.errors.demIdNotActive' |
+   *   'invitations.errors.alreadyInvited').
    */
   setDemId(input: DemIdSetInput): Promise<DemIdSetResult>;
 }

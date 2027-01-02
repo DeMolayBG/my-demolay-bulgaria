@@ -384,7 +384,7 @@ begin
          order by m.created_at, m.user_id), '[]'::jsonb)
     into v_items
     from public.members m
-   where m.member_type <> 'parent' and m.dem_id is null and m.status <> 'expelled';
+   where m.member_type <> 'parent' and m.dem_id is null and m.status in ('active', 'suspended');
   return pg_catalog.jsonb_build_object('items', v_items, 'total', pg_catalog.jsonb_array_length(v_items));
 end $$;
 
@@ -438,6 +438,11 @@ begin
   end if;
   if m.dem_id is not null then
     perform internal.raise_conflict('accounts.errors.demIdAlreadySet');
+  end if;
+  -- only a decided account: approving a pending one copies the signup's claimed ID over
+  -- members.dem_id, and rejecting it would leave a manual registry record behind
+  if m.status not in ('active', 'suspended') then
+    perform internal.raise_conflict('accounts.errors.demIdNotActive');
   end if;
   if exists (select 1 from public.members o where upper(o.dem_id) = v_dem and o.user_id <> p_user_id)
      or exists (select 1 from public.signup_requests s where upper(s.claimed_dem_id) = v_dem and s.user_id <> p_user_id) then
