@@ -488,6 +488,103 @@ Run these in order:
 Rollback: remove the domain from the Vercel project, or the `my` record at the registrar. Nothing else
 depends on it; the database and the website are not affected.
 
+## Launch invitations (claim links at go-live)
+
+On go-live day every pre-loaded person gets a claim link by email, to turn their registry record into an account.
+`scripts/launch-invites` runs the whole operation from one command. It is a dry run by default, sends in throttled
+chunks, is safe to run again, and picks up where a stopped run left off (DECISIONS 2027-01-02 "Launch invitations").
+It does not depend on the rollout waves: everyone who is eligible is in, whatever their wave. The admin Waves page
+keeps working as before.
+
+**Who gets a link:** every record that is not claimed and has its own email address and a DeM ID. A record
+**without an email** or **without a DeM ID** gets nothing (`signup_start` refuses a claim without a DeM ID). The
+dry run lists those records by record id (and DeM ID), so the owner can fix them in the registry. Never give a
+record a DeM ID by matching names: IDs come only from DeMolay International. People who are **not in the
+registry** (the owner's extra list) are invited one by one from the app's Invitations screen. That list stays in
+the intake folder and never goes into the repository.
+
+**Prerequisites** (all of them, in this order):
+
+- [ ] The app is live at `https://my.demolay.bg` ("The member app goes live at my.demolay.bg", all ten steps and
+  the smoke test). `APP_ORIGINS=https://my.demolay.bg` exactly, because its first entry is the base of every claim
+  link. A link mailed before that carries the old address.
+- [ ] The privacy notice is published at `/privacy` and approved by counsel. The launch versions of the legal
+  texts are live (`npm run check:legal -- --env`).
+- [ ] The Gmail secrets are set (step 5: `EMAIL_PROVIDER`, the Gmail address and app password), and a test
+  invitation from the Invitations screen reached a mailbox you can read.
+- [ ] `EMAIL_DAILY_MAX` fits the Gmail account. A normal Gmail account sends about 500 a day; keep
+  `EMAIL_DAILY_MAX` at `300` or below. Google Workspace allows about 2000; you may raise it to `1500`.
+  Launch links may use only `EMAIL_DAILY_MAX - EMAIL_SYSTEM_RESERVE - EMAIL_SIGNUP_DAILY_MAX` a day (140 with
+  300, 100 and 60). The reserve stays free for recoveries and alerts, and the sign-up slice for the sign-in codes
+  of the people who claim. With 210 people that is two days of links. Each claimant also needs one code email,
+  out of the sign-up slice of 60 a day. If many people claim on day one, raise `EMAIL_SIGNUP_DAILY_MAX` (and
+  `EMAIL_DAILY_MAX` with it) for that week.
+- [ ] Migration `20260101985700_launch_invites.sql` is applied (step 3) and `claim-send` is deployed from this
+  version (step 6, `supabase functions deploy claim-send ...` with the same flags).
+- [ ] Your shell has `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and (to send) `CRON_SECRET`, read from the
+  secrets file outside the repository. The script never prints them.
+
+**1. Dry run** (reads only, writes nothing):
+
+```
+node scripts/launch-invites/index.ts --actor-email <the system administrator's email>
+```
+
+It prints counts per chapter: to send, claimed, link still valid, sent recently, failed (retried by the next run),
+being sent, unknown delivery, address in use, no email and no DeM ID. It also prints the DeM IDs the next run would
+send, in order, and the records without an email or a DeM ID. It never prints a name, an email address or a link.
+Read the counts with the owner, and fix the registry (`/admin/people`) before sending, where the owner wants to.
+`--chapter <uuid>` limits everything to one chapter, so a first test can go to a small chapter.
+
+**2. Send** (the batches):
+
+```
+node scripts/launch-invites/index.ts --actor-email <...> --max 140 --apply --confirm-project "$PRODUCTION_PROJECT_REF"
+```
+
+- It sends at most `--max` links (default 100, at most 1000). It sends them in chunks of at most 25 through
+  `claim-send` (the function holds the Gmail secrets), with `--pause 5` seconds between chunks. Each link is one
+  `person.claim_sent` audit row, with ids only.
+- It stops by itself when everyone has been sent, when the day's launch budget or the sender stops a chunk
+  ("Run the same command again tomorrow"), or when three chunks in a row deliver nothing (exit code 1: check
+  Gmail). Ctrl-C stops after the chunk in progress.
+- **Run the same command again** the next day until "to send" is 0. A person is never mailed twice within
+  `--days` (default 14) of their last delivered link. A link that failed, or that was not mailed because the
+  budget ran out, is sent again by the next run that starts 15 minutes later or more.
+- **Unknown delivery:** if a chunk is lost between creating the links and recording the outcome (a function
+  crash or timeout), its people are listed as "unknown delivery" after 15 minutes and are **not** sent again on
+  their own. Check the Gmail "Sent" folder for them. Then resend with `--force` limited to their chapter, or leave
+  them.
+
+**3. Watch:**
+
+- The Foundation Gmail account: **Sent** shows each link. **Inbox** gets the bounces ("Address not found",
+  "Delivery Status Notification"). A bounce names the address; find the person in `/admin/people`, fix or clear
+  the email, and the next run sends a new link to the corrected address (after `--days`, or with `--force` for that
+  chapter).
+- `supabase functions logs claim-send --project-ref "$PRODUCTION_PROJECT_REF"`: one `launch_batch` line per
+  chunk, with counts only, and `email_failed` lines with a reason code (`smtp_auth_failed` is the app password,
+  `smtp_quota` is Gmail's daily limit).
+- The dry run again, at any time: the counts move from "to send" to "link still valid", and then to "claimed" as
+  people sign in.
+- Claim links do not go through `email_outbox`; the outbox carries the notifications. Watch it for the parents:
+  `psql "$PRODUCTION_DB_URL" -c "select key, state, last_error, count(*) from public.email_outbox where created_at > now() - interval '1 day' group by 1, 2, 3"`.
+  See the note on parent invitations in DECISIONS 2027-01-02 "Launch invitations". A minor's claim queues the
+  parent's invitation there, and until that is fixed those rows end as `skipped / no_address`.
+
+**4. Resend (reminders):** two weeks later, people who have not claimed yet can get a new link. The new link
+replaces the old one, which stops working:
+
+```
+node scripts/launch-invites/index.ts --actor-email <...> --resend            # dry run: how many
+node scripts/launch-invites/index.ts --actor-email <...> --resend --max 140 --apply --confirm-project "$PRODUCTION_PROJECT_REF"
+```
+
+`--resend` includes people whose link is still valid, if it was delivered more than `--days` ago. `--force`
+ignores `--days` and the unknown state and re-sends to **everyone** not claimed, so use it only with
+`--chapter` and after a dry run. One person's link can also be sent again from `/admin/people` ("Send link
+now", which needs the person's wave to be open).
+
 ## The public website goes live (M5)
 
 The owner's decision is to publish as soon as the site is ready, without waiting for M6. The site

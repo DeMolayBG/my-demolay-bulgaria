@@ -4211,6 +4211,8 @@ export type Database = {
           chapter_id: string;
           city: string | null;
           claim_confirmed_at: string | null;
+          claim_delivered_at: string | null;
+          claim_delivery: string | null;
           claim_send_count: number;
           claim_sent_at: string | null;
           claim_step: string;
@@ -4257,6 +4259,8 @@ export type Database = {
           chapter_id: string;
           city?: string | null;
           claim_confirmed_at?: string | null;
+          claim_delivered_at?: string | null;
+          claim_delivery?: string | null;
           claim_send_count?: number;
           claim_sent_at?: string | null;
           claim_step?: string;
@@ -4302,6 +4306,8 @@ export type Database = {
           chapter_id?: string;
           city?: string | null;
           claim_confirmed_at?: string | null;
+          claim_delivered_at?: string | null;
+          claim_delivery?: string | null;
           claim_send_count?: number;
           claim_sent_at?: string | null;
           claim_step?: string;
@@ -8461,6 +8467,7 @@ export type Database = {
         Args: { p_actor: string; p_code: string; p_input: Json; p_request_id?: string };
         Returns: Json;
       };
+      service_claim_delivery: { Args: { p_items: Json }; Returns: number };
       service_counter_release: {
         Args: { p_kind: string; p_subject: string; p_unit?: string };
         Returns: undefined;
@@ -8528,6 +8535,11 @@ export type Database = {
       };
       service_invitation_email: { Args: { p_token: string }; Returns: string };
       service_invitation_get: { Args: { p_id: string; p_token: string }; Returns: Json };
+      service_launch_claim_batch: {
+        Args: { p_actor: string; p_options?: Json; p_request_id?: string };
+        Returns: Json;
+      };
+      service_launch_preview: { Args: { p_actor: string; p_options?: Json }; Returns: Json };
       service_library_expired_objects: { Args: { p_limit?: number }; Returns: Json };
       service_member_exists: { Args: { p_user_id: string }; Returns: boolean };
       service_member_language: { Args: { p_user_id: string }; Returns: string };

@@ -243,6 +243,63 @@ export const claimBatchSchema = z.array(
   z.strictObject({ invitationId: z.guid(), token: z.string(), personId: z.guid() }),
 );
 
+/** service_launch_claim_batch (2027-01-02): one chunk of launch links; the raw token is returned once and never stored. */
+export const launchBatchSchema = z.strictObject({
+  items: claimBatchSchema,
+  remaining: z.number().int().nonnegative(),
+  replay: z.literal(true).optional(),
+});
+
+/** The buckets of internal.launch_class. */
+export const LAUNCH_CLASSES = [
+  'eligible',
+  'claimed',
+  'invited',
+  'recent',
+  'retry_later',
+  'in_flight',
+  'unknown',
+  'address_in_use',
+  'no_email',
+  'no_dem_id',
+] as const;
+const launchCountShape = Object.fromEntries(
+  LAUNCH_CLASSES.map((name) => [name, z.number().int().nonnegative().optional()]),
+) as Record<(typeof LAUNCH_CLASSES)[number], z.ZodOptional<z.ZodNumber>>;
+
+/**
+ * service_launch_preview (2027-01-02): counts per chapter, DeM IDs and record ids. No name, no address, no link.
+ * `eligibleDemIds` is in send order.
+ */
+export const launchPreviewSchema = z.strictObject({
+  options: z.strictObject({
+    days: z.number().int(),
+    limit: z.number().int(),
+    resend: z.boolean(),
+    force: z.boolean(),
+    chapterId: z.guid().nullable(),
+  }),
+  totals: z.strictObject({
+    ...launchCountShape,
+    minorsAmongEligible: z.number().int().nonnegative(),
+    inactiveAmongEligible: z.number().int().nonnegative(),
+  }),
+  perChapter: z.array(
+    z.strictObject({
+      ...launchCountShape,
+      chapterId: z.guid(),
+      name: z.string(),
+      records: z.number().int().nonnegative(),
+    }),
+  ),
+  eligibleDemIds: z.array(z.string()),
+  withoutEmail: z.array(z.strictObject({ recordId: z.guid(), demId: z.string().nullable() })),
+  withoutDemId: z.array(z.strictObject({ recordId: z.guid() })),
+  unknown: z.array(z.strictObject({ recordId: z.guid(), demId: z.string() })),
+  addressInUse: z.array(z.strictObject({ recordId: z.guid(), demId: z.string() })),
+});
+export type LaunchPreview = z.infer<typeof launchPreviewSchema>;
+
 /** service_person_import: counts only. */
 export const personImportResultSchema = z.strictObject({
   created: z.number(),
