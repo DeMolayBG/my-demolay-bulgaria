@@ -46,6 +46,7 @@
       "parentInvited": "A parent was invited.",
       "parentLinked": "A parent was linked to a child.",
       "parentChapterFollowed": "A parent's chapter followed their linked child.",
+      "chapterMovedByImport": "An account moved to the chapter given by the DeMolay International data.",
       "promotedSenior": "A member became a Senior DeMolay.",
       "restrictedViewed": "A person's restricted details were read.",
       "updated": "A person's registry record was changed.",

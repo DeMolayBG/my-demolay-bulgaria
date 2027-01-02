@@ -1161,6 +1161,7 @@
     },
     "member": {
       "chapter_followed_child": "Родител преместен в обителта на детето",
+      "chapter_moved_by_import": "Профил преместен в обителта от данните на DeMolay International",
       "status_changed": "Променен статус на профил",
       "profile_updated": "Обновен профил",
       "private_viewed": "Прегледани лични данни",

@@ -2,7 +2,7 @@
 -- add the ID later (audited, unique, never from a name), and a later DeMolay International import does not add a second
 -- person. Self-signup and a chapter officer's invitation still need an ID. Fictional subjects only.
 begin;
-select plan(48);
+select plan(49);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
@@ -45,6 +45,13 @@ end $$;
 create function pg_temp.set_sql(u uuid, dem text, link boolean default false) returns text language sql as $$
   select format('select public.member_dem_id_set(%L, %L, %L)', u, dem, link)
 $$;
+-- 20260101986110, 20260101986210 and 20260101986310 each repeat the members guard list in full; whichever runs last,
+-- every action stays accepted.
+select ok((select allowed_actions @> array['account.approved', 'account.rejected', 'account.signup_submitted', 'invitation.accepted', 'member.admin_bootstrapped',
+        'member.chapter_followed_child', 'member.chapter_moved_by_import', 'member.consent_changed', 'member.dem_id_set',
+        'member.email_changed', 'member.phone_changed', 'member.profile_updated', 'member.promoted_senior', 'member.status_changed',
+        'person.chapter_picked'] from internal.require_audit_registry where table_name = 'public.members'::regclass),
+  'the members guard accepts every action of the three migrations');
 alter table public.registry_chapter_codes disable trigger require_audit;
 insert into public.registry_chapter_codes (code, chapter_id) values ('066033', 'c0a00000-0000-4000-8000-000000000001') on conflict (code) do nothing;
 alter table public.registry_chapter_codes enable trigger require_audit;
