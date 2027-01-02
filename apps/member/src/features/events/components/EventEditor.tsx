@@ -419,7 +419,7 @@ export function EventEditor({
                   <TabsTrigger
                     key={locale}
                     value={locale}
-                    className="h-auto! min-h-8 min-w-0 flex-wrap gap-x-1.5 whitespace-normal"
+                    className="h-auto! min-h-8 min-w-0 flex-auto flex-wrap gap-x-1.5 whitespace-normal"
                   >
                     <Icon
                       aria-hidden="true"

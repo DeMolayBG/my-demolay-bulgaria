@@ -480,38 +480,41 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
           <PhotoPicker control={form.control} disabled={!editable} />
         </Section>
 
-        <Section title={t('content.editor.sections.options')} headingLevel={2}>
-          <div className="flex flex-col gap-4">
-            {leadershipOnly ? (
-              <p className="text-sm text-muted-foreground">
-                {t('content.editor.publicMirror.leadershipOnly')}
-              </p>
-            ) : canMirror ? (
-              <SwitchField
-                control={form.control}
-                name="publicMirror"
-                label={t('content.editor.publicMirror.label')}
-                description={
-                  <>
-                    {t('content.editor.publicMirror.description')}{' '}
-                    {t('content.editor.publicMirror.minorRule')}
-                  </>
-                }
-                disabled={!editable}
-              />
-            ) : null}
-            {post && publicMirror && !leadershipOnly ? <PublicMirrorStatus post={post} /> : null}
-            {canPin ? (
-              <SwitchField
-                control={form.control}
-                name="pinned"
-                label={t('content.editor.pinned.label')}
-                description={t('content.editor.pinned.description')}
-                disabled={!editable}
-              />
-            ) : null}
-          </div>
-        </Section>
+        {/* Only when there is an option to show: a member or a parent may have none of these. */}
+        {leadershipOnly || canMirror || canPin || (post && publicMirror) ? (
+          <Section title={t('content.editor.sections.options')} headingLevel={2}>
+            <div className="flex flex-col gap-4">
+              {leadershipOnly ? (
+                <p className="text-sm text-muted-foreground">
+                  {t('content.editor.publicMirror.leadershipOnly')}
+                </p>
+              ) : canMirror ? (
+                <SwitchField
+                  control={form.control}
+                  name="publicMirror"
+                  label={t('content.editor.publicMirror.label')}
+                  description={
+                    <>
+                      {t('content.editor.publicMirror.description')}{' '}
+                      {t('content.editor.publicMirror.minorRule')}
+                    </>
+                  }
+                  disabled={!editable}
+                />
+              ) : null}
+              {post && publicMirror && !leadershipOnly ? <PublicMirrorStatus post={post} /> : null}
+              {canPin ? (
+                <SwitchField
+                  control={form.control}
+                  name="pinned"
+                  label={t('content.editor.pinned.label')}
+                  description={t('content.editor.pinned.description')}
+                  disabled={!editable}
+                />
+              ) : null}
+            </div>
+          </Section>
+        ) : null}
 
         <div
           className="flex flex-wrap items-center gap-2 border-t pt-4"

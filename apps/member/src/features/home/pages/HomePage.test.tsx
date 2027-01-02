@@ -30,6 +30,13 @@ describe('HomePage', () => {
     expect(within(news).getByRole('link', { name: 'All news' })).toHaveAttribute('href', '/news');
   });
 
+  it('never tells a parent that events wait for their reply, since a parent does not reply', async () => {
+    renderWithProviders(<HomePage />, { persona: 'parent' });
+    const keyDates = await screen.findByRole('region', { name: 'Key dates' });
+    expect(await within(keyDates).findAllByRole('article')).toHaveLength(4);
+    expect(within(keyDates).queryByText(/waiting for your reply/)).not.toBeInTheDocument();
+  });
+
   it('greets in Bulgarian', () => {
     setClock(new Date('2026-10-13T17:30:00.000Z'));
     renderWithProviders(<HomePage />, { lang: 'bg' });

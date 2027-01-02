@@ -53,6 +53,16 @@ describe('EventsPage: adding and the badges', () => {
     expect(within(placeholder).queryByText('Added by a member')).not.toBeInTheDocument();
   });
 
+  it('shows no empty place row on a placeholder that has no place yet', async () => {
+    renderList('active_member');
+    const placeholder = (
+      await screen.findByRole('link', { name: 'Пролетна среща на обителта' })
+    ).closest('article') as HTMLElement;
+    const items = within(placeholder).getAllByRole('listitem');
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.textContent?.trim()).not.toBe('');
+  });
+
   it('never shows the minor creator’s name to an ordinary member (DOM and response)', async () => {
     renderList('chapter_treasurer');
     await screen.findByRole('link', { name: 'Friendly football game' });
@@ -102,6 +112,16 @@ describe('EventDetailPage: creator controls and placeholders', () => {
     await screen.findByRole('heading', { level: 1, name: 'Friendly football game' });
     expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel event' })).not.toBeInTheDocument();
+  });
+
+  it('leaves out the empty Location line of a placeholder that has no place yet', async () => {
+    const withPlace = renderDetail(OPEN_ADDED, 'active_member');
+    await screen.findByRole('heading', { level: 1, name: 'Friendly football game' });
+    expect(screen.getByText('Location')).toBeInTheDocument();
+    withPlace.unmount();
+    renderDetail(PLACEHOLDER, 'active_member');
+    await screen.findByRole('heading', { level: 1, name: 'Пролетна среща на обителта' });
+    expect(screen.queryByText('Location')).not.toBeInTheDocument();
   });
 
   it('shows “Details to be confirmed” to everybody and the Complete link only to those who may fill', async () => {
