@@ -300,7 +300,7 @@ describe('claim at the first link click', () => {
   it('renders in Bulgarian', async () => {
     renderClaim(DEMO_CLAIM_TOKENS.adult, 'bg');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Отвори профила си в DeMolay' }),
+      await screen.findByRole('heading', { level: 1, name: 'Отвори профила си в Дьо Моле' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Твоята покана' })).toBeInTheDocument();
   });
