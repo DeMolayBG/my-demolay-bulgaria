@@ -158,6 +158,7 @@ describe('i18n resources', () => {
       'legal.language.en',
       'profile.personal.language.options.en',
       'adminPeople.columns.demId',
+      'dataBrowser.columns.demId',
       'registryImport.columns.items.dem_id',
       'treasury.members.demId',
       'treasury.drawer.demId',

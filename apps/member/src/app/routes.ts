@@ -823,6 +823,14 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'src/features/admin/pages/AdminReportsPage.tsx',
         () => import('@/features/admin/pages/AdminReportsPage'),
       ],
+      [
+        'adminData',
+        P.adminData,
+        'nav.admin.data',
+        'admin',
+        'src/features/admin/pages/AdminDataPage.tsx',
+        () => import('@/features/admin/pages/AdminDataPage'),
+      ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({
     id,

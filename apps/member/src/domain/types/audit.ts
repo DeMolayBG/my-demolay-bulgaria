@@ -208,6 +208,8 @@ export const AUDIT_ACTIONS = [
   'event.public_approved',
   'event.public_withdrawn',
   'points.inactive_contacted',
+  'data.browsed',
+  'data.exported',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

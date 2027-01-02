@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "33ad7acef16274a114993bfd2b692ffaefcae9c1acfadc50db5f817026308ad1",
+  "grantsSha256": "cbe76d1200e0d3fc7bc2d43ee2d19c6a6df5e164c873f6c84969224d2ef91a93",
   "limits": {
     "ADULT_AGE": 18,
     "APPLICATION_RETENTION_MONTHS": 12,
@@ -680,6 +680,14 @@
       "plannedPhase": null,
       "scopeLevels": [
         "self"
+      ]
+    },
+    {
+      "code": "data.browse",
+      "grp": "system",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
       ]
     },
     {
@@ -3585,6 +3593,13 @@
       "permission": "comment.create",
       "role": "sysadmin",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "data.browse",
+      "role": "sysadmin",
+      "scopeLevel": "system"
     },
     {
       "linked": false,

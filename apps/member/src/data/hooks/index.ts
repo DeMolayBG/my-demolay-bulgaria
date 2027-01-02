@@ -33,6 +33,7 @@ export * from './legal';
 export * from './tours';
 export * from './parents';
 export * from './usage';
+export * from './dataBrowser';
 export { useTrackPage } from './usageTracking';
 export * from './offices';
 export * from './minutes';

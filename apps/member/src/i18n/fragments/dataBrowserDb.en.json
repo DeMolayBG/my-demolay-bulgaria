@@ -1,0 +1,12 @@
+{
+  "dataBrowserDb": {
+    "errors": {
+      "forbidden": "Only system administrators can browse the data.",
+      "minorsConfirm": "The export holds data of minors. Confirm the export to continue."
+    },
+    "audit": {
+      "browsed": "Viewed the data table {{table}}.",
+      "exported": "Exported the data table {{table}}."
+    }
+  }
+}

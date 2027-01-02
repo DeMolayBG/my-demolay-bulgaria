@@ -20,6 +20,7 @@ export const ADMIN_SECTIONS = [
   'chapter-questionnaire',
   'usage',
   'reports',
+  'data',
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
@@ -116,6 +117,8 @@ export const ROUTE_PATTERNS = {
   messages: '/messages',
   /** The reports queue of the system administrators (M2h). */
   adminReports: '/admin/reports',
+  /** The system administrators' read-only data screen (owner 2027-01-02). */
+  adminData: '/admin/data',
   /** The public application form for new members; no sign-in (M2h). */
   apply: '/apply',
   /** The chapter Chairman's applications (M2h). */
@@ -249,6 +252,14 @@ export const paths = {
     withQuery(ROUTE_PATTERNS.messages, query),
   adminReports: (query?: { status?: 'open' | 'closed'; report?: string }) =>
     withQuery(ROUTE_PATTERNS.adminReports, query),
+  /** The read-only data screen: `table`, `q` (search), `chapter`, `status` and `page`. */
+  adminData: (query?: {
+    table?: string;
+    q?: string;
+    chapter?: string;
+    status?: string;
+    page?: string;
+  }) => withQuery(ROUTE_PATTERNS.adminData, query),
   /** The public application form; `chapter` preselects a chapter (M2h). */
   apply: (query?: { chapter?: string }) => withQuery(ROUTE_PATTERNS.apply, query),
   applications: (query?: { status?: string; chapter?: string }) =>

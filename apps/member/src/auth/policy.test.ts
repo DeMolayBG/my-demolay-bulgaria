@@ -1109,6 +1109,35 @@ describe('integration.* holders', () => {
   });
 });
 
+describe('data.browse holders (owner 2027-01-02)', () => {
+  it('only the sysadmin holds it (system scope); no other role, no member type, never special-assignable', () => {
+    const holders = ROLES.filter((role) =>
+      effectivePermissions(
+        buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+        NOW,
+      ).some((g) => g.permission === 'data.browse'),
+    );
+    expect(holders).toEqual(['sysadmin']);
+    for (const type of ['active', 'senior', 'advisor', 'parent'] as const)
+      expect(
+        effectivePermissions(buildSubject(type, []), NOW).some(
+          (g) => g.permission === 'data.browse',
+        ),
+      ).toBe(false);
+    expect(PERMISSION_CATALOGUE['data.browse'].scopeLevels).toEqual(['system']);
+    expect(SPECIAL_ASSIGNABLE_PERMISSIONS).not.toContain('data.browse');
+    for (const role of ROLES)
+      expect(
+        canAccessRoute(
+          buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+          'adminData',
+          NOW,
+        ),
+        role,
+      ).toBe(role === 'sysadmin');
+  });
+});
+
 describe('obligatory_day.manage holders (owner 2026-12-29)', () => {
   it('the sysadmin, the Executive Officer (EO), the national staff, the National Master Councillor and the National Treasurer hold it; no chapter role and no member type does', () => {
     const holders = (levels: string[]) =>

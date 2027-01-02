@@ -49,6 +49,7 @@ const SYNONYMS: Partial<Record<RouteId, string>> = {
   adminWaves: 'вълни покани вълна waves onboarding',
   adminUsage:
     'използване статистика влизания анализи градове ip usage analytics statistics sign-ins logins cities',
+  adminData: 'данни база таблици преглед изтегляне csv data database tables browse export',
   adminChapterQuestionnaire: 'въпросник обител отговори въпроси questionnaire chapter answers beta',
 };
 

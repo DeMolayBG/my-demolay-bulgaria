@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "data_browse",
+      "persona": "u-admin",
+      "sql": "select public.data_browse('members', '{\"status\": \"active\"}', 1)",
+      "contract": "dataBrowser",
+      "schema": "dataBrowsePageSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "data_browse",
+      "persona": "u-admin",
+      "sql": "select public.data_browse('invitations')",
+      "contract": "dataBrowser",
+      "schema": "dataBrowsePageSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "data_browse_export",
+      "persona": "u-admin",
+      "sql": "select public.data_browse_export('people', '{}', true)",
+      "contract": "dataBrowser",
+      "schema": "dataExportSchema"
+    }
+  ]
+}

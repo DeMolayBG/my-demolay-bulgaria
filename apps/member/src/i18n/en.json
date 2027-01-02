@@ -373,7 +373,8 @@
       "waves": "Waves",
       "chapterQuestionnaire": "Chapter questionnaire",
       "usage": "Usage",
-      "reports": "Reports"
+      "reports": "Reports",
+      "data": "Data"
     },
     "verification": "Account verification",
     "invitations": "Invitations",
@@ -717,6 +718,12 @@
         "manage": {
           "label": "Import the member registry",
           "description": "Upload a registry file, apply the import and resolve exceptions."
+        }
+      },
+      "data": {
+        "browse": {
+          "label": "Browse the data",
+          "description": "Reads people, accounts, chapters, events, posts, dues, donations and invitations on a read-only screen and exports them; every view is audited."
         }
       },
       "system": {
@@ -1099,7 +1106,8 @@
     "points_proposal": "Exceptional credit proposal",
     "points_plan": "Weekly plan",
     "enquiry": "Website enquiry",
-    "storage_object": "Stored file"
+    "storage_object": "Stored file",
+    "data_table": "Data table"
   },
   "auditActions": {
     "image_scrub": {
@@ -1390,6 +1398,10 @@
       "reopened": "Reopened an enquiry",
       "closed": "Closed an enquiry",
       "deleted": "Deleted an enquiry"
+    },
+    "data": {
+      "browsed": "Viewed a data table",
+      "exported": "Exported a data table"
     }
   },
   "languages": {

@@ -36,6 +36,7 @@ import { createSupabaseApplicationRepository } from './repositories/applicationR
 import { createSupabaseEnquiryRepository } from './repositories/enquiryRepository';
 import { createSupabaseTourRepository } from './repositories/tourRepository';
 import { createSupabaseUsageRepository } from './repositories/usageRepository';
+import { createSupabaseDataBrowserRepository } from './repositories/dataBrowserRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
 import { createSupabaseVerificationRepository } from './repositories/verificationRepository';
 import { createSupabaseWaveRepository } from './repositories/waveRepository';
@@ -86,6 +87,7 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     tours: createSupabaseTourRepository(deps),
     parents: createSupabaseParentRepository(deps),
     usage: createSupabaseUsageRepository(deps),
+    dataBrowser: createSupabaseDataBrowserRepository(deps),
     offices: createSupabaseOfficeRepository(deps),
     minutes: createSupabaseMinutesRepository(deps),
     chapterSetup: createSupabaseChapterSetupRepository(deps),
