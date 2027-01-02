@@ -138,6 +138,41 @@ async function tabTo(page: Page, control: Locator, max = 25) {
   await expect(control).toBeFocused();
 }
 
+/**
+ * Points are off by default: the system administrator switches them on for the Sofia chapter, then
+ * the Scribe opens the officers' console.
+ */
+async function pointsOnAsScribe(page: Page) {
+  await signIn(page, ADMIN);
+  await page.goto('/admin/chapters');
+  await page.getByRole('switch', { name: "Brothers' points are on" }).click();
+  await expect(page.getByText("Brothers' points are on.")).toBeVisible();
+  await signOut(page);
+  await signIn(page, OFFICER);
+  await page.goto('/chapter/points/manage');
+  await expect(page.getByText('You act as: Scribe')).toBeVisible();
+}
+
+/** The Scribe records 10 points for Martin Georgiev (member.demo) from the console. */
+async function recordActivity(page: Page) {
+  const form = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Record an activity' }),
+  });
+  await form.getByLabel('Brother', { exact: true }).selectOption({ label: 'Martin Georgiev' });
+  await form
+    .getByLabel('Activity', { exact: true })
+    .selectOption({ label: 'Logistics help (preparing the hall, materials) (10)' });
+  await form.getByLabel('Reason', { exact: true }).fill('Prepared the hall for the ceremony');
+  await form.getByRole('button', { name: 'Record' }).click();
+  await expect(page.getByText('Points recorded.')).toBeVisible();
+}
+
+async function checkManageTab(page: Page, tab: string) {
+  await page.goto(`/chapter/points/manage?tab=${tab}`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await check(page);
+}
+
 test.describe('M2d screens', () => {
   test('the claim flow, keyboard only, with axe at each step', async ({ page }) => {
     const problems = collectConsoleProblems(page);
@@ -305,35 +340,35 @@ test.describe('newer screens', () => {
     expect(problems).toEqual([]);
   });
 
-  test('points: every page and the reverse dialog by keyboard', async ({ page }) => {
+  // The points screens were one test until 2027-01-02: three sign-ins and nine full checks (axe,
+  // networkidle, two reflow widths each) came to about 30 s on a loaded CI runner, so it timed out
+  // on the last page. Each test below switches points on and records its own activity (the mock
+  // store is per test), so the split checks the same pages with the same data.
+  test('points: the console, recording an activity, the proposals and close tabs', async ({
+    page,
+  }) => {
     const problems = collectConsoleProblems(page);
-    // Off by default: the system administrator switches them on for the Sofia chapter.
-    await signIn(page, ADMIN);
-    await page.goto('/admin/chapters');
-    await page.getByRole('switch', { name: "Brothers' points are on" }).click();
-    await expect(page.getByText("Brothers' points are on.")).toBeVisible();
-    await signOut(page);
-
-    await signIn(page, OFFICER);
-    await page.goto('/chapter/points/manage');
-    await expect(page.getByText('You act as: Scribe')).toBeVisible();
+    await pointsOnAsScribe(page);
     await check(page);
-    const form = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Record an activity' }),
-    });
-    await form.getByLabel('Brother', { exact: true }).selectOption({ label: 'Martin Georgiev' });
-    await form
-      .getByLabel('Activity', { exact: true })
-      .selectOption({ label: 'Logistics help (preparing the hall, materials) (10)' });
-    await form.getByLabel('Reason', { exact: true }).fill('Prepared the hall for the ceremony');
-    await form.getByRole('button', { name: 'Record' }).click();
-    await expect(page.getByText('Points recorded.')).toBeVisible();
-    for (const tab of ['proposals', 'close', 'inactive', 'plan']) {
-      await page.goto(`/chapter/points/manage?tab=${tab}`);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await check(page);
-    }
+    await recordActivity(page);
+    for (const tab of ['proposals', 'close']) await checkManageTab(page, tab);
+    expect(problems).toEqual([]);
+  });
 
+  test('points: the inactive and plan tabs', async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    await pointsOnAsScribe(page);
+    await recordActivity(page);
+    for (const tab of ['inactive', 'plan']) await checkManageTab(page, tab);
+    expect(problems).toEqual([]);
+  });
+
+  test("points: the chapter list, a brother's page and the reverse dialog by keyboard", async ({
+    page,
+  }) => {
+    const problems = collectConsoleProblems(page);
+    await pointsOnAsScribe(page);
+    await recordActivity(page);
     await page.goto('/chapter/points');
     await expect(page.getByText('Chapter total: 10')).toBeVisible();
     await check(page);
@@ -346,11 +381,18 @@ test.describe('newer screens', () => {
       page.getByRole('dialog').or(page.getByRole('alertdialog')),
       6,
     );
-    await signOut(page);
+    expect(problems).toEqual([]);
+  });
 
+  test('points: my points as the brother', async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    await pointsOnAsScribe(page);
+    await recordActivity(page);
+    await signOut(page);
     await signIn(page, MEMBER);
     await page.goto('/points');
     await expect(page.getByRole('heading', { name: 'My points' })).toBeVisible();
+    await expect(page.getByText('Prepared the hall for the ceremony').first()).toBeVisible();
     await check(page);
     expect(problems).toEqual([]);
   });
