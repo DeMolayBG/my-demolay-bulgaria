@@ -179,3 +179,22 @@ test.describe('a page chunk removed by a new deployment', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test('"Remember me" is ticked in the installed app and unticked in a browser tab', async ({
+  page,
+}) => {
+  const problems = collectConsoleProblems(page);
+  await page.goto('/login');
+  const remember = page.getByRole('checkbox', { name: 'Remember me' });
+  await expect(remember).not.toBeChecked();
+
+  // An iOS home-screen app reports `navigator.standalone`; Playwright cannot emulate display-mode.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+  });
+  await page.reload();
+  await expect(remember).toBeChecked();
+  await remember.click();
+  await expect(remember).not.toBeChecked();
+  expect(problems).toEqual([]);
+});

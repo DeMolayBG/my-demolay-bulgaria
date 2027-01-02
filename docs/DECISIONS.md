@@ -1380,3 +1380,10 @@ Rules for the member app when it runs installed on a phone (many members use it 
    - Should `person_update` (an administrator changing a claimed person's chapter) move the account the same way? Default: no, until asked.
    - Accounts that drifted in earlier imports are not repaired by this change.
 7. **Numbers.** Migration `20260101986310_people_import_moves_account.sql` (band 98, sub-range 9863). It repeats the members audit list in full, including `member.dem_id_set` of the sign-up without a DeM ID, so the order in which the two land does not matter on a fresh database. New pgTAP test: `93_people_import_moves_account.sql`. The new audit label lives under `auditActions.member` and `peopleDb.audit.chapterMovedByImport`. No permission or limit changes.
+
+## 2027-01-02: "Remember me" is ticked by default in the installed app (product owner; the details Claude, open to correction by the product owner)
+
+1. **The installed app ticks "Запомни ме" / "Remember me" by default.** When the member app runs installed (`display-mode: standalone`, or Safari's `navigator.standalone` for an iOS home-screen app), the box on the sign-in form starts ticked. iOS closes an installed app whenever it likes, and a session kept in `sessionStorage` went with it, so a member who had not ticked the box was signed out again and again.
+2. **A browser tab keeps the box unticked**, because a browser may be a shared or borrowed computer. The member can tick or untick the box in either case.
+3. **Where the session is kept does not change** (M2d, question Q6): ticked keeps it in `localStorage`, unticked in `sessionStorage`. Only the starting value of the box changes.
+4. **Numbers.** No migration, no function, no permission change. The check is `isInstalledApp()` in `apps/member/src/lib/displayMode.ts`. Vitest covers both defaults and unticking; `e2e/pwa.spec.ts` covers them in the built app.

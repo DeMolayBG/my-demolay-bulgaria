@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { PublicOnlyRoute } from '@/components/layout/PublicOnlyRoute';
 import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
@@ -25,6 +25,24 @@ function renderLogin(options: { lang?: 'en' | 'bg'; demoMode?: boolean; route?: 
 }
 
 describe('LoginPage', () => {
+  afterEach(() => {
+    delete (navigator as Navigator & { standalone?: boolean }).standalone;
+  });
+
+  it('leaves "Remember me" unticked in a browser tab', () => {
+    renderLogin();
+    expect(screen.getByRole('checkbox', { name: 'Remember me' })).not.toBeChecked();
+  });
+
+  it('ticks "Remember me" by default in the installed app, and the member can untick it', async () => {
+    Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+    const { user } = renderLogin();
+    const remember = screen.getByRole('checkbox', { name: 'Remember me' });
+    expect(remember).toBeChecked();
+    await user.click(remember);
+    expect(remember).not.toBeChecked();
+  });
+
   it('looks production-like by default: no demo accounts visible', async () => {
     renderLogin();
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
