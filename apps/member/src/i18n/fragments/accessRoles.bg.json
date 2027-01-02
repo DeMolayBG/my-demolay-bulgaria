@@ -128,7 +128,7 @@
       "placeholder": "Въведи име…",
       "none": "Няма подходящ член.",
       "count_one": "Намерен е {{count}} член",
-      "count_other": "Намерени са {{count}} члена",
+      "count_other": "Намерени са {{count}} членове",
       "change": "Смени члена {{name}}",
       "changeShort": "Смени",
       "resultsFor": "{{field}}: подходящи членове"
