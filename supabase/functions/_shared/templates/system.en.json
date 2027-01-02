@@ -20,6 +20,11 @@
     "button": "Accept the invitation",
     "footer": "My DeMolay Bulgaria"
   },
+  "parentInvite": {
+    "button": "Accept the invitation",
+    "ignore": "If you were not expecting this invitation, you can ignore this message.",
+    "footer": "My DeMolay Bulgaria"
+  },
   "auth.recovery": {
     "subject": "Reset your password",
     "preheader": "Your password recovery code",
