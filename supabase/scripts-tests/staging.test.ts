@@ -504,6 +504,30 @@ describe('docs/STAGING.md', () => {
   });
 });
 
+describe('docs/PRODUCTION-RUNBOOK.md', () => {
+  const doc = readFileSync(path.join(repo, 'docs/PRODUCTION-RUNBOOK.md'), 'utf8');
+
+  it('step 6 deploys every function folder except dev-sink, and says how many', () => {
+    const step = doc.slice(doc.indexOf('## 6. Edge functions'), doc.indexOf('## 7.'));
+    const command = /```\n(supabase functions deploy [\s\S]*?)```/.exec(step)?.[1] ?? '';
+    const words = command.replace(/\\\n/g, ' ').split(/\s+/).slice(3);
+    const listed = words.slice(
+      0,
+      words.findIndex((word) => word.startsWith('-')),
+    );
+    const folders = readdirSync(path.join(repo, 'supabase/functions')).filter(
+      (name) =>
+        name !== 'dev-sink' && existsSync(path.join(repo, 'supabase/functions', name, 'index.ts')),
+    );
+    expect([...listed].sort()).toEqual([...folders].sort());
+    const names = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
+    names.push('seventeen', 'eighteen', 'nineteen', 'twenty');
+    const count = names[folders.length - 10] ?? String(folders.length);
+    expect(step).toContain(`Deploy all ${count} functions`);
+    expect(step).toContain(`shows ${count} functions, all ACTIVE`);
+  });
+});
+
 describe('deploy-staging.yml', () => {
   const text = readFileSync(path.join(repo, '.github/workflows/deploy-staging.yml'), 'utf8');
   const code = text

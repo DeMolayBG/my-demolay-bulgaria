@@ -201,19 +201,25 @@ Verify: `supabase secrets list --project-ref "$PRODUCTION_PROJECT_REF"` lists ev
 
 ## 6. Edge functions
 
-Deploy every function except `dev-sink`, with the platform JWT check off (each function verifies its caller in code):
+Deploy all eighteen functions, every folder in `supabase/functions/` except `dev-sink` and `_shared`, with the
+platform JWT check off (each function verifies its caller in code):
 
 ```
 supabase functions deploy signup resource-download invitation-email claim-send avatar-resize \
-  send-email send-sms send-outbox push-send scheduled health --no-verify-jwt --use-api \
-  --import-map supabase/functions/deno.json --project-ref "$PRODUCTION_PROJECT_REF"
+  send-email send-sms send-outbox scheduled health payment-checkout payment-webhook \
+  application-submit usage-session image-scrub push-send donation-cancel enquiry-submit \
+  --no-verify-jwt --use-api --import-map supabase/functions/deno.json \
+  --project-ref "$PRODUCTION_PROJECT_REF"
 ```
+
+A new function must be added to this list (and the count above) in the same PR that adds its folder;
+`supabase/scripts-tests/staging.test.ts` fails until it is.
 
 `--use-api` bundles on the Supabase servers: a local Docker bundle of `signup` is about 35 MB and the platform
 refuses it (status 413). `--import-map` is required with `--use-api`: without it the server bundler cannot
 resolve the bare imports (`zod`, `@supabase/supabase-js`) and refuses the bundle. Then call
 `curl -sS "https://$PRODUCTION_PROJECT_REF.supabase.co/functions/v1/health"`: expected `{"ok":true}`. Verify: `supabase functions list --project-ref
-"$PRODUCTION_PROJECT_REF"` shows ten functions, all ACTIVE, and no `dev-sink`.
+"$PRODUCTION_PROJECT_REF"` shows eighteen functions, all ACTIVE, and no `dev-sink`.
 
 ## 7. Schedules
 
