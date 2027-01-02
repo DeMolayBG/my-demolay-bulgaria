@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="bg" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#1b365f" />
     <meta name="color-scheme" content="light dark" />
-    <title>Offline — My DeMolay Bulgaria</title>
+    <title>Няма връзка · Offline — My DeMolay Bulgaria</title>
     <!--
       Static offline fallback (SHELL agent). Served by the service worker for navigations it cannot
       answer from the app shell while the device is offline (see vite.config.ts › runtimeCaching).
       Self-contained: no external CSS/JS/fonts. The icon is the precached PWA icon (generated from
-      the DeMolay Bulgaria seal). Bilingual: English first, Bulgarian second (lang="bg").
+      the DeMolay Bulgaria seal). Bilingual: Bulgarian first (the app's default language), English
+      second (lang="en"). No script: the CSP allows no inline script or handler, so "Try again" is a
+      link to this same address.
     -->
     <style>
       :root {
@@ -119,8 +121,10 @@
         border-top: 1px solid var(--border);
         margin: 1.5rem 0;
       }
-      button {
-        appearance: none;
+      .retry {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
         border: 0;
         border-radius: 6px;
         background: var(--blue);
@@ -130,14 +134,13 @@
         font-size: 0.9375rem;
         min-height: 44px;
         padding: 0.625rem 1.25rem;
-        cursor: pointer;
-      }
+              }
       @media (prefers-color-scheme: dark) {
-        button {
+        .retry {
           color: #0b1728;
         }
       }
-      button:focus-visible {
+      .retry:focus-visible {
         outline: 2px solid var(--blue);
         outline-offset: 2px;
       }
@@ -148,30 +151,25 @@
       <img src="/pwa-192x192.png" alt="" width="44" height="44" />
       <div>
         <p class="brand-name">My DeMolay Bulgaria</p>
-        <p class="brand-sub">Member Portal · <span lang="bg">Портал за членове</span></p>
+        <p class="brand-sub">Портал за членове · <span lang="en">Member Portal</span></p>
       </div>
     </header>
     <main id="main-content">
       <div class="card">
         <div class="rule" aria-hidden="true"></div>
-        <section aria-labelledby="offline-en">
-          <h1 id="offline-en">You're offline</h1>
+        <section aria-labelledby="offline-bg">
+          <h1 id="offline-bg">Няма връзка с интернет</h1>
           <p>
-            This page isn't available without a connection. Check your internet connection, then try
-            again. Pages you have already opened keep working in the app.
+            Тази страница не може да се отвори без връзка. Провери интернет връзката си и опитай
+            отново.
           </p>
         </section>
         <hr />
-        <section lang="bg" aria-labelledby="offline-bg">
-          <h2 id="offline-bg">Няма връзка с интернет</h2>
-          <p>
-            Тази страница не е достъпна без връзка. Провери интернет връзката си и опитай
-            отново. Вече отворените страници продължават да работят в приложението.
-          </p>
+        <section lang="en" aria-labelledby="offline-en">
+          <h2 id="offline-en">You're offline</h2>
+          <p>This page can't open without a connection. Check your internet connection, then try again.</p>
         </section>
-        <button type="button" onclick="window.location.reload()">
-          Try again · <span lang="bg">Опитай отново</span>
-        </button>
+        <a class="retry" href="">Опитай отново · <span lang="en">Try again</span></a>
       </div>
     </main>
   </body>

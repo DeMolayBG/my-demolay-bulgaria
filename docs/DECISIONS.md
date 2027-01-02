@@ -1284,3 +1284,14 @@ Most members are teenagers on phones, so the member app's first screen (sign-in,
    - first-screen CSS at most **30 kB gzip** (measured 23 kB).
    - the English strings must not be in the first screen.
      A change that needs more should split code first; raising a budget is a decision for this file.
+
+## 2027-01-02: Installed app: updates, offline and sessions (Claude, open to correction by the product owner)
+
+Rules for the member app when it runs installed on a phone (many members use it on iPhones and Androids).
+
+1. **A network failure never signs you out.** When the app starts and the session cannot be read (no connection, a dropping connection, a server error), it shows "Няма връзка с My DeMolay" / "Can't reach My DeMolay" (or the offline state when the phone is offline) with "Опитай отново", and tries again by itself when the connection comes back. It does not send the person to the login page, and the stored sign-in stays. The two-step and consent gates keep failing open on a failed check, as M2e and M2i decided (the database holds the real rule). A start that takes longer than 10 seconds offers "Опитай отново" too. A refresh the server refuses still ends the session cleanly (login page with "session ended"), as before.
+2. **Nothing waits silently for the network.** Reads and writes made offline run and fail with the "no connection" error instead of pausing (`networkMode: 'always'`). Before, a paused read showed an endless skeleton, and a paused write spun with no error and was lost when the app was closed. Reads without data fetch again when the connection comes back. Writes are not queued for later: the person sees the error and tries again.
+3. **Updates.** The app checks for a new version when it comes back to the foreground (at most every 5 minutes) and every hour while open, because an installed app can stay open for days. The "new version, Reload" toast comes back on the next resume if it was dismissed while the new version waits.
+4. **A page that no longer exists after a deploy** (its chunk is gone): the app activates the new version first and then reloads, once, by itself. If it happens again within 5 minutes it shows "Налична е по-нова версия" with a Reload button instead, so it never loops. Offline it shows the offline state, whose "Try again" reloads.
+5. **Tapped notifications** open their link in the app window that is open (in place, without a reload, so a draft is kept), else load it in that window, else open a new window (the app was closed). Links are app paths only; the payload stays title + link.
+6. **The offline page** (`offline.html`, for pages the app cannot show offline) is Bulgarian first, and its "Опитай отново" is a plain link, because the CSP blocks inline script.
