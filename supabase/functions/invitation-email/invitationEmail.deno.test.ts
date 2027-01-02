@@ -32,7 +32,7 @@ const invitation = {
 interface Options {
   env?: Record<string, string>;
   refuse?: string[];
-  found?: Partial<typeof invitation> | null;
+  found?: Partial<typeof invitation & { memberType: string }> | null;
   /** What `invitation_list` answers the caller: ids, or an SQL refusal. */
   list?: string[] | 'forbidden';
   emailFails?: boolean;
@@ -254,4 +254,26 @@ Deno.test('a provider failure answers deliveryFailed', async () => {
 Deno.test('missing configuration answers notConfigured', async () => {
   const w = world({ env: { CODE_HMAC_PEPPER: '' } });
   assertEquals((await w.post()).status, 503);
+});
+
+Deno.test('a parent’s invitation is in the formal form, a member’s in the member’s', async () => {
+  const parent = world({ found: { memberType: 'parent' } });
+  assertEquals((await parent.post()).status, 200);
+  const [formal] = parent.sink.items;
+  assertEquals(formal!.subject, 'Поканени сте в My DeMolay като родител');
+  assert(formal!.text.includes('Иван Петров ви кани да се присъедините към Обител София'));
+  assert(formal!.text.includes('Приемете поканата'));
+  assert(formal!.text.includes('as a parent'));
+  assert(formal!.text.includes(`http://localhost:5010/invite/${TOKEN}`));
+  assert(!formal!.text.includes('Приеми поканата'));
+  assert(!formal!.text.includes('те кани'));
+
+  // A member, and an answer from a database that does not yet say the type, keep the member's wording.
+  for (const found of [{ memberType: 'advisor' }, {}] as const) {
+    const w = world({ found });
+    assertEquals((await w.post()).status, 200);
+    const [mail] = w.sink.items;
+    assertEquals(mail!.subject, 'Поканен си в My DeMolay');
+    assert(mail!.text.includes('Приеми поканата'));
+  }
 });

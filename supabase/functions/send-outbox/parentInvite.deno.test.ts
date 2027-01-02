@@ -75,7 +75,7 @@ Deno.test('it is Bulgarian first in the formal form, English under it', () => {
   assert(email.text.indexOf('Приемете поканата') < email.text.indexOf('Accept the invitation'));
   // Neither the informal button of the member invitation nor the member wrapper's.
   assert(!email.html.includes('Приеми поканата'));
-  assert(!email.html.includes('Отвори My DeMolay'));
+  assert(!email.html.includes('Към My DeMolay'));
 });
 
 Deno.test('the row language leads when it is en', () => {

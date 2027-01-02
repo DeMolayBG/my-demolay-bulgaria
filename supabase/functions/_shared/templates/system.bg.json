@@ -20,10 +20,22 @@
     "button": "Приеми поканата",
     "footer": "My DeMolay Bulgaria"
   },
+  "invitation.parent": {
+    "subject": "Поканени сте в My DeMolay като родител",
+    "preheader": "Създайте родителски профил",
+    "intro": "{{inviter}} ви кани да се присъедините към {{chapter}} в My DeMolay Bulgaria като родител.",
+    "expires": "Поканата е валидна {{days}} дни.",
+    "ignore": "Ако не знаете кой я е изпратил, пренебрегнете съобщението.",
+    "button": "Приемете поканата",
+    "footer": "My DeMolay Bulgaria"
+  },
   "parentInvite": {
     "button": "Приемете поканата",
     "ignore": "Ако не очаквате тази покана, пренебрегнете съобщението.",
     "footer": "My DeMolay Bulgaria"
+  },
+  "seniorCongrats": {
+    "button": "Кажи ни"
   },
   "auth.recovery": {
     "subject": "Нова парола",
@@ -81,8 +93,8 @@
   },
   "notification.wrapper": {
     "subjectPrefix": "My DeMolay: ",
-    "button": "Отвори My DeMolay",
-    "buttonEvent": "Отвори събитието",
+    "button": "Към My DeMolay",
+    "buttonEvent": "Към събитието",
     "footer": "My DeMolay Bulgaria",
     "settingsLink": "Настройки на имейлите"
   },
