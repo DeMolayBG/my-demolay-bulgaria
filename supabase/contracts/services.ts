@@ -18,10 +18,10 @@ const hex64 = z.string().regex(/^[0-9a-f]{64}$/);
 const count = z.number().int().nonnegative();
 const params = z.record(z.string(), z.unknown());
 
-/** One row of `outbox_claim`. */
+/** One row of `outbox_claim`. No user_id: a row addressed by to_email (the parent invitation of a minor's claim). */
 export const outboxClaimRowSchema = z.strictObject({
   id: uuid,
-  user_id: uuid,
+  user_id: uuid.nullable(),
   category: z.string(),
   key: z.string(),
   params,

@@ -11,7 +11,14 @@ import notificationsBg from '../templates/notifications.bg.json' with { type: 'j
 import notificationsEn from '../templates/notifications.en.json' with { type: 'json' };
 
 import type { Language } from './locale.ts';
-import { escapeHtml, interpolate, plural, wrapEmail, type RenderedEmail } from './render.ts';
+import {
+  escapeHtml,
+  interpolate,
+  plural,
+  wrapEmail,
+  type EmailBlock,
+  type RenderedEmail,
+} from './render.ts';
 import { loadSystemTemplates, renderSystem, type SystemKey } from './templates.ts';
 
 type Templates = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -169,9 +176,52 @@ function links(
   };
 }
 
+/** The parent invitation of a minor's claim (`internal.minor_parent_invite`), queued for an address with no account. */
+export const PARENT_INVITE_KEY = 'peopleDb.notifications.parentInvite';
+
+/** The only link SQL stores for it: the app's invitation route with the 64-hex one-time token. */
+const INVITE_LINK = /^\/invite\/[0-9a-f]{64}$/;
+
+/**
+ * The parent has no member row and so no language yet: the row's language first (bg from SQL), the other under
+ * it, as `invitation-email` does. The button is the invitation link on `appBaseUrl` (the first of APP_ORIGINS);
+ * without a valid link there is no email, because the text tells the parent to open it.
+ */
+function renderParentInvite(
+  input: Notification & { language: Language; appBaseUrl: string },
+): RenderedEmail {
+  const params = paramsRecord(input.params);
+  const link = params.link;
+  if (typeof link !== 'string' || !INVITE_LINK.test(link)) throw new TemplateError();
+  const url = `${input.appBaseUrl}${link}`;
+  const block = (language: Language) => {
+    const title = notificationTitle(input, language);
+    const body = notificationBody(input, language);
+    const extra = renderSystem('parentInvite', language);
+    const { subjectPrefix } = renderSystem('notification.wrapper', language);
+    const content: EmailBlock = {
+      lang: language,
+      paragraphs: [title, body, extra.ignore].filter((text) => text !== ''),
+      button: { label: extra.button, url },
+      footer: [extra.footer],
+    };
+    return { title, body, subject: `${subjectPrefix}${title}`, content };
+  };
+  const first = block(input.language);
+  const second = block(input.language === 'bg' ? 'en' : 'bg');
+  const email = wrapEmail({
+    ...first.content,
+    subject: first.subject,
+    preheader: oneLine(first.body) || first.title,
+    alternate: second.content,
+  });
+  return { ...email, html: asHeading(asHeading(email.html, first.title, 1), second.title, 1) };
+}
+
 export function renderNotificationEmail(
   input: Notification & { language: Language; appBaseUrl: string },
 ): RenderedEmail {
+  if (input.key === PARENT_INVITE_KEY) return renderParentInvite(input);
   const { language, category, appBaseUrl } = input;
   const title = notificationTitle(input, language);
   const body = notificationBody(input, language);
