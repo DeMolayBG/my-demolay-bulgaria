@@ -205,6 +205,7 @@ test.describe('invitations and the signup through the link', () => {
     const preview = (await (await previewResponse).json()) as Record<string, unknown>;
     expect(Object.keys(preview).sort()).toEqual([
       'chapterName',
+      'demIdOptional',
       'emailHint',
       'expiresAt',
       'inviterName',
