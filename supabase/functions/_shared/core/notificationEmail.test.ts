@@ -159,7 +159,7 @@ describe('the digest', () => {
 
   it.each([
     ['en', 'weekly', 'Your weekly summary', 'Announcements', 'Events'],
-    ['bg', 'daily', 'Твоето дневно обобщение', 'Публикации', 'Събития'],
+    ['bg', 'daily', 'Дневно обобщение', 'Публикации', 'Събития'],
   ] as const)('lists the titles by category in %s', (language, period, subject, first, second) => {
     const email = renderDigestEmail({ items, language, period, appBaseUrl });
     expect(email.subject).toBe(`My DeMolay: ${subject}`);
