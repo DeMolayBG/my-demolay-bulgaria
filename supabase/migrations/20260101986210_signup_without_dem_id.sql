@@ -5,8 +5,8 @@
 --    inviter is an active account holding account.verify at the national level (national staff and system
 --    administrators; chapter officers hold member.access.manage only). It is read at use time, as the pre-approval is
 --    re-checked in signup_finalize: an inviter whose national role ended no longer waives the ID.
---  * public.signup_start (copied from 20260101985610_signup_ip_limit.sql) with one change, marked "owner 2027-01-02":
---    such an invitation lets the DeM ID stay empty. A typed ID is still checked. A self-signup, a chapter officer's
+--  * public.signup_start (copied from 20260101986130_signup_parent_chapter.sql, which keeps its parent-chapter block) with
+--    one change, in the "v_dem is null" branch: such an invitation lets the DeM ID stay empty. A typed ID is still checked. A self-signup, a chapter officer's
 --    invitation and a claim still need one.
 --  * public.signup_drafts: the table check allows an empty DeM ID for a member who is not a parent only with an
 --    invitation (signup_start decides which invitation).
@@ -49,7 +49,7 @@ alter table public.signup_drafts add constraint signup_drafts_check
   check ((member_type = 'parent' and child_dem_id is not null and dem_id is null)
       or (member_type <> 'parent' and child_dem_id is null and (dem_id is not null or invitation_id is not null)));
 
--- ---- signup_start: 20260101985610 with the national invitation's empty DeM ID ----------------------------------------
+-- ---- signup_start: 20260101986130 with the national invitation's empty DeM ID ----------------------------------------
 create or replace function public.signup_start(p jsonb, p_ip text, p_email_code_hash bytea, p_phone_code_hash bytea) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -75,6 +75,7 @@ declare
   v_person public.person_records%rowtype;
   v_parent text;
   v_age int;
+  v_child_chapter uuid;
 begin
   if p is null or pg_catalog.jsonb_typeof(p) <> 'object' or p_email_code_hash is null or p_phone_code_hash is null then
     perform internal.raise_validation('dbCore.errors.invalidInput', '{"field":"p"}');
@@ -158,6 +159,25 @@ begin
       if v_inv.pre_approved then
         update public.invitations set pre_approved = false where id = v_inv.id;
       end if;
+    end if;
+  end if;
+  -- owner 2027-01-02: a parent's chapter follows the child. When the child's DeM ID is known (a member account first, then
+  -- a person record) in an active, non-fictional chapter, that chapter is used and the one in the form is ignored. An
+  -- unknown DeM ID changes nothing and is not reported (this call is anonymous), so the form's "child's chapter" stays the
+  -- fallback; the link made at approval moves the parent to the child's chapter in any case (20260101986110).
+  if v_type = 'parent' and v_child is not null then
+    select c.chapter_id into v_child_chapter
+      from public.members c join public.chapters ch on ch.id = c.chapter_id and ch.status = 'active' and not ch.is_fictional
+     where pg_catalog.upper(c.dem_id) = v_child and c.member_type <> 'parent' and c.status in ('active', 'pending')
+     order by (c.status = 'active') desc, c.user_id limit 1;
+    if v_child_chapter is null then
+      select pr.chapter_id into v_child_chapter
+        from public.person_records pr join public.chapters ch on ch.id = pr.chapter_id and ch.status = 'active' and not ch.is_fictional
+       where pg_catalog.upper(pr.dem_id) = v_child
+       order by pr.id limit 1;
+    end if;
+    if v_child_chapter is not null then
+      v_chapter := v_child_chapter;
     end if;
   end if;
   if v_chapter is null or not exists (select 1 from public.chapters c where c.id = v_chapter and c.status = 'active' and not c.is_fictional) then
