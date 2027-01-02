@@ -18,6 +18,8 @@ import {
   healthResponseSchema,
   hookResponseSchema,
   invitationEmailRequestSchema,
+  pushSendRequestSchema,
+  pushSendResponseSchema,
   resourceDownloadRequestSchema,
   resourceDownloadResponseSchema,
   scheduledRequestSchema,
@@ -240,6 +242,19 @@ describe('function contracts', () => {
     expect(devSinkQuerySchema.parse({ to: 'a@example.org', limit: '5' }).limit).toBe(5);
     expect(devSinkQuerySchema.safeParse({ limit: '500' }).success).toBe(false);
     expect(avatarResizeRequestSchema.safeParse({ path: '' }).success).toBe(false);
+  });
+
+  it('let push-send take an optional limit and answer counts only', () => {
+    expect(pushSendRequestSchema.safeParse({}).success).toBe(true);
+    expect(pushSendRequestSchema.safeParse({ limit: 50 }).success).toBe(true);
+    expect(pushSendRequestSchema.safeParse({ limit: 0 }).success).toBe(false);
+    expect(pushSendRequestSchema.safeParse({ limit: 201 }).success).toBe(false);
+    expect(pushSendRequestSchema.safeParse({ endpoint: 'https://push.example' }).success).toBe(
+      false,
+    );
+    const counts = { claimed: 3, sent: 2, gone: 1, retried: 0, failed: 0 };
+    expect(pushSendResponseSchema.safeParse(counts).success).toBe(true);
+    expect(pushSendResponseSchema.safeParse({ ...counts, title: 'x' }).success).toBe(false);
   });
 
   it('let health answer with ok alone, and with nothing unknown', () => {
