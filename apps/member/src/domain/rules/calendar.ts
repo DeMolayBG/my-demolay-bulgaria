@@ -63,7 +63,7 @@ export function buildCalendar(
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${event.id}@my-demolay-bulgaria.example.org`,
+    `UID:${event.id}@my.demolay.bg`,
     `DTSTAMP:${icsDate(now)}`,
     `DTSTART:${icsDate(event.startsAt)}`,
     `DTEND:${icsDate(event.endsAt)}`,
