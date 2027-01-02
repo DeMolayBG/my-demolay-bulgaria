@@ -1295,3 +1295,19 @@ Rules for the member app when it runs installed on a phone (many members use it 
 4. **A page that no longer exists after a deploy** (its chunk is gone): the app activates the new version first and then reloads, once, by itself. If it happens again within 5 minutes it shows "Налична е по-нова версия" with a Reload button instead, so it never loops. Offline it shows the offline state, whose "Try again" reloads.
 5. **Tapped notifications** open their link in the app window that is open (in place, without a reload, so a draft is kept), else load it in that window, else open a new window (the app was closed). Links are app paths only; the payload stays title + link.
 6. **The offline page** (`offline.html`, for pages the app cannot show offline) is Bulgarian first, and its "Опитай отново" is a plain link, because the CSP blocks inline script.
+
+## 2027-01-02: Bulgarian term choices of the owner (product owner; the wording Claude, open to correction by the product owner)
+
+**Product owner (2027-01-02)**, on the open points of "2027-01-02: Bulgarian wording of the member app":
+
+1. **The login account is "профил"**, not "акаунт", in every Bulgarian text of the member app and the e-mail and notification templates ("Този профил е временно спрян", "Намери профила си", the notification category "Профил").
+2. **Chapter officers are "офицери"**, not "длъжностни лица" (the menu item "Офицери", "Вписан си като офицер", "страницата с офицерите"). "Длъжност" stays for the office itself.
+3. **Shared screens that parents also reach keep ти** (sign-up steps, "Твоят профил", profile, account and sign-in notifications, the invitation e-mail). No change.
+4. **"Ден на комфорта" stays.** No change.
+5. **"защита на младежите"**, not "закрила на младите", in the consent texts ("политиката за защита на младежите").
+
+**Claude, open to correction by the product owner:**
+
+- Singular sentences were rewritten for the masculine noun ("Вписан е офицер", "Офицер е отсъствал", "Още никой офицер не е дал точки", "офицер, който може да гласува").
+- The account section of the profile page, which sits inside the page "Профил", is titled "Профил за вход" so the page and its section do not share one name.
+- Not changed: the search keywords in `features/search/sectionIndex.ts` keep "акаунт" and "длъжностно лице" as synonyms next to the new words; the fictional demo content (`data/mock/seed/*`, `data/mock/registry/exceptions.ts`, `supabase/seeds/*`) keeps the old words; migrations are not edited (the FAQ seed still says "DeMolay ID" and can be edited from Help › Manage questions).
