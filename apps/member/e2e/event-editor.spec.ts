@@ -258,3 +258,17 @@ test('the event form does not scroll sideways in Bulgarian at 360 px', async ({ 
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('the language tabs keep each label on one line beside its icon', async ({ page }) => {
+  const problems = collectConsoleProblems(page);
+  await signIn(page, ...ADVISOR);
+  await page.goto('/events/new');
+  const tabs = page.getByRole('tablist', { name: 'Language' }).getByRole('tab');
+  await expect(tabs).toHaveCount(2);
+  // Equal-width tabs squeezed "Bulgarian" under its icon; each tab now takes its own width.
+  const heights = await tabs.evaluateAll((elements) =>
+    elements.map((element) => Math.round(element.getBoundingClientRect().height)),
+  );
+  expect(heights[1]).toBe(heights[0]);
+  expect(problems).toEqual([]);
+});
