@@ -54,6 +54,9 @@ export const chapterQuestionnaireMineSchema = z.strictObject({
   upcomingEvents: z.array(upcomingEventSchema),
 });
 
+/** chapter_questionnaire_forms: one form per chapter of the caller (a parent: each child's chapter); never empty. */
+export const chapterQuestionnaireFormsSchema = z.array(chapterQuestionnaireMineSchema).min(1);
+
 export const chapterQuestionnaireOverviewSchema = z.strictObject({
   enabled: z.boolean(),
   items: z.array(

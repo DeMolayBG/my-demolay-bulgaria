@@ -1269,3 +1269,39 @@ The product owner confirmed points 1 and 7 of "2026-12-24: Beta chapter question
 2. The parent-only copy is back (`titleParent`, `introParent`, `card.titleParent`, `card.bodyParent`), so parents are addressed with вие and members with ти. The "for members only" message (`forMembers`) is removed.
 3. **The parent's chapter.** The questionnaire reads the parent's own chapter (`members.chapter_id`, required), the same in the app's mock and in SQL. The message "not open right now, or you do not belong to a chapter" that QA saw for the demo parent was not a missing chapter: the demo parent belongs to a chapter, the beta switch is off by default, and the demo keeps its data per browser tab (sessionStorage), so a switch turned on as the administrator in one tab is still off in a new one. A component test opens the questionnaire as the demo parent with the switch on and saves an answer.
 4. **Seen, not changed:** a parent's own chapter can differ from the linked child's. A parent who signs up picks a chapter in the form while the child is found by DeM ID in any chapter, `parent_link_add` may link a parent and a child of two chapters, and a child's transfer does not move the parent. Such a parent is asked about the parent's own chapter, not the child's. Taking the chapter from the child needs a migration (`chapter_questionnaire_mine` and `chapter_questionnaire_save`, with the mock) and a rule for a parent with children in several chapters; left for the product owner.
+
+## 2027-01-02: A parent's chapter follows the linked child (product owner; the details Claude, open to correction by the product owner)
+
+**Product owner (2027-01-02):** a parent's chapter follows their linked child. This settles point 4 of "2027-01-02: The chapter questionnaire is offered to parents again" and replaces its point 3: a parent is no longer asked about the parent's own chapter.
+
+**Claude, open to correction by the product owner:**
+
+1. **A parent's chapters are the children's chapters.** `internal.parent_chapters` lists the chapters of the parent's children on open links: active children who are not parents, ordered by the first link. This is the same rule the new-event emails already used (`internal.event_chapter_parents`).
+2. **Access follows.**
+   - A parent's member-type grants of chapter scope (events of every kind, the feed, the library without rituals, the parents' section, posting to the parents' section) cover those chapters instead of the parent's own chapter. The change is in `internal.effective_grants_raw`, so every RLS policy, `app.chapters_for`, `app.can*` and `internal.can_for` audience follows.
+   - A parent with one child keeps the level `chapter`. Children in two chapters give `multi_chapter`, so the parent sees both chapters' events, feed and library.
+   - A parent with no active linked child keeps the parent's own chapter, as before. The golden corpus pins that case.
+   - Role and special-assignment grants do not change. Parents still never read ritual material.
+   - Parents are still in no chapter chat group (`internal.chat_group_member` takes active, senior and advisor members only). The chat rule "a parent writes only to an advisor of a child's chapter" and the new-event emails already read the children, so they do not change.
+   - The feed's "my chapters" filter (`app.my_chapter_ids`) also lists the children's chapters.
+3. **`members.chapter_id` of a parent is kept in sync,** so older code paths (help desk routing, audit chapter, verification notices, the Home chapter name) stay right.
+   - Triggers run on a new link, an ended link and a child's chapter change (`internal.parent_chapter_follow`). The parent's chapter becomes the chapter of the first open link by link date, an active child first.
+   - With no open link left, it stays as it is, because the column cannot be empty.
+   - Each change writes the audit row `member.chapter_followed_child` as a system change, with the parent as subject and only the two chapter ids in the metadata.
+   - The migration backfills every existing parent with an open link the same way, audited.
+   - There is no unlink or transfer RPC today. Ending a link, or moving a child in SQL, runs the same trigger.
+4. **A child with a parent link can move chapter again.** The guard of `parent_child_links` refused any change but `ended_at`, so the denormalized `child_chapter_id` update that runs when a member's chapter changes made the move fail for every child with a parent link. The guard now accepts `child_chapter_id` changing to the child's current chapter, and nothing else.
+5. **The questionnaire: one form per chapter.**
+   - The new `chapter_questionnaire_forms()` returns one form (the shape of `chapter_questionnaire_mine`) per chapter of the caller: a parent's children's chapters, and a member's own chapter. It always returns at least one entry, with `chapterId` null when there is no chapter.
+   - `chapter_questionnaire_save` takes an optional `chapterId` in its input. The value must be one of the caller's chapters (`validation.invalid` otherwise), and the "wrong event" ids are checked against that chapter. Without it, the first chapter is used, as before.
+   - `chapter_questionnaire_mine()` keeps its shape and returns the first chapter's form, so the app that is deployed keeps working until the new one is live.
+   - The app shows each form under the chapter's name. With several forms, each saves on its own and the page stays open. The Home card stays until every form is answered.
+   - The mock does the same, and a mock parent's `chapterId` follows the child at each link.
+6. **Sign-up derives the parent's chapter.** `signup_start` takes a parent's chapter from the child's DeM ID: a member account first, then a person record, in an active chapter that is not fictional. The chapter picked in the form is then ignored.
+   - An unknown DeM ID is not refused or reported, because the call is anonymous and must not reveal which DeM IDs exist. The form's "Your child's chapter" field stays as the fallback for routing the request.
+   - Approval links the child, which moves the parent to the child's chapter in any case.
+   - The form, the edge function and the Playwright sign-up specs do not change.
+7. **Left as is:**
+   - The display-only permission check in the app (`src/auth/policy.ts`) still resolves a parent's chapter grants against the parent's own chapter, which is now the first child's chapter. For a parent with children in two chapters, a screen that gates a button on the second chapter may hide it, but the server still decides what is listed and allowed.
+   - The people import updates `person_records.chapter_id` but not `members.chapter_id`, so a transfer in the DeMolay International registry does not move an account. This gap predates this change.
+8. **Numbers.** Migrations `20260101986110_parent_chapter_follows_child.sql`, `20260101986120_questionnaire_parent_chapters.sql` and `20260101986130_signup_parent_chapter.sql` (band 98). New pgTAP `98_owner_parent_chapter.sql`. No permission or limit in the authz reference changes, so it is not regenerated.

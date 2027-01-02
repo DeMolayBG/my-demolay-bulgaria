@@ -1,5 +1,6 @@
 import {
   chapterQuestionnaireEnabledSchema,
+  chapterQuestionnaireFormsSchema,
   chapterQuestionnaireMineSchema,
   chapterQuestionnaireOverviewSchema,
   chapterQuestionnaireReviewSchema,
@@ -25,20 +26,20 @@ export function createSupabaseChapterQuestionnaireRepository(
   deps: SupabaseDeps,
 ): ChapterQuestionnaireRepository {
   return {
-    mine() {
+    forms() {
       return callRpc(
         deps,
-        'chapter_questionnaire_mine',
+        'chapter_questionnaire_forms',
         {},
-        { contract: chapterQuestionnaireMineSchema },
+        { contract: chapterQuestionnaireFormsSchema },
       );
     },
 
-    save(input) {
+    save(input, chapterId) {
       return callRpc(
         deps,
         'chapter_questionnaire_save',
-        { p_input: input },
+        { p_input: chapterId === undefined ? input : { ...input, chapterId } },
         { audited: true, contract: chapterQuestionnaireMineSchema },
       );
     },

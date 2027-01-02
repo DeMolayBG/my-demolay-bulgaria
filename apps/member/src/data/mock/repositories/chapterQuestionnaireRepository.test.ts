@@ -8,6 +8,11 @@ import { signInAs } from '../testing';
 import { createMockChapterQuestionnaireRepository } from './chapterQuestionnaireRepository';
 
 const repo = createMockChapterQuestionnaireRepository();
+const mine = async () => {
+  const [first] = await repo.forms();
+  if (!first) throw new Error('forms() is never empty');
+  return first;
+};
 
 function switchOn() {
   signInAs('sysadmin');
@@ -17,14 +22,14 @@ function switchOn() {
 describe('mock chapter questionnaire repository', () => {
   it('is off by default and refuses answers while off', async () => {
     signInAs('active_member');
-    expect((await repo.mine()).enabled).toBe(false);
+    expect((await mine()).enabled).toBe(false);
     await expect(repo.save(emptyQuestionnaireInput())).rejects.toBeInstanceOf(ConflictError);
   });
 
   it('shows what the app knows and lets a member answer, edit and keep one answer', async () => {
     await switchOn();
     signInAs('active_member');
-    const before = await repo.mine();
+    const before = await mine();
     expect(before).toMatchObject({ enabled: true, answered: false, chapterId: 'ch-1' });
     expect(before.chapter?.name.en).toBeTruthy();
 
@@ -35,7 +40,7 @@ describe('mock chapter questionnaire repository', () => {
     expect(db.list('questionnaireResponses').filter((r) => r.userId === 'u-member')).toHaveLength(
       1,
     );
-    expect((await repo.mine()).answers?.meetingPlace).toBe('Other hall');
+    expect((await mine()).answers?.meetingPlace).toBe('Other hall');
   });
 
   it('refuses bad answers with field errors and writes the audit entry without free text', async () => {
@@ -55,6 +60,67 @@ describe('mock chapter questionnaire repository', () => {
       .at(-1);
     expect(entry?.metadata).toEqual({ fields: ['generalNote'] });
     expect(JSON.stringify(entry)).not.toContain('secret words');
+  });
+
+  it('offers a parent one form per chapter of a linked child and saves each one apart', async () => {
+    await switchOn();
+    const other = db.find(
+      'members',
+      (m) =>
+        m.chapterId === 'ch-2' &&
+        m.memberType === 'active' &&
+        db.get('users', m.userId)?.status === 'active',
+    )[0];
+    expect(other).toBeDefined();
+    db.update('members', 'u-parent', (m) => ({
+      ...m,
+      linkedMemberIds: [...m.linkedMemberIds, other?.userId ?? ''],
+    }));
+    signInAs('parent');
+    const forms = await repo.forms();
+    expect(forms.map((f) => f.chapterId)).toEqual(['ch-1', 'ch-2']);
+
+    const saved = await repo.save({ ...emptyQuestionnaireInput(), generalNote: 'ch-2' }, 'ch-2');
+    expect(saved).toMatchObject({ chapterId: 'ch-2', answered: true });
+    const after = await repo.forms();
+    expect(after.map((f) => f.answered)).toEqual([false, true]);
+    expect(
+      db
+        .list('questionnaireResponses')
+        .filter((r) => r.userId === 'u-parent')
+        .map((r) => r.chapterId),
+    ).toEqual(['ch-2']);
+
+    const refused = await repo.save(emptyQuestionnaireInput(), 'ch-3').catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ValidationError);
+    expect((refused as ValidationError).fieldErrors).toEqual({ chapterId: 'validation.invalid' });
+  });
+
+  it('follows the child: a parent whose only child is in another chapter answers for that chapter', async () => {
+    await switchOn();
+    const child = db.find(
+      'members',
+      (m) =>
+        m.chapterId === 'ch-2' &&
+        m.memberType === 'active' &&
+        db.get('users', m.userId)?.status === 'active',
+    )[0];
+    db.update('members', 'u-parent', (m) => ({ ...m, linkedMemberIds: [child?.userId ?? ''] }));
+    signInAs('parent');
+    expect((await repo.forms()).map((f) => f.chapterId)).toEqual(['ch-2']);
+    await expect(repo.save(emptyQuestionnaireInput(), 'ch-1')).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect((await repo.save(emptyQuestionnaireInput())).chapterId).toBe('ch-2');
+  });
+
+  it('keeps a member to the own chapter', async () => {
+    await switchOn();
+    signInAs('active_member');
+    expect((await repo.forms()).map((f) => f.chapterId)).toEqual(['ch-1']);
+    await expect(repo.save(emptyQuestionnaireInput(), 'ch-2')).rejects.toBeInstanceOf(
+      ValidationError,
+    );
   });
 
   it('keeps the review to the administrator', async () => {

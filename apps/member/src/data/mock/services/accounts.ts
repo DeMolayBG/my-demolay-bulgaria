@@ -9,6 +9,7 @@ import { isInactiveStatus } from '@/domain/rules/people';
 
 import { msg } from '../helpers';
 import { notifyUsers } from './notify';
+import { followedChapterId } from './parentChapters';
 import { personOfUser } from './people';
 
 /**
@@ -63,6 +64,8 @@ export function activateAccount(input: ActivationInput): void {
     db.update('users', member.userId, { status: 'active' }, 'user');
     db.upsert('members', {
       ...member,
+      // a parent's chapter follows the linked child (owner 2027-01-02; SQL: internal.parent_chapter_follow)
+      chapterId: followedChapterId({ ...member, linkedMemberIds }),
       demId: member.memberType === 'parent' ? null : input.claimedDemId,
       linkedMemberIds,
       joinedAt: toSofiaDateKey(now),
