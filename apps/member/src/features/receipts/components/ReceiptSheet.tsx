@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { FOUNDATION_RECEIPT_IDENTITY, foundationAddressLine } from '@/config/foundation';
 import type { Receipt } from '@/domain/types/dues';
 import { formatCents } from '@/features/dues/lib/money';
-import { formatDate, formatMonthYear, localizeText, type Locale } from '@/i18n/public';
+import {
+  formatDate,
+  formatMonthYear,
+  localizeText,
+  useAllLanguages,
+  type Locale,
+} from '@/i18n/public';
 
 /** The receipt is always printed in both languages, Bulgarian first. */
 const LANGUAGES: readonly Locale[] = ['bg', 'en'];
@@ -19,6 +25,7 @@ function period(receipt: Receipt, lang: Locale): string | null {
 
 function ReceiptBlock({ receipt, lang }: { receipt: Receipt; lang: Locale }) {
   const { i18n } = useTranslation();
+  useAllLanguages();
   const t = i18n.getFixedT(lang);
   const id = FOUNDATION_RECEIPT_IDENTITY;
   const periodText = period(receipt, lang);

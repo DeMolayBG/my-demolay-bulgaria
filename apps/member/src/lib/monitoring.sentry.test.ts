@@ -87,4 +87,22 @@ describe('initMonitoring with an EU DSN', () => {
     expect(captureException).not.toHaveBeenCalled();
     expect(spy).toHaveBeenCalledTimes(import.meta.env.DEV ? 1 : 0);
   });
+
+  it('starts after the page has loaded and sends the errors reported before then', async () => {
+    const m = await import('./monitoring');
+    Object.defineProperty(document, 'readyState', { configurable: true, value: 'loading' });
+    try {
+      m.startMonitoringAfterLoad({ VITE_SENTRY_DSN: EU_DSN });
+      const early = new Error('before load');
+      m.reportError(early, { where: 'boot' });
+      expect(init).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new Event('load'));
+      await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce());
+      expect(init).toHaveBeenCalledOnce();
+      expect(captureException).toHaveBeenCalledWith(early, { extra: { where: 'boot' } });
+    } finally {
+      delete (document as { readyState?: string }).readyState;
+    }
+  });
 });

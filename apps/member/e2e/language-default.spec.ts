@@ -16,7 +16,13 @@ test('a first visit is in Bulgarian, and a chosen English stays after a reload',
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await expect(page.getByRole('heading', { level: 1, name: 'Вход' })).toBeVisible();
 
-  await page.evaluate(() => window.sessionStorage.setItem('mdb.lang', 'en'));
+  // English is a separate chunk loaded on demand (src/i18n/index.ts): switching waits for it, so no
+  // raw keys show in between.
+  await page.getByRole('radio', { name: /^EN/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+  await expect(page.getByText(/\bauth\.[a-z]+\./)).toHaveCount(0);
+
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();

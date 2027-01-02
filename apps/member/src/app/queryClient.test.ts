@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ForbiddenError, UnauthorizedError } from '@/data/errors';
 import { queryKeys } from '@/data/hooks/queryKeys';
 import { repositories } from '@/data/registry';
+import { i18n } from '@/i18n';
 
-import { createQueryClient } from './queryClient';
+import { createQueryClient, refetchLabelsWhenEnglishArrives } from './queryClient';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -45,5 +46,38 @@ describe('a query the server refuses because the session is gone', () => {
     await fail(new ForbiddenError('permission_denied'));
     expect(client.getQueryData(queryKeys.auth.session())).not.toBeNull();
     expect(logout).not.toHaveBeenCalled();
+  });
+});
+
+/** What i18next's store emits after addResourceBundle. */
+function added(lng: string) {
+  (i18n.store as unknown as { emit: (event: string, ...args: string[]) => void }).emit(
+    'added',
+    lng,
+    'translation',
+  );
+}
+
+describe('refetchLabelsWhenEnglishArrives', () => {
+  it('invalidates the queries that hold bilingual labels when English arrives', () => {
+    const client = createQueryClient();
+    client.setQueryData([...queryKeys.notifications.all, 'list'], []);
+    client.setQueryData([...queryKeys.audit.all, 'list'], []);
+    client.setQueryData([...queryKeys.members.all, 'list'], []);
+    const stop = refetchLabelsWhenEnglishArrives(client);
+    try {
+      added('bg');
+      expect(client.getQueryState([...queryKeys.notifications.all, 'list'])?.isInvalidated).toBe(
+        false,
+      );
+      added('en');
+      expect(client.getQueryState([...queryKeys.notifications.all, 'list'])?.isInvalidated).toBe(
+        true,
+      );
+      expect(client.getQueryState([...queryKeys.audit.all, 'list'])?.isInvalidated).toBe(true);
+      expect(client.getQueryState([...queryKeys.members.all, 'list'])?.isInvalidated).toBe(false);
+    } finally {
+      stop();
+    }
   });
 });

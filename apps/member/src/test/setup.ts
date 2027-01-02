@@ -5,12 +5,15 @@ import { afterEach, beforeEach } from 'vitest';
 
 import { setMockConsentVersions } from '@/data/mock/services/consents';
 import { db, setMockLatency } from '@/data/store';
-import { i18n } from '@/i18n';
+import { i18n, loadLanguage } from '@/i18n';
 import { resetClock } from '@/lib/clock';
 
 import { installPolyfills, mediaState } from './polyfills';
 
 installPolyfills();
+
+// The app loads English on demand (src/i18n/index.ts); the suites switch with i18n.changeLanguage.
+await loadLanguage('en');
 
 // The default wait of one second is too short on a slow CI runner (the same suite takes 190 to 310 s there).
 // A test that passes is not slower; only a failing wait takes longer to report.

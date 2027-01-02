@@ -5,7 +5,8 @@ import { LanguageToggle } from '@/components/common/LanguageToggle';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useRouteFocus } from '@/components/layout/hooks';
 import { SkipLink } from '@/components/layout/SkipLink';
-import { BRAND_ASSETS, PHOTOS } from '@/lib/brand';
+import { BRAND_ASSETS, PHOTO_SOURCES, PHOTOS } from '@/lib/brand';
+import { BREAKPOINTS, useMediaQuery } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
 
 const COPYRIGHT_YEAR = new Date().getFullYear();
@@ -18,12 +19,15 @@ const COPYRIGHT_YEAR = new Date().getFullYear();
  *  - EN | BG and theme controls are always in the top-right corner.
  *  - Going from one signed-out page to another moves the focus to the new page's heading, as in the app.
  * The official wordmark has navy letters, so dark mode shows the round seal instead (never recoloured).
+ * The photo panel's images render only at lg+: a `hidden` image still downloads, and on a phone the
+ * photo alone weighed more than the app's JavaScript.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
   const mainRef = useRef<HTMLElement>(null);
   useRouteFocus(mainRef);
+  const showPhotoPanel = useMediaQuery(`(min-width: ${BREAKPOINTS.lg}px)`);
 
   return (
     <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -34,24 +38,30 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         className="relative hidden h-dvh flex-col self-start overflow-hidden bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex"
       >
         <div className="relative min-h-0 flex-1">
-          <img
-            src={PHOTOS.nevskyBelltower.src}
-            width={PHOTOS.nevskyBelltower.width}
-            height={PHOTOS.nevskyBelltower.height}
-            alt={t(PHOTOS.nevskyBelltower.altKey)}
-            fetchPriority="high"
-            className="absolute inset-0 size-full object-cover object-[35%_6%]"
-          />
+          {showPhotoPanel && (
+            <img
+              src={PHOTOS.nevskyBelltower.src}
+              srcSet={PHOTO_SOURCES.nevskyBelltower}
+              sizes="(min-width: 1280px) 50vw, 42vw"
+              width={PHOTOS.nevskyBelltower.width}
+              height={PHOTOS.nevskyBelltower.height}
+              alt={t(PHOTOS.nevskyBelltower.altKey)}
+              fetchPriority="high"
+              className="absolute inset-0 size-full object-cover object-[35%_6%]"
+            />
+          )}
         </div>
         <div className="relative bg-sidebar px-10 pt-9 pb-8 xl:px-14">
           <div className="flex items-center gap-4">
-            <img
-              src={BRAND_ASSETS.seal.src}
-              width={56}
-              height={56}
-              alt=""
-              className="size-14 shrink-0 object-contain"
-            />
+            {showPhotoPanel && (
+              <img
+                src={BRAND_ASSETS.seal.src}
+                width={56}
+                height={56}
+                alt=""
+                className="size-14 shrink-0 object-contain"
+              />
+            )}
             <div className="flex flex-col gap-2">
               <span
                 aria-hidden="true"
