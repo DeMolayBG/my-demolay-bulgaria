@@ -446,3 +446,88 @@ test.describe('on a phone', () => {
     await context.close();
   });
 });
+
+test.describe('sign-up without a DeM ID (owner 2027-01-02)', () => {
+  test.skip(({ isMobile }) => isMobile, 'desktop');
+
+  test('a national invitation signs up through the function with no DeM ID; a self-signup still needs one; national staff add the ID after approval', async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const options = (await (await apiAs('u-admin')).rpc('signup_options')).data as {
+      consentVersions: unknown;
+    };
+    const input = (a: ReturnType<typeof newApplicant>, invitationToken: string | null) => ({
+      memberType: 'active',
+      firstName: a.firstName,
+      lastName: a.lastName,
+      email: a.email,
+      phone: a.phone,
+      birthDate: a.birthDate,
+      chapterId: CH1,
+      demId: null,
+      childDemId: null,
+      password: SIGNUP_PASSWORD,
+      consents: { privacy: true, terms: true, photo: false },
+      consentVersions: options.consentVersions,
+      invitationToken,
+    });
+
+    // A self-signup without an ID is refused by the server.
+    const self = newApplicant('NoDemSelf');
+    const refused = await signupCall({ action: 'start', input: input(self, null) });
+    expect(refused.status).not.toBe(200);
+    expect(JSON.stringify(refused.body)).toContain('signup.errors.demIdRequired');
+
+    // A national coordinator's invitation without an ID.
+    const a = newApplicant('NoDemNational');
+    const national = await apiAs('u-national-officer');
+    const created = await national.rpc('invitation_create', {
+      p: {
+        email: a.email,
+        firstName: a.firstName,
+        lastName: a.lastName,
+        memberType: 'active',
+        chapterId: CH1,
+        demId: null,
+        childDemId: null,
+      },
+      p_request_id: crypto.randomUUID(),
+    });
+    expect(created.error).toBeNull();
+    const token = (created.data as { token: string }).token;
+    const preview = await national.rpc('invitation_preview', { p_token: token });
+    expect((preview.data as { demIdOptional: boolean }).demIdOptional).toBe(true);
+
+    const start = await signupCall({ action: 'start', input: input(a, token) });
+    expect(start.status).toBe(200);
+    const verified = await signupCall({
+      action: 'verify',
+      signupId: (start.body as { signupId: string }).signupId,
+      ...(await signupCodes(a)),
+    });
+    expect(verified.body).toMatchObject({ verified: true, status: 'pending_verification' });
+
+    await approve(browser, fullName(a));
+
+    type PendingRow = { userId: string; displayName: unknown; viaInvitation: boolean };
+    const pending = async () =>
+      (
+        (await national.rpc('member_dem_id_pending_list')).data as { items: PendingRow[] }
+      ).items.find((r) => JSON.stringify(r.displayName).includes(a.lastName));
+    const row = await pending();
+    expect(row?.viaInvitation).toBe(true);
+
+    // DeMolay International's rule: 3 to 20 letters, digits or dashes (fictional, unique per run)
+    const demId = `DEM-ND-${Date.now().toString(36).toUpperCase()}`;
+    const set = await national.rpc('member_dem_id_set', {
+      p_user_id: row?.userId,
+      p_dem_id: demId,
+      p_link_record: false,
+      p_request_id: crypto.randomUUID(),
+    });
+    expect(set.error).toBeNull();
+    expect(set.data).toMatchObject({ userId: row?.userId, demId, linked: false });
+    expect(await pending()).toBeUndefined();
+  });
+});
