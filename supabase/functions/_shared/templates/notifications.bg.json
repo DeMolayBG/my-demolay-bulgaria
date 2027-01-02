@@ -24,16 +24,16 @@
     "body": "Профилът ти отново е активен."
   },
   "messages.notifications.postPublished": {
-    "title": "Ново съобщение: {{title}}",
+    "title": "Нова публикация: {{title}}",
     "body": "{{summary}}"
   },
   "messages.notifications.postPublishedAuthor": {
-    "title": "Публикувано: {{title}}",
-    "body": "Съобщението ти вече е видимо за аудиторията си."
+    "title": "Публикувана: {{title}}",
+    "body": "Публикацията ти вече е видима за аудиторията си."
   },
   "messages.notifications.postSubmitted": {
     "title": "Искане за преглед: {{title}}",
-    "body": "{{author}} изпрати съобщение за преглед."
+    "body": "{{author}} изпрати публикация за преглед."
   },
   "messages.notifications.postReturned": {
     "title": "Нужни са промени: {{title}}",
@@ -197,7 +197,7 @@
   },
   "messages.notifications.invitationAccepted": {
     "title": "{{name}} прие поканата ти",
-    "body": "Регистрацията е завършена. Профилите, които не можеш да одобриш сами, чакат в „Проверка на профили“."
+    "body": "Регистрацията е завършена. Профилите, които не можеш да одобриш сам, чакат в „Проверка на профили“."
   },
   "messages.notifications.postPublicSignOff": {
     "title": "Одобрение за публичния сайт: {{title}}",
@@ -285,7 +285,7 @@
   },
   "peopleDb.notifications.seniorCongrats": {
     "title": "Благодарим за службата, {{firstName}}",
-    "body": "Вече си старши Дьо Моле. Благодарим ти за службата и ти желаем успех. Помисли да станеш съветник: отвори връзката и ни кажи."
+    "body": "Вече си сеньор Дьо Моле. Благодарим ти за службата и ти желаем успех. Помисли да станеш съветник: отвори връзката и ни кажи."
   },
   "dues.notifications.reminder": {
     "title": "Чака те вноска",
@@ -373,10 +373,10 @@
   },
   "applyDb.notifications.initiated": {
     "title": "Посветен е нов член",
-    "body": "Обител посвети нов член. Записът му чака в „Хора“ за DeM ID и линк за вход."
+    "body": "Обител посвети нов член. Записът му чака в „Хора“ за DeM ID и връзка за вход."
   },
   "pointsDb.notifications.awarded": {
-    "title": "Получи точки",
+    "title": "Получил си точки",
     "body": "Отвори точките си, за да видиш за какво."
   },
   "pointsDb.notifications.proposalOpened": {
@@ -397,11 +397,11 @@
   },
   "donationsDb.notifications.thanks": {
     "title": "Благодарим ти за дарението",
-    "body": "Получихме дарението ти от {{amount}} евро. Благодарим ти, че подкрепяш DeMolay България."
+    "body": "Получихме дарението ти от {{amount}} евро. Благодарим ти, че подкрепяш Дьо Моле България."
   },
   "donationsDb.notifications.thanksParent": {
     "title": "Благодарим ви за дарението",
-    "body": "Получихме дарението ви от {{amount}} евро. Благодарим ви, че подкрепяте DeMolay България."
+    "body": "Получихме дарението ви от {{amount}} евро. Благодарим ви, че подкрепяте Дьо Моле България."
   },
   "donationsDb.notifications.thanksReceipt": {
     "title": "Благодарим ти за дарението",
