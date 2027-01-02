@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SUPPORTED_LOCALES, isLocale, labelKeys, useLocale } from '@/i18n/public';
@@ -32,7 +33,9 @@ export function LanguageToggle({
       type="single"
       value={lang}
       onValueChange={(value) => {
-        if (isLocale(value) && value !== lang) void setLanguage(value);
+        if (!isLocale(value) || value === lang) return;
+        // English is downloaded on first use (src/i18n/index.ts); offline that can fail.
+        setLanguage(value).catch(() => toast.error(t('common.errors.network')));
       }}
       aria-label={t('common.a11y.languageSwitcher')}
       spacing={0}

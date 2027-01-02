@@ -2,6 +2,8 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { ForbiddenError, isClientError, UnauthorizedError } from '@/data/errors';
 import { endRefusedSession } from '@/data/hooks/auth';
+import { queryKeys } from '@/data/hooks/queryKeys';
+import { i18n } from '@/i18n';
 
 /**
  * Query defaults:
@@ -38,4 +40,27 @@ export function createQueryClient(): QueryClient {
   return client;
 }
 
+/**
+ * The Supabase adapter turns codes in notifications, audit summaries and role history into labels in
+ * both languages (src/i18n/labelText.ts). English is a separate chunk (src/i18n/index.ts), so data
+ * fetched before it arrived carries the Bulgarian label on its English side too. When English arrives,
+ * those queries are refetched (active ones now, the rest on next use), so a later switch never shows
+ * Bulgarian names in English text.
+ */
+export function refetchLabelsWhenEnglishArrives(client: QueryClient): () => void {
+  const onAdded = (lng: string) => {
+    if (lng !== 'en') return;
+    for (const queryKey of [
+      queryKeys.notifications.all,
+      queryKeys.audit.all,
+      queryKeys.roles.all,
+    ]) {
+      void client.invalidateQueries({ queryKey });
+    }
+  };
+  i18n.store.on('added', onAdded);
+  return () => i18n.store.off('added', onAdded);
+}
+
 export const queryClient = createQueryClient();
+refetchLabelsWhenEnglishArrives(queryClient);

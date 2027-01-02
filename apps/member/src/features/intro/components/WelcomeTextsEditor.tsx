@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useAllLanguages } from '@/i18n/public';
 import { toast } from 'sonner';
 
 import { FormErrorAlert } from '@/components/common';
@@ -101,6 +103,7 @@ function VariantForm({
   stored: WelcomeSectionTexts;
 }) {
   const { t, i18n } = useTranslation();
+  useAllLanguages();
   const save = useSetWelcomeTexts();
   const fixedT = i18n.getFixedT(language);
   const defaultText = (section: WelcomeSection) => fixedT(`intro.defaults.${audience}.${section}`);

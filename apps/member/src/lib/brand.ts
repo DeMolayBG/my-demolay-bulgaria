@@ -19,19 +19,26 @@ export interface BrandAsset {
 }
 
 export const BRAND_ASSETS = {
-  /** DeMolay Bulgaria wordmark (light backgrounds) — login page. */
+  /**
+   * DeMolay Bulgaria wordmark (light backgrounds) — login page, shown 220 px wide. A 2x WebP resized
+   * from the 1960 px master demolay-bulgaria-logo.png (kept for other uses); 26 kB instead of 228 kB
+   * on a phone's first screen.
+   */
   logo: {
-    src: '/brand/demolay-bulgaria-logo.png',
+    src: '/brand/demolay-bulgaria-logo-440.webp',
     altKey: 'brand.logoAlt',
-    width: 1960,
-    height: 631,
+    width: 440,
+    height: 142,
   },
-  /** Round "Order of DeMolay – Bulgaria" seal — sidebar/header mark at 32–48 px (max ~100 px). */
+  /**
+   * Round "Order of DeMolay – Bulgaria" seal — sidebar/header mark at 32–48 px (max ~100 px). A 2x
+   * WebP of the 204 px master demolay-bulgaria-seal.png (11 kB instead of 72 kB).
+   */
   seal: {
-    src: '/brand/demolay-bulgaria-seal.png',
+    src: '/brand/demolay-bulgaria-seal-144.webp',
     altKey: 'brand.sealAlt',
-    width: 204,
-    height: 204,
+    width: 144,
+    height: 144,
   },
   /** DeMolay International lockup (secondary use). */
   internationalLogo: {
@@ -57,6 +64,7 @@ export const PHOTOS = {
     width: 1920,
     height: 1281,
   },
+  /** Login page, lg+ only. WebP copies (full size and 720 px) sit next to the JPEG: PHOTO_SOURCES. */
   nevskyBelltower: {
     src: '/images/sofia-alexander-nevsky-belltower.jpg',
     altKey: 'brand.photos.nevskyBelltower',
@@ -76,3 +84,9 @@ export const PHOTOS = {
     height: 1600,
   },
 } as const satisfies Record<string, BrandAsset>;
+
+/** WebP renditions of a photo for `srcSet` (the JPEG in PHOTOS stays the canonical file). */
+export const PHOTO_SOURCES: Partial<Record<keyof typeof PHOTOS, string>> = {
+  nevskyBelltower:
+    '/images/sofia-alexander-nevsky-belltower-720.webp 720w, /images/sofia-alexander-nevsky-belltower.webp 1280w',
+};

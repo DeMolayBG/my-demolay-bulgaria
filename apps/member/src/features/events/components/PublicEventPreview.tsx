@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { useAllLanguages } from '@/i18n/public';
+
 import type { Locale } from '@/i18n/config';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +13,7 @@ import { publicEventDates, type PublicPreviewEvent } from '../publicPreview';
  */
 export function PublicEventPreview({ lang, event }: { lang: Locale; event: PublicPreviewEvent }) {
   const { i18n } = useTranslation();
+  useAllLanguages();
   const t = i18n.getFixedT(lang);
   const holder =
     event.scope === 'national'

@@ -7,12 +7,12 @@ import { createRoot } from 'react-dom/client';
 
 import App from './App';
 import { AppProviders } from './app/providers';
-import { initMonitoring, reportError } from './lib/monitoring';
+import { reportError, startMonitoringAfterLoad } from './lib/monitoring';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root not found');
 
-void initMonitoring(import.meta.env);
+startMonitoringAfterLoad(import.meta.env);
 
 createRoot(container, {
   onUncaughtError: (error, info) => reportError(error, { componentStack: info.componentStack }),
