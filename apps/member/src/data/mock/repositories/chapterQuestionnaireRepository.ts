@@ -19,7 +19,7 @@ import { answeredFields, checkQuestionnaireInput } from '@/domain/rules';
 import { clock } from '@/lib/clock';
 
 import { msg } from '../helpers';
-import { parentChapterIds, questionnaireChapterIds } from '../services/parentChapters';
+import { questionnaireChapterIds } from '../services/parentChapters';
 
 /**
  * Beta chapter questionnaire — emulated `chapter_questionnaire_*` RPCs. A person reads and writes
@@ -87,7 +87,9 @@ function formFor(subject: Subject, chapterId: string | null): ChapterQuestionnai
     },
     answered: !!record,
     answers: record ? toAnswers(record) : null,
-    upcomingEvents: canReadEvents(subject, chapter.id) ? upcomingEvents(chapter.id) : [],
+    upcomingEvents: can(subject, 'event.read', { chapterId: chapter.id })
+      ? upcomingEvents(chapter.id)
+      : [],
   };
 }
 
@@ -95,17 +97,6 @@ function formFor(subject: Subject, chapterId: string | null): ChapterQuestionnai
 function chaptersOf(subject: Subject): string[] {
   const member = db.require('members', subject.userId, 'member');
   return questionnaireChapterIds(member).filter((id) => db.get('chapters', id) !== undefined);
-}
-
-/**
- * `event.read` on the chapter. The policy resolves a parent's chapter grants against the own chapter only, so a
- * parent's other children's chapters are added here, as SQL does (internal.effective_grants_raw, 20260101986110).
- */
-function canReadEvents(subject: Subject, chapterId: string): boolean {
-  if (can(subject, 'event.read', { chapterId })) return true;
-  if (subject.memberType !== 'parent') return false;
-  const member = db.require('members', subject.userId, 'member');
-  return can(subject, 'event.read') && parentChapterIds(member).includes(chapterId);
 }
 
 export function createMockChapterQuestionnaireRepository(): ChapterQuestionnaireRepository {

@@ -23,6 +23,20 @@ export function assignmentsFor(userId: string): RoleAssignment[] {
   );
 }
 
+/**
+ * The chapters of a parent's active linked children, in link order (owner decision 2027-01-02; SQL:
+ * internal.parent_chapters).
+ */
+function childChapterIds(linkedMemberIds: readonly string[]): string[] {
+  const chapters = linkedMemberIds.flatMap((id) => {
+    const child = db.get('members', id);
+    return child && child.memberType !== 'parent' && db.get('users', id)?.status === 'active'
+      ? [child.chapterId]
+      : [];
+  });
+  return [...new Set(chapters)];
+}
+
 /** Subject for any stored user (demo override applied only when given and demo mode is on). */
 export function subjectForUserRecord(
   userId: string,
@@ -38,6 +52,7 @@ export function subjectForUserRecord(
     accountStatus: user.status,
     homeChapterId: member.chapterId,
     linkedMemberIds: member.linkedMemberIds,
+    linkedChapterIds: member.memberType === 'parent' ? childChapterIds(member.linkedMemberIds) : [],
     assignments: assignmentsFor(userId),
     specialAssignments: db.find('specialAssignments', (sa) => sa.userId === userId),
     demoOverride,

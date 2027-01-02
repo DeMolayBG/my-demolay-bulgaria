@@ -287,6 +287,12 @@ export interface Subject {
   homeChapterId: ID;
   /** Parents: the members they are linked to. Empty for everyone else. */
   linkedMemberIds: ID[];
+  /**
+   * Parents: the chapters of their active linked children, in link order (owner decision 2027-01-02). When not
+   * empty, a parent's member-type chapter grants cover these chapters instead of `homeChapterId` (SQL:
+   * internal.effective_grants_raw, 20260101986110). Absent or empty: the home chapter, as before.
+   */
+  linkedChapterIds?: ID[];
   /** Active roles (zero or more). */
   roles: SubjectRole[];
   specialAssignments: SpecialAssignment[];

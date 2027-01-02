@@ -82,12 +82,25 @@ export function isRestrictedSession(
  * Member-type grants (at the home chapter) ∪ the grants of every role (each resolved against that
  * role's scope) ∪ active special assignments. Empty for locked accounts.
  */
+/**
+ * The chapters a member type's chapter grants cover: the home chapter, or for a parent the chapters of the linked
+ * children (owner decision 2027-01-02). One child in the home chapter stays `chapter`; otherwise `multi_chapter`.
+ */
+function memberTypeScope(subject: Subject): Scope {
+  const linked =
+    subject.memberType === 'parent' ? [...new Set(subject.linkedChapterIds ?? [])] : [];
+  if (linked.length === 0 || (linked.length === 1 && linked[0] === subject.homeChapterId)) {
+    return chapterScope(subject.homeChapterId);
+  }
+  return normalizeScope({ level: 'multi_chapter', chapterIds: linked });
+}
+
 export function effectivePermissions(subject: Subject, now: Date = clock.now()): EffectiveGrant[] {
   if (isAccountLocked(subject)) return [];
-  const home = chapterScope(subject.homeChapterId);
+  const typeScope = memberTypeScope(subject);
   const fromType: EffectiveGrant[] = MEMBER_TYPE_GRANTS[subject.memberType].map((g) => ({
     permission: g.permission,
-    scope: resolveGrantScope(g.scope, home, subject.homeChapterId),
+    scope: resolveGrantScope(g.scope, typeScope, subject.homeChapterId),
     ...(g.linked ? { linked: true } : {}),
     source: 'member_type',
     sourceId: null,

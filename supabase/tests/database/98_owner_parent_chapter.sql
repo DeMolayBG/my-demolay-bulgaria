@@ -3,7 +3,7 @@
 -- chapter follows the first open link (audited), the parent's chapter-level reading grants cover exactly the children's
 -- chapters, the questionnaire offers one form per chapter, and the parent is never in a chapter chat group.
 begin;
-select plan(53);
+select plan(59);
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
   select tests.rows_as(p, 'select ' || q || ' as r') -> 0 -> 'r'
@@ -26,10 +26,10 @@ create function pg_temp.forms(p text) returns text language sql as $$
 $$;
 
 -- ch-1 = ...0001, ch-2 = ...0002, ch-3 = ...0003. u-parent (Elena) is the parent of u-member (Martin, ch-1);
--- u-par1 (Daniela) of Nikola (ch-1). Ivan and Kristian are active members of ch-2.
+-- u-par1 (Daniela) of Nikola (ch-1). Ivan, Kristian and Asen (a minor) are active members of ch-2; Maria a parent without a link.
 create temp table ids as select
   '665fdf19-9779-14c5-3142-5a443250250c'::uuid as ivan, '8d75b2f0-3c2d-fa5a-9dc0-14ebc74026e8'::uuid as kristian,
-  '35cb0a68-4601-03ad-8c0e-733ddad7b6e1'::uuid as maria,
+  '35cb0a68-4601-03ad-8c0e-733ddad7b6e1'::uuid as maria, '291a9dd0-b92f-3c4f-e9a3-9399b9b1556e'::uuid as asen,
   'c0a00000-0000-4000-8000-000000000001'::uuid as ch1, 'c0a00000-0000-4000-8000-000000000002'::uuid as ch2,
   'c0a00000-0000-4000-8000-000000000003'::uuid as ch3;
 
@@ -39,6 +39,16 @@ select is(has_function_privilege('authenticated', 'internal.parent_chapter_follo
 select is(has_function_privilege('authenticated', 'public.chapter_questionnaire_forms()', 'execute'), true, 'authenticated may list its questionnaire forms');
 select is(has_function_privilege('anon', 'public.chapter_questionnaire_forms()', 'execute'), false, 'anon may not');
 select ok(exists (select 1 from app.audit_actions where code = 'member.chapter_followed_child'), 'the audit action exists');
+
+-- the real path: an administrator links a parent (Maria, own chapter ch-1, no link yet) to a minor of ch-2 (Asen). The
+-- deferred audit guard runs at once here, so the audited chapter change is accepted as a commit would accept it.
+select is(tests.rows_as('u-admin', format('select public.parent_link_add(%L, %L) as r', (select maria from ids), (select asen from ids))) -> 0 -> 'r' ->> 'linked',
+          'true', 'parent_link_add links across chapters');
+select is((select right(chapter_id::text, 1) from public.members where user_id = (select maria from ids)), '2', 'the parent moved to the child''s chapter');
+select lives_ok('set constraints all immediate', 'the audit guard accepts the parent''s chapter change');
+set constraints all deferred;
+select is((select count(*)::int from public.audit_log where action = 'member.chapter_followed_child' and subject_user_id = (select maria from ids) and actor_id is null), 1,
+          'audited once, as a system change');
 
 -- baseline: one child in ch-1
 select is(pg_temp.home('u-parent'), '1', 'the parent starts in the child''s chapter');
@@ -61,6 +71,10 @@ select ok(not (pg_temp.call('u-parent', 'app.can_anywhere(''ritual.read'')'))::t
 select ok(not internal.chat_group_member('chapter_group', (select ch1 from ids), tests.uid('u-parent'))
       and not internal.chat_group_member('chapter_group', (select ch2 from ids), tests.uid('u-parent')), 'the parent is in neither chapter chat group');
 select ok(pg_temp.call('u-parent', 'to_jsonb(app.my_chapter_ids())') ? (select ch2::text from ids), 'the feed''s "my chapters" lists ch-2');
+select ok(tests.uid('u-parent') = any (internal.post_audience_recipients('a0090000-0000-4000-8000-000000000009')), 'a ch-2 post reaches the parent');
+select ok(tests.uid('u-parent') = any (internal.broadcast_audience('chapter', (select ch2 from ids), tests.uid('u-admin'))), 'a broadcast to ch-2 reaches the parent');
+select ok(tests.uid('u-parent') = any (internal.audience_with_permission('event.read', (select ch2 from ids))), 'so does a notice to the readers of ch-2 events');
+select ok(not tests.uid('u-parent') = any (internal.broadcast_audience('chapter', (select ch3 from ids), tests.uid('u-admin'))), 'a broadcast to a chapter without a child does not');
 
 -- two forms, one per chapter; a save picks its chapter, a foreign chapter is refused
 select tests.rows_as('u-admin', 'select public.chapter_questionnaire_set_enabled(true) as r');
@@ -109,15 +123,11 @@ select is(pg_temp.chapters('u-parent', 'event.read'), '3', 'and reads that chapt
 select ok(pg_temp.call('u-parent', 'app.can_anywhere(''event.read'')')::text::boolean, 'national events stay readable');
 select is(pg_temp.forms('u-parent'), '3', 'the questionnaire offers the own chapter');
 
--- two children in two chapters from the start, and a first link across chapters (Maria, no link yet, own chapter ch-1)
+-- two children in two chapters from the start
 insert into public.parent_child_links (parent_id, child_id, source, created_at)
   values (tests.uid('u-par1'), (select kristian from ids), 'admin_test', '2099-01-01T00:00:00Z');
 select is(pg_temp.home('u-par1'), '1', 'two children in two chapters: the first link''s chapter is the parent''s own');
 select is(pg_temp.forms('u-par1'), '1,2', 'and there is one form per chapter');
-insert into public.parent_child_links (parent_id, child_id, source) values ((select maria from ids), (select kristian from ids), 'admin_test');
-select is((select right(chapter_id::text, 1) from public.members where user_id = (select maria from ids)), '2', 'a cross-chapter first link moves the parent to the child''s chapter');
-select is((select count(*)::int from public.audit_log where action = 'member.chapter_followed_child' and subject_user_id = (select maria from ids) and actor_id is null), 1,
-          'audited as a system change');
 
 -- sign-up: a parent's chapter is derived from the child's DeM ID (a member first, then a person record); an unknown DeM ID
 -- is neither refused nor reported, and the form's chapter stays the fallback
