@@ -182,7 +182,7 @@ test('a person listed as inactive requests access and the administrator approves
   const problems = collectConsoleProblems(page);
   await page.goto(`/invite/${TOKENS.adult}`);
   await expect(page.getByText(/Hello, /)).toBeVisible();
-  // The registry status is changed in the tab's mock database (fictional data) before the reload.
+  // The registry status is changed in the tab's mock database (fictional data).
   await page.evaluate((token) => {
     const raw = JSON.parse(sessionStorage.getItem('mdb.db') ?? '{}') as {
       state: { collections: Record<string, Record<string, Record<string, unknown>>> };
@@ -193,7 +193,9 @@ test('a person listed as inactive requests access and the administrator approves
     if (person) person.diStatus = 'Inactive';
     sessionStorage.setItem('mdb.db', JSON.stringify(raw));
   }, TOKENS.adult);
-  await page.reload();
+  // The link leaves the address bar once read, so it is opened again rather than reloaded.
+  await page.goto(`/invite/${TOKENS.adult}`);
+  await expect(page.getByText(/Hello, /)).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await throughAccount(page);
   await acceptAndCreate(page);
