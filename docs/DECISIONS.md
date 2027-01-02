@@ -1269,3 +1269,19 @@ The product owner confirmed points 1 and 7 of "2026-12-24: Beta chapter question
 2. The parent-only copy is back (`titleParent`, `introParent`, `card.titleParent`, `card.bodyParent`), so parents are addressed with вие and members with ти. The "for members only" message (`forMembers`) is removed.
 3. **The parent's chapter.** The questionnaire reads the parent's own chapter (`members.chapter_id`, required), the same in the app's mock and in SQL. The message "not open right now, or you do not belong to a chapter" that QA saw for the demo parent was not a missing chapter: the demo parent belongs to a chapter, the beta switch is off by default, and the demo keeps its data per browser tab (sessionStorage), so a switch turned on as the administrator in one tab is still off in a new one. A component test opens the questionnaire as the demo parent with the switch on and saves an answer.
 4. **Seen, not changed:** a parent's own chapter can differ from the linked child's. A parent who signs up picks a chapter in the form while the child is found by DeM ID in any chapter, `parent_link_add` may link a parent and a child of two chapters, and a child's transfer does not move the parent. Such a parent is asked about the parent's own chapter, not the child's. Taking the chapter from the child needs a migration (`chapter_questionnaire_mine` and `chapter_questionnaire_save`, with the mock) and a rule for a parent with children in several chapters; left for the product owner.
+
+## 2027-01-02: Bulgarian term choices of the owner (product owner; the wording Claude, open to correction by the product owner)
+
+**Product owner (2027-01-02)**, on the open points of "2027-01-02: Bulgarian wording of the member app":
+
+1. **The login account is "профил"**, not "акаунт", in every Bulgarian text of the member app and the e-mail and notification templates ("Този профил е временно спрян", "Намери профила си", the notification category "Профил").
+2. **Chapter officers are "офицери"**, not "длъжностни лица" (the menu item "Офицери", "Вписан си като офицер", "страницата с офицерите"). "Длъжност" stays for the office itself.
+3. **Shared screens that parents also reach keep ти** (sign-up steps, "Твоят профил", profile, account and sign-in notifications, the invitation e-mail). No change.
+4. **"Ден на комфорта" stays.** No change.
+5. **"защита на младежите"**, not "закрила на младите", in the consent texts ("политиката за защита на младежите").
+
+**Claude, open to correction by the product owner:**
+
+- Singular sentences were rewritten for the masculine noun ("Вписан е офицер", "Офицер е отсъствал", "Още никой офицер не е дал точки", "офицер, който може да гласува").
+- The account section of the profile page, which sits inside the page "Профил", is titled "Профил за вход" so the page and its section do not share one name.
+- Not changed: the search keywords in `features/search/sectionIndex.ts` keep "акаунт" and "длъжностно лице" as synonyms next to the new words; the fictional demo content (`data/mock/seed/*`, `data/mock/registry/exceptions.ts`, `supabase/seeds/*`) keeps the old words; migrations are not edited (the FAQ seed still says "DeMolay ID" and can be edited from Help › Manage questions).

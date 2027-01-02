@@ -11,7 +11,7 @@
       "eventAttendance": "Присъствие",
       "contentCreate": "Нова публикация",
       "contentEdit": "Редактиране на публикация",
-      "chapterOffices": "Длъжностни лица",
+      "chapterOffices": "Офицери",
       "minutesNew": "Нов протокол",
       "minutesDetail": "Протокол",
       "apply": "Кандидатствай за членство",
@@ -35,7 +35,7 @@
       "chipLabel": "Демо превключвател на роли",
       "chipLabelViewing": "Демо превключвател на роли: преглед като {{role}}",
       "viewingAsLabel": "Разгледай приложението като",
-      "yourRoleSuffix": " (твоят акаунт)",
+      "yourRoleSuffix": " (твоят профил)",
       "resetTitle": "Да се нулират ли демо данните?",
       "resetConfirm": "Нулирай данните",
       "resetting": "Нулиране…",
@@ -64,7 +64,7 @@
     "more": {
       "description": "Всичко останало, до което имаш достъп, и твоите предпочитания.",
       "browse": "Разгледай",
-      "account": "Акаунт",
+      "account": "Профил",
       "preferences": "Предпочитания"
     },
     "notifications": {
