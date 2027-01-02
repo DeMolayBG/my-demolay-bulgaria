@@ -166,6 +166,42 @@ describe('member types', () => {
     expect(canPayFor(parent, 'u-officer', NOW)).toBe(false);
   });
 
+  it("a parent's chapter grants cover the linked children's chapters (owner 2027-01-02)", () => {
+    const two: Subject = { ...S.parent, linkedChapterIds: ['ch-1', 'ch-2'] };
+    const ch2 = { chapterId: 'ch-2' };
+    expect(can(S.parent, 'event.read', ch2, NOW)).toBe(false);
+    for (const permission of [
+      'event.read',
+      'feed.read',
+      'resource.read',
+      'parents.read',
+    ] as const) {
+      expect(can(two, permission, IN_CH1, NOW)).toBe(true);
+      expect(can(two, permission, ch2, NOW)).toBe(true);
+      expect(can(two, permission, OUT_CH4, NOW)).toBe(false);
+    }
+    expect(can(two, 'ritual.read', ch2, NOW)).toBe(false);
+    const event = {
+      status: 'published',
+      scope: 'chapter',
+      chapterId: 'ch-2',
+      participantVisibility: 'members',
+      organizerId: null,
+    } as const;
+    expect(canViewEvent(two, event, NOW)).toBe(true);
+    expect(canViewEvent(S.parent, event, NOW)).toBe(false);
+    // one child in the home chapter keeps the level 'chapter'; a child elsewhere replaces the home chapter
+    const same: Subject = { ...S.parent, linkedChapterIds: [S.parent.homeChapterId] };
+    expect(effectivePermissions(same, NOW)).toEqual(effectivePermissions(S.parent, NOW));
+    const moved: Subject = { ...S.parent, linkedChapterIds: ['ch-2'] };
+    expect(can(moved, 'event.read', IN_CH1, NOW)).toBe(false);
+    expect(can(moved, 'event.read', ch2, NOW)).toBe(true);
+    // only parents: the field means nothing for another member type
+    expect(can({ ...S.active_member, linkedChapterIds: ['ch-2'] }, 'event.read', ch2, NOW)).toBe(
+      false,
+    );
+  });
+
   it('members pay their own dues, never someone else’s', () => {
     expect(canPayFor(S.active_member, S.active_member.userId, NOW)).toBe(true);
     expect(canPayFor(S.active_member, 'u-officer', NOW)).toBe(false);

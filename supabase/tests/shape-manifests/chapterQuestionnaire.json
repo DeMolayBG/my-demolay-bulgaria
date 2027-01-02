@@ -10,6 +10,14 @@
     },
     {
       "kind": "rpc",
+      "name": "chapter_questionnaire_forms",
+      "persona": "u-parent",
+      "sql": "select public.chapter_questionnaire_forms()",
+      "contract": "chapterQuestionnaire",
+      "schema": "chapterQuestionnaireFormsSchema"
+    },
+    {
+      "kind": "rpc",
       "name": "chapter_questionnaire_overview",
       "persona": "u-admin",
       "sql": "select public.chapter_questionnaire_overview()",

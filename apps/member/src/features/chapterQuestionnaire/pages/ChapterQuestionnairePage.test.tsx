@@ -161,6 +161,33 @@ describe('chapter questionnaire', () => {
     );
   });
 
+  it('gives a parent with children in two chapters one form per chapter (2027-01-02)', async () => {
+    switchOn();
+    const other = db.find(
+      'members',
+      (m) =>
+        m.chapterId === 'ch-2' &&
+        m.memberType === 'active' &&
+        db.get('users', m.userId)?.status === 'active',
+    )[0];
+    db.update('members', 'u-parent', (m) => ({
+      ...m,
+      linkedMemberIds: [...m.linkedMemberIds, other?.userId ?? ''],
+    }));
+    const { user, container } = renderApp('/chapter/questionnaire', 'parent');
+    const names = [db.require('chapters', 'ch-1').name.en, db.require('chapters', 'ch-2').name.en];
+    for (const name of names) {
+      expect(await screen.findByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
+    const saves = screen.getAllByRole('button', { name: 'Save my answers' });
+    expect(saves).toHaveLength(2);
+    await user.click(saves[1] as HTMLElement);
+    await waitFor(() => expect(db.get('questionnaireResponses', 'u-parent:ch-2')).toBeTruthy());
+    expect(db.get('questionnaireResponses', 'u-parent:ch-1')).toBeUndefined();
+    expect(screen.getAllByRole('button', { name: 'Save my answers' })).toHaveLength(2);
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
   it('has no axe violations', async () => {
     switchOn();
     const { container } = renderApp('/chapter/questionnaire');

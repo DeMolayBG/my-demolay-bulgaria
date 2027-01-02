@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { errorMessageKey, isValidationError } from '@/data/errors';
-import { useMyChapterQuestionnaire, useSaveChapterQuestionnaire } from '@/data/hooks';
+import { useMyChapterQuestionnaireForms, useSaveChapterQuestionnaire } from '@/data/hooks';
 import {
   MEETING_DAYS,
   QUESTIONNAIRE_LIMITS,
@@ -37,7 +37,11 @@ const SELECT_CLASS =
 
 const EMPTY_EVENT: PlannedEventAnswer = { date: null, title: '', place: null };
 
-function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
+/**
+ * One chapter's form. With several forms (a parent with children in several chapters) each saves on its own and the
+ * page stays open; with one, saving returns to Home as before.
+ */
+function QuestionnaireForm({ data, single }: { data: ChapterQuestionnaire; single: boolean }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
   const { lang } = useLocale();
@@ -52,6 +56,18 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const chapterName = data.chapter ? text(data.chapter.name) : '';
+  const idPrefix = single ? 'cq' : `cq-${data.chapterId ?? 'none'}`;
+  // with several forms the card headings sit under the chapter's h2 and name the chapter for screen readers
+  const cardTitle = (key: string) =>
+    single ? (
+      t(key)
+    ) : (
+      <>
+        {t(key)}
+        <span className="sr-only">{` · ${chapterName}`}</span>
+      </>
+    );
+  const headingLevel = single ? 2 : 3;
 
   const set = <K extends keyof QuestionnaireInput>(key: K, value: QuestionnaireInput[K]) => {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -70,9 +86,9 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
   const submit = async () => {
     setFormError(null);
     try {
-      await save.mutateAsync(values);
+      await save.mutateAsync({ input: values, chapterId: data.chapterId ?? undefined });
       toast.success(t('chapterQuestionnaire.saved'));
-      void navigate(paths.home());
+      if (single) void navigate(paths.home());
     } catch (caught) {
       if (isValidationError(caught) && Object.keys(caught.fieldErrors).length > 0) {
         setErrors(caught.fieldErrors);
@@ -106,7 +122,10 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
         </Alert>
       ) : null}
 
-      <SectionCard title={t('chapterQuestionnaire.details.title')}>
+      <SectionCard
+        title={cardTitle('chapterQuestionnaire.details.title')}
+        headingLevel={headingLevel}
+      >
         <div className="flex flex-col gap-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <QuestionField
@@ -228,10 +247,13 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
         </div>
       </SectionCard>
 
-      <SectionCard title={t('chapterQuestionnaire.events.title')}>
+      <SectionCard
+        title={cardTitle('chapterQuestionnaire.events.title')}
+        headingLevel={headingLevel}
+      >
         <div className="flex flex-col gap-6">
           <fieldset
-            aria-describedby={errors.plannedEvents ? 'cq-planned-error' : undefined}
+            aria-describedby={errors.plannedEvents ? `${idPrefix}-planned-error` : undefined}
             className="flex flex-col gap-3"
           >
             <legend className="mb-1 text-base font-semibold">
@@ -295,7 +317,7 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
             ))}
             {errors.plannedEvents ? (
               <p
-                id="cq-planned-error"
+                id={`${idPrefix}-planned-error`}
                 role="alert"
                 className="text-sm font-medium text-destructive"
               >
@@ -317,7 +339,7 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
 
           {data.upcomingEvents.length > 0 ? (
             <ChoiceGroup
-              id="cq-wrong-events"
+              id={`${idPrefix}-wrong-events`}
               legend={t('chapterQuestionnaire.events.wrong')}
               hint={t('chapterQuestionnaire.events.wrongHint')}
               options={data.upcomingEvents.map((event) => ({
@@ -347,7 +369,10 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
         </div>
       </SectionCard>
 
-      <SectionCard title={t('chapterQuestionnaire.general.title')}>
+      <SectionCard
+        title={cardTitle('chapterQuestionnaire.general.title')}
+        headingLevel={headingLevel}
+      >
         <div className="flex flex-col gap-5">
           <QuestionField
             label={t('chapterQuestionnaire.general.missing')}
@@ -378,7 +403,7 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
                 >
                   <input
                     type="radio"
-                    name="cq-may-contact"
+                    name={`${idPrefix}-may-contact`}
                     checked={values.mayContact === answer}
                     onChange={() => set('mayContact', answer)}
                   />
@@ -416,13 +441,16 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
 /**
  * The beta chapter questionnaire (`/chapter/questionnaire`): short, friendly, prefilled with what the
  * app already knows, every question optional. Offered to every signed-in person who belongs to a
- * chapter while the beta switch is on; the system administrator compares the answers.
+ * chapter while the beta switch is on; the system administrator compares the answers. A parent gets
+ * one form per chapter where they have a linked child (owner decision 2027-01-02).
  */
 export default function ChapterQuestionnairePage() {
   const { t } = useTranslation();
+  const { text } = useLocalized();
   const { member } = useAuth();
-  const query = useMyChapterQuestionnaire();
+  const query = useMyChapterQuestionnaireForms();
   const isParent = member?.memberType === 'parent';
+  const forms = (query.data ?? []).filter((form) => form.enabled && form.chapterId !== null);
 
   return (
     <>
@@ -440,15 +468,28 @@ export default function ChapterQuestionnairePage() {
             onRetry={() => void query.refetch()}
             isRetrying={query.isRefetching}
           />
-        ) : !query.data.enabled || !query.data.chapterId ? (
+        ) : forms.length === 0 ? (
           <div className="flex flex-col items-start gap-4">
             <InfoNotice>{t('chapterQuestionnaire.unavailable')}</InfoNotice>
             <a href={paths.home()} className={buttonVariants({ variant: 'outline' })}>
               {t('chapterQuestionnaire.backHome')}
             </a>
           </div>
+        ) : forms.length === 1 && forms[0] ? (
+          <QuestionnaireForm data={forms[0]} single />
         ) : (
-          <QuestionnaireForm data={query.data} />
+          forms.map((form) => (
+            <section
+              key={form.chapterId}
+              aria-labelledby={`cq-heading-${form.chapterId}`}
+              className="flex flex-col gap-4"
+            >
+              <h2 id={`cq-heading-${form.chapterId}`} className="text-xl font-semibold">
+                {form.chapter ? text(form.chapter.name) : ''}
+              </h2>
+              <QuestionnaireForm data={form} single={false} />
+            </section>
+          ))
         )}
       </PageStack>
     </>

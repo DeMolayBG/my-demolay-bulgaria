@@ -8,14 +8,20 @@ import type {
 
 /** The beta chapter questionnaire (owner decision 2026-12-24) and the administrator's review of it. */
 export interface ChapterQuestionnaireRepository {
-  /** The signed-in person's questionnaire: the switch, their chapter, their answers, its upcoming events. */
-  mine(): Promise<ChapterQuestionnaire>;
+  /**
+   * The signed-in person's questionnaire forms: one per chapter of theirs (a member's own chapter; for a parent,
+   * each chapter where they have a linked child — owner decision 2027-01-02), each with the switch, the chapter,
+   * the answers and its upcoming events. Never empty: one entry with `chapterId: null` when the person has no chapter.
+   */
+  forms(): Promise<ChapterQuestionnaire[]>;
 
   /**
-   * Saves (or edits) the person's answers; every question is optional. Audited.
-   * @throws ValidationError({ field: i18nKey }), ConflictError when the switch is off or the person has no chapter.
+   * Saves (or edits) the person's answers for one of their chapters (the first when `chapterId` is omitted);
+   * every question is optional. Audited. Returns that chapter's form.
+   * @throws ValidationError({ field: i18nKey }) (also `chapterId` when it is not one of the person's chapters),
+   *   ConflictError when the switch is off or the person has no chapter.
    */
-  save(input: QuestionnaireInput): Promise<ChapterQuestionnaire>;
+  save(input: QuestionnaireInput, chapterId?: ID): Promise<ChapterQuestionnaire>;
 
   /** Every chapter with its number of answers (system.manage). */
   overview(): Promise<QuestionnaireOverview>;

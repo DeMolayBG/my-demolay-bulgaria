@@ -156,6 +156,37 @@ describe('mock signup repository', () => {
     });
   });
 
+  it("files a parent under the child's chapter, whatever the form says (owner 2027-01-02)", async () => {
+    const child = db.find(
+      'members',
+      (m) =>
+        m.chapterId === 'ch-2' &&
+        m.memberType === 'active' &&
+        m.demId !== null &&
+        db.get('users', m.userId)?.status === 'active',
+    )[0];
+    expect(child?.demId).toBeTruthy();
+    await completeSignup({
+      memberType: 'parent',
+      birthDate: bornYearsAgo(45),
+      demId: null,
+      chapterId: 'ch-1',
+      childDemId: child?.demId?.toLowerCase() ?? null,
+    });
+    expect(accountFor('kalin.petrov@example.org')?.member?.chapterId).toBe('ch-2');
+    // an unknown DeM ID is not refused and keeps the form's chapter
+    await completeSignup({
+      memberType: 'parent',
+      birthDate: bornYearsAgo(45),
+      demId: null,
+      email: 'other.parent@example.org',
+      phone: '+359 888 123 457',
+      chapterId: 'ch-1',
+      childDemId: 'DEM-BG-99999',
+    });
+    expect(accountFor('other.parent@example.org')?.member?.chapterId).toBe('ch-1');
+  });
+
   it('reports wrong codes per field and discards the signup after too many attempts', async () => {
     const ticket = await signup.start(input());
     const wrong = { signupId: ticket.signupId, emailCode: '000000', phoneCode: '000000' };

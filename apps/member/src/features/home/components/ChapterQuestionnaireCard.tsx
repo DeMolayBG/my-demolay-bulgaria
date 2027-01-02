@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { useMyChapterQuestionnaire } from '@/data/hooks';
+import { useMyChapterQuestionnaireForms } from '@/data/hooks';
 import { paths } from '@/lib/routes';
 
 /** "Later" hides the card for this browser session only (it returns after signing in again). */
@@ -26,10 +26,14 @@ function wasHidden(userId: string): boolean {
 export function ChapterQuestionnaireCard() {
   const { t } = useTranslation();
   const { member } = useAuth();
-  const { data } = useMyChapterQuestionnaire();
+  const { data } = useMyChapterQuestionnaireForms();
   const userId = member?.userId ?? '';
   const [hidden, setHidden] = useState(() => wasHidden(userId));
-  if (!data?.enabled || !data.chapterId || data.answered || hidden || !member) return null;
+  // shown until every form (a parent: one per child's chapter) is answered
+  const open = (data ?? []).some(
+    (form) => form.enabled && form.chapterId !== null && !form.answered,
+  );
+  if (!open || hidden || !member) return null;
   const parent = member.memberType === 'parent';
   const later = () => {
     try {
