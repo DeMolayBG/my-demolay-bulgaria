@@ -218,6 +218,24 @@ function renderParentInvite(
   return { ...email, html: asHeading(asHeading(email.html, first.title, 1), second.title, 1) };
 }
 
+/** The congratulation of the senior job (`internal.senior_transition_run`), to a member who has just turned senior. */
+export const SENIOR_CONGRATS_KEY = 'peopleDb.notifications.seniorCongrats';
+
+/** The one link the senior job stores: a new help request about becoming an advisor. */
+export const SENIOR_ADVISOR_LINK = '/helpdesk?new=1&subject=advisor';
+
+/**
+ * The text asks the member to open the link, so the button is that link, on `appBaseUrl` (the first of APP_ORIGINS).
+ * Only the path the senior job writes is accepted; the URL is built from the constant, not from params.
+ */
+function seniorAdvisorButton(params: unknown, appBaseUrl: string, language: Language) {
+  if (paramsRecord(params).link !== SENIOR_ADVISOR_LINK) throw new TemplateError();
+  return {
+    label: renderSystem('seniorCongrats', language).button,
+    url: `${appBaseUrl}${SENIOR_ADVISOR_LINK}`,
+  };
+}
+
 export function renderNotificationEmail(
   input: Notification & { language: Language; appBaseUrl: string },
 ): RenderedEmail {
@@ -231,6 +249,9 @@ export function renderNotificationEmail(
     category === 'account',
     eventIdOf(input.key, input.params),
   );
+  if (input.key === SENIOR_CONGRATS_KEY) {
+    rest.button = seniorAdvisorButton(input.params, appBaseUrl, language);
+  }
   const email = wrapEmail({
     lang: language,
     subject: `${subjectPrefix}${title}`,

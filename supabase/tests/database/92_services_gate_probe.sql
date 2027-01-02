@@ -1,6 +1,6 @@
 -- Services (M4b.1): the invitation lookups, the member lookups, the orphan listing and the staging gate probe.
 begin;
-select plan(26);
+select plan(28);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.one(q text) returns jsonb language sql as $$
@@ -19,9 +19,12 @@ select is(pg_temp.one('public.service_invitation_email(''wrong'')'), 'null'::jso
 
 -- invitation by id
 create temp table g on commit drop as select pg_temp.one('public.service_invitation_get(''70000000-0000-4000-8000-000000000001'', ''seed-token-pending'')') as r;
-select is(tests.keys((select r from g)), array['chapterId', 'chapterName', 'email', 'expiresAt', 'id', 'invitedBy', 'inviterName', 'status', 'tokenOk'], 'the shape');
+select is(tests.keys((select r from g)), array['chapterId', 'chapterName', 'email', 'expiresAt', 'id', 'invitedBy', 'inviterName', 'memberType', 'status', 'tokenOk'], 'the shape');
 select is((select (r ->> 'tokenOk') || ' ' || (r ->> 'status') || ' ' || (r ->> 'invitedBy') from g), 'true pending ' || tests.uid('u-officer')::text, 'right token, pending, inviter');
 select is((select tests.keys(r -> 'chapterName') from g), array['bg', 'en'], 'the chapter name in both languages');
+select is((select r ->> 'memberType' from g), 'active', 'the invitee''s type: a member');
+select is(pg_temp.one('public.service_invitation_get(''70000000-0000-4000-8000-000000000003'', ''seed-token-pre-parent'')') ->> 'memberType', 'parent',
+  'a parent''s invitation says so, for the formal e-mail');
 select is(pg_temp.one('public.service_invitation_get(''70000000-0000-4000-8000-000000000001'', ''other'')') ->> 'tokenOk', 'false', 'a wrong token');
 select is(pg_temp.one('public.service_invitation_get(''70000000-0000-4000-8000-000000000001'', null)') ->> 'tokenOk', 'false', 'no token');
 select is(pg_temp.one('public.service_invitation_get(''70000000-0000-4000-8000-000000000005'', ''seed-token-expired'')') ->> 'status', 'expired', 'a lapsed invitation is expired');
