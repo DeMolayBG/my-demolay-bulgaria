@@ -6,14 +6,17 @@ import { db } from '@/data/store';
 import type { SignupInput } from '@/domain';
 import { clock } from '@/lib/clock';
 
-import { auditEntries, signInAs, signInAsUser } from '../testing';
+import { auditEntries, notificationsOf, signInAs, signInAsUser } from '../testing';
+import { claimStateOfPerson } from '../services/people';
 import { createMockClaimRepository } from './claimRepository';
 import { createMockInvitationRepository } from './invitationRepository';
 import { createMockSignupRepository } from './signupRepository';
+import { createMockVerificationRepository } from './verificationRepository';
 
 const claims = createMockClaimRepository();
 const signup = createMockSignupRepository();
 const invitations = createMockInvitationRepository();
+const verifications = createMockVerificationRepository();
 
 const yearsAgo = (years: number, extraDays = 0) => {
   const d = new Date(clock.now().getTime());
@@ -227,14 +230,49 @@ describe('mock claim repository: first sign-in questions', () => {
     expect((await claims.mine())?.confirmFields).toEqual(['birthDate']);
   });
 
-  it('suspends the account of a person the registry lists as inactive, at approval', async () => {
+  it('turns the claim of a person the registry lists as inactive into a request for review', async () => {
     const before = personOf(DEMO_CLAIM_TOKENS.adult);
     db.upsert('personRecords', { ...before, diStatus: ' INACTIVE ' });
+    const { result } = await claimWith(DEMO_CLAIM_TOKENS.adult);
+    expect(result.status).toBe('pending_verification');
+    const userId = personOf(DEMO_CLAIM_TOKENS.adult).claimedUserId!;
+    expect(db.get('users', userId)?.status).toBe('pending');
+    expect(db.get('signupRequests', userId)).toBeDefined();
+
+    // The verifiers are told with ids only: no name, no chapter.
+    const coordinator = signInAs('national_coordinator').user.id;
+    const [note] = notificationsOf(coordinator).filter((n) => n.link?.entityId === userId);
+    expect(note?.title).toMatchObject({
+      key: 'messages.notifications.inactiveAccessRequested.title',
+    });
+    expect(JSON.stringify(note)).not.toContain('Claimant');
+
+    const [row] = (await verifications.list()).filter((r) => r.userId === userId);
+    expect(row?.checks.registryInactive).toBe(true);
+    await verifications.decide({ userId, decision: 'approve', reason: '' });
+    expect(db.get('users', userId)?.status).toBe('active');
+    expect(auditEntries('member.status_changed', userId)).toHaveLength(0);
+  });
+
+  it('lets a verifier decline an inactive person’s request with a reason, and the record is claimable again', async () => {
+    const before = personOf(DEMO_CLAIM_TOKENS.adult);
+    db.upsert('personRecords', { ...before, diStatus: 'Inactive' });
     await claimWith(DEMO_CLAIM_TOKENS.adult);
-    const person = personOf(DEMO_CLAIM_TOKENS.adult);
-    expect(db.get('users', person.claimedUserId!)?.status).toBe('suspended');
-    const [entry] = auditEntries('member.status_changed', person.claimedUserId!);
-    expect(entry?.metadata).toMatchObject({ to: 'suspended', via: 'inactive_in_registry' });
+    const userId = personOf(DEMO_CLAIM_TOKENS.adult).claimedUserId!;
+    signInAs('national_coordinator');
+    expect(
+      await verifications
+        .decide({ userId, decision: 'reject', reason: '' })
+        .catch((e: unknown) => e),
+    ).toBeInstanceOf(ValidationError);
+    await verifications.decide({
+      userId,
+      decision: 'reject',
+      reason: 'Not confirmed by DeMolay International',
+    });
+    expect(db.get('users', userId)).toBeUndefined();
+    expect(auditEntries('account.rejected', userId)).toHaveLength(1);
+    expect(claimStateOfPerson(personOf(DEMO_CLAIM_TOKENS.adult))).toBe('lost');
   });
 
   it('leaves an active person active', async () => {

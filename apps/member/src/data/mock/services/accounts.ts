@@ -89,27 +89,13 @@ export function activateAccount(input: ActivationInput): void {
       link: { to: paths.home(), entityType: 'member', entityId: member.userId },
       actorId: approverId,
     });
-    suspendIfInactiveInRegistry(member);
   });
 }
 
 /**
- * `internal.inactive_claim_suspend`: a person the registry lists as inactive is approved like any
- * other, then suspended at once (the existing status that blocks adding events and posting; the
- * member can no longer sign in), with an audit row that says why.
+ * `internal.person_registry_inactive`: the account claims a record that DeMolay International lists
+ * as inactive. Such a claim is a request for access that a verifier reviews (decision 2027-01-02).
  */
-function suspendIfInactiveInRegistry(member: MemberRecord): void {
-  const person = personOfUser(member.userId);
-  if (!person || !isInactiveStatus(person.diStatus)) return;
-  db.update('users', member.userId, { status: 'suspended' }, 'user');
-  appendAudit(null, {
-    action: 'member.status_changed',
-    actorId: null,
-    scope: 'self',
-    entityType: 'member',
-    entityId: member.userId,
-    chapterId: member.chapterId,
-    summary: msg('messages.audit.memberStatusChanged'),
-    metadata: { from: 'active', to: 'suspended', via: 'inactive_in_registry' },
-  });
+export function registryInactive(userId: ID): boolean {
+  return isInactiveStatus(personOfUser(userId)?.diStatus);
 }

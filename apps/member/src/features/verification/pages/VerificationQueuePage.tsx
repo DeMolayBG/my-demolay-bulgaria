@@ -105,6 +105,13 @@ function useCheckLines(request: VerificationRequestView): CheckLine[] {
   if (needsMinorReview(request)) {
     lines.push({ id: 'minor', tone: 'attention', text: t('verification.checks.minorReview') });
   }
+  if (checks.registryInactive) {
+    lines.push({
+      id: 'registry',
+      tone: 'attention',
+      text: t('verification.checks.registryInactive'),
+    });
+  }
   return lines;
 }
 

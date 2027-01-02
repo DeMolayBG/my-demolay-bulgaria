@@ -66,6 +66,8 @@
     "done": {
       "waitingTitle": "Waiting for your parent",
       "waitingBody": "We sent an email to your parent at an address on {{domain}}. An administrator will check both accounts, and your account opens after that.",
+      "reviewTitle": "Your request is waiting for review",
+      "reviewBody": "An administrator will look at your request. We will email you when your account is open. Until then you cannot sign in.",
       "openApp": "Open the app"
     },
     "errors": {

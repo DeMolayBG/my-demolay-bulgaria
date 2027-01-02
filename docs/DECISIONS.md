@@ -1138,3 +1138,16 @@ This supersedes the last sentence of item 21 of the M2g owner answers ("A video 
    More than 16 MiB of dropped samples is refused as `tooLarge`. The error texts are still accurate and are unchanged.
 4. **The phone does the same for MP4 and H.264 `.mov`**, because it runs the same code. An HEVC `.mov` still goes to the server unchanged (`serverOnly`).
 5. **Videos refused before this change** are not retried by themselves: the sweep stops after three failures. A system administrator can send one back with `image_scrub_retry(bucket, name)`, or the member can upload it again.
+
+## 2027-01-02: Inactive DeMolay International members request access (product owner; the rest Claude, open to correction by the product owner)
+
+**Product owner (`gio-atp`), 2027-01-02:** inactive DeMolay International members are not blocked. They can always request access, and an administrator reviews the request. This replaces item 4 of "2026-12-23: Production goes live after M2d" ("Inactive members cannot sign in (the claim moves them to `suspended`)") and point 2 of the M2d "Inactive members" note in `docs/milestones/M2d.md`.
+
+**Claude, open to correction by the product owner:**
+
+1. **The request is the claim.** A claim link of a record whose `di_status` is "inactive" (any case, trimmed) is never pre-approved, even if it was sent before this change. The account is opened as `pending`, with its `signup_requests` row, and the claimant sees "Your request is waiting for review" / „Заявката ти очаква преглед“. They cannot sign in until the request is decided, like any account waiting for verification. The app does not tell the claimant that the registry lists them as inactive.
+2. **The existing verification queue reviews it** (`/verification`, `verification_list` and `verification_decide`, permission `account.verify`, which national staff and system administrators hold). No second review path was added. The verifiers get an in-app notification, `messages.notifications.inactiveAccessRequested`. It carries ids only: the link's entity id, with no name and no chapter. The queue row has the check `registryInactive`, shown as "Listed as inactive by DeMolay International".
+3. **Approve:** the account becomes an ordinary active member through `internal.activate_pending`. No role or special permission is given or restored (the 2026-12-28 rule "Reinstatement does not restore roles"). `internal.inactive_claim_suspend` and its trigger are dropped. **Decline:** a reason of at least `MIN_REASON_LENGTH` characters is required and kept in the audit row. The pending account is erased, and the record becomes claimable again (claim state `lost`), so the person can ask again with a new link.
+4. **A minor whose record is inactive** goes the same way. The review of minors (`minor_review_decide`) approves the minor together with the parent, as before.
+5. **Accounts already suspended** with reason `inactive_in_registry` are not changed by the migration. A national administrator reinstates them with the existing status change (`set_member_status` to `active`). Their roles stay ended.
+6. **Numbers.** Migration `20260101985570_inactive_access_requests.sql` (band 98). pgTAP: `93_people_first_signin.sql` (the inactive block rewritten) and `85_accounts_verification.sql` (the new check key).

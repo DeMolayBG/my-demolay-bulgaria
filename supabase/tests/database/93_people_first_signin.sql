@@ -1,9 +1,10 @@
 -- People registry, first sign-in questions (owner amendments of 23 December 2026): the import carries the flags and allows a
 -- person without a chapter; a flagged person is asked for a chapter and a birth date, idempotently and for their own record only;
--- an inactive person's account is suspended on approval; at-large holds advisors only (import, person_update, trigger); the
+-- an inactive person's claim is a request that a verifier approves (an ordinary active member, no role back) or declines with
+-- a reason (the record is claimable again) (owner decision 2027-01-02); at-large holds advisors only (import, person_update, trigger); the
 -- parent sees the children with the consent flag, a pending parent too; enrichment_list names the person record.
 begin;
-select plan(44);
+select plan(60);
 select tests.set_now('2026-12-23 09:00:00+00');
 
 
@@ -95,6 +96,7 @@ update public.person_records set chapter_id = (select chapter_id from public.reg
 select pg_temp.person('flag', '2005-05-05', '{"needsChapter":true,"needsBirth":true}');
 update public.person_records set chapter_id = (select chapter_id from public.registry_chapter_codes where code = '066000') where id = tests.uid('flag');
 select pg_temp.person('inact', '2005-06-06', '{"diStatus":" INACTIVE "}');
+select pg_temp.person('inact2', '2005-06-07', '{"diStatus":"Inactive"}');
 select pg_temp.person('plain', '2005-07-07', '{"diStatus":"Active"}');
 select pg_temp.person('teen', '2010-06-06');
 create temp table audit_mark as select coalesce(max(seq), 0) as seq from public.audit_log;
@@ -135,10 +137,30 @@ select is((select (metadata ->> 'changed') from public.audit_log where action = 
 select is((select count(*)::int from public.audit_log l where l.seq > (select seq from audit_mark) and l.action in ('person.chapter_picked', 'person.birth_date_confirmed') and l.metadata::text ~ '2005'), 0, 'no audit row holds the date');
 
 -- inactive people --------------------------------------------------------------------------------------------------------------
-select is(pg_temp.finish(pg_temp.draft(pg_temp.pl(pg_temp.tok('inact'), 'inact'), '10.6.1.2'), tests.uid('c-inact'), 'own-inact@example.org'), '{"status":"active"}'::jsonb, 'the inactive person is approved as usual');
-select is((select status from public.members where user_id = tests.uid('c-inact')), 'suspended', 'and the account is suspended (case-insensitive, trimmed)');
-select is((select to_status || '/' || reason from public.member_status_events where user_id = tests.uid('c-inact') order by at desc, created_at desc limit 1), 'suspended/inactive_in_registry', 'the status history says why');
-select is(pg_temp.err('select public.claim_mine()', 'c-inact'), 'PT403|dbCore.errors.forbidden', 'a suspended account is locked out of the app');
+select is(pg_temp.finish(pg_temp.draft(pg_temp.pl(pg_temp.tok('inact'), 'inact'), '10.6.1.2'), tests.uid('c-inact'), 'own-inact@example.org'), '{"status":"pending_verification"}'::jsonb, 'the inactive person''s claim is not opened by the link');
+select is((select status from public.members where user_id = tests.uid('c-inact')), 'pending', 'the account waits for review (case-insensitive, trimmed)');
+select is((select upper(claimed_dem_id) from public.signup_requests where user_id = tests.uid('c-inact')), 'CL-INACT', 'the request sits in the verification queue with the DeM ID of the record');
+select is((select internal.person_claim_state(p) from public.person_records p where p.id = tests.uid('inact')), 'claimed', 'the record is claimed, not re-invited');
+select ok((select count(*) > 0 from public.notifications n where n.category = 'approvals' and n.title ->> 'key' = 'messages.notifications.inactiveAccessRequested.title'
+            and n.link ->> 'entityId' = tests.uid('c-inact')::text), 'the verifiers are notified');
+select is((select count(*)::int from public.notifications n where n.link ->> 'entityId' = tests.uid('c-inact')::text
+            and (n.title -> 'params' <> '{}'::jsonb or n.body -> 'params' <> '{}'::jsonb)), 0, 'the notification carries ids only');
+select is((select count(*)::int from public.notifications n where n.link ->> 'entityId' = tests.uid('c-inact')::text
+            and n.title ->> 'key' = 'messages.notifications.signupSubmitted.title'), 0, 'and not the ordinary signup notification that names the person');
+select is((select x -> 'checks' ->> 'registryInactive' from jsonb_array_elements(pg_temp.call('u-admin', 'public.verification_list()')) x where x ->> 'userId' = tests.uid('c-inact')::text),
+  'true', 'the verifier sees why the request waits');
+select is(pg_temp.err(format('select public.verification_decide(%L, ''approve'', null)', tests.uid('c-inact')), 'u-member'), 'PT403|dbCore.errors.forbidden', 'a member without account.verify cannot decide');
+select is(pg_temp.err(format('select public.verification_decide(%L, ''reject'', ''no'')', tests.uid('c-inact')), 'u-admin'), 'PT422|validation.tooShort', 'a decline needs a reason');
+select is(pg_temp.call('u-admin', format('public.verification_decide(%L, ''approve'', null)', tests.uid('c-inact'))) ->> 'decision', 'approve', 'a verifier approves the request');
+select is((select status from public.members where user_id = tests.uid('c-inact')), 'active', 'the account is an ordinary active member');
+select is((select count(*)::int from public.member_status_events where user_id = tests.uid('c-inact') and to_status = 'suspended'), 0, 'and is never suspended');
+select is((select count(*)::int from public.role_assignments where user_id = tests.uid('c-inact')), 0, 'no role is given or restored');
+select is(pg_temp.err('select public.claim_mine()', 'c-inact'), 'ok', 'the approved member reaches the first sign-in');
+select is(pg_temp.finish(pg_temp.draft(pg_temp.pl(pg_temp.tok('inact2'), 'inact2'), '10.6.1.4'), tests.uid('c-inact2'), 'own-inact2@example.org'), '{"status":"pending_verification"}'::jsonb, 'a second inactive person requests access');
+select is(pg_temp.call('u-admin', format('public.verification_decide(%L, ''reject'', %L)', tests.uid('c-inact2'), 'Not confirmed by the registry')) ->> 'decision', 'reject', 'a verifier declines it with a reason');
+select is((select count(*)::int from public.members where user_id = tests.uid('c-inact2')), 0, 'the declined account is erased');
+select is((select metadata ->> 'reason' from public.audit_log where action = 'account.rejected' and entity_id = tests.uid('c-inact2')::text), 'Not confirmed by the registry', 'the audit row keeps the reason');
+select is((select internal.person_claim_state(p) from public.person_records p where p.id = tests.uid('inact2')), 'lost', 'the record can be claimed again');
 select pg_temp.finish(pg_temp.draft(pg_temp.pl(pg_temp.tok('plain'), 'plain'), '10.6.1.3'), tests.uid('c-plain'), 'own-plain@example.org');
 select is((select status from public.members where user_id = tests.uid('c-plain')), 'active', 'an active person stays active');
 
