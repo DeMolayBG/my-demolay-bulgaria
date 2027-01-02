@@ -62,6 +62,10 @@ export function EventCard({
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const multiDay = toSofiaDateKey(event.endsAt) !== toSofiaDateKey(event.startsAt);
   const LocationIcon = event.location.online ? MonitorIcon : MapPinIcon;
+  // A placeholder from the calendar import has no place yet: show no empty place row then.
+  const placeName = event.location.online
+    ? t('common.labels.online')
+    : text(event.location.name).trim();
   const approximate = event.datePrecision === 'month';
   const cover = eventCover(event);
 
@@ -120,12 +124,12 @@ export function EventCard({
                 : `${time(event.startsAt)} – ${time(event.endsAt)}`}
             </li>
           )}
-          <li className="inline-flex min-w-0 items-center gap-1.5">
-            <LocationIcon aria-hidden="true" className="size-4 shrink-0" />
-            <span className="truncate">
-              {event.location.online ? t('common.labels.online') : text(event.location.name)}
-            </span>
-          </li>
+          {placeName ? (
+            <li className="inline-flex min-w-0 items-center gap-1.5">
+              <LocationIcon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate">{placeName}</span>
+            </li>
+          ) : null}
           {showChapter ? (
             <li className="inline-flex items-center gap-1.5">
               {event.chapterName ? (

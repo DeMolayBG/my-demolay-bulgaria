@@ -53,6 +53,16 @@ describe('EventsPage: adding and the badges', () => {
     expect(within(placeholder).queryByText('Added by a member')).not.toBeInTheDocument();
   });
 
+  it('shows no empty place row on a placeholder that has no place yet', async () => {
+    renderList('active_member');
+    const placeholder = (
+      await screen.findByRole('link', { name: 'Пролетна среща на обителта' })
+    ).closest('article') as HTMLElement;
+    const items = within(placeholder).getAllByRole('listitem');
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.textContent?.trim()).not.toBe('');
+  });
+
   it('never shows the minor creator’s name to an ordinary member (DOM and response)', async () => {
     renderList('chapter_treasurer');
     await screen.findByRole('link', { name: 'Friendly football game' });
