@@ -7722,6 +7722,7 @@ export type Database = {
       chapter_list: { Args: Record<PropertyKey, never>; Returns: Json };
       chapter_officers: { Args: { p_chapter: string }; Returns: Json };
       chapter_people_list: { Args: { p_chapter: string; p_query?: Json }; Returns: Json };
+      chapter_questionnaire_forms: { Args: Record<PropertyKey, never>; Returns: Json };
       chapter_questionnaire_mark_reviewed: {
         Args: { p_chapter_id: string; p_request_id?: string; p_reviewed?: boolean };
         Returns: Json;

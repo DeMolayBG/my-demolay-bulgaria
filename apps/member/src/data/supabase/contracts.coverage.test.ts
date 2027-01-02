@@ -29,6 +29,8 @@ const NOT_USED: Record<string, string> = {
     'only the payment-checkout function calls it, with the caller token (donations, 2026-12-29)',
   donation_cancel_target:
     'only the donation-cancel function calls it, with the caller token (donations, 2026-12-29)',
+  chapter_questionnaire_mine:
+    'kept for the app deployed before 2027-01-02; the app reads chapter_questionnaire_forms',
   signup_start: 'service-only; the signup function calls it (M4b)',
   signup_resend: 'service-only; the signup function calls it (M4b)',
   signup_verify: 'service-only; the signup function calls it (M4b)',

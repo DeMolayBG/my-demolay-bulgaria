@@ -19,6 +19,7 @@ import { answeredFields, checkQuestionnaireInput } from '@/domain/rules';
 import { clock } from '@/lib/clock';
 
 import { msg } from '../helpers';
+import { questionnaireChapterIds } from '../services/parentChapters';
 
 /**
  * Beta chapter questionnaire — emulated `chapter_questionnaire_*` RPCs. A person reads and writes
@@ -58,10 +59,9 @@ function toAnswers(record: QuestionnaireResponseRecord): QuestionnaireAnswers {
   return { ...record.input, updatedAt: record.updatedAt };
 }
 
-function mineFor(subject: Subject): ChapterQuestionnaire {
-  const member = db.require('members', subject.userId, 'member');
+function formFor(subject: Subject, chapterId: string | null): ChapterQuestionnaire {
   const enabled = db.getMeta('chapterQuestionnaireOn');
-  const chapter = db.get('chapters', member.chapterId);
+  const chapter = chapterId ? db.get('chapters', chapterId) : undefined;
   if (!chapter) {
     return {
       enabled,
@@ -93,19 +93,34 @@ function mineFor(subject: Subject): ChapterQuestionnaire {
   };
 }
 
+/** The person's questionnaire chapters that exist (a parent: the children's chapters, owner 2027-01-02). */
+function chaptersOf(subject: Subject): string[] {
+  const member = db.require('members', subject.userId, 'member');
+  return questionnaireChapterIds(member).filter((id) => db.get('chapters', id) !== undefined);
+}
+
 export function createMockChapterQuestionnaireRepository(): ChapterQuestionnaireRepository {
   return {
-    mine: () => mockCall(() => mineFor(requireSubject())),
+    forms: () =>
+      mockCall((): ChapterQuestionnaire[] => {
+        const subject = requireSubject();
+        const chapters = chaptersOf(subject);
+        if (chapters.length === 0) return [formFor(subject, null)];
+        return chapters.map((id) => formFor(subject, id));
+      }),
 
-    save: (input) =>
+    save: (input, chapterId) =>
       mockCall((): ChapterQuestionnaire => {
         const subject = requireSubject();
         if (!db.getMeta('chapterQuestionnaireOn')) {
           throw new ConflictError('chapterQuestionnaire.errors.disabled');
         }
-        const member = db.require('members', subject.userId, 'member');
-        const chapter = db.get('chapters', member.chapterId);
-        if (!chapter) throw new ConflictError('chapterQuestionnaire.errors.noChapter');
+        const chapters = chaptersOf(subject);
+        if (chapters.length === 0) throw new ConflictError('chapterQuestionnaire.errors.noChapter');
+        if (chapterId !== undefined && !chapters.includes(chapterId)) {
+          throw new ValidationError({ chapterId: 'validation.invalid' });
+        }
+        const chapter = db.require('chapters', chapterId ?? chapters[0] ?? '', 'chapter');
         const events = db.find(
           'events',
           (e) => e.chapterId === chapter.id && e.status === 'published',
@@ -133,7 +148,7 @@ export function createMockChapterQuestionnaireRepository(): ChapterQuestionnaire
             metadata: { fields: answeredFields(value) },
           });
         });
-        return mineFor(subject);
+        return formFor(subject, chapter.id);
       }),
 
     overview: () =>

@@ -25,6 +25,7 @@ import { createId } from '@/lib/ids';
 import { validateInput } from '../helpers';
 import { activateAccount } from '../services/accounts';
 import { eraseSignup, parentOfChild, reviewItemOf } from '../services/minors';
+import { followedChapterId } from '../services/parentChapters';
 import { currentConsentVersions } from '../services/consents';
 import { auditText } from '../services/people';
 
@@ -176,10 +177,14 @@ export function createMockMinorRepository(): MinorRepository {
               via: 'verification',
             });
           } else {
-            db.update('members', parent.userId, (m) => ({
-              ...m,
-              linkedMemberIds: [...new Set([...m.linkedMemberIds, child.userId])],
-            }));
+            db.update('members', parent.userId, (m) => {
+              const linkedMemberIds = [...new Set([...m.linkedMemberIds, child.userId])];
+              return {
+                ...m,
+                linkedMemberIds,
+                chapterId: followedChapterId({ ...m, linkedMemberIds }),
+              };
+            });
           }
           appendAudit(subject, {
             action: 'minor.review_approved',
@@ -207,10 +212,14 @@ export function createMockMinorRepository(): MinorRepository {
         // The link is the administrator's trust step: a pending parent is trusted for this child from here on
         // (`parentOfChild` reads `linkedMemberIds`; SQL: an open `parent_child_links` row, source 'admin').
         db.transaction(() => {
-          db.update('members', parentId, (m) => ({
-            ...m,
-            linkedMemberIds: [...new Set([...m.linkedMemberIds, childId])],
-          }));
+          db.update('members', parentId, (m) => {
+            const linkedMemberIds = [...new Set([...m.linkedMemberIds, childId])];
+            return {
+              ...m,
+              linkedMemberIds,
+              chapterId: followedChapterId({ ...m, linkedMemberIds }),
+            };
+          });
           appendAudit(subject, {
             action: 'parent.linked',
             entityType: 'member',

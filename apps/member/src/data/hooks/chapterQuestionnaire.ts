@@ -13,11 +13,14 @@ import type {
 import { queryKeys } from './queryKeys';
 import { invalidateDomains, type QueryOptions } from './utils';
 
-/** The signed-in person's chapter questionnaire. Key: chapterQuestionnaire.mine() */
-export function useMyChapterQuestionnaire(options?: QueryOptions<ChapterQuestionnaire>) {
+/**
+ * The signed-in person's chapter questionnaire forms, one per chapter of theirs (a parent: each chapter where they
+ * have a linked child). Key: chapterQuestionnaire.forms()
+ */
+export function useMyChapterQuestionnaireForms(options?: QueryOptions<ChapterQuestionnaire[]>) {
   return useQuery({
-    queryKey: queryKeys.chapterQuestionnaire.mine(),
-    queryFn: () => repositories.chapterQuestionnaire.mine(),
+    queryKey: queryKeys.chapterQuestionnaire.forms(),
+    queryFn: () => repositories.chapterQuestionnaire.forms(),
     staleTime: 5 * 60_000,
     ...options,
   });
@@ -26,10 +29,12 @@ export function useMyChapterQuestionnaire(options?: QueryOptions<ChapterQuestion
 export function useSaveChapterQuestionnaire() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: QuestionnaireInput) =>
-      idempotent(() => repositories.chapterQuestionnaire.save(input)),
-    onSuccess: (status) => {
-      client.setQueryData(queryKeys.chapterQuestionnaire.mine(), status);
+    mutationFn: ({ input, chapterId }: { input: QuestionnaireInput; chapterId?: ID }) =>
+      idempotent(() => repositories.chapterQuestionnaire.save(input, chapterId)),
+    onSuccess: (saved) => {
+      client.setQueryData<ChapterQuestionnaire[]>(queryKeys.chapterQuestionnaire.forms(), (forms) =>
+        forms?.map((form) => (form.chapterId === saved.chapterId ? saved : form)),
+      );
       return invalidateDomains(client, ['chapterQuestionnaire', 'audit']);
     },
   });

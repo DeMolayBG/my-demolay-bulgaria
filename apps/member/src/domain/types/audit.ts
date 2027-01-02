@@ -98,6 +98,7 @@ export const AUDIT_ACTIONS = [
   'wave.assigned',
   'parent.invited',
   'parent.linked',
+  'member.chapter_followed_child',
   'parent.consent_given',
   'minor.review_approved',
   'minor.review_rejected',

@@ -145,7 +145,7 @@ export const queryKeys = {
   },
   chapterQuestionnaire: {
     all: [...root, 'chapterQuestionnaire'] as const,
-    mine: () => [...root, 'chapterQuestionnaire', 'mine'] as const,
+    forms: () => [...root, 'chapterQuestionnaire', 'forms'] as const,
     overview: () => [...root, 'chapterQuestionnaire', 'overview'] as const,
     review: (chapterId: ID) => [...root, 'chapterQuestionnaire', 'review', chapterId] as const,
   },

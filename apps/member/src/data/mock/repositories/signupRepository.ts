@@ -44,6 +44,7 @@ import { msg, oneTimeCode, validateInput } from '../helpers';
 import { defaultNotificationPreferences } from '../seed/demoAccounts';
 import { activateAccount } from '../services/accounts';
 import { currentConsentVersions } from '../services/consents';
+import { childChapterForSignup } from '../services/parentChapters';
 import { applyClaim } from '../services/claims';
 import { invitationWaivesDemId, liveInvitation } from '../services/invitations';
 import { notifyUsers } from '../services/notify';
@@ -450,8 +451,14 @@ export function createMockSignupRepository(): SignupRepository {
           throw new ValidationError({ chapterId: 'messages.validation.unknownChapter' });
         }
         const parentEmail = (effective.parentEmail ?? '').trim().toLowerCase();
+        // a parent's chapter follows the child (owner 2027-01-02): the form's pick is the fallback only
+        const childChapter =
+          data.memberType === 'parent' && data.childDemId !== NO_ID_YET
+            ? childChapterForSignup(data.childDemId)
+            : null;
         const normalized: SignupInput = {
           ...data,
+          chapterId: childChapter ?? data.chapterId,
           demId: data.memberType === 'parent' || data.demId === NO_ID_YET ? null : data.demId,
           childDemId:
             data.memberType !== 'parent' || data.childDemId === NO_ID_YET ? null : data.childDemId,

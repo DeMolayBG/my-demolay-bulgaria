@@ -32,6 +32,8 @@ export interface BuildSubjectInput {
   accountStatus: AccountStatus;
   homeChapterId: ID;
   linkedMemberIds: readonly ID[];
+  /** Parents: the chapters of the active linked children, in link order (see `Subject.linkedChapterIds`). */
+  linkedChapterIds?: readonly ID[];
   /** The user's role assignments; ended terms are ignored. */
   assignments: ReadonlyArray<Pick<RoleAssignment, 'userId' | 'role' | 'scope' | 'endedAt'>>;
   specialAssignments: SpecialAssignment[];
@@ -50,6 +52,7 @@ export function buildSubject({
   accountStatus,
   homeChapterId,
   linkedMemberIds,
+  linkedChapterIds,
   assignments,
   specialAssignments,
   demoOverride = null,
@@ -67,6 +70,10 @@ export function buildSubject({
     accountStatus,
     homeChapterId,
     linkedMemberIds: [...(override?.linkedMemberIds ?? linkedMemberIds)],
+    // a demo override replaces the linked members, so the stored children's chapters no longer apply
+    ...(!override && linkedChapterIds && linkedChapterIds.length > 0
+      ? { linkedChapterIds: [...linkedChapterIds] }
+      : {}),
     roles: sortRolesByRank(roles),
     specialAssignments: specialAssignments.filter((sa) => sa.userId === userId),
   };

@@ -32,11 +32,23 @@ const mine = () =>
   });
 
 describe('chapter questionnaire adapter', () => {
-  it('reads mine', async () => {
-    const fake = createFakeSupabase({ rpc: { chapter_questionnaire_mine: mine() } });
-    const result = await createSupabaseChapterQuestionnaireRepository(fake.deps).mine();
-    expect(result.enabled).toBe(true);
-    expect(fake.rpcCalls('chapter_questionnaire_mine')).toHaveLength(1);
+  it('reads the forms, one per chapter', async () => {
+    const fake = createFakeSupabase({ rpc: { chapter_questionnaire_forms: [mine(), mine()] } });
+    const result = await createSupabaseChapterQuestionnaireRepository(fake.deps).forms();
+    expect(result).toHaveLength(2);
+    expect(result[0]?.enabled).toBe(true);
+    expect(fake.rpcCalls('chapter_questionnaire_forms')).toHaveLength(1);
+  });
+
+  it('sends the chosen chapter inside p_input', async () => {
+    const fake = createFakeSupabase({ rpc: { chapter_questionnaire_save: mine() } });
+    await createSupabaseChapterQuestionnaireRepository(fake.deps).save(
+      emptyQuestionnaireInput(),
+      CHAPTER_ID,
+    );
+    expect(fake.rpcCalls('chapter_questionnaire_save')[0]?.args).toMatchObject({
+      p_input: { chapterId: CHAPTER_ID },
+    });
   });
 
   it('saves as an audited write with the input as p_input', async () => {

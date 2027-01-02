@@ -1296,6 +1296,60 @@ Rules for the member app when it runs installed on a phone (many members use it 
 5. **Tapped notifications** open their link in the app window that is open (in place, without a reload, so a draft is kept), else load it in that window, else open a new window (the app was closed). Links are app paths only; the payload stays title + link.
 6. **The offline page** (`offline.html`, for pages the app cannot show offline) is Bulgarian first, and its "Опитай отново" is a plain link, because the CSP blocks inline script.
 
+## 2027-01-02: Bulgarian term choices of the owner (product owner; the wording Claude, open to correction by the product owner)
+
+**Product owner (2027-01-02)**, on the open points of "2027-01-02: Bulgarian wording of the member app":
+
+1. **The login account is "профил"**, not "акаунт", in every Bulgarian text of the member app and the e-mail and notification templates ("Този профил е временно спрян", "Намери профила си", the notification category "Профил").
+2. **Chapter officers are "офицери"**, not "длъжностни лица" (the menu item "Офицери", "Вписан си като офицер", "страницата с офицерите"). "Длъжност" stays for the office itself.
+3. **Shared screens that parents also reach keep ти** (sign-up steps, "Твоят профил", profile, account and sign-in notifications, the invitation e-mail). No change.
+4. **"Ден на комфорта" stays.** No change.
+5. **"защита на младежите"**, not "закрила на младите", in the consent texts ("политиката за защита на младежите").
+
+**Claude, open to correction by the product owner:**
+
+- Singular sentences were rewritten for the masculine noun ("Вписан е офицер", "Офицер е отсъствал", "Още никой офицер не е дал точки", "офицер, който може да гласува").
+- The account section of the profile page, which sits inside the page "Профил", is titled "Профил за вход" so the page and its section do not share one name.
+- Not changed: the search keywords in `features/search/sectionIndex.ts` keep "акаунт" and "длъжностно лице" as synonyms next to the new words; the fictional demo content (`data/mock/seed/*`, `data/mock/registry/exceptions.ts`, `supabase/seeds/*`) keeps the old words; migrations are not edited (the FAQ seed still says "DeMolay ID" and can be edited from Help › Manage questions).
+
+## 2027-01-02: A parent's chapter follows the linked child (product owner; the details Claude, open to correction by the product owner)
+
+**Product owner (2027-01-02):** a parent's chapter follows their linked child. This settles point 4 of "2027-01-02: The chapter questionnaire is offered to parents again" and replaces its point 3: a parent is no longer asked about the parent's own chapter.
+
+**Claude, open to correction by the product owner:**
+
+1. **A parent's chapters are the children's chapters.** `internal.parent_chapters` lists the chapters of the parent's children on open links: active children who are not parents, ordered by the first link. This is the same rule the new-event emails already used (`internal.event_chapter_parents`).
+2. **Access follows.**
+   - A parent's member-type grants of chapter scope (events of every kind, the feed, the library without rituals, the parents' section, posting to the parents' section) cover those chapters instead of the parent's own chapter. The change is in `internal.effective_grants_raw`, so every RLS policy, `app.chapters_for`, `app.can*` and `internal.can_for` audience follows.
+   - A parent with one child keeps the level `chapter`. Children in two chapters give `multi_chapter`, so the parent sees both chapters' events, feed and library.
+   - A parent with no active linked child keeps the parent's own chapter, as before. The golden corpus pins that case.
+   - Role and special-assignment grants do not change. Parents still never read ritual material.
+   - Parents are still in no chapter chat group (`internal.chat_group_member` takes active, senior and advisor members only). The chat rule "a parent writes only to an advisor of a child's chapter" and the new-event emails already read the children, so they do not change.
+   - The feed's "my chapters" filter (`app.my_chapter_ids`) also lists the children's chapters.
+   - Two audiences picked people by their own chapter before checking a permission: the notice of a published chapter post (`internal.post_audience_recipients`) and an administrator's chapter broadcast (`internal.broadcast_audience`). They now also take a parent for each child's chapter. Audiences built from permissions (`internal.audience_with_permission`) follow the grants.
+3. **`members.chapter_id` of a parent is kept in sync,** so older code paths (help desk routing, audit chapter, verification notices, the Home chapter name) stay right.
+   - Triggers run on a new link, an ended link and a child's chapter change (`internal.parent_chapter_follow`). The parent's chapter becomes the chapter of the first open link by link date, an active child first.
+   - With no open link left, it stays as it is, because the column cannot be empty.
+   - Each change writes the audit row `member.chapter_followed_child` as a system change, with the parent as subject and only the two chapter ids in the metadata.
+   - The migration backfills every existing parent with an open link the same way, audited.
+   - There is no unlink or transfer RPC today. Ending a link, or moving a child in SQL, runs the same trigger.
+4. **A child with a parent link can move chapter again.** The guard of `parent_child_links` refused any change but `ended_at`, so the denormalized `child_chapter_id` update that runs when a member's chapter changes made the move fail for every child with a parent link. The guard now accepts `child_chapter_id` changing to the child's current chapter, and nothing else.
+5. **The questionnaire: one form per chapter.**
+   - The new `chapter_questionnaire_forms()` returns one form (the shape of `chapter_questionnaire_mine`) per chapter of the caller: a parent's children's chapters, and a member's own chapter. It always returns at least one entry, with `chapterId` null when there is no chapter.
+   - `chapter_questionnaire_save` takes an optional `chapterId` in its input. The value must be one of the caller's chapters (`validation.invalid` otherwise), and the "wrong event" ids are checked against that chapter. Without it, the first chapter is used, as before.
+   - `chapter_questionnaire_mine()` keeps its shape and returns the first chapter's form, so the app that is deployed keeps working until the new one is live.
+   - The app shows each form under the chapter's name. With several forms, each saves on its own and the page stays open. The Home card stays until every form is answered.
+   - The mock does the same, and a mock parent's `chapterId` follows the child at each link. The mock's permission check mirrors SQL: the policy subject gets `linkedChapterIds` (the children's chapters), and `effectivePermissions` uses it for a parent's member-type chapter grants, so a parent with children in two chapters lists and opens both chapters' events in the demo too.
+6. **Sign-up derives the parent's chapter.** `signup_start` takes a parent's chapter from the child's DeM ID: a member account first, then a person record, in an active chapter that is not fictional. The chapter picked in the form is then ignored.
+   - An unknown DeM ID is not refused or reported, because the call is anonymous and must not reveal which DeM IDs exist. The form's "Your child's chapter" field stays as the fallback for routing the request.
+   - Approval links the child, which moves the parent to the child's chapter in any case.
+   - The form, the edge function and the Playwright sign-up specs do not change. The mock sign-up derives the chapter the same way.
+7. **Left as is:**
+   - With the Supabase adapter, the app's subject (`my_subject`) does not carry `linkedChapterIds`. Its contract is strict, so a new key would break the app that is deployed. The display-only check therefore resolves a parent's chapter grants against the parent's own chapter, which is now the first child's. The pages a parent opens are gated by the permission alone, not by chapter, and the server decides what is listed and allowed. At worst, a per-chapter button for the second chapter stays hidden.
+   - A parent whose last link ends keeps the last chapter, and keeps reading it, like a parent who was never linked.
+   - The people import updates `person_records.chapter_id` but not `members.chapter_id`, so a transfer in the DeMolay International registry does not move an account. This gap predates this change.
+8. **Numbers.** Migrations `20260101986110_parent_chapter_follows_child.sql`, `20260101986120_questionnaire_parent_chapters.sql`, `20260101986130_signup_parent_chapter.sql` and `20260101986140_parent_chapter_audiences.sql` (band 98). New pgTAP `98_owner_parent_chapter.sql`. No permission or limit in the authz reference changes, so it is not regenerated.
+
 ## 2027-01-02: Sign-up without a DeM ID from a national invitation; dues reminders on from the start (product owner; the details Claude, open to correction by the product owner)
 
 **Product owner (2027-01-02):**

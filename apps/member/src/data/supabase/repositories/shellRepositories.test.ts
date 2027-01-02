@@ -143,7 +143,7 @@ describe('all 35 repositories', () => {
     'onboarding.skip',
     'onboarding.insights',
     // The beta chapter questionnaire
-    'chapterQuestionnaire.mine',
+    'chapterQuestionnaire.forms',
     'chapterQuestionnaire.save',
     'chapterQuestionnaire.overview',
     'chapterQuestionnaire.review',

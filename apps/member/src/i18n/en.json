@@ -1160,6 +1160,7 @@
       "scrubbed": "Cleaned a library file (new size)"
     },
     "member": {
+      "chapter_followed_child": "Moved a parent to the child’s chapter",
       "status_changed": "Changed account status",
       "profile_updated": "Updated profile",
       "private_viewed": "Viewed private details",
