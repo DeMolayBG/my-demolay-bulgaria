@@ -16,6 +16,7 @@ import {
 import type { Config } from '../_shared/core/config.ts';
 import { EdgeError, fromPostgrestError, type PostgrestLike } from '../_shared/core/errors.ts';
 import { randomDigits } from '../_shared/core/hmac.ts';
+import { ipRateKey } from '../_shared/core/ip.ts';
 import { normalizeLanguage, type Language } from '../_shared/core/locale.ts';
 import type { Logger } from '../_shared/core/log.ts';
 import type { Providers } from '../_shared/core/providers/factory.ts';
@@ -99,7 +100,10 @@ interface Run {
   pepper: string;
   service: SignupService;
   providers: Providers;
+  /** The client address, for the human check. */
   ip: string | null;
+  /** What the per-address limits count: the address, or an IPv6 address's /64 (`ipRateKey`). */
+  ipKey: string | null;
   log: Logger;
   now: () => number;
 }
@@ -149,7 +153,7 @@ async function sendCodes(
   expiresAt: string,
   sms: boolean,
 ): Promise<void> {
-  const { config, service, pepper, ip, now } = run;
+  const { config, service, pepper, ipKey, now } = run;
   if (sms && !config.SMS_ENABLED) throw new EdgeError('edgeErrors.errors.smsBudget', 429);
   const take = (request: Parameters<typeof takeCounter>[2]) =>
     takeCounter(service, pepper, request, now);
@@ -161,8 +165,8 @@ async function sendCodes(
       max: config.SMS_PER_NUMBER_PER_HOUR,
       unit: 'hour',
     });
-    if (ip) {
-      await take({ kind: 'sms_ip_day', subject: ip, max: config.SMS_IP_DAILY_MAX, unit: 'day' });
+    if (ipKey) {
+      await take({ kind: 'sms_ip_day', subject: ipKey, max: config.SMS_IP_DAILY_MAX, unit: 'day' });
     }
     await take({
       kind: 'sms_day_signup',
@@ -228,13 +232,13 @@ export async function start(
   language: Language,
 ): Promise<SignupStartResponse> {
   // One signup start per client address and day, whoever the person is (the counter holds only a keyed hash).
-  if (run.ip) {
+  if (run.ipKey) {
     await takeCounter(
       run.service,
       run.pepper,
       {
         kind: 'signup_ip_day',
-        subject: run.ip,
+        subject: run.ipKey,
         max: run.config.SIGNUP_IP_DAILY_MAX,
         unit: 'day',
       },
@@ -256,7 +260,7 @@ export async function start(
   // `input` goes as it is: a rebuilt key list would drop what a later contract adds.
   const started = (await callRpc(run.service, 'signup_start', {
     p: input,
-    p_ip: run.ip,
+    p_ip: run.ipKey,
     ...(await hashes(run.pepper, to, codes)),
   })) as SignupStartResponse;
   const sms = await phoneCodeWanted(run);
@@ -396,12 +400,14 @@ export function signupHandler(env: Env, deps: SignupDeps) {
       try {
         const config = loadConfig(env);
         if (!config.CODE_HMAC_PEPPER) throw new Error('CODE_HMAC_PEPPER');
+        const ip = clientIp(req, env);
         run = {
           config,
           pepper: config.CODE_HMAC_PEPPER,
           service: deps.service(),
           providers: deps.providers(config),
-          ip: clientIp(req, env),
+          ip,
+          ipKey: ip && ipRateKey(ip),
           log,
           now,
         };
@@ -409,11 +415,11 @@ export function signupHandler(env: Env, deps: SignupDeps) {
         log.error('configuration_invalid');
         throw new EdgeError('edgeErrors.errors.notConfigured', 503);
       }
-      if (run.ip) {
+      if (run.ipKey) {
         await takeCounter(
           run.service,
           run.pepper,
-          { kind: 'fn_ip', subject: run.ip, max: IP_CALLS_PER_HOUR, unit: 'hour' },
+          { kind: 'fn_ip', subject: run.ipKey, max: IP_CALLS_PER_HOUR, unit: 'hour' },
           now,
         );
       }

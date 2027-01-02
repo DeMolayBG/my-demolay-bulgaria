@@ -457,6 +457,7 @@ Deno.test('the p argument keeps every key of the parsed input, also a later one'
       service: w.service,
       providers: undefined as never,
       ip: null,
+      ipKey: null,
       log: { info() {}, warn() {}, error() {} },
       now: () => NOW,
     },
@@ -748,6 +749,30 @@ Deno.test('a forged forwarded-for entry does not change the IP bucket', async ()
     return w.calls.filter((c) => c.args.p_kind === 'fn_ip').map((c) => c.args.p_subject);
   };
   assertEquals(await subjects('203.0.113.1'), await subjects('203.0.113.2'));
+});
+
+Deno.test('two IPv6 addresses of one /64 share the IP limits', async () => {
+  const keys = async (address: string) => {
+    const w = world();
+    await w.post(startBody, { 'x-real-ip': address });
+    return {
+      subjects: w.calls
+        .filter(
+          (c) =>
+            c.fn === 'service_counter_take' &&
+            ['fn_ip', 'signup_ip_day'].includes(String(c.args.p_kind)),
+        )
+        .map((c) => c.args.p_subject),
+      pIp: w.lastCall('signup_start')!.args.p_ip,
+    };
+  };
+  const one = await keys('2001:db8:1:2::1');
+  const two = await keys('2001:db8:1:2:aaaa:bbbb:cccc:dddd');
+  const other = await keys('2001:db8:1:3::1');
+  assertEquals(one.subjects.length, 2);
+  assertEquals(one, two);
+  assertEquals(one.pIp, '2001:db8:1:2::/64');
+  assert(JSON.stringify(other.subjects) !== JSON.stringify(one.subjects));
 });
 
 Deno.test('without a trustworthy address no IP limit applies and nothing is shared', async () => {

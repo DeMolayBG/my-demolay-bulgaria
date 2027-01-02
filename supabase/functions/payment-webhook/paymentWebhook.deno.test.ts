@@ -334,3 +334,65 @@ Deno.test('a refund stays with the dues', async () => {
   assertEquals(w.donationCalls, []);
   assertEquals(w.calls.length, 1);
 });
+
+Deno.test(
+  'a subscription SQL asks to stop is cancelled at the provider; others are left alone',
+  async () => {
+    const run = async (answer: Record<string, unknown>, failCancel = false) => {
+      const stopped: string[] = [];
+      const lines: string[] = [];
+      const service: RpcClient = {
+        rpc: () => Promise.resolve({ data: answer, error: null }),
+      };
+      const handler = paymentWebhookHandler(ENV, {
+        service: () => service,
+        provider: (config) => ({
+          ...createPaymentProvider(config, { fetch: () => Promise.reject() }),
+          cancelSubscription: (id: string) => {
+            stopped.push(id);
+            return failCancel ? Promise.reject(new Error('down')) : Promise.resolve();
+          },
+        }),
+        now: () => NOW,
+        write: (line) => lines.push(line),
+      });
+      const body = sinkInvoicePaidEvent({
+        eventId: 'evt_orphan',
+        invoiceId: 'in_orphan',
+        subscriptionId: 'sub_orphan',
+        amountCents: 2000,
+        sessionId: '00000000-0000-4000-8000-000000000001',
+      });
+      const response = await handler(
+        new Request('http://kong:8000/payment-webhook', {
+          method: 'POST',
+          headers: { 'stripe-signature': await signStripePayload(SECRET, body, NOW) },
+          body,
+        }),
+      );
+      return { status: response.status, stopped, lines };
+    };
+    const orphan = await run({
+      state: 'rejected',
+      reason: 'monthly_active',
+      cancelSubscription: true,
+    });
+    assertEquals(orphan.status, 200);
+    assertEquals(orphan.stopped, ['sub_orphan']);
+    const kept = await run({
+      state: 'rejected',
+      reason: 'amount_mismatch',
+      cancelSubscription: false,
+    });
+    assertEquals(kept.stopped, []);
+    const applied = await run({ state: 'applied', reason: null, paymentId: null });
+    assertEquals(applied.stopped, []);
+    // a failed stop is logged, and the provider still gets 200 (a retry would only be a replay)
+    const failed = await run(
+      { state: 'rejected', reason: 'monthly_active', cancelSubscription: true },
+      true,
+    );
+    assertEquals(failed.status, 200);
+    assert(failed.lines.some((line) => line.includes('donation_subscription_stop_failed')));
+  },
+);

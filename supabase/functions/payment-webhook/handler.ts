@@ -40,7 +40,14 @@ const outcomeSchema = z.looseObject({
 const donationOutcomeSchema = z.looseObject({
   state: z.enum(['applied', 'ignored', 'rejected', 'not_donation']),
   reason: z.string().nullable().optional(),
+  /** A provider subscription of a monthly session that no monthly donation records: stop it. */
+  cancelSubscription: z.boolean().optional(),
 });
+
+/** The provider subscription an event carries, if any. */
+function eventSubscription(event: LedgerEvent): string | null {
+  return event.kind === 'payment' || event.kind === 'invoice_paid' ? event.subscriptionId : null;
+}
 
 type LedgerEvent = Exclude<ProviderEvent, { kind: 'ignored' }>;
 
@@ -188,6 +195,17 @@ export function paymentWebhookHandler(env: Env, deps: WebhookDeps) {
         );
         if (!donation.success) throw unexpected();
         if (donation.data.state !== 'not_donation') outcome = donation.data;
+        const orphan = donation.data.cancelSubscription ? eventSubscription(event) : null;
+        if (orphan) {
+          // SQL has recorded the rejection (audited, with the amount), so a failure here is logged and not
+          // retried through the provider: a retried event would only be a replay.
+          try {
+            await provider.cancelSubscription(orphan);
+            log.info('donation_subscription_stopped', { eventId: event.eventId });
+          } catch {
+            log.error('donation_subscription_stop_failed', { eventId: event.eventId });
+          }
+        }
       }
       if (!outcome) {
         // the donation function answers every invoice and subscription event itself
