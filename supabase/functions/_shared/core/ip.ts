@@ -66,6 +66,23 @@ export function parseIp(text: string | null | undefined): IpBytes | null {
   return value.includes(':') ? parseV6(value) : parseV4(value);
 }
 
+/**
+ * The key a per-address limit counts under. An IPv4 address is kept as it is. An IPv6 address
+ * becomes its /64 network: one subscriber or host is normally given a whole /64, so counting single
+ * IPv6 addresses would let one caller take a new address for every request. An IPv4-mapped IPv6
+ * address counts as its IPv4 address. Text that is not one address comes back trimmed.
+ */
+export function ipRateKey(text: string): string {
+  const bytes = parseIp(text);
+  if (!bytes) return text.trim();
+  if (bytes.length === 4) return Array.from(bytes).join('.');
+  const groups: string[] = [];
+  for (let i = 0; i < 8; i += 2) {
+    groups.push((((bytes[i] ?? 0) << 8) | (bytes[i + 1] ?? 0)).toString(16));
+  }
+  return `${groups.join(':')}::/64`;
+}
+
 /** Byte-wise comparison of two addresses of the same family. */
 export function compareIp(a: IpBytes, b: IpBytes): number {
   for (let i = 0; i < a.length; i += 1) {
