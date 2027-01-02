@@ -52,7 +52,8 @@
       "waveAssigned": "People were assigned to a rollout wave.",
       "waveClosed": "A rollout wave was closed.",
       "waveOpened": "A rollout wave was opened and links were sent.",
-      "waveReminded": "Reminders were sent in a rollout wave."
+      "waveReminded": "Reminders were sent in a rollout wave.",
+      "accountLinked": "A registry record was linked to an account by its DeM ID."
     },
     "notifications": {
       "parentInvite": {

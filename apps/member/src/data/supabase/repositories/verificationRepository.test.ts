@@ -1,8 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { verificationDecisionSchema, verificationListSchema } from '@db/contracts/accounts';
+import {
+  demIdPendingListSchema,
+  demIdSetResultSchema,
+  verificationDecisionSchema,
+  verificationListSchema,
+} from '@db/contracts/accounts';
 
-import { ForbiddenError, NotFoundError } from '@/data/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
 import { idempotent } from '@/data/requestId';
 
 import { createFakeSupabase, fail } from '../testing/fakeClient';
@@ -174,5 +179,83 @@ describe('verification decide', () => {
     await expect(
       repo.decide({ userId: 'u-1', decision: 'approve', reason: '' }),
     ).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe('DeM ID pending (owner 2027-01-02)', () => {
+  it('lists the rows of member_dem_id_pending_list', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        member_dem_id_pending_list: contractFixture(demIdPendingListSchema, {
+          items: [
+            {
+              userId: uuid(710),
+              displayName: text('Nova Nodem', 'Нова Нодем'),
+              chapterId: CHAPTER_ID,
+              memberType: 'active',
+              status: 'active',
+              createdAt: NOW_ISO,
+              viaInvitation: true,
+            },
+          ],
+          total: 1,
+        }),
+      },
+    });
+    const rows = await createSupabaseVerificationRepository(fake.deps).listDemIdPending();
+    expect(rows).toEqual([expect.objectContaining({ userId: uuid(710), viaInvitation: true })]);
+    expect(fake.rpcCalls('member_dem_id_pending_list')[0]?.args).toEqual({});
+  });
+
+  it('sends the trimmed ID, the link confirmation and the request id', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        member_dem_id_set: contractFixture(demIdSetResultSchema, {
+          userId: uuid(710),
+          demId: 'DEM-ND-0001',
+          personId: uuid(711),
+          linked: true,
+        }),
+      },
+    });
+    const done = await idempotent(() =>
+      createSupabaseVerificationRepository(fake.deps).setDemId({
+        userId: uuid(710),
+        demId: '  DEM-ND-0001 ',
+        linkRecord: true,
+      }),
+    );
+    expect(done).toMatchObject({ linked: true, personId: uuid(711) });
+    const args = fake.rpcCalls('member_dem_id_set')[0]?.args;
+    expect(args).toMatchObject({
+      p_user_id: uuid(710),
+      p_dem_id: 'DEM-ND-0001',
+      p_link_record: true,
+    });
+    expect(args?.p_request_id).toEqual(expect.any(String));
+  });
+
+  it('turns the registry question into a ConflictError and refuses a malformed user id locally', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        member_dem_id_set: () =>
+          fail({
+            code: 'PT409',
+            message: 'accounts.errors.demIdRecordExists',
+            details: null,
+            hint: null,
+          }),
+      },
+    });
+    const repo = createSupabaseVerificationRepository(fake.deps);
+    const error = await repo
+      .setDemId({ userId: uuid(710), demId: 'DEM-ND-0002' })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConflictError);
+    expect((error as ConflictError).reasonKey).toBe('accounts.errors.demIdRecordExists');
+    await expect(repo.setDemId({ userId: 'nope', demId: 'DEM-ND-0002' })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    expect(fake.rpcCalls('member_dem_id_set')).toHaveLength(1);
   });
 });

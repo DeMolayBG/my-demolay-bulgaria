@@ -53,7 +53,8 @@ describe('DuesPage, a member', () => {
     const charges = screen.getByRole('table', { name: 'Charges by period' });
     expect(within(charges).getByText('January 2027')).toBeInTheDocument();
     expect(within(charges).getAllByText('€8.00').length).toBeGreaterThan(0);
-    expect(within(charges).getByText('Unpaid')).toBeInTheDocument();
+    // Reminders are on from the start month (owner 2027-01-02): an unpaid January charge is overdue on the 10th.
+    expect(within(charges).getByText('Overdue')).toBeInTheDocument();
     expect(screen.getByText(ibanGroups(FOUNDATION_PAYMENT_DETAILS.iban))).toBeInTheDocument();
     expect(screen.getByText(bankReference(memberDemId(), '2027-01-01'))).toBeInTheDocument();
     expect(

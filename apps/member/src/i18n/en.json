@@ -1168,7 +1168,8 @@
       "consent_changed": "Changed consent",
       "consents_reaccepted": "Accepted the current legal documents",
       "admin_bootstrapped": "Set up the first system administrator",
-      "promoted_senior": "Moved to senior at 21"
+      "promoted_senior": "Moved to senior at 21",
+      "dem_id_set": "Added a DeM ID"
     },
     "role": {
       "assigned": "Assigned role",
@@ -1239,7 +1240,8 @@
       "birth_date_confirmed": "Confirmed a date of birth at first sign-in",
       "chapter_picked": "Picked a chapter at first sign-in",
       "claim_sent": "Sent a claim link",
-      "claimed": "Claimed a person record"
+      "claimed": "Claimed a person record",
+      "account_linked": "Linked a registry record to an account"
     },
     "chapter_questionnaire": {
       "saved": "Saved answers to the chapter questionnaire",

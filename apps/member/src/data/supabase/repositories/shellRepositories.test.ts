@@ -62,7 +62,7 @@ describe('all 35 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(346);
+    expect(count).toBe(348);
   });
 
   const implemented = new Set([
@@ -160,6 +160,8 @@ describe('all 35 repositories', () => {
     'invitations.preview',
     'verifications.list',
     'verifications.decide',
+    'verifications.listDemIdPending',
+    'verifications.setDemId',
     // M4a.12: helpdesk
     'helpdesk.list',
     'helpdesk.get',

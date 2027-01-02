@@ -156,8 +156,12 @@ const invitationField = { invitationToken: z.string().trim().nullable().optional
 type DetailsValues = z.output<z.ZodObject<typeof detailsFields>>;
 type ConsentValues = z.output<z.ZodObject<typeof consentFields>>;
 
-/** Age fits the member type; the right DeM ID (own, or the child's for parents) is present. */
-function checkDetails(value: DetailsValues, ctx: z.RefinementCtx): void {
+/**
+ * Age fits the member type; the right DeM ID (own, or the child's for parents) is present. With
+ * `demIdOptional` (a national invitation, owner 2027-01-02) a member's own ID may stay empty; a typed
+ * one is still checked.
+ */
+function checkDetails(value: DetailsValues, ctx: z.RefinementCtx, demIdOptional = false): void {
   // Runs even when other fields are invalid (ALWAYS), so guard against half-filled values.
   const typeChosen = (MEMBER_TYPES as readonly unknown[]).includes(value.memberType);
   const birthDateValid = typeof value.birthDate === 'string' && ISO_DATE.test(value.birthDate);
@@ -172,6 +176,7 @@ function checkDetails(value: DetailsValues, ctx: z.RefinementCtx): void {
   const field = value.memberType === 'parent' ? 'childDemId' : 'demId';
   const entered = typeof value[field] === 'string' ? value[field] : null;
   if (!entered) {
+    if (demIdOptional && field === 'demId') return;
     ctx.addIssue({
       code: 'custom',
       path: [field],
@@ -227,6 +232,19 @@ export const signupStepSchemas = {
   consent: z.object(consentFields).superRefine(checkConsents, ALWAYS),
 } as const;
 export type SignupStep = keyof typeof signupStepSchemas;
+
+/** The details step of a national invitation: the member's own DeM ID may stay empty (owner 2027-01-02). */
+export const signupDetailsDemIdOptionalSchema = z
+  .object(detailsFields)
+  .superRefine((value, ctx) => checkDetails(value, ctx, true), ALWAYS);
+
+/** The server payload of a national invitation: as `signupSchema`, the member's own DeM ID optional. */
+export const signupDemIdOptionalSchema = z
+  .object({ ...detailsFields, ...accountFields, ...consentFields, ...invitationField })
+  .superRefine((value, ctx) => {
+    checkDetails(value, ctx, true);
+    checkConsents(value, ctx);
+  });
 export const SIGNUP_STEPS = Object.keys(signupStepSchemas) as SignupStep[];
 
 /** Every value the signup form holds (as typed; schemas trim and normalise on submit). */

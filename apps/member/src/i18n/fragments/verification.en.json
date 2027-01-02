@@ -34,7 +34,8 @@
       "childFound": "Child found: {{name}}, same chapter.",
       "childOtherChapter": "Child found: {{name}}, but in {{chapter}}.",
       "childNotFound": "No member has this child's DeM ID.",
-      "childOutOfScope": "A member holds this child's DeM ID, but in a chapter outside your scope. A verifier for that chapter has to approve this parent."
+      "childOutOfScope": "A member holds this child's DeM ID, but in a chapter outside your scope. A verifier for that chapter has to approve this parent.",
+      "demIdPending": "No DeM ID yet (invited by the national staff). You can approve now and add the ID under \"DeM ID pending\" once DeMolay International issues it."
     },
     "approve": {
       "action": "Approve",
@@ -56,6 +57,26 @@
     },
     "memberType": "Member type",
     "invitedBy": "Invited by",
-    "phoneUnverified": "Phone not verified"
+    "phoneUnverified": "Phone not verified",
+    "demId": {
+      "segment": "DeM ID pending",
+      "description": "Members who signed up without a DeM ID. Add the ID exactly as DeMolay International issued it; never guess it from a name.",
+      "count_one": "{{count}} account has no DeM ID yet.",
+      "count_other": "{{count}} accounts have no DeM ID yet.",
+      "emptyTitle": "Every member has a DeM ID",
+      "emptyDescription": "Members invited by the national staff without a DeM ID appear here.",
+      "viaInvitation": "Invited",
+      "joined": "Account since",
+      "add": "Add DeM ID",
+      "addNamed": "Add a DeM ID for {{name}}",
+      "dialogTitle": "Add DeM ID",
+      "dialogDescription": "Enter the DeM ID DeMolay International issued to {{name}}. It cannot be changed here afterwards.",
+      "field": "DeM ID",
+      "linkTitle": "Link the registry record?",
+      "linkDescription": "A registry record from DeMolay International already holds {{demId}}. Link it to the account of {{name}}? Check the ID, not the name.",
+      "linkConfirm": "Link the record",
+      "save": "Save",
+      "saved": "The DeM ID was added."
+    }
   }
 }

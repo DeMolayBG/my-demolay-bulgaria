@@ -1,4 +1,7 @@
 import type {
+  DemIdPendingRow,
+  DemIdSetInput,
+  DemIdSetResult,
   VerificationDecisionInput,
   VerificationDecisionResult,
   VerificationRequestView,
@@ -22,4 +25,19 @@ export interface VerificationRepository {
    *   ConflictError('signup.errors.childNotFound') when approving a parent whose child is unknown.
    */
   decide(input: VerificationDecisionInput): Promise<VerificationDecisionResult>;
+
+  /**
+   * Accounts of members with no DeM ID yet ("DeM ID pending", owner 2027-01-02), oldest first.
+   * @throws ForbiddenError without account.verify at the national level.
+   */
+  listDemIdPending(): Promise<DemIdPendingRow[]>;
+
+  /**
+   * Adds the DeM ID DeMolay International issued (audited; unique; never derived from a name).
+   * @throws ForbiddenError, NotFoundError, ValidationError({ demId }),
+   *   ConflictError('accounts.errors.demIdTaken' | 'accounts.errors.demIdAlreadySet' |
+   *   'accounts.errors.demIdRecordExists' | 'accounts.errors.demIdRecordClaimed' |
+   *   'accounts.errors.demIdOtherRecord' | 'invitations.errors.alreadyInvited').
+   */
+  setDemId(input: DemIdSetInput): Promise<DemIdSetResult>;
 }

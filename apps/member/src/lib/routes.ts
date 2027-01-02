@@ -228,6 +228,8 @@ export const paths = {
   verification: () => ROUTE_PATTERNS.verification,
   /** The verification queue, minors tab: a minor and the linked parent reviewed together (M2d.8). */
   verificationMinors: () => withQuery(ROUTE_PATTERNS.verification, { view: 'minors' }),
+  /** The verification queue, "DeM ID pending" tab: members with no DeM ID yet (owner 2027-01-02). */
+  verificationDemId: () => withQuery(ROUTE_PATTERNS.verification, { view: 'demId' }),
   /** People registry with the person drawer open (M2d.6). */
   people: (query?: { person?: string; q?: string }) => withQuery(ROUTE_PATTERNS.adminPeople, query),
   invitations: () => ROUTE_PATTERNS.invitations,

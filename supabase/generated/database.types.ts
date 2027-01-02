@@ -8079,6 +8079,16 @@ export type Database = {
         };
         Returns: Json;
       };
+      member_dem_id_pending_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      member_dem_id_set: {
+        Args: {
+          p_dem_id: string;
+          p_link_record?: boolean;
+          p_request_id?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
       member_phone_set: { Args: { p_phone: string }; Returns: Json };
       mfa_reset: { Args: { p_reason: string; p_user_id: string }; Returns: Json };
       mfa_status: { Args: Record<PropertyKey, never>; Returns: Json };

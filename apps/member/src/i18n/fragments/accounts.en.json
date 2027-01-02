@@ -2,7 +2,12 @@
   "accounts": {
     "errors": {
       "demIdTaken": "This DeMolay ID is already held by another member.",
-      "rateLimited": "Too many attempts. Please try again later."
+      "rateLimited": "Too many attempts. Please try again later.",
+      "demIdParent": "A parent has no DeM ID of their own.",
+      "demIdAlreadySet": "This member already has a DeM ID. A wrong ID is corrected in the registry.",
+      "demIdRecordExists": "A registry record already holds this DeM ID. Confirm to link it to this account.",
+      "demIdRecordClaimed": "Another account has already claimed the registry record with this DeM ID.",
+      "demIdOtherRecord": "This account is linked to a different registry record. Correct the ID in the registry."
     },
     "audit": {
       "signupSubmitted": "Account request submitted",
@@ -11,7 +16,8 @@
       "invitationResent": "Invitation resent",
       "invitationRevoked": "Invitation revoked",
       "invitationAccepted": "Invitation accepted",
-      "consentChanged": "Consent changed"
+      "consentChanged": "Consent changed",
+      "demIdSet": "A DeM ID was added to the account of {{name}}."
     }
   }
 }

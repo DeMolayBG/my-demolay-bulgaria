@@ -45,7 +45,7 @@ import { defaultNotificationPreferences } from '../seed/demoAccounts';
 import { activateAccount } from '../services/accounts';
 import { currentConsentVersions } from '../services/consents';
 import { applyClaim } from '../services/claims';
-import { liveInvitation } from '../services/invitations';
+import { invitationWaivesDemId, liveInvitation } from '../services/invitations';
 import { notifyUsers } from '../services/notify';
 import { claimStateOfPerson } from '../services/people';
 
@@ -436,10 +436,12 @@ export function createMockSignupRepository(): SignupRepository {
           invitationToken: input.invitationToken || null,
         });
         const claimKind = invitation?.kind === 'claim' || invitation?.kind === 'minor_claim';
+        // A national invitation lets the member's own DeM ID stay empty (owner 2027-01-02).
+        const waived = invitationWaivesDemId(invitation);
         // A person with no DeM ID yet (the ledger's) claims without one: the form schema needs a value.
         const data = validateInput(signupSchema, {
           ...effective,
-          demId: claimKind && !effective.demId ? NO_ID_YET : effective.demId,
+          demId: (claimKind || waived) && !effective.demId ? NO_ID_YET : effective.demId,
           childDemId: claimKind && !effective.childDemId ? NO_ID_YET : effective.childDemId,
         });
         if (invitation?.kind === 'claim') assertParentEmail({ ...effective, ...data });

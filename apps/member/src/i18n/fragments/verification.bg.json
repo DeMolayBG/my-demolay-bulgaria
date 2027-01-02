@@ -34,7 +34,8 @@
       "childFound": "Детето е намерено: {{name}}, от същата обител.",
       "childOtherChapter": "Детето е намерено: {{name}}, но от {{chapter}}.",
       "childNotFound": "Няма член с номера на детето.",
-      "childOutOfScope": "Член има номера на детето, но в обител извън твоя обхват. Този родител трябва да бъде одобрен от проверяващ за тази обител."
+      "childOutOfScope": "Член има номера на детето, но в обител извън твоя обхват. Този родител трябва да бъде одобрен от проверяващ за тази обител.",
+      "demIdPending": "Още няма DeM ID (поканен от националното ръководство). Можеш да одобриш сега и да добавиш номера в „Без DeM ID“, когато DeMolay International го издаде."
     },
     "approve": {
       "action": "Одобри",
@@ -56,6 +57,26 @@
     },
     "memberType": "Вид членство",
     "invitedBy": "Поканен от",
-    "phoneUnverified": "Телефонът не е потвърден"
+    "phoneUnverified": "Телефонът не е потвърден",
+    "demId": {
+      "segment": "Без DeM ID",
+      "description": "Членове, които са се регистрирали без DeM ID. Въведи номера точно както го е издал DeMolay International; никога не го отгатвай по име.",
+      "count_one": "{{count}} профил още няма DeM ID.",
+      "count_other": "{{count}} профила още нямат DeM ID.",
+      "emptyTitle": "Всички членове имат DeM ID",
+      "emptyDescription": "Тук се появяват членовете, поканени от националното ръководство без DeM ID.",
+      "viaInvitation": "С покана",
+      "joined": "Профил от",
+      "add": "Добави DeM ID",
+      "addNamed": "Добави DeM ID за {{name}}",
+      "dialogTitle": "Добавяне на DeM ID",
+      "dialogDescription": "Въведи DeM ID, който DeMolay International е издал на {{name}}. След това не може да се променя оттук.",
+      "field": "Номер в DeMolay International (DeM ID)",
+      "linkTitle": "Да се свърже ли записът от регистъра?",
+      "linkDescription": "Запис от DeMolay International в регистъра вече има {{demId}}. Да се свърже ли с профила на {{name}}? Провери номера, а не името.",
+      "linkConfirm": "Свържи записа",
+      "save": "Запази",
+      "saved": "DeM ID е добавен."
+    }
   }
 }

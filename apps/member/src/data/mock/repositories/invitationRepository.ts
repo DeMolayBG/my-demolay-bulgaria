@@ -18,7 +18,12 @@ import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
 import { byNewest, displayNameOf, msg, personRef, validateInput } from '../helpers';
-import { invitationStatus, liveInvitation, newLinkToken } from '../services/invitations';
+import {
+  invitationStatus,
+  invitationWaivesDemId,
+  liveInvitation,
+  newLinkToken,
+} from '../services/invitations';
 
 /**
  * Invitations — emulated FastAPI endpoints. Roster managers and account approvers invite people to
@@ -234,6 +239,7 @@ export function createMockInvitationRepository(): InvitationRepository {
             !!person && birthDate !== null && needsParentConsent(birthDate, now),
           requiresParentEmail: !!person && isMinorNow,
           firstName: person ? person.firstNameEn : null,
+          demIdOptional: invitationWaivesDemId(invitation),
         };
       }),
   };

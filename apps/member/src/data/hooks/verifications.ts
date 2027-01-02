@@ -2,7 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
 import { idempotent } from '@/data/requestId';
-import type { VerificationDecisionInput, VerificationRequestView } from '@/domain';
+import type {
+  DemIdPendingRow,
+  DemIdSetInput,
+  VerificationDecisionInput,
+  VerificationRequestView,
+} from '@/domain';
 
 import { queryKeys } from './queryKeys';
 import { invalidateDomains, type QueryOptions } from './utils';
@@ -30,5 +35,25 @@ export function useDecideVerification() {
       idempotent(() => repositories.verifications.decide(input)),
     onSuccess: () =>
       invalidateDomains(client, ['verifications', 'members', 'chapters', 'notifications', 'audit']),
+  });
+}
+
+/** Accounts with no DeM ID yet ("DeM ID pending", owner 2027-01-02), for national staff. Key: verifications.demIdPending() */
+export function useDemIdPending(options?: QueryOptions<DemIdPendingRow[]>) {
+  return useQuery({
+    queryKey: queryKeys.verifications.demIdPending(),
+    queryFn: () => repositories.verifications.listDemIdPending(),
+    ...options,
+  });
+}
+
+/** Adds the DeM ID DeMolay International issued to a "DeM ID pending" account (audited). */
+export function useSetDemId() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: DemIdSetInput) =>
+      idempotent(() => repositories.verifications.setDemId(input)),
+    onSuccess: () =>
+      invalidateDomains(client, ['verifications', 'members', 'people', 'dues', 'audit']),
   });
 }

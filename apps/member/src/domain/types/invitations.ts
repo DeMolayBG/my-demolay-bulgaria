@@ -97,4 +97,9 @@ export interface InvitationPreview {
   requiresParentEmail: boolean;
   /** First name of the person a claim is for; null for a staff invitation. */
   firstName: string | null;
+  /**
+   * A national invitation (the inviter holds account.verify at the national level, owner 2027-01-02):
+   * the member may sign up without a DeM ID; national staff add it later. Absent from an older database.
+   */
+  demIdOptional?: boolean;
 }

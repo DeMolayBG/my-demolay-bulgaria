@@ -24,7 +24,7 @@ type User = ReturnType<typeof renderInvite>['user'];
 async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950', age = 16) {
   await user.type(screen.getByLabelText('First name'), 'Stoyan');
   await user.type(screen.getByLabelText('Last name'), 'Marinov');
-  await user.type(screen.getByLabelText('DeM ID'), demId);
+  if (demId) await user.type(screen.getByLabelText('DeM ID'), demId);
   await user.type(screen.getByLabelText(/Date of birth/), bornYearsAgo(age));
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await user.type(await screen.findByLabelText('Phone'), '+359 888 000 222');
@@ -108,6 +108,38 @@ describe('InvitationSignupPage', () => {
     expect(await screen.findByText('Your account is ready')).toBeInTheDocument();
     const credential = db.find('credentials', (c) => c.username === 'mila.petrova@example.org')[0];
     expect(db.get('users', credential?.id ?? '')?.status).toBe('active');
+  });
+
+  it('lets a person invited by the national staff sign up without a DeM ID (owner 2027-01-02)', async () => {
+    signInAs('national_coordinator');
+    const invitation = await createMockInvitationRepository().create({
+      email: 'nova.nodem@example.org',
+      firstName: 'Nova',
+      lastName: 'Nodem',
+      memberType: 'active',
+      chapterId: 'ch-2',
+      demId: null,
+      childDemId: null,
+    });
+    db.setMeta('session', null);
+    const { user } = renderInvite(invitation.token ?? '');
+    const field = await screen.findByLabelText('DeM ID');
+    expect(field).not.toBeRequired();
+    expect(
+      screen.getByText(/if you don't have a DeM ID yet, leave this empty/),
+    ).toBeInTheDocument();
+    await completeInvitedSignup(user, '', 25);
+    const credential = await waitFor(() => {
+      const found = db.find('credentials', (c) => c.username === 'nova.nodem@example.org')[0];
+      expect(found).toBeDefined();
+      return found;
+    });
+    expect(db.get('signupRequests', credential?.id ?? '')?.claimedDemId).toBeNull();
+  });
+
+  it("keeps the DeM ID required on a chapter officer's invitation", async () => {
+    renderInvite(DEMO_INVITATION_TOKEN);
+    expect(await screen.findByLabelText('DeM ID')).toBeRequired();
   });
 
   it('shows the invited email address read-only, masked', async () => {
