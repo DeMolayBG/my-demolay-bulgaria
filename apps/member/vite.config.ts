@@ -25,23 +25,30 @@ function validateEnv(): Plugin {
 
 /**
  * Start the first screen's late downloads with the HTML instead of after the entry script has run:
- *  - the Supabase adapter chunk (and what it imports): src/data/registry.ts loads it with a dynamic
- *    import that every Supabase build takes at startup, so it is a second round trip on a phone;
+ *  - in a Supabase build, the adapter chunk (and what it imports): src/data/registry.ts loads it with a
+ *    dynamic import that every Supabase build takes at startup, so it is a second round trip on a phone;
  *  - the two possible first pages, sign-in and home (about 25 kB gzip together), which the router
  *    would otherwise request only after the session check;
  *  - the Lato 400 font (body text), which the browser otherwise finds only after the CSS and first render.
  * Only <link> tags are added, so the CSP hash of the inline script in index.html does not change.
  */
-const FIRST_SCREEN_MODULES = [
-  '/src/data/supabase/index.ts',
+const SUPABASE_ADAPTER = '/src/data/supabase/index.ts';
+const FIRST_PAGES = [
   '/src/features/auth/pages/LoginPage.tsx',
   '/src/features/home/pages/HomePage.tsx',
 ];
+
+let firstScreenModules = FIRST_PAGES;
 
 function preloadFirstScreen(): Plugin {
   return {
     name: 'mdb-preload-first-screen',
     apply: 'build',
+    configResolved(config) {
+      // A mock build still contains the adapter chunk, but never loads it.
+      const source: unknown = config.env.VITE_DATA_SOURCE;
+      firstScreenModules = source === 'supabase' ? [SUPABASE_ADAPTER, ...FIRST_PAGES] : FIRST_PAGES;
+    },
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
@@ -57,7 +64,7 @@ function preloadFirstScreen(): Plugin {
         };
         for (const out of Object.values(bundle)) {
           const id = out.type === 'chunk' ? out.facadeModuleId?.replaceAll('\\', '/') : undefined;
-          if (id && FIRST_SCREEN_MODULES.some((suffix) => id.endsWith(suffix))) visit(out.fileName);
+          if (id && firstScreenModules.some((suffix) => id.endsWith(suffix))) visit(out.fileName);
         }
         for (const file of files) {
           if (html.includes(`/${file}"`)) continue;
