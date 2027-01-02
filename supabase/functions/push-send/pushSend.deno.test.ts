@@ -3,6 +3,8 @@ import { assertEquals } from '@std/assert';
 import { pushSendResponseSchema } from '../../contracts/functions.ts';
 import type { PushClaimRow } from '../../contracts/engagement.ts';
 import { base64UrlEncode } from '../_shared/core/webPush.ts';
+import pushBg from '../_shared/templates/push.bg.json' with { type: 'json' };
+import pushEn from '../_shared/templates/push.en.json' with { type: 'json' };
 import { pushSendHandler, type Database } from './handler.ts';
 import { linkPath } from './worker.ts';
 
@@ -122,3 +124,27 @@ Deno.test('the link is an app path or the home page', () => {
   assertEquals(linkPath('https://evil.example.org'), '/');
   assertEquals(linkPath(null), '/');
 });
+
+Deno.test(
+  'a chat message goes out with the fixed title and the conversation link only (owner 2027-01-02)',
+  async () => {
+    const link = '/messages?c=a0060000-0000-4000-8000-000000985600';
+    assertEquals(linkPath(link), link);
+    assertEquals(pushBg['push.titles.chat'], 'Ново съобщение в My DeMolay');
+    assertEquals(pushEn['push.titles.chat'], 'New message in My DeMolay');
+    const { calls, sent, post } = await setup(
+      [
+        await row({ title_key: 'push.titles.chat', link }),
+        await row({ language: 'en', title_key: 'push.titles.chat', link }),
+      ],
+      [201, 201],
+    );
+    const body = pushSendResponseSchema.parse(await (await post('test-cron')).json());
+    assertEquals(body, { claimed: 2, sent: 2, gone: 0, retried: 0, failed: 0 });
+    assertEquals(sent.length, 2);
+    assertEquals(
+      calls.filter(([name]) => name === 'push_complete').map(([, a]) => a.p_outcome),
+      ['sent', 'sent'],
+    );
+  },
+);

@@ -83,9 +83,9 @@
     },
     "children": {
       "title": "Phone notifications for your children",
-      "description": "Phone notifications are on for everyone by default. Here you can turn them off for your child under 18, all of them or by kind. In-app notifications and e-mails do not change.",
+      "description": "Phone notifications are on for everyone by default. Here you can turn them off for your child under 18, all of them or by kind. Chat messages always reach the phone. In-app notifications and e-mails do not change.",
       "empty": "No linked children under 18.",
-      "allOff": "Turn off all phone notifications",
+      "allOff": "Turn off all phone notifications except chat messages",
       "categoriesLabel": "Turn off by kind",
       "categoryOff": "No phone notifications for {{category}}",
       "save": "Save",
