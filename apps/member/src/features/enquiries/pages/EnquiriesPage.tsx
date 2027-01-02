@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useChapters, useEnquiries } from '@/data/hooks';
 import type { EnquiryStatus, EnquirySummary } from '@/data/repositories';
-import { useLocalized } from '@/i18n/public';
+import { useAllLanguages, useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 
@@ -27,6 +27,7 @@ const ALL = 'all';
 /** The inbox of the public website's enquiries (M5.7): New, Answered and Closed, newest first. */
 export default function EnquiriesPage() {
   const { t } = useTranslation();
+  useAllLanguages();
   const { text } = useLocalized();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();

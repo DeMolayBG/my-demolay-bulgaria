@@ -80,7 +80,9 @@ if (!i18n.isInitialized) {
     // English is added by loadLanguage; init must not try to load it (there is no backend).
     partialBundledLanguages: true,
     lng: initialLanguage,
-    fallbackLng: FALLBACK_LOCALE,
+    // English falls back to Bulgarian while its chunk is still loading (or failed): Bulgarian text
+    // rather than raw keys. Bulgarian falls back to English (the parity test keeps that from happening).
+    fallbackLng: { en: ['bg'], default: [FALLBACK_LOCALE] },
     supportedLngs: [...SUPPORTED_LOCALES],
     load: 'languageOnly',
     initAsync: false,

@@ -8,9 +8,9 @@ import { i18n } from './index';
  * The mock and the Supabase adapter share them, so both read the same.
  *
  * They read the strings i18next holds. English is a separate chunk (src/i18n/index.ts): the mock loads
- * it before it starts (data/registry.ts); in the Supabase build it arrives just after the first
- * screen, and until then the English side falls back to the Bulgarian text (never shown, because the
- * screen is in Bulgarian until English has loaded).
+ * it before it starts (data/registry.ts). In the Supabase build, data fetched before English arrives
+ * gets the Bulgarian text on its English side; those queries are refetched when English arrives
+ * (refetchLabelsWhenEnglishArrives in src/app/queryClient.ts).
  */
 
 function lookup(lang: Locale, key: string): string | null {

@@ -3,7 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import type { LocalizedMessage, LocalizedText, Translations } from '@/domain/types/common';
 
-import { DEFAULT_LOCALE, INTL_LOCALES, TIME_ZONE, isLocale, type Locale } from './config';
+import {
+  DEFAULT_LOCALE,
+  INTL_LOCALES,
+  SUPPORTED_LOCALES,
+  TIME_ZONE,
+  isLocale,
+  type Locale,
+} from './config';
 import {
   type DateInput,
   type DateStyle,
@@ -117,4 +124,20 @@ export function useDocumentTitle(pageTitle?: string | null) {
       ? t('app.titleTemplate', { page: pageTitle, app: appName })
       : appName;
   }, [pageTitle, t]);
+}
+
+/**
+ * For screens that show or produce text in both languages (`i18n.getFixedT(...)`): loads the other
+ * language now instead of waiting for the background load (src/i18n/index.ts). Components that use
+ * `useTranslation` re-render when it arrives; until then English falls back to Bulgarian.
+ * Returns whether every language is loaded, for screens that print or send the text.
+ */
+export function useAllLanguages(): boolean {
+  const { i18n } = useTranslation();
+  const ready = SUPPORTED_LOCALES.every((lang) => i18n.hasResourceBundle(lang, 'translation'));
+  useEffect(() => {
+    if (ready) return;
+    for (const lang of SUPPORTED_LOCALES) void loadLanguage(lang).catch(() => undefined);
+  }, [ready]);
+  return ready;
 }
