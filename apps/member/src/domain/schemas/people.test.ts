@@ -42,6 +42,17 @@ describe('people schemas', () => {
 
   it('needs at least one enrichment answer and 50 to 500 characters each', () => {
     expect(enrichmentInputSchema.safeParse({}).success).toBe(false);
+    // The four answers are each optional: an empty save asks for one answer, not a "required" field.
+    const empty = enrichmentInputSchema.safeParse({
+      interestsText: '',
+      studyWorkField: '',
+      skillsToDevelop: '',
+      preferredEventType: '',
+    });
+    expect(empty.success).toBe(false);
+    expect(empty.error?.issues).toEqual([
+      expect.objectContaining({ path: ['interestsText'], message: 'validation.atLeastOneField' }),
+    ]);
     expect(enrichmentInputSchema.safeParse({ interestsText: 'too short' }).success).toBe(false);
     expect(enrichmentInputSchema.safeParse({ interestsText: long(501) }).success).toBe(false);
     expect(enrichmentInputSchema.safeParse({ interestsText: long(50) }).success).toBe(true);

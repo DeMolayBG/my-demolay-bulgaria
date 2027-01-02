@@ -34,6 +34,9 @@ import { usePayerTarget, voiceOf } from '../lib/payer';
  * The reference a transfer should carry: the oldest unpaid charge's, else the month that comes next (the current month
  * or the first month of dues, whichever is later), so a payment ahead is matched too. Null without a DeM ID.
  */
+/** The body of a flush card on phones: padded, with no rule under the title. */
+const PHONE_PADDED = 'max-md:mt-0 max-md:border-t-0 max-md:px-4 max-md:pt-3 max-md:pb-4';
+
 function transferReference(dues: MyDues, today: string): string | null {
   if (dues.nextCharge?.reference) return dues.nextCharge.reference;
   if (!dues.subject.demId) return null;
@@ -151,10 +154,12 @@ export default function DuesPage() {
               ledger="current"
               reference={transferReference(data, today)}
             />
-            <SectionCard title={t('duesPage.charges.title')} flush>
+            {/* Flush on wider screens (the table meets the card edge); on phones the rows become
+                cards and the sort control needs the card's padding. */}
+            <SectionCard title={t('duesPage.charges.title')} flush bodyClassName={PHONE_PADDED}>
               <ChargeList charges={data.charges} />
             </SectionCard>
-            <SectionCard title={t('duesPage.payments.title')} flush>
+            <SectionCard title={t('duesPage.payments.title')} flush bodyClassName={PHONE_PADDED}>
               <PaymentHistory payments={data.payments.filter((p) => p.ledger === 'current')} />
             </SectionCard>
           </>

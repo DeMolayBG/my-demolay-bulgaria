@@ -86,6 +86,31 @@ describe('i18n resources', () => {
     expect(bg('common.count.members', { count: 1 })).toBe('1 член');
     expect(bg('common.count.members', { count: 5 })).toBe('5 членове');
     expect(bg('common.errors.rateLimited', { count: 60 })).toContain('60 секунди');
+    expect(bg('chapterSetup.count', { count: 1 })).toBe('1 въпрос');
+    expect(bg('chapterSetup.count', { count: 3 })).toBe('3 въпроса');
+    expect(bg('chapterSetup.laterLeft', { count: 1 })).toBe('Можеш да отложиш още 1 път.');
+    expect(bg('chapterSetup.laterLeft', { count: 2 })).toBe('Можеш да отложиш още 2 пъти.');
+    expect(en('chapterSetup.count', { count: 1 })).toBe('1 question');
+    expect(en('chapterSetup.laterLeft', { count: 1 })).toBe('You can put this off 1 more time.');
+  });
+
+  it('calls a chapter "обител" in Bulgarian, never "клон" (DECISIONS 2027-01-02)', () => {
+    const offenders = getResourceSources()
+      .filter((source) => source.locale === 'bg')
+      .flatMap((source) =>
+        flattenKeys(source.tree)
+          .filter((key) => {
+            const value = key
+              .split('.')
+              .reduce<unknown>(
+                (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+                source.tree,
+              );
+            return typeof value === 'string' && /(^|[^а-яё])клон/i.test(value);
+          })
+          .map((key) => `${source.file}: ${key}`),
+      );
+    expect(offenders).toEqual([]);
   });
 
   it('has identical key sets in EN and BG across en.json, bg.json and every fragment', () => {

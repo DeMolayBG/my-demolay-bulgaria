@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { DataTable, EmptyState, type DataTableColumn } from '@/components/common';
 import { InfoNotice } from '@/components/common/InfoNotice';
-import { Section } from '@/components/common/Section';
 import { Button } from '@/components/ui/button';
 import { useAbsenceFlags, useChapterOfficers } from '@/data/hooks';
 import type { ID } from '@/domain';
@@ -33,7 +32,7 @@ type Open =
   | null;
 
 /**
- * The Offices panel of a chapter (M2e.2): the 23 chapter offices and the Chairman in the order of
+ * The Offices panel of a chapter (M2e.2), under the page header that titles it: the 23 chapter offices and the Chairman in the order of
  * the Протокол, each with holder, term and state; Record, End, History and Approve excuse for
  * those the rule allows.
  */
@@ -132,7 +131,7 @@ export function OfficesPanel({ chapterId }: { chapterId: ID }) {
   ];
 
   return (
-    <Section title={t('offices.title')} description={t('offices.description')}>
+    <>
       <div className="flex flex-col gap-4">
         <p role="status" className="text-sm text-muted-foreground">
           {counts ? t('offices.count', counts) : ''}
@@ -177,6 +176,6 @@ export function OfficesPanel({ chapterId }: { chapterId: ID }) {
       {open?.kind === 'excuse' ? (
         <ApproveExcuseDialog flag={open.flag} term={open.term} onClose={close} />
       ) : null}
-    </Section>
+    </>
   );
 }

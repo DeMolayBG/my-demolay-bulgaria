@@ -113,8 +113,8 @@
       "save": "Save choices",
       "saved": "Your choices are saved.",
       "saved_parent": "Your choices are saved.",
-      "formNote": "These choices apply to all your donations and can be changed any time below.",
-      "formNote_parent": "These choices apply to all your donations and can be changed any time below."
+      "formNote": "These choices apply to all your donations and can be changed at any time.",
+      "formNote_parent": "These choices apply to all your donations and can be changed at any time."
     },
     "campaign": {
       "title": "Fundraising campaigns",

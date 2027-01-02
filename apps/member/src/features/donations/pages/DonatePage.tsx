@@ -1,4 +1,5 @@
 import { BarChart3Icon, MegaphoneIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -14,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cardPaymentsAvailable, cardPaymentsBuildSwitch } from '@/config/foundation';
 import { useMyDonations } from '@/data/hooks';
+import type { MyDonations } from '@/domain/types/donations';
 import { BankDetails } from '@/features/dues/components/BankDetails';
 import { useCheckoutReturn } from '@/features/dues/lib/checkoutReturn';
 import { useMoney } from '@/features/dues/lib/money';
@@ -27,6 +29,31 @@ import { MonthlyDonationCard } from '../components/MonthlyDonationCard';
 import { useDonorVoice } from '../lib/voice';
 
 const NATIONAL = { chapterId: null, level: 'national' } as const;
+
+/**
+ * The donor's choices, shown once and above the form (they used to show twice: in the form and in their own card). The
+ * card saves them on its own (and resets the draft to what was saved); a donation started with unsaved changes saves them
+ * with it, as before. Not keyed on the saved choices, so saving them never resets the amount picked in the form.
+ */
+function ChoicesAndForm({ data, cardAvailable }: { data: MyDonations; cardAvailable: boolean }) {
+  const { t } = useTranslation();
+  const voice = useDonorVoice();
+  const [choices, setChoices] = useState(data.preferences);
+  return (
+    <>
+      <DonorChoicesCard preferences={data.preferences} draft={choices} onDraftChange={setChoices} />
+      <SectionCard title={t('donate.form.title', voice)}>
+        <DonateForm
+          limits={data.limits}
+          cardAvailable={cardAvailable}
+          monthlyActive={data.monthly !== null}
+          preferences={data.preferences}
+          choices={choices}
+        />
+      </SectionCard>
+    </>
+  );
+}
 
 /**
  * `/donate` (owner, 2026-12-29: "each user can donate through their log in"). Every signed-in account gives once or every
@@ -99,15 +126,7 @@ export default function DonatePage() {
         )}
         <InfoNotice tone="neutral">{t('donate.privacy', voice)}</InfoNotice>
         {data.monthly && <MonthlyDonationCard monthly={data.monthly} />}
-        <SectionCard title={t('donate.form.title', voice)}>
-          <DonateForm
-            key={`${data.preferences.showName}-${data.preferences.wantsReceipt}`}
-            limits={data.limits}
-            cardAvailable={cardAvailable}
-            monthlyActive={data.monthly !== null}
-            preferences={data.preferences}
-          />
-        </SectionCard>
+        <ChoicesAndForm data={data} cardAvailable={cardAvailable} />
         {!cardAvailable && (
           <SectionCard title={t('donate.bank.title')}>
             <div className="flex flex-col gap-3">
@@ -130,10 +149,6 @@ export default function DonatePage() {
         >
           <DonationHistory history={data.history} />
         </SectionCard>
-        <DonorChoicesCard
-          key={`${data.preferences.showName}-${data.preferences.wantsReceipt}`}
-          preferences={data.preferences}
-        />
         <CampaignConsentCard consent={data.campaignConsent} />
       </PageStack>
     </>
