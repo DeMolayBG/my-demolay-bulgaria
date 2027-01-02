@@ -1349,3 +1349,34 @@ Rules for the member app when it runs installed on a phone (many members use it 
    - A parent whose last link ends keeps the last chapter, and keeps reading it, like a parent who was never linked.
    - The people import updates `person_records.chapter_id` but not `members.chapter_id`, so a transfer in the DeMolay International registry does not move an account. This gap predates this change.
 8. **Numbers.** Migrations `20260101986110_parent_chapter_follows_child.sql`, `20260101986120_questionnaire_parent_chapters.sql`, `20260101986130_signup_parent_chapter.sql` and `20260101986140_parent_chapter_audiences.sql` (band 98). New pgTAP `98_owner_parent_chapter.sql`. No permission or limit in the authz reference changes, so it is not regenerated.
+
+## 2027-01-02: A chapter transfer in the DeMolay International import moves the account (Claude, open to correction by the product owner)
+
+**The gap.** The people import (`service_person_import`, run by the sysadmin's script) changed `person_records.chapter_id` when DeMolay International moved a person to another chapter. It did not change `members.chapter_id` of the account that had claimed the record, so the member stayed in the old chapter in the app (noted in "A parent's chapter follows the linked child", 7).
+
+**There is no manual transfer to copy.** No administrator RPC moves an account between chapters. `person_update` changes only the record, so it has the same gap for a claimed person. The paths that do move an account are a plain update of `members.chapter_id` with one audit row (`claim_chapter_pick`, `internal.parent_chapter_follow`), and the triggers on that column do the rest. The import now uses that same path. Where something at the old chapter needs a decision, it opens an exception for a system administrator instead of guessing.
+
+1. **The account moves** when all of these hold:
+   - The record is claimed, and the account is found only through `person_records.claimed_user_id`, never by name.
+   - The account is in the record's old chapter.
+   - The new chapter is an active chapter of kind `chapter`, or the chapter at large for an advisor.
+   - The account holds no open role assignment, special assignment or office term in the old chapter. Ended ones do not count.
+2. **What follows the move** comes from the existing triggers and reads, with no new rule:
+   - A linked parent follows the child (`members_child_chapter_follow`, audited as `member.chapter_followed_child`).
+   - The denormalized chapter of role and special assignments and of parent links follows (`internal.members_chapter_sync`). An ended role keeps its own chapter.
+   - The chapter chat group, dues and the chapter-scoped grants follow, because they read `members.chapter_id` when they run.
+3. **Audit.** Each moved account writes `member.chapter_moved_by_import`: a system change with the member as subject, in the new chapter. The metadata holds the ids only (`from`, `to`, `personId`).
+4. **Held as an exception, not moved.** In these cases the record still takes the new chapter, the account stays where it is, and an open registry exception of kind `conflict` is raised. It has no import id, its external reference is the record's import key, it carries the new chapter code, and the text says why:
+   - The account holds an open role, special assignment or office term in the old chapter. What happens to an officer who changes chapter is decided nowhere (the office sweep closes a term only after its end date).
+   - The account's chapter already differed from the record's.
+   - The new chapter cannot take the account: the hidden holding chapter, an inactive chapter, or the chapter at large for someone who is not an advisor.
+   One held person does not stop the batch, and the script's result is unchanged.
+5. **Unchanged.**
+   - An unclaimed record moves alone, as before.
+   - A row without a chapter (`needsChapter`) keeps the record's real chapter, so the account does not move.
+   - The registry import of the Admin › Registry import page (`registry_import_apply`) writes `registry_people`, not `person_records`. It already raises a `conflict` exception when the file's chapter differs from the member's, and it does not move the account. The mock does the same (`data/mock/registry/plan.ts`), so neither gets a change or a new Vitest test.
+6. **Open for the product owner:**
+   - Resolving a `conflict` exception records the decision only. No screen or RPC moves the account, so a system administrator moves it in SQL today. A re-run of the import does not retry, because an unchanged row is skipped. Should there be a transfer action, and should a transfer end the person's roles and offices in the old chapter? Default: no, until asked.
+   - Should `person_update` (an administrator changing a claimed person's chapter) move the account the same way? Default: no, until asked.
+   - Accounts that drifted in earlier imports are not repaired by this change.
+7. **Numbers.** Migration `20260101986310_people_import_moves_account.sql` (band 98, sub-range 9863). It repeats the members audit list in full, including `member.dem_id_set` of the sign-up without a DeM ID, so the order in which the two land does not matter on a fresh database. New pgTAP test: `93_people_import_moves_account.sql`. The new audit label lives under `auditActions.member` and `peopleDb.audit.chapterMovedByImport`. No permission or limit changes.

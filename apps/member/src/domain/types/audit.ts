@@ -98,6 +98,7 @@ export const AUDIT_ACTIONS = [
   'parent.invited',
   'parent.linked',
   'member.chapter_followed_child',
+  'member.chapter_moved_by_import',
   'parent.consent_given',
   'minor.review_approved',
   'minor.review_rejected',
