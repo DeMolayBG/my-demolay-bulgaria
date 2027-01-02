@@ -38,7 +38,8 @@
       "empty": {
         "title": "No members yet",
         "description": "People appear here once they have joined a chapter."
-      }
+      },
+      "demIdPending": "DeM ID pending"
     },
     "content": {
       "description": "Posts of every chapter and status. Open a title to edit it.",

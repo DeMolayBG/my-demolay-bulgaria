@@ -35,6 +35,8 @@ export const invitationPreviewSchema = z.strictObject({
   isMinor: z.boolean().optional(),
   underParentConsentAge: z.boolean().optional(),
   requiresParentEmail: z.boolean().optional(),
+  // added 2027-01-02: a national invitation lets the DeM ID stay empty; optional so an older database still parses
+  demIdOptional: z.boolean().optional(),
 });
 
 export const invitationViewSchema = z.strictObject({
@@ -141,4 +143,27 @@ export const mfaStatusSchema = z.strictObject({
   enforced: z.boolean(),
   enrolled: z.boolean(),
   level: z.enum(['aal1', 'aal2']),
+});
+
+/** member_dem_id_pending_list (2027-01-02): accounts of members with no DeM ID yet, for national staff. No contact data. */
+export const demIdPendingRowSchema = z.strictObject({
+  userId: z.uuid(),
+  displayName: localized,
+  chapterId: z.uuid(),
+  memberType: z.enum(['active', 'senior', 'advisor']),
+  status: z.enum(['active', 'suspended']),
+  createdAt: iso,
+  viaInvitation: z.boolean(),
+});
+export const demIdPendingListSchema = z.strictObject({
+  items: z.array(demIdPendingRowSchema),
+  total: z.number().int().nonnegative(),
+});
+
+/** member_dem_id_set (2027-01-02). */
+export const demIdSetResultSchema = z.strictObject({
+  userId: z.uuid(),
+  demId: z.string(),
+  personId: z.uuid().nullable(),
+  linked: z.boolean(),
 });

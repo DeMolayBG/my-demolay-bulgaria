@@ -1,4 +1,9 @@
-import { verificationDecisionSchema, verificationListSchema } from '@db/contracts/accounts';
+import {
+  demIdPendingListSchema,
+  demIdSetResultSchema,
+  verificationDecisionSchema,
+  verificationListSchema,
+} from '@db/contracts/accounts';
 
 import { NotFoundError } from '@/data/errors';
 import type { VerificationRepository } from '@/data/repositories';
@@ -43,6 +48,34 @@ export function createSupabaseVerificationRepository(deps: SupabaseDeps): Verifi
         },
       );
       return dto;
+    },
+
+    async listDemIdPending() {
+      const dto = await callRpc(
+        deps,
+        'member_dem_id_pending_list',
+        {},
+        { contract: demIdPendingListSchema },
+      );
+      return dto.items;
+    },
+
+    async setDemId(input) {
+      if (!isUuid(input.userId)) throw new NotFoundError('member', input.userId);
+      return callRpc(
+        deps,
+        'member_dem_id_set',
+        {
+          p_user_id: input.userId,
+          p_dem_id: input.demId.trim(),
+          p_link_record: input.linkRecord === true,
+        },
+        {
+          audited: true,
+          entity: { type: 'member', id: input.userId },
+          contract: demIdSetResultSchema,
+        },
+      );
     },
   };
 }

@@ -55,6 +55,23 @@
       "sql": "select public.onboarding_insights('c0a00000-0000-4000-8000-000000000001')",
       "contract": "accounts",
       "schema": "audienceInsightsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "member_dem_id_pending_list",
+      "persona": "u-national-officer",
+      "sql": "select public.member_dem_id_pending_list()",
+      "contract": "accounts",
+      "schema": "demIdPendingListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "member_dem_id_set",
+      "persona": "u-national-officer",
+      "setup": "insert into auth.users (id, email) values ('70000000-0000-4000-8000-00000000d0f1', 'shape.nodem@example.org'); insert into public.members (user_id, username, first_name_en, first_name_bg, last_name_en, last_name_bg, display_name_en, display_name_bg, member_type, status, chapter_id, is_fictional) values ('70000000-0000-4000-8000-00000000d0f1', 'shape.nodem', 'Shape', 'Шейп', 'Nodem', 'Нодем', 'Shape Nodem', 'Шейп Нодем', 'active', 'active', 'c0a00000-0000-4000-8000-000000000001', true)",
+      "sql": "select public.member_dem_id_set('70000000-0000-4000-8000-00000000d0f1', 'DEM-SHAPE-01')",
+      "contract": "accounts",
+      "schema": "demIdSetResultSchema"
     }
   ]
 }

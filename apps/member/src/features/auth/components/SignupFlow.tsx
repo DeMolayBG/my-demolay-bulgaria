@@ -9,6 +9,7 @@ import { Link } from 'react-router';
 
 import {
   SIGNUP_STEPS,
+  signupDetailsDemIdOptionalSchema,
   signupStepSchemas,
   signupVerifySchema,
   useLoginIdentifierKind,
@@ -221,9 +222,18 @@ function validateClaimDetails(form: UseFormReturn<FlowValues>, claim: Invitation
 }
 
 /** Validates one step with its own schema and shows its errors (focusing the first one). */
-function validateStep(form: UseFormReturn<FlowValues>, step: SignupStep): boolean {
+function validateStep(
+  form: UseFormReturn<FlowValues>,
+  step: SignupStep,
+  demIdOptional = false,
+): boolean {
   for (const field of STEP_FIELDS[step]) form.clearErrors(field);
-  const result = signupStepSchemas[step].safeParse(form.getValues());
+  // A national invitation lets the member's own DeM ID stay empty (owner 2027-01-02).
+  const schema =
+    step === 'details' && demIdOptional
+      ? signupDetailsDemIdOptionalSchema
+      : signupStepSchemas[step];
+  const result = schema.safeParse(form.getValues());
   if (result.success) return true;
   const errors = Object.entries(zodFieldErrors(result.error));
   for (const [path, message] of errors) {
@@ -347,6 +357,7 @@ function DetailsStep({
   const options = useSignupOptions();
   const memberType = useWatch({ control: form.control, name: 'memberType' });
   const isParent = memberType === 'parent';
+  const demIdOptional = invitation?.demIdOptional === true;
 
   return (
     <div className="flex flex-col gap-5">
@@ -405,8 +416,10 @@ function DetailsStep({
           control={form.control}
           name="demId"
           label={t('signup.fields.demId')}
-          description={t('signup.fields.demIdHint')}
-          required
+          description={
+            demIdOptional ? t('signup.fields.demIdOptionalHint') : t('signup.fields.demIdHint')
+          }
+          required={!demIdOptional}
           inputProps={{ autoCapitalize: 'characters', autoComplete: 'off', spellCheck: false }}
         />
       )}
@@ -768,7 +781,9 @@ export function SignupFlow({
 
   const next = () => {
     if (stage === 'details') {
-      const valid = claim ? validateClaimDetails(form, claim) : validateStep(form, 'details');
+      const valid = claim
+        ? validateClaimDetails(form, claim)
+        : validateStep(form, 'details', invitation?.demIdOptional === true);
       if (valid) setStage('account');
     } else if (stage === 'account' && validateStep(form, 'account')) setStage('consent');
   };

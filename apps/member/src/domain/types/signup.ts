@@ -170,3 +170,35 @@ export interface VerificationDecisionResult {
   decision: VerificationDecision;
   displayName: LocalizedText;
 }
+
+/**
+ * An account that is "DeM ID pending" (owner 2027-01-02): a member who is not a parent and has no
+ * DeMolay ID yet, usually invited by national staff. National staff add the ID when DeMolay
+ * International issues it. No contact data.
+ */
+export interface DemIdPendingRow {
+  userId: ID;
+  displayName: LocalizedText;
+  chapterId: ID;
+  memberType: Exclude<MemberType, 'parent'>;
+  status: 'active' | 'suspended';
+  createdAt: ISODateTime;
+  viaInvitation: boolean;
+}
+
+/**
+ * Adds the DeM ID DeMolay International issued. `linkRecord` confirms linking the registry record
+ * that already holds this ID (the server refuses with `accounts.errors.demIdRecordExists` first).
+ */
+export interface DemIdSetInput {
+  userId: ID;
+  demId: string;
+  linkRecord?: boolean;
+}
+
+export interface DemIdSetResult {
+  userId: ID;
+  demId: string;
+  personId: ID | null;
+  linked: boolean;
+}

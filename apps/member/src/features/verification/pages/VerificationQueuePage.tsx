@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
+import { useCan } from '@/auth';
 import { RoleBadge } from '@/components/common/Badges';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { DateTime } from '@/components/common/DateDisplay';
@@ -30,6 +31,7 @@ import { useDecideVerification, useVerificationQueue } from '@/data/hooks';
 import { CONSENT_KINDS, type VerificationRequestView } from '@/domain';
 import { ADULT_AGE } from '@/domain/rules/members';
 import { MIN_REASON_LENGTH } from '@/domain/schemas';
+import { DemIdPendingList } from '@/features/verification/components/DemIdPendingList';
 import { MinorReviewList } from '@/features/minors/components/MinorReviewList';
 import { useLocalized } from '@/i18n/public';
 import { cn } from '@/lib/utils';
@@ -99,7 +101,10 @@ function useCheckLines(request: VerificationRequestView): CheckLine[] {
               name: text(checks.demIdHolder.displayName),
             }),
           }
-        : { id: 'demId', tone: 'ok', text: t('verification.checks.demIdFree') },
+        : request.claimedDemId
+          ? { id: 'demId', tone: 'ok', text: t('verification.checks.demIdFree') }
+          : // A national invitation lets a member sign up without a DeM ID (owner 2027-01-02).
+            { id: 'demId', tone: 'attention', text: t('verification.checks.demIdPending') },
     );
   }
   if (needsMinorReview(request)) {
@@ -405,14 +410,18 @@ function ReviewDrawer({
 export default function VerificationQueuePage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const view = params.get('view') === 'minors' ? 'minors' : 'requests';
+  // "DeM ID pending" is for national verifiers (account.verify at the national level, owner 2027-01-02).
+  const canDemId = useCan('account.verify', { chapterId: null, level: 'national' });
+  const requested = params.get('view');
+  const view: 'requests' | 'minors' | 'demId' =
+    requested === 'minors' ? 'minors' : requested === 'demId' && canDemId ? 'demId' : 'requests';
   const query = useVerificationQueue();
   const [openId, setOpenId] = useState<string | null>(null);
   const requests = query.data ?? [];
   const open = requests.find((request) => request.userId === openId) ?? null;
 
-  const setView = (next: 'requests' | 'minors') =>
-    setParams(next === 'minors' ? { view: 'minors' } : {}, { replace: true });
+  const setView = (next: 'requests' | 'minors' | 'demId') =>
+    setParams(next === 'requests' ? {} : { view: next }, { replace: true });
 
   return (
     <>
@@ -428,10 +437,15 @@ export default function VerificationQueuePage() {
           options={[
             { value: 'requests', label: t('minors.segments.requests') },
             { value: 'minors', label: t('minors.segments.minors') },
+            ...(canDemId
+              ? [{ value: 'demId' as const, label: t('verification.demId.segment') }]
+              : []),
           ]}
         />
         {view === 'minors' ? (
           <MinorReviewList />
+        ) : view === 'demId' ? (
+          <DemIdPendingList />
         ) : query.isPending ? (
           <ListSkeleton rows={2} withAvatar />
         ) : query.isError ? (

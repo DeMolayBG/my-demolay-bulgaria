@@ -162,7 +162,7 @@
       "offsets": "Reminders (days from the due date)",
       "offsetsHint": "Comma separated, for example -7, 3, 17, 31.",
       "remindersFrom": "Reminders start on",
-      "remindersFromHint": "Nothing is overdue and no reminder is sent before this date. Leave empty until launch.",
+      "remindersFromHint": "Nothing is overdue and no reminder is sent before this date. Empty switches reminders off.",
       "notSet": "Not set",
       "q18": "Counsel confirmed the 10-year retention",
       "q21": "The accountant confirmed the receipt wording",

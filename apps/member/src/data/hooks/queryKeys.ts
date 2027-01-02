@@ -131,6 +131,7 @@ export const queryKeys = {
   verifications: {
     all: [...root, 'verifications'] as const,
     list: () => [...root, 'verifications', 'list'] as const,
+    demIdPending: () => [...root, 'verifications', 'demIdPending'] as const,
   },
   invitations: {
     all: [...root, 'invitations'] as const,

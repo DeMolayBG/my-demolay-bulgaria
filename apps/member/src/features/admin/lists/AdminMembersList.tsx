@@ -1,9 +1,9 @@
-import { ShieldCheckIcon, UsersIcon } from 'lucide-react';
+import { IdCardIcon, ShieldCheckIcon, UsersIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
-import { usePolicy } from '@/auth';
+import { useCan, usePolicy } from '@/auth';
 import {
   DataTable,
   DateTime,
@@ -75,6 +75,7 @@ export function AdminMembersList() {
   const chapters = useChapters();
   const canOpen = policy.canAccessRoute('members');
   const canVerify = policy.canAccessRoute('verification');
+  const canDemId = useCan('account.verify', { chapterId: null, level: 'national' });
   const pending = useMembers({ page: 1, pageSize: 1, status: 'pending' }, { enabled: canVerify });
 
   const update = (patch: Partial<AdminMembersState>, replace = false) =>
@@ -184,12 +185,22 @@ export function AdminMembersList() {
       description={t('adminLists.members.description')}
       actions={
         canVerify ? (
-          <Button asChild variant="outline">
-            <Link to={paths.verification()}>
-              <ShieldCheckIcon aria-hidden="true" />
-              {t('adminLists.members.pendingVerification', { count: pending.data?.total ?? 0 })}
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link to={paths.verification()}>
+                <ShieldCheckIcon aria-hidden="true" />
+                {t('adminLists.members.pendingVerification', { count: pending.data?.total ?? 0 })}
+              </Link>
+            </Button>
+            {canDemId ? (
+              <Button asChild variant="outline">
+                <Link to={paths.verificationDemId()}>
+                  <IdCardIcon aria-hidden="true" />
+                  {t('adminLists.members.demIdPending')}
+                </Link>
+              </Button>
+            ) : null}
+          </>
         ) : null
       }
       filtersLabel={t('adminLists.members.filters.label')}

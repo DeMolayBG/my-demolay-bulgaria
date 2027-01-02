@@ -103,6 +103,7 @@ describe('mock invitation repository', () => {
     const preview = await invitations.preview(tokenOf(view));
     expect(Object.keys(preview).sort()).toEqual([
       'chapterName',
+      'demIdOptional',
       'emailHint',
       'expiresAt',
       'firstName',

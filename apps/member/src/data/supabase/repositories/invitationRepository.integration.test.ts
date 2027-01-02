@@ -140,6 +140,7 @@ describe('invitations against the stack', () => {
     // The server sends the six fields; the adapter adds only the defaults of the later M2d fields.
     expect(Object.keys(preview).sort()).toEqual([
       'chapterName',
+      'demIdOptional',
       'emailHint',
       'expiresAt',
       'firstName',

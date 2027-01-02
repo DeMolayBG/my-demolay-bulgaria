@@ -1,8 +1,11 @@
 import { can, canVerifyAccount } from '@/auth/policy';
-import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
+import { DEM_ID_PATTERN } from '@/auth/schemas';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { VerificationRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject, type MemberRecord } from '@/data/store';
 import type {
+  DemIdPendingRow,
+  DemIdSetResult,
   ID,
   SignupRequest,
   Subject,
@@ -18,6 +21,17 @@ import { clock } from '@/lib/clock';
 
 import { msg, personRef, validateInput } from '../helpers';
 import { activateAccount, childOf, memberWithDemId, registryInactive } from '../services/accounts';
+import { invitationStatus } from '../services/invitations';
+import { claimStateOfPerson } from '../services/people';
+
+const NATIONAL = { chapterId: null, level: 'national' } as const;
+
+/** "DeM ID pending" (owner 2027-01-02) is for national account.verify holders only. */
+function assertNationalVerifier(subject: Subject): void {
+  if (!can(subject, 'account.verify', NATIONAL)) {
+    throw new ForbiddenError('permission_denied', 'account.verify');
+  }
+}
 
 /**
  * Verification queue — emulated FastAPI endpoints. Holders of account.verify (national scope:
@@ -194,6 +208,143 @@ export function createMockVerificationRepository(): VerificationRepository {
           via: 'verification',
         });
         return result;
+      }),
+
+    listDemIdPending: () =>
+      mockCall((): DemIdPendingRow[] => {
+        const subject = requireSubject();
+        assertNationalVerifier(subject);
+        return db
+          .find('members', (m) => m.memberType !== 'parent' && !m.demId)
+          .flatMap((member): DemIdPendingRow[] => {
+            const user = db.get('users', member.userId);
+            const status = user?.status;
+            if (!user || (status !== 'active' && status !== 'suspended')) {
+              return [];
+            }
+            return [
+              {
+                userId: member.userId,
+                displayName: member.displayName,
+                chapterId: member.chapterId,
+                memberType: member.memberType as DemIdPendingRow['memberType'],
+                status,
+                createdAt: user.createdAt,
+                viaInvitation:
+                  db.find(
+                    'invitations',
+                    (i) => i.acceptedUserId === member.userId && (i.kind ?? 'staff') === 'staff',
+                  ).length > 0,
+              },
+            ];
+          })
+          .sort(
+            (a, b) => a.createdAt.localeCompare(b.createdAt) || a.userId.localeCompare(b.userId),
+          );
+      }),
+
+    // member_dem_id_set: the same refusals in the same order; the registry record is linked only when confirmed.
+    setDemId: (input) =>
+      mockCall((): DemIdSetResult => {
+        const subject = requireSubject();
+        assertNationalVerifier(subject);
+        const demId = input.demId.trim().toUpperCase();
+        if (!DEM_ID_PATTERN.test(demId) || demId.length > 20) {
+          throw new ValidationError({ demId: 'signup.errors.demIdFormat' });
+        }
+        const member = db.get('members', input.userId);
+        if (!member) throw new NotFoundError('member', input.userId);
+        if (member.memberType === 'parent') {
+          throw new ValidationError({ demId: 'accounts.errors.demIdParent' });
+        }
+        if (member.demId) throw new ConflictError('accounts.errors.demIdAlreadySet');
+        const accountStatus = db.get('users', member.userId)?.status;
+        if (accountStatus !== 'active' && accountStatus !== 'suspended') {
+          throw new ConflictError('accounts.errors.demIdNotActive');
+        }
+        if (
+          memberWithDemId(demId, member.userId) ||
+          db.find(
+            'signupRequests',
+            (r) => r.userId !== member.userId && r.claimedDemId?.toUpperCase() === demId,
+          ).length > 0
+        ) {
+          throw new ConflictError('accounts.errors.demIdTaken');
+        }
+        if (
+          db.find(
+            'invitations',
+            (i) =>
+              (i.kind ?? 'staff') !== 'claim' &&
+              invitationStatus(i) === 'pending' &&
+              i.demId?.toUpperCase() === demId,
+          ).length > 0
+        ) {
+          throw new ConflictError('invitations.errors.alreadyInvited');
+        }
+        const own = db.find('personRecords', (p) => p.claimedUserId === member.userId)[0];
+        const holder = db.find('personRecords', (p) => p.demId?.toUpperCase() === demId)[0];
+        const now = clock.nowIso();
+        const link = !!holder && holder.id !== own?.id;
+        if (holder && link) {
+          const state = claimStateOfPerson(holder);
+          if (state === 'claimed' || state === 'minor_waiting') {
+            throw new ConflictError('accounts.errors.demIdRecordClaimed');
+          }
+          if (own) throw new ConflictError('accounts.errors.demIdOtherRecord');
+          if (!input.linkRecord) throw new ConflictError('accounts.errors.demIdRecordExists');
+        }
+        // The account's own record holds another ID: a registry correction, not this screen.
+        if (!link && own?.demId && own.demId.toUpperCase() !== demId) {
+          throw new ConflictError('accounts.errors.demIdOtherRecord');
+        }
+        let personId: ID | null = own?.id ?? null;
+        let linked = false;
+        let rekeyed = false;
+        db.transaction(() => {
+          if (holder && link) {
+            for (const invitation of db.find(
+              'invitations',
+              (i) => i.kind === 'claim' && i.personId === holder.id && i.status === 'pending',
+            )) {
+              db.upsert('invitations', { ...invitation, status: 'revoked', revokedAt: now });
+            }
+            db.upsert('personRecords', {
+              ...holder,
+              claimedUserId: member.userId,
+              claimedAt: now,
+              claimStep: 'done',
+              updatedAt: now,
+            });
+            personId = holder.id;
+            linked = true;
+          } else if (own && !own.demId) {
+            // keyed by the ID, as SQL does, so a later registry import updates this record
+            db.upsert('personRecords', { ...own, demId, importKey: demId, updatedAt: now });
+            rekeyed = true;
+          }
+          // The mock has no registry import, so no manual record is created for an account without one (SQL does).
+          db.upsert('members', { ...member, demId });
+          if (linked && personId) {
+            appendAudit(subject, {
+              action: 'person.account_linked',
+              entityType: 'person',
+              entityId: personId,
+              chapterId: member.chapterId,
+              summary: msg('peopleDb.audit.accountLinked'),
+              metadata: { created: false, via: 'dem_id' },
+            });
+          }
+          appendAudit(subject, {
+            action: 'member.dem_id_set',
+            entityType: 'member',
+            entityId: member.userId,
+            chapterId: member.chapterId,
+            summary: msg('accounts.audit.demIdSet', { name: member.displayName }),
+            metadata: { linkedRecord: linked, createdRecord: false, rekeyedRecord: rekeyed },
+          });
+        });
+        return { userId: member.userId, demId, personId, linked };
       }),
   };
 }

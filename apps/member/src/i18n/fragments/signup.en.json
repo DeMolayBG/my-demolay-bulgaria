@@ -48,7 +48,8 @@
       "childDemIdHint": "Used to link your account to your child.",
       "emailHint": "This becomes your username.",
       "phoneHint": "Include the country code, e.g. +359.",
-      "confirmPassword": "Confirm password"
+      "confirmPassword": "Confirm password",
+      "demIdOptionalHint": "You were invited by the national staff: if you don't have a DeM ID yet, leave this empty. They will add it when DeMolay International issues it."
     },
     "consent": {
       "placeholderDocuments": "Prototype: the privacy notice, terms and photo consent are still being written. Use fictional details only.",
