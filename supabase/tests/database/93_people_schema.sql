@@ -45,7 +45,8 @@ select is((select array_agg(sig order by sig) from people_service_fns f where ha
               and not has_function_privilege('authenticated', f.sig::regprocedure, 'execute')),
   (select array_agg(sig order by sig) from people_service_fns), 'the three service functions execute for service_role only');
 select is((select array_agg(replace(name, 'public.', '') order by name) from tests.lint_allow where kind = 'service_function' and domain = 'people'),
-  array['service_person_import', 'service_senior_transition_run', 'service_wave_claim_batch'], 'the allow rows match');
+  array['service_claim_delivery', 'service_launch_claim_batch', 'service_launch_preview', 'service_person_import', 'service_senior_transition_run', 'service_wave_claim_batch'],
+  'the allow rows match (the launch ones: 93_people_launch_invites)');
 select is_empty($$ select sig from (select sig from people_fns union all select sig from people_service_fns) f join pg_proc p on p.oid = f.sig::regprocedure
   where p.prosecdef <> true or not coalesce(array_to_string(p.proconfig, ',') like '%search_path=""%', false) $$,
   'every M2d function is a definer function with search_path set to the empty path');
