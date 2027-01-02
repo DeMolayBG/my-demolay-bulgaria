@@ -5,6 +5,7 @@ import {
   base64UrlEncode,
   encryptPayload,
   outcomeOf,
+  pushEndpointAllowed,
   sendPush,
   vapidAuthorization,
   type VapidKeys,
@@ -160,5 +161,47 @@ describe('web push (M2j.5)', () => {
       nowSeconds: 1_000,
     });
     expect(failed).toEqual({ outcome: 'transient', status: null });
+  });
+
+  it('reaches only public https push hosts, never following a redirect', async () => {
+    for (const endpoint of [
+      'https://fcm.googleapis.com/fcm/send/abc',
+      'https://updates.push.services.mozilla.com/wpush/v2/abc',
+      'https://web.push.apple.com/abc',
+      'https://wns2-par02p.notify.windows.com/w/?token=abc',
+    ]) {
+      expect(pushEndpointAllowed(endpoint), endpoint).toBe(true);
+    }
+    for (const endpoint of [
+      'http://fcm.googleapis.com/fcm/send/abc',
+      'https://127.0.0.1/x',
+      'https://169.254.169.254/latest/meta-data',
+      'https://[::1]/x',
+      'https://localhost/x',
+      'https://db.internal/x',
+      'https://printer.local/x',
+      'https://intranet/x',
+      'https://fcm.googleapis.com:8443/x',
+      'https://user:pass@fcm.googleapis.com/x',
+      'not a url',
+    ]) {
+      expect(pushEndpointAllowed(endpoint), endpoint).toBe(false);
+    }
+
+    const { target } = await subscriber();
+    const { keys } = await vapidKeys();
+    const fetch = vi.fn((_url: string | URL | Request, _init?: RequestInit) =>
+      Promise.resolve(new Response(null, { status: 201 })),
+    );
+    const refused = await sendPush(
+      { ...target, endpoint: 'https://169.254.169.254/latest' },
+      { title: 't', link: '/' },
+      keys,
+      { fetch, nowSeconds: 1_000 },
+    );
+    expect(refused).toEqual({ outcome: 'gone', status: null });
+    expect(fetch).not.toHaveBeenCalled();
+    await sendPush(target, { title: 't', link: '/' }, keys, { fetch, nowSeconds: 1_000 });
+    expect((fetch.mock.calls[0]?.[1] as RequestInit).redirect).toBe('manual');
   });
 });
