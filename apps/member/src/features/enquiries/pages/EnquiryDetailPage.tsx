@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { errorMessageKey } from '@/data/errors';
 import { useDeleteEnquiry, useEnquiry, useSetEnquiryStatus } from '@/data/hooks';
 import type { EnquiryDetail, EnquiryStatus } from '@/data/repositories';
-import { useFormatters, useLocalized } from '@/i18n/public';
+import { useAllLanguages, useFormatters, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
 import {
@@ -35,6 +35,7 @@ import {
 /** One enquiry (M5.7): the details, how to answer it, and marking it answered. */
 export default function EnquiryDetailPage() {
   const { t } = useTranslation();
+  useAllLanguages();
   const { enquiryId = '' } = useParams();
   const query = useEnquiry(enquiryId);
   const back = { to: paths.enquiries(), label: t('enquiries.detail.back') };

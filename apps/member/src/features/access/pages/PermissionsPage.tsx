@@ -5,6 +5,8 @@
  */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useAllLanguages } from '@/i18n/public';
 import { useSearchParams } from 'react-router';
 
 import { isRole, type PermissionGroup } from '@/auth';
@@ -42,6 +44,7 @@ function isView(value: string | null): value is View {
 
 export default function PermissionsPage() {
   const { t, i18n } = useTranslation();
+  useAllLanguages();
   const [params, setParams] = useSearchParams();
   const [layout, setLayout] = useState<Layout>('list');
   const definitions = useRoleDefinitions();

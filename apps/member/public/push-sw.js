@@ -25,21 +25,66 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// Opens the link: focuses a tab of the app when one is open, else opens a new one.
+/*
+ * Asks an open window of the app to show the link in place (the app's router, so an unsent draft or
+ * a scroll position is kept). Resolves true when the page answered, false when it did not in time
+ * (an older page without the listener, or a page still starting).
+ */
+function askWindowToOpen(client, link) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (answer) => {
+      if (done) return;
+      done = true;
+      resolve(answer);
+    };
+    try {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => finish(true);
+      client.postMessage({ type: 'open-link', link }, [channel.port2]);
+    } catch {
+      finish(false);
+      return;
+    }
+    setTimeout(() => finish(false), 1500);
+  });
+}
+
+/* The window to reuse: a visible one of the app first, then any other of the app. */
+function pickWindow(windows) {
+  const own = windows.filter((client) => new URL(client.url).origin === self.location.origin);
+  return (
+    own.find((client) => client.focused) ||
+    own.find((client) => client.visibilityState === 'visible') ||
+    own[0] ||
+    null
+  );
+}
+
+/*
+ * Opens the link of a tapped notification: in an open window of the app when there is one (in
+ * place, else by loading the page there), else in a new window (the app was closed). A window the
+ * worker does not control refuses navigate(); then a new window opens, so a tap never goes nowhere.
+ */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL(
-    appPath(event.notification.data && event.notification.data.link),
-    self.location.origin,
-  ).href;
+  const link = appPath(event.notification.data && event.notification.data.link);
+  const url = new URL(link, self.location.origin).href;
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      for (const client of windows) {
-        if (new URL(client.url).origin === self.location.origin) {
+      const client = pickWindow(windows);
+      if (client) {
+        try {
           await client.focus();
-          if ('navigate' in client) await client.navigate(url);
-          return;
+        } catch {
+          // Focus can be refused; opening the link still matters more.
+        }
+        if (await askWindowToOpen(client, link)) return;
+        try {
+          if ('navigate' in client && (await client.navigate(url))) return;
+        } catch {
+          // Not controlled by this worker: fall through to a new window.
         }
       }
       await self.clients.openWindow(url);

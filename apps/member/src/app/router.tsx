@@ -38,7 +38,14 @@ function lazyPage(route: AppRouteDefinition): LazyExoticComponent<ComponentType>
   if (!loader) throw new Error(`Route ${route.id} has no page module`);
   const cached = lazyCache.get(loader);
   if (cached) return cached;
-  const component = lazy(loader);
+  // A failed import is remembered by React.lazy for good: forget this wrapper on failure, so the
+  // next render (after a retry or on coming back online) imports the module again.
+  const component = lazy(() =>
+    loader().catch((error: unknown) => {
+      lazyCache.delete(loader);
+      throw error;
+    }),
+  );
   lazyCache.set(loader, component);
   return component;
 }
