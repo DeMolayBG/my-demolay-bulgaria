@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 
 import { db } from '@/data/store';
 import HomePage from '@/features/home/pages/HomePage';
-import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
+import {
+  axeViolations,
+  renderWithProviders,
+  screen,
+  summarizeViolations,
+  waitFor,
+  within,
+} from '@/test';
 
 import ChapterQuestionnairePage from './ChapterQuestionnairePage';
 
@@ -116,20 +123,16 @@ describe('chapter questionnaire', () => {
     ).toBeInTheDocument();
   });
 
-  it('is for members: a parent sees no Home card, and the address says the page is for members', async () => {
+  it('speaks to a parent with "вие" and to a member with "ти"', async () => {
     switchOn();
     const parent = renderApp('/', 'parent', 'bg');
-    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Отговори' })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Помогн.* ни да допълним данните/)).not.toBeInTheDocument();
-    parent.unmount();
-    const direct = renderApp('/chapter/questionnaire', 'parent', 'bg');
     expect(
-      await screen.findByText('Този въпросник е за членовете на обителта.'),
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'Помогнете ни да допълним данните на обителта',
+      }),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/не принадлежиш към обител/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Запази отговорите' })).not.toBeInTheDocument();
-    direct.unmount();
+    parent.unmount();
     renderApp('/', 'active_member', 'bg');
     expect(
       await screen.findByRole('heading', {
@@ -137,6 +140,25 @@ describe('chapter questionnaire', () => {
         name: 'Помогни ни да допълним данните на твоята обител',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('opens and saves for a parent when the switch is on (2027-01-02)', async () => {
+    switchOn();
+    const parentId = 'u-parent';
+    const chapterId = db.require('members', parentId, 'member').chapterId;
+    const { user } = renderApp('/chapter/questionnaire', 'parent', 'bg');
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Помогнете ни да допълним данните на обителта',
+      }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Кажете ни какво знаете/)).toBeInTheDocument();
+    expect(screen.queryByText(/не принадлежиш към обител/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Запази отговорите' }));
+    await waitFor(() =>
+      expect(db.get('questionnaireResponses', `${parentId}:${chapterId}`)).toBeTruthy(),
+    );
   });
 
   it('has no axe violations', async () => {

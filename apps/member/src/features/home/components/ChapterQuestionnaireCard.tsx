@@ -20,19 +20,17 @@ function wasHidden(userId: string): boolean {
 }
 
 /**
- * Asks a member of a chapter to help complete its data (beta). Shown while the switch is on and the
- * person has not answered; the questions are optional, so "Later" is always allowed. Never shown to
- * a parent: the questionnaire is for members (2027-01-02).
+ * Asks a person of a chapter to help complete its data (beta). Shown while the switch is on and the
+ * person has not answered; the questions are optional, so "Later" is always allowed.
  */
 export function ChapterQuestionnaireCard() {
   const { t } = useTranslation();
   const { member } = useAuth();
-  const parent = member?.memberType === 'parent';
-  const { data } = useMyChapterQuestionnaire({ enabled: !!member && !parent });
+  const { data } = useMyChapterQuestionnaire();
   const userId = member?.userId ?? '';
   const [hidden, setHidden] = useState(() => wasHidden(userId));
-  if (!data?.enabled || !data.chapterId || data.answered || hidden || !member || parent)
-    return null;
+  if (!data?.enabled || !data.chapterId || data.answered || hidden || !member) return null;
+  const parent = member.memberType === 'parent';
   const later = () => {
     try {
       window.sessionStorage.setItem(hiddenKey(userId), '1');
@@ -53,9 +51,13 @@ export function ChapterQuestionnaireCard() {
         />
         <div className="flex flex-col gap-1">
           <h2 id="chapter-questionnaire-card" className="font-sans text-base font-bold">
-            {t('chapterQuestionnaire.card.title')}
+            {t(
+              parent ? 'chapterQuestionnaire.card.titleParent' : 'chapterQuestionnaire.card.title',
+            )}
           </h2>
-          <p className="text-sm text-muted-foreground">{t('chapterQuestionnaire.card.body')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(parent ? 'chapterQuestionnaire.card.bodyParent' : 'chapterQuestionnaire.card.body')}
+          </p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

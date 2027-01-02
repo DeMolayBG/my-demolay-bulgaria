@@ -43,7 +43,9 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
   const { lang } = useLocale();
   const { dateTime } = useFormatters();
   const navigate = useNavigate();
+  const { member } = useAuth();
   const save = useSaveChapterQuestionnaire();
+  const isParent = member?.memberType === 'parent';
   const [values, setValues] = useState<QuestionnaireInput>(() =>
     prefillQuestionnaire(data.answers, data.chapter, lang),
   );
@@ -93,7 +95,11 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
         void submit();
       }}
     >
-      <InfoNotice>{t('chapterQuestionnaire.intro', { chapter: chapterName })}</InfoNotice>
+      <InfoNotice>
+        {t(isParent ? 'chapterQuestionnaire.introParent' : 'chapterQuestionnaire.intro', {
+          chapter: chapterName,
+        })}
+      </InfoNotice>
       {formError ? (
         <Alert variant="destructive">
           <AlertDescription>{formError}</AlertDescription>
@@ -415,32 +421,13 @@ function QuestionnaireForm({ data }: { data: ChapterQuestionnaire }) {
 export default function ChapterQuestionnairePage() {
   const { t } = useTranslation();
   const { member } = useAuth();
-  // The questionnaire is for members (2027-01-02): a parent who opens the address is told so, and no link leads here.
+  const query = useMyChapterQuestionnaire();
   const isParent = member?.memberType === 'parent';
-  const query = useMyChapterQuestionnaire({ enabled: !isParent });
-
-  if (isParent)
-    return (
-      <>
-        <PageHeader
-          title={t('chapterQuestionnaire.documentTitle')}
-          documentTitle={t('chapterQuestionnaire.documentTitle')}
-        />
-        <PageStack>
-          <div className="flex flex-col items-start gap-4">
-            <InfoNotice>{t('chapterQuestionnaire.forMembers')}</InfoNotice>
-            <a href={paths.home()} className={buttonVariants({ variant: 'outline' })}>
-              {t('chapterQuestionnaire.backHome')}
-            </a>
-          </div>
-        </PageStack>
-      </>
-    );
 
   return (
     <>
       <PageHeader
-        title={t('chapterQuestionnaire.title')}
+        title={t(isParent ? 'chapterQuestionnaire.titleParent' : 'chapterQuestionnaire.title')}
         documentTitle={t('chapterQuestionnaire.documentTitle')}
         description={t('chapterQuestionnaire.description')}
       />
