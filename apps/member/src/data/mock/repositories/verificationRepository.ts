@@ -17,7 +17,7 @@ import { verificationDecisionSchema } from '@/domain/schemas';
 import { clock } from '@/lib/clock';
 
 import { msg, personRef, validateInput } from '../helpers';
-import { activateAccount, childOf, memberWithDemId } from '../services/accounts';
+import { activateAccount, childOf, memberWithDemId, registryInactive } from '../services/accounts';
 
 /**
  * Verification queue — emulated FastAPI endpoints. Holders of account.verify (national scope:
@@ -66,6 +66,7 @@ function checksFor(
     ageProblem: signupAgeProblem(member.memberType, member.private.birthDate, now)?.key ?? null,
     demIdHolder: holder ? personRef(holder.userId) : null,
     child: childCheck(subject, member, request),
+    registryInactive: registryInactive(member.userId),
   };
 }
 

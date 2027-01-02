@@ -58,7 +58,7 @@ create temp table lst as select pg_temp.call('u-national-officer', 'public.verif
 select is(jsonb_array_length((select r from lst)), 6, 'the national coordinator sees the six pending requests');
 select is((select r -> 0 ->> 'userId' from lst), tests.uid('u-s11')::text, 'oldest first');
 select is(tests.keys((select r -> 0 from lst)), array['birthDate', 'chapterId', 'checks', 'childDemId', 'claimedDemId', 'consents', 'displayName', 'email', 'emailVerifiedAt', 'invitedBy', 'memberType', 'phone', 'phoneVerifiedAt', 'submittedAt', 'userId'], 'a request has the exact key set');
-select is(tests.keys((select r -> 0 -> 'checks' from lst)), array['age', 'ageProblem', 'child', 'demIdHolder'], 'the checks have the exact key set');
+select is(tests.keys((select r -> 0 -> 'checks' from lst)), array['age', 'ageProblem', 'child', 'demIdHolder', 'registryInactive'], 'the checks have the exact key set');
 select is((select r -> 0 -> 'checks' ->> 'age' from lst), '14', 'the age is computed on the review day');
 select is((select x -> 'checks' ->> 'ageProblem' from lst, jsonb_array_elements(r) x where x ->> 'userId' = '70000000-0000-4000-8000-0000000000c2'), 'signup.checks.activeTooOld', 'a 26-year-old "active" member is flagged for the verifier');
 select is((select x -> 'checks' -> 'demIdHolder' ->> 'id' from lst, jsonb_array_elements(r) x where x ->> 'userId' = '70000000-0000-4000-8000-0000000000c3'), (select user_id::text from public.members where upper(dem_id) = 'DEM-BG-9001'), 'a request claiming a held DeM ID shows its holder');

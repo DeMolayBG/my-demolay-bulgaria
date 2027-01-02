@@ -47,6 +47,23 @@ describe('VerificationQueuePage', () => {
     expect(within(drawer).getByText('Phone not verified')).toBeInTheDocument();
   });
 
+  it('marks a request from a person listed as inactive, and only that one', async () => {
+    signInAs('national_coordinator');
+    const real = await repositories.verifications.list();
+    vi.spyOn(repositories.verifications, 'list').mockResolvedValue(
+      real.map((row) =>
+        row.memberType === 'parent'
+          ? row
+          : { ...row, checks: { ...row.checks, registryInactive: true } },
+      ),
+    );
+    renderQueue();
+    await screen.findByText('2 accounts are waiting.');
+    const text = /Listed as inactive by DeMolay International/;
+    expect(within(card('Lyubomir Nedelchev')).getByText(text)).toBeInTheDocument();
+    expect(within(card('Plamen Genov')).queryByText(text)).not.toBeInTheDocument();
+  });
+
   it('shows no such label when the phone was confirmed', async () => {
     const { user } = renderQueue();
     await screen.findByText('2 accounts are waiting.');

@@ -29,7 +29,7 @@ function row(overrides: Record<string, unknown> = {}) {
     emailVerifiedAt: NOW_ISO,
     phoneVerifiedAt: NOW_ISO,
     invitedBy: null,
-    checks: { age: 14, ageProblem: null, demIdHolder: null, child: null },
+    checks: { age: 14, ageProblem: null, demIdHolder: null, child: null, registryInactive: false },
     ...overrides,
   };
 }
@@ -47,6 +47,7 @@ describe('verification list', () => {
         age: 45,
         ageProblem: null,
         demIdHolder: null,
+        registryInactive: false,
         child: { found: true, inVerifierScope: false },
       },
     });
@@ -81,6 +82,7 @@ describe('verification list', () => {
               age: 45,
               ageProblem: null,
               demIdHolder: null,
+              registryInactive: true,
               child: {
                 found: true,
                 inVerifierScope: true,

@@ -28,7 +28,12 @@ import {
   type User,
 } from '@/domain';
 import { isSeniorAge } from '@/domain/rules/members';
-import { effectiveMemberType, isMinor, needsParentConsent } from '@/domain/rules/people';
+import {
+  effectiveMemberType,
+  isInactiveStatus,
+  isMinor,
+  needsParentConsent,
+} from '@/domain/rules/people';
 import { toSofiaDateKey } from '@/i18n/format';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
@@ -248,8 +253,10 @@ function createAccount(
     }
   });
 
+  // A record listed as inactive by DeMolay International is a request for access, never opened by the link.
+  const review = invitation?.kind === 'claim' && isInactiveStatus(person?.diStatus);
   // A claimant who turns out to be a minor is never opened by the invitation: an administrator checks both accounts.
-  if (invitation?.preApproved && !isMinor(input.birthDate, clock.now())) {
+  if (invitation?.preApproved && !review && !isMinor(input.birthDate, clock.now())) {
     const inviter = subjectForUserRecord(invitation.invitedBy, null, false);
     if (inviter && invitationIsPreApproved(inviter, input.chapterId)) {
       try {
@@ -267,6 +274,20 @@ function createAccount(
         if (!(error instanceof ConflictError)) throw error;
       }
     }
+  }
+
+  if (review) {
+    // Ids only: the notification names neither the person nor the chapter.
+    db.transaction(() => {
+      notifyUsers(verifiersFor(member), {
+        category: 'approvals',
+        title: msg('messages.notifications.inactiveAccessRequested.title'),
+        body: msg('messages.notifications.inactiveAccessRequested.body'),
+        link: { to: paths.verification(), entityType: 'member', entityId: userId },
+        actorId: null,
+      });
+    });
+    return 'pending_verification';
   }
 
   db.transaction(() => {
