@@ -20,10 +20,22 @@
     "button": "Accept the invitation",
     "footer": "My DeMolay Bulgaria"
   },
+  "invitation.parent": {
+    "subject": "You are invited to My DeMolay as a parent",
+    "preheader": "Create your parent account",
+    "intro": "{{inviter}} invites you to join {{chapter}} in My DeMolay Bulgaria as a parent.",
+    "expires": "The invitation is valid for {{days}} days.",
+    "ignore": "If you do not know who sent it, ignore this message.",
+    "button": "Accept the invitation",
+    "footer": "My DeMolay Bulgaria"
+  },
   "parentInvite": {
     "button": "Accept the invitation",
     "ignore": "If you were not expecting this invitation, you can ignore this message.",
     "footer": "My DeMolay Bulgaria"
+  },
+  "seniorCongrats": {
+    "button": "Tell us"
   },
   "auth.recovery": {
     "subject": "Reset your password",
