@@ -1,5 +1,6 @@
 import { toAppError } from '@/data/errors';
 import type { Repositories } from '@/data/repositories';
+import { loadLanguage } from '@/i18n';
 import { env, type DataSource } from '@/lib/env';
 
 /**
@@ -53,7 +54,11 @@ export async function createRepositories(
   if (import.meta.env.VITE_DATA_SOURCE === 'supabase') {
     throw new Error('Mock repositories are not part of this build');
   }
-  const { createMockRepositories } = await import('@/data/mock');
+  // The mock stores ready labels in both languages (src/i18n/labelText.ts), so it needs English too.
+  const [{ createMockRepositories }] = await Promise.all([
+    import('@/data/mock'),
+    loadLanguage('en'),
+  ]);
   return withTypedErrors(createMockRepositories());
 }
 

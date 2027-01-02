@@ -174,10 +174,37 @@ export async function initMonitoring(raw: MonitoringEnv): Promise<boolean> {
   }
 }
 
+/** Errors reported while Sentry is still being loaded (startMonitoringAfterLoad); at most a few. */
+let queued: Array<[unknown, Record<string, unknown> | undefined]> | null = null;
+const MAX_QUEUED = 10;
+
+/**
+ * Starts Sentry once the page has loaded, so its chunk (about 150 kB gzip) does not compete with the
+ * first screen on a phone. Errors reported before then are kept and sent when it is ready.
+ */
+export function startMonitoringAfterLoad(raw: MonitoringEnv): void {
+  if (!raw.VITE_SENTRY_DSN?.trim() || typeof window === 'undefined') {
+    void initMonitoring(raw);
+    return;
+  }
+  queued = [];
+  const start = () => {
+    void initMonitoring(raw).then((active) => {
+      const pending = queued ?? [];
+      queued = null;
+      if (active) for (const [error, context] of pending) reportError(error, context);
+    });
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+}
+
 /** Reports an error when monitoring is active; otherwise logs it in development only. */
 export function reportError(error: unknown, context?: Record<string, unknown>): void {
   if (sentry) {
     sentry.captureException(error, context ? { extra: context } : undefined);
+  } else if (queued) {
+    if (queued.length < MAX_QUEUED) queued.push([error, context]);
   } else if (import.meta.env.DEV) {
     console.error(error);
   }

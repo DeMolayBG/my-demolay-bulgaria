@@ -5,8 +5,9 @@ import { onlineManager } from '@tanstack/react-query';
 import { ForbiddenError, NetworkError, UnauthorizedError } from '@/data/errors';
 import { queryKeys } from '@/data/hooks/queryKeys';
 import { repositories } from '@/data/registry';
+import { i18n } from '@/i18n';
 
-import { createQueryClient } from './queryClient';
+import { createQueryClient, refetchLabelsWhenEnglishArrives } from './queryClient';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -82,5 +83,38 @@ describe('offline (the installed app on a dropped connection)', () => {
     const defaults = createQueryClient().getDefaultOptions().queries;
     expect(defaults?.networkMode).toBe('always');
     expect(defaults?.refetchOnReconnect).toBe(true);
+  });
+});
+
+/** What i18next's store emits after addResourceBundle. */
+function added(lng: string) {
+  (i18n.store as unknown as { emit: (event: string, ...args: string[]) => void }).emit(
+    'added',
+    lng,
+    'translation',
+  );
+}
+
+describe('refetchLabelsWhenEnglishArrives', () => {
+  it('invalidates the queries that hold bilingual labels when English arrives', () => {
+    const client = createQueryClient();
+    client.setQueryData([...queryKeys.notifications.all, 'list'], []);
+    client.setQueryData([...queryKeys.audit.all, 'list'], []);
+    client.setQueryData([...queryKeys.members.all, 'list'], []);
+    const stop = refetchLabelsWhenEnglishArrives(client);
+    try {
+      added('bg');
+      expect(client.getQueryState([...queryKeys.notifications.all, 'list'])?.isInvalidated).toBe(
+        false,
+      );
+      added('en');
+      expect(client.getQueryState([...queryKeys.notifications.all, 'list'])?.isInvalidated).toBe(
+        true,
+      );
+      expect(client.getQueryState([...queryKeys.audit.all, 'list'])?.isInvalidated).toBe(true);
+      expect(client.getQueryState([...queryKeys.members.all, 'list'])?.isInvalidated).toBe(false);
+    } finally {
+      stop();
+    }
   });
 });

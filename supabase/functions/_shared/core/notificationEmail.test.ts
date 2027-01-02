@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { labelMessage } from '@/data/supabase/messageLabels';
 import { PERMISSIONS, ROLES, SCOPE_LEVELS, type LocalizedMessage } from '@/domain';
+import { loadLanguage } from '@/i18n';
 import { formatDate } from '@/i18n/format';
 import { resolveParam } from '@/i18n/message';
 
@@ -19,6 +20,9 @@ import {
   TemplateError,
 } from './notificationEmail.ts';
 import type { RenderedEmail } from './render.ts';
+
+// The app loads English on demand (apps/member/src/i18n/index.ts); the labels need both languages.
+beforeAll(() => loadLanguage('en'));
 
 const appBaseUrl = 'https://app.example.org';
 const loc = (en: string, bg: string) => ({ en, bg });

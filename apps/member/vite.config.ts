@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { validateBuildEnv } from './src/lib/envValidation.ts';
@@ -18,6 +18,127 @@ function validateEnv(): Plugin {
       const problems = validateBuildEnv(raw);
       if (problems.length > 0) {
         throw new Error(`Invalid build environment:\n - ${problems.join('\n - ')}`);
+      }
+    },
+  };
+}
+
+/**
+ * Start the first screen's late downloads with the HTML instead of after the entry script has run:
+ *  - in a Supabase build, the adapter chunk (and what it imports): src/data/registry.ts loads it with a
+ *    dynamic import that every Supabase build takes at startup, so it is a second round trip on a phone;
+ *  - the two possible first pages, sign-in and home (about 25 kB gzip together), which the router
+ *    would otherwise request only after the session check;
+ *  - the Lato 400 font (body text), which the browser otherwise finds only after the CSS and first render.
+ * Only <link> tags are added, so the CSP hash of the inline script in index.html does not change.
+ */
+const SUPABASE_ADAPTER = '/src/data/supabase/index.ts';
+const FIRST_PAGES = [
+  '/src/features/auth/pages/LoginPage.tsx',
+  '/src/features/home/pages/HomePage.tsx',
+];
+
+let firstScreenModules = FIRST_PAGES;
+
+function preloadFirstScreen(): Plugin {
+  return {
+    name: 'mdb-preload-first-screen',
+    apply: 'build',
+    configResolved(config) {
+      // A mock build still contains the adapter chunk, but never loads it.
+      const source: unknown = config.env.VITE_DATA_SOURCE;
+      firstScreenModules = source === 'supabase' ? [SUPABASE_ADAPTER, ...FIRST_PAGES] : FIRST_PAGES;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        const tags: HtmlTagDescriptor[] = [];
+        const files = new Set<string>();
+        const visit = (fileName: string) => {
+          if (files.has(fileName)) return;
+          files.add(fileName);
+          const out = bundle[fileName];
+          if (out?.type === 'chunk') out.imports.forEach(visit);
+        };
+        for (const out of Object.values(bundle)) {
+          const id = out.type === 'chunk' ? out.facadeModuleId?.replaceAll('\\', '/') : undefined;
+          if (id && firstScreenModules.some((suffix) => id.endsWith(suffix))) visit(out.fileName);
+        }
+        for (const file of files) {
+          if (html.includes(`/${file}"`)) continue;
+          tags.push({
+            tag: 'link',
+            attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` },
+            injectTo: 'head',
+          });
+        }
+        const lato = Object.keys(bundle).find((file) => /\/lato-400-[\w-]+\.woff2$/.test(file));
+        if (lato) {
+          tags.push({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: true,
+              href: `/${lato}`,
+            },
+            injectTo: 'head',
+          });
+        }
+        return { html, tags };
+      },
+    },
+  };
+}
+
+/**
+ * Chunks the service worker does not precache, found from the bundle graph (every chunk the entry
+ * reaches without entering one of these dynamic imports):
+ *  - the /admin section (admin, access and sync pages and what only they import): almost every member
+ *    is a teenager on a phone who never opens it;
+ *  - Sentry (about 450 kB), in a build without VITE_SENTRY_DSN, where it never loads.
+ * Admin pages load from the network when opened. If a deployment has replaced the file meanwhile, the
+ * route's error boundary (RouteErrorFallback in src/components/layout/RouteView.tsx) shows the
+ * "new version" page with a reload button, and the service worker's update toast appears.
+ */
+const ADMIN_PAGE = /\/src\/features\/(admin\/|access\/pages\/|sync\/pages\/)/;
+const SENTRY = /\/node_modules\/@sentry\//;
+const notPrecachedChunks = new Set<string>();
+
+let sentryInBuild = false;
+
+function findNotPrecachedChunks(): Plugin {
+  return {
+    name: 'mdb-not-precached-chunks',
+    apply: 'build',
+    configResolved(config) {
+      const dsn: unknown = config.env.VITE_SENTRY_DSN;
+      sentryInBuild = typeof dsn === 'string' && dsn.trim() !== '';
+    },
+    generateBundle(_options, bundle) {
+      notPrecachedChunks.clear();
+      const skip = (id: string) => ADMIN_PAGE.test(id) || (!sentryInBuild && SENTRY.test(id));
+      const reachable = new Set<string>();
+      const visit = (fileName: string) => {
+        const out = bundle[fileName];
+        if (reachable.has(fileName) || out?.type !== 'chunk') return;
+        reachable.add(fileName);
+        out.imports.forEach(visit);
+        for (const target of out.dynamicImports) {
+          const chunk = bundle[target];
+          const id = chunk?.type === 'chunk' ? chunk.facadeModuleId?.replaceAll('\\', '/') : null;
+          if (!id || !skip(id)) visit(target);
+        }
+      };
+      for (const out of Object.values(bundle)) {
+        if (out.type === 'chunk' && out.isEntry) visit(out.fileName);
+      }
+      for (const out of Object.values(bundle)) {
+        if (out.type === 'chunk' && !reachable.has(out.fileName))
+          notPrecachedChunks.add(out.fileName);
       }
     },
   };
@@ -49,6 +170,8 @@ function previewSecurityHeaders(): Record<string, string> {
 export default defineConfig({
   plugins: [
     validateEnv(),
+    preloadFirstScreen(),
+    findNotPrecachedChunks(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -94,6 +217,17 @@ export default defineConfig({
           'assets/pdfEngine-*.js',
           'assets/*-greek-*.woff2',
           'assets/*-vietnamese-*.woff2',
+          // Bulgarian needs only the basic Cyrillic subset; the extended one still loads on demand.
+          'assets/*-cyrillic-ext-*.woff2',
+        ],
+        // Admin-only and Sentry chunks (findNotPrecachedChunks above) load from the network when needed.
+        manifestTransforms: [
+          (entries) => ({
+            manifest: entries.filter(
+              (entry) => !notPrecachedChunks.has(entry.url.replace(/^\//, '')),
+            ),
+            warnings: [],
+          }),
         ],
         navigateFallback: '/index.html',
         // SHELL: file-like paths (/offline.html, /docs/x.pdf …) and /api/ are not SPA routes.

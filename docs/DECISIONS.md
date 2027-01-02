@@ -1270,6 +1270,21 @@ The product owner confirmed points 1 and 7 of "2026-12-24: Beta chapter question
 3. **The parent's chapter.** The questionnaire reads the parent's own chapter (`members.chapter_id`, required), the same in the app's mock and in SQL. The message "not open right now, or you do not belong to a chapter" that QA saw for the demo parent was not a missing chapter: the demo parent belongs to a chapter, the beta switch is off by default, and the demo keeps its data per browser tab (sessionStorage), so a switch turned on as the administrator in one tab is still off in a new one. A component test opens the questionnaire as the demo parent with the switch on and saves an answer.
 4. **Seen, not changed:** a parent's own chapter can differ from the linked child's. A parent who signs up picks a chapter in the form while the child is found by DeM ID in any chapter, `parent_link_add` may link a parent and a child of two chapters, and a child's transfer does not move the parent. Such a parent is asked about the parent's own chapter, not the child's. Taking the chapter from the child needs a migration (`chapter_questionnaire_mine` and `chapter_questionnaire_save`, with the mock) and a rule for a parent with children in several chapters; left for the product owner.
 
+## 2027-01-02: Member app load budgets (Claude, open to correction by the product owner)
+
+Most members are teenagers on phones, so the member app's first screen (sign-in, or home after sign-in) was measured on a production-like supabase build and made lighter.
+
+1. **One language per chunk.** The Bulgarian strings ship with the first screen; the English ones (about 90 kB gzip) load when English is the stored choice (before the first render) or a few seconds after the page has loaded, so the screens that show both languages have them. Switching languages waits for the chunk (offline, the switch fails with a toast). Screens that show both languages at once (search, receipts, permissions, enquiries, the public event preview, the welcome texts editor) load English when they open, and until it is there English falls back to Bulgarian, never to raw keys. Notifications, audit summaries and role history fetched before English arrived are refetched when it does, so their English labels are right. `src/i18n/resources.ts` (both languages) stays for the parity tests only; `bundles/bg.ts` and `bundles/en.ts` merge the same files in the same order, and a test checks they are equal.
+2. **Sign-in images.** The photo panel (shown at lg+ only) no longer downloads on phones, and the wordmark and seal use 2x WebP copies (26 kB and 11 kB instead of 228 kB and 72 kB). The original PNG and JPEG files stay in `public/` for other uses.
+3. **Preloads.** `index.html` now preloads the Supabase adapter chunk, the sign-in and home page chunks and the Lato 400 font, so they download with the entry instead of one round trip after it. Only `<link>` tags are added; the CSP hash of the inline script is unchanged.
+4. **Sentry** (when `VITE_SENTRY_DSN` is set) starts after the page has loaded; errors reported before then are queued (at most 10).
+5. **Service worker precache.** Chunks that only the /admin section uses (admin, access and sync pages and what only they import) are not precached, nor is Sentry in a build without a DSN, nor the extended-Cyrillic font subset. They load from the network when needed. A stale admin chunk after a deployment shows the existing "new version" page with its reload button.
+6. **Budgets, checked in CI by `npm run check:bundle -w @demolay-bg/member`** (the existing `bundle` job, on the supabase build; `apps/member/scripts/bundleBudget.mjs`):
+   - first-screen JavaScript at most **640 kB gzip** (measured 594 kB; 685 kB before this change). "First screen" is the entry, every modulepreload in `index.html` and everything they import statically.
+   - first-screen CSS at most **30 kB gzip** (measured 23 kB).
+   - the English strings must not be in the first screen.
+     A change that needs more should split code first; raising a budget is a decision for this file.
+
 ## 2027-01-02: Installed app: updates, offline and sessions (Claude, open to correction by the product owner)
 
 Rules for the member app when it runs installed on a phone (many members use it on iPhones and Androids).
