@@ -294,8 +294,13 @@ export function createMockVerificationRepository(): VerificationRepository {
           if (own) throw new ConflictError('accounts.errors.demIdOtherRecord');
           if (!input.linkRecord) throw new ConflictError('accounts.errors.demIdRecordExists');
         }
+        // The account's own record holds another ID: a registry correction, not this screen.
+        if (!link && own?.demId && own.demId.toUpperCase() !== demId) {
+          throw new ConflictError('accounts.errors.demIdOtherRecord');
+        }
         let personId: ID | null = own?.id ?? null;
         let linked = false;
+        let rekeyed = false;
         db.transaction(() => {
           if (holder && link) {
             for (const invitation of db.find(
@@ -314,7 +319,9 @@ export function createMockVerificationRepository(): VerificationRepository {
             personId = holder.id;
             linked = true;
           } else if (own && !own.demId) {
-            db.upsert('personRecords', { ...own, demId, updatedAt: now });
+            // keyed by the ID, as SQL does, so a later registry import updates this record
+            db.upsert('personRecords', { ...own, demId, importKey: demId, updatedAt: now });
+            rekeyed = true;
           }
           // The mock has no registry import, so no manual record is created for an account without one (SQL does).
           db.upsert('members', { ...member, demId });
@@ -334,7 +341,7 @@ export function createMockVerificationRepository(): VerificationRepository {
             entityId: member.userId,
             chapterId: member.chapterId,
             summary: msg('accounts.audit.demIdSet', { name: member.displayName }),
-            metadata: { linkedRecord: linked, createdRecord: false },
+            metadata: { linkedRecord: linked, createdRecord: false, rekeyedRecord: rekeyed },
           });
         });
         return { userId: member.userId, demId, personId, linked };

@@ -176,4 +176,40 @@ describe('DeM ID pending (owner 2027-01-02)', () => {
     });
     expect(auditEntries('person.account_linked')).toHaveLength(1);
   });
+
+  it("keys the account's own record without an ID by the ID, and refuses another ID", async () => {
+    const userId = await nodemMember();
+    const record = db.list('personRecords').find((p) => !p.claimedUserId);
+    expect(record).toBeDefined();
+    const id = record?.id ?? '';
+    db.upsert('personRecords', {
+      ...record!,
+      demId: null,
+      importKey: 'ledger-row-9004',
+      claimedUserId: userId,
+    });
+    await verifications.setDemId({ userId, demId: 'DEM-ND-0004' });
+    expect(db.get('personRecords', id)).toMatchObject({
+      demId: 'DEM-ND-0004',
+      importKey: 'DEM-ND-0004',
+    });
+
+    const other = await nodemMemberAgain();
+    db.upsert('personRecords', { ...db.get('personRecords', id)!, claimedUserId: other });
+    const refused = await verifications
+      .setDemId({ userId: other, demId: 'DEM-ND-0006' })
+      .catch((e: unknown) => e);
+    expect((refused as ConflictError).reasonKey).toBe('accounts.errors.demIdOtherRecord');
+    expect(db.get('members', other)?.demId ?? null).toBeNull();
+  });
+
+  async function nodemMemberAgain(): Promise<string> {
+    signInAs('national_coordinator');
+    const created = await invite({ email: 'nova.again@example.org' });
+    await acceptWith(created.token ?? '');
+    const userId = userByEmail('nova.again@example.org');
+    signInAs('national_coordinator');
+    await verifications.decide({ userId, decision: 'approve', reason: '' });
+    return userId;
+  }
 });

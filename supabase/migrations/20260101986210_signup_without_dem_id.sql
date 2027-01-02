@@ -413,7 +413,9 @@ end $$;
 -- Only an empty ID is filled (a wrong ID is a correction for the registry, not this screen). Refusals, in order:
 -- format, not found, a parent, already set, held by another member or a pending invitation, held by a record another
 -- account claimed, held by a record while the account already has another one, and held by an unclaimed record without
--- p_link_record (accounts.errors.demIdRecordExists: the screen asks, then calls again with p_link_record).
+-- p_link_record (accounts.errors.demIdRecordExists: the screen asks, then calls again with p_link_record), and an own
+-- record that holds another ID (accounts.errors.demIdOtherRecord). An own record without an ID takes it and is re-keyed
+-- by it (import_key), so a later DeMolay International import updates that record.
 create function public.member_dem_id_set(p_user_id uuid, p_dem_id text, p_link_record boolean default false,
                                          p_request_id uuid default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -427,6 +429,7 @@ declare
   v_person uuid;
   v_linked boolean := false;
   v_created boolean := false;
+  v_rekeyed boolean := false;
   v_inv record;
 begin
   if v_uid is null then
@@ -499,8 +502,15 @@ begin
     v_person := v_holder.id;
     v_linked := true;
   elsif v_own.id is not null then
+    -- The account's own record holds another ID: that is a registry correction, not this screen.
+    if v_own.dem_id is not null and pg_catalog.upper(v_own.dem_id) <> v_dem then
+      perform internal.raise_conflict('accounts.errors.demIdOtherRecord');
+    end if;
+    -- A record without an ID (a ledger-only person, import_key 'ledger-row-N') takes the ID and is keyed by it, the key
+    -- the people import gives a DeMolay International row, so a later import updates it instead of colliding with it.
     if v_own.dem_id is null then
-      update public.person_records set dem_id = v_dem where id = v_own.id;
+      update public.person_records set dem_id = v_dem, import_key = v_dem where id = v_own.id;
+      v_rekeyed := true;
     end if;
     v_person := v_own.id;
   else
@@ -525,7 +535,8 @@ begin
   end if;
   perform internal.audit_append('member.dem_id_set', 'member', p_user_id::text, m.chapter_id, p_user_id,
     'accounts.audit.demIdSet', pg_catalog.jsonb_build_object('name', m.display_name_en),
-    pg_catalog.jsonb_build_object('linkedRecord', v_linked, 'createdRecord', v_created), v_uid, false, p_request_id);
+    pg_catalog.jsonb_build_object('linkedRecord', v_linked, 'createdRecord', v_created, 'rekeyedRecord', v_rekeyed), v_uid, false,
+    p_request_id);
   return pg_catalog.jsonb_build_object('userId', p_user_id, 'demId', v_dem, 'personId', v_person, 'linked', v_linked);
 end $$;
 

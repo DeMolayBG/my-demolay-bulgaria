@@ -2,7 +2,7 @@
 -- add the ID later (audited, unique, never from a name), and a later DeMolay International import does not add a second
 -- person. Self-signup and a chapter officer's invitation still need an ID. Fictional subjects only.
 begin;
-select plan(40);
+select plan(48);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
@@ -159,12 +159,52 @@ select is(pg_temp.err(pg_temp.set_sql('70000000-0000-4000-8000-00000000d002', 'D
   'an unclaimed record with that ID is not linked without a confirmation');
 select is((select claimed_user_id from public.person_records where id = '70000000-0000-4000-8000-00000000e003'), null,
   'a record with the same name and another ID is never linked');
+alter table public.members enable trigger require_audit;
 select is(pg_temp.call('u-admin', format('public.member_dem_id_set(%L, %L, true)', '70000000-0000-4000-8000-00000000d002', 'DEM-ND-0002')) ->> 'linked', 'true',
   'confirmed, the record is linked');
+select lives_ok('set constraints all immediate', 'the audit guard accepts the linked DeM ID write');
+set constraints all deferred;
+alter table public.members disable trigger require_audit;
 select is((select claimed_user_id::text || '/' || claim_step from public.person_records where id = '70000000-0000-4000-8000-00000000e002'),
   '70000000-0000-4000-8000-00000000d002/done', 'the record belongs to the account');
 select is(pg_temp.err(pg_temp.set_sql('70000000-0000-4000-8000-00000000d001', 'DEM-ND-0002'), 'u-admin'), 'PT409:accounts.errors.demIdAlreadySet',
   'a member who has an ID cannot take another one');
+
+-- 3) the account's own record has no ID (a ledger-only person): it takes the ID and is keyed by it, so a later import
+--    of that ID updates it (the record's unique DeM ID would otherwise refuse the import's new row)
+insert into auth.users (id, email) values ('70000000-0000-4000-8000-00000000d004', 'nodem.four@example.org'),
+                                          ('70000000-0000-4000-8000-00000000d005', 'nodem.five@example.org');
+insert into public.members (user_id, username, first_name_en, first_name_bg, last_name_en, last_name_bg, display_name_en, display_name_bg,
+                            member_type, status, chapter_id, is_fictional)
+values ('70000000-0000-4000-8000-00000000d004', 'nodem.four', 'Nova', 'Нова', 'Fourth', 'Четвърта', 'Nova Fourth', 'Нова Четвърта', 'active', 'active',
+        'c0a00000-0000-4000-8000-000000000001', true),
+       ('70000000-0000-4000-8000-00000000d005', 'nodem.five', 'Nova', 'Нова', 'Fifth', 'Пета', 'Nova Fifth', 'Нова Пета', 'active', 'active',
+        'c0a00000-0000-4000-8000-000000000001', true);
+insert into public.person_records (id, import_key, dem_id, first_name_en, last_name_en, member_type, chapter_id, source, is_fictional,
+                                   claimed_user_id, claimed_at, claim_step)
+values ('70000000-0000-4000-8000-00000000e004', 'ledger-row-9004', null, 'Nova', 'Fourth', 'active', 'c0a00000-0000-4000-8000-000000000001', 'ledger', true,
+        '70000000-0000-4000-8000-00000000d004', now(), 'done'),
+       ('70000000-0000-4000-8000-00000000e005', 'DEM-ND-0005', 'DEM-ND-0005', 'Nova', 'Fifth', 'active', 'c0a00000-0000-4000-8000-000000000001', 'di_csv', true,
+        '70000000-0000-4000-8000-00000000d005', now(), 'done');
+alter table public.members enable trigger require_audit;
+select is(pg_temp.call('u-admin', format('public.member_dem_id_set(%L, %L)', '70000000-0000-4000-8000-00000000d004', 'DEM-ND-0004')) ->> 'personId',
+  '70000000-0000-4000-8000-00000000e004', 'the account''s own record without an ID takes it');
+select lives_ok('set constraints all immediate', 'the audit guard accepts the own-record DeM ID write');
+set constraints all deferred;
+alter table public.members disable trigger require_audit;
+select is((select dem_id || '/' || import_key from public.person_records where id = '70000000-0000-4000-8000-00000000e004'), 'DEM-ND-0004/DEM-ND-0004',
+  'the record is keyed by the ID');
+select is((select metadata ->> 'rekeyedRecord' from public.audit_log where action = 'member.dem_id_set'
+            and subject_user_id = '70000000-0000-4000-8000-00000000d004'), 'true', 'the audit row says the record was re-keyed');
+select is(tests.rows_as('service', format('select public.service_person_import(%L::jsonb, %L::uuid) as r', jsonb_build_object('people', jsonb_build_array(
+  jsonb_build_object('core', jsonb_build_object('importKey', 'DEM-ND-0004', 'demId', 'DEM-ND-0004', 'firstNameEn', 'Nova', 'lastNameEn', 'Fourth',
+    'memberType', 'active', 'diStatus', 'Active', 'chapterCode', '066033', 'source', 'di_csv', 'isFictional', true),
+    'restricted', '{}'::jsonb, 'extraColumns', '{}'::jsonb, 'sourceHash', repeat('f', 64)))), tests.uid('u-admin'))) -> 0 -> 'r',
+  '{"created":0,"updated":1,"unchanged":0}'::jsonb, 'a later import of that ID updates the same record');
+-- 4) the account's own record holds another ID: refused, nothing written
+select is(pg_temp.err(pg_temp.set_sql('70000000-0000-4000-8000-00000000d005', 'DEM-ND-0006'), 'u-admin'), 'PT409:accounts.errors.demIdOtherRecord',
+  'an ID other than the one on the account''s own record is refused');
+select is((select coalesce(dem_id, 'none') from public.members where user_id = '70000000-0000-4000-8000-00000000d005'), 'none', 'and the account keeps no ID');
 
 select * from finish();
 rollback;
