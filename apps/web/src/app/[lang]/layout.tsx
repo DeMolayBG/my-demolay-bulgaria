@@ -2,6 +2,7 @@ import '@demolay-bg/brand/fonts.css';
 import '../globals.css';
 
 import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
 
 import { SiteFooter } from '@web/components/layout/SiteFooter';
@@ -51,7 +52,12 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         <SiteFooter lang={lang} />
         {/* A data block, not a script: the browser never runs it. `<` is escaped by React. */}
         <script type="application/ld+json">{JSON.stringify(organizationData(lang))}</script>
-        {onVercel && <Analytics />}
+        {onVercel && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );
